@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import CustomCursor from './components/CustomCursor';
 import DynamicBackground from './components/DynamicBackground';
 import CookieBanner from './components/CookieBanner';
@@ -136,6 +137,7 @@ function App() {
                 toggleTheme={toggleTheme}
             />
         )}
+        <SpeedInsights />
       </main>
     );
   }
@@ -226,6 +228,7 @@ function App() {
             onOpenClientLogin={() => setIsLoginOpen(true)}
         />
       </div>
+      <SpeedInsights />
     </main>
   );
 }
