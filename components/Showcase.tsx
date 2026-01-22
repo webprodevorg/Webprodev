@@ -36,11 +36,16 @@ const Showcase: React.FC = () => {
                     className={`group relative grid grid-cols-1 lg:grid-cols-12 gap-0 rounded-[2rem] md:rounded-[2.5rem] overflow-hidden border border-black/5 dark:border-white/5 bg-surface-light dark:bg-surface-dark shadow-2xl ${isStealth ? 'opacity-70 grayscale' : ''}`}
                 >
                     {/* Visual Section (Left/Top) */}
-                    <div className="lg:col-span-5 relative h-[300px] lg:h-auto overflow-hidden">
+                    <div className="lg:col-span-5 relative h-[300px] lg:h-auto overflow-hidden bg-black/5 dark:bg-white/5">
                         <div className="absolute inset-0 z-10 bg-gradient-to-t lg:bg-gradient-to-r from-black/80 via-transparent to-transparent opacity-60" />
+                        {/* PERFORMANCE OPTIMIZATION: Lazy Loading + Explicit Dimensions */}
                         <motion.img 
                             src={item.image} 
-                            alt={item.title} 
+                            alt={`Caso de éxito: ${item.title} - ${item.category}`}
+                            loading="lazy"
+                            decoding="async"
+                            width="600"
+                            height="400"
                             className={`absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ${!isStealth ? 'group-hover:scale-110' : ''}`}
                         />
                         
@@ -82,6 +87,7 @@ const Showcase: React.FC = () => {
                                     href={item.url} 
                                     target="_blank" 
                                     rel="noopener noreferrer"
+                                    aria-label={`Visitar sitio web de ${item.title}`}
                                     className="w-10 h-10 md:w-12 md:h-12 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center hover:bg-accent hover:text-bg-dark transition-all group/btn"
                                 >
                                     <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />

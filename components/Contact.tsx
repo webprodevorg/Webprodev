@@ -104,8 +104,9 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                     >
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-12">
                             <div className="space-y-3 group">
-                                <label className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Tu Nombre</label>
+                                <label htmlFor="name" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Tu Nombre</label>
                                 <input 
+                                    id="name"
                                     type="text" 
                                     name="name"
                                     required
@@ -116,8 +117,9 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                                 />
                             </div>
                             <div className="space-y-3 group">
-                                <label className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Email Corporativo</label>
+                                <label htmlFor="email" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Email Corporativo</label>
                                 <input 
+                                    id="email"
                                     type="email" 
                                     name="email"
                                     required
@@ -130,8 +132,9 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                         </div>
                         
                         <div className="space-y-3 group">
-                            <label className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Teléfono</label>
+                            <label htmlFor="phone" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Teléfono</label>
                             <input 
+                                id="phone"
                                 type="tel" 
                                 name="phone"
                                 value={formData.phone}
@@ -142,8 +145,9 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                         </div>
 
                         <div className="space-y-3 group">
-                            <label className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">El Reto</label>
+                            <label htmlFor="message" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">El Reto</label>
                             <textarea 
+                                id="message"
                                 name="message"
                                 required
                                 rows={2} 
@@ -212,13 +216,13 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
         <div className="mt-24 pt-12 border-t border-black/5 dark:border-white/5 flex flex-col md:flex-row items-center justify-center gap-12">
             <div className="text-center">
                 <p className="text-[9px] dark:text-secondary/40 text-text-light/30 uppercase tracking-ultra mb-4 font-black">Línea Directa</p>
-                <a href="https://wa.me/34674979752" target="_blank" className="text-accent hover:text-accent-light dark:hover:text-white transition-colors text-lg font-serif italic border-b border-accent/20 pb-1">
+                <a href="https://wa.me/34674979752" target="_blank" aria-label="Contactar por WhatsApp" className="text-accent hover:text-accent-light dark:hover:text-white transition-colors text-lg font-serif italic border-b border-accent/20 pb-1">
                     +34 674 97 97 52
                 </a>
             </div>
             <div className="text-center">
                 <p className="text-[9px] dark:text-secondary/40 text-text-light/30 uppercase tracking-ultra mb-4 font-black">Email Estratégico</p>
-                <a href="mailto:webprodev.eu@gmail.com" className="text-accent hover:text-accent-light dark:hover:text-white transition-colors text-lg font-serif italic border-b border-accent/20 pb-1">
+                <a href="mailto:webprodev.eu@gmail.com" aria-label="Enviar Email" className="text-accent hover:text-accent-light dark:hover:text-white transition-colors text-lg font-serif italic border-b border-accent/20 pb-1">
                     webprodev.eu@gmail.com
                 </a>
             </div>

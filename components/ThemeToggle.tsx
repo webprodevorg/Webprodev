@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -19,7 +20,7 @@ const ThemeToggle: React.FC<ThemeToggleProps> = ({ isDark, toggle }) => {
         toggle();
       }}
       className="fixed top-8 right-8 z-[1000] p-4 rounded-full glass border border-accent/20 dark:border-white/10 hover:border-accent transition-all group cursor-hover"
-      aria-label="Alternar modo de color"
+      aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
     >
       <div className="relative w-6 h-6 flex items-center justify-center">
         <motion.div

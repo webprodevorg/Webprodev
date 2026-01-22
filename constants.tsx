@@ -203,13 +203,14 @@ export const AI_BRANDS: AIBrand[] = [
   }
 ];
 
+// OPTIMIZACIÓN: Imágenes en formato WEBP y calidad reducida para carga rápida (FCP/LCP)
 export const PORTFOLIO: ShowcaseItem[] = [
   {
     id: 'quatre40',
     title: 'Quatre40 Optics',
     subtitle: 'Brand & Growth',
     category: 'Expansión Digital',
-    image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&q=80&w=800', 
+    image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&q=75&w=600&fm=webp', 
     url: 'https://quatre40optics.com',
     challenge: 'La marca contaba con un excelente reconocimiento local, pero necesitaba expandir su audiencia. El objetivo principal era mejorar su presencia en internet para que nuevos clientes descubrieran su catálogo y servicios antes de visitar la tienda.',
     solution: 'Diseño web moderno y optimizado centrado en la identidad visual de la marca. Creamos una estructura clara que mejora el posicionamiento en buscadores (SEO) y facilita el contacto directo con el cliente.',
@@ -224,7 +225,7 @@ export const PORTFOLIO: ShowcaseItem[] = [
     title: 'LinguaFlow AI',
     subtitle: 'Interactive Demo',
     category: 'Prototipo Funcional',
-    image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=75&w=600&fm=webp',
     url: 'https://linguaflow-kappa.vercel.app/',
     challenge: 'Demostrar las capacidades interactivas de las nuevas tecnologías web. Queríamos probar cómo integrar inteligencia artificial en un entorno educativo para simular conversaciones fluidas.',
     solution: 'Una aplicación web ágil que permite practicar idiomas hablando directamente con una IA. El sistema responde al instante, creando una experiencia de práctica natural y accesible desde cualquier dispositivo.',
@@ -239,7 +240,7 @@ export const PORTFOLIO: ShowcaseItem[] = [
     title: 'Private Construction Co.',
     subtitle: 'Identity Protected (NDA)',
     category: 'En Desarrollo',
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=75&w=600&fm=webp',
     url: '#',
     challenge: 'Modernizar la presencia digital de una empresa constructora tradicional. El objetivo era crear una herramienta diferenciadora que permitiera a los clientes visualizar el potencial de sus reformas antes de iniciar la obra.',
     solution: 'Desarrollo de una web interactiva y moderna con una funcionalidad estrella: "AI Renovator". El usuario sube una foto de su habitación y la IA genera automáticamente una propuesta de renovación con acabados premium, eliminando la incertidumbre del resultado.',
