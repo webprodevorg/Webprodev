@@ -79,7 +79,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
             <h2 className="text-5xl md:text-8xl font-serif mb-10 tracking-tightest leading-none dark:text-text-dark text-text-light">
                 ¿Construimos tu <br/> <span className="italic text-accent">Legado?</span>
             </h2>
-            <p className="text-secondary dark:text-text-dark/60 text-text-light/80 text-lg max-w-2xl mx-auto leading-relaxed font-light">
+            <p className="text-secondary dark:text-text-dark/80 text-text-light/80 text-lg max-w-2xl mx-auto leading-relaxed font-light">
                 No necesitas saber de IA o infraestructuras. Solo cuéntame <span className="dark:text-text-dark text-text-light font-medium">tu visión</span> y yo diseñaré la arquitectura para materializarla.
             </p>
         </div>
@@ -104,7 +104,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                     >
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-12">
                             <div className="space-y-3 group">
-                                <label htmlFor="name" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Tu Nombre</label>
+                                <label htmlFor="name" className="text-[10px] uppercase tracking-ultra dark:text-secondary/70 text-text-light/70 font-black group-focus-within:text-accent transition-colors">Tu Nombre</label>
                                 <input 
                                     id="name"
                                     type="text" 
@@ -112,12 +112,12 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                                     required
                                     value={formData.name}
                                     onChange={handleChange}
-                                    className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/20 focus:outline-none focus:border-accent transition-all font-serif text-xl" 
+                                    className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/40 focus:outline-none focus:border-accent transition-all font-serif text-xl" 
                                     placeholder="Nombre Completo"
                                 />
                             </div>
                             <div className="space-y-3 group">
-                                <label htmlFor="email" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Email Corporativo</label>
+                                <label htmlFor="email" className="text-[10px] uppercase tracking-ultra dark:text-secondary/70 text-text-light/70 font-black group-focus-within:text-accent transition-colors">Email Corporativo</label>
                                 <input 
                                     id="email"
                                     type="email" 
@@ -125,27 +125,27 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                                     required
                                     value={formData.email}
                                     onChange={handleChange}
-                                    className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/20 focus:outline-none focus:border-accent transition-all font-serif text-xl" 
+                                    className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/40 focus:outline-none focus:border-accent transition-all font-serif text-xl" 
                                     placeholder="email@dominio.com"
                                 />
                             </div>
                         </div>
                         
                         <div className="space-y-3 group">
-                            <label htmlFor="phone" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">Teléfono</label>
+                            <label htmlFor="phone" className="text-[10px] uppercase tracking-ultra dark:text-secondary/70 text-text-light/70 font-black group-focus-within:text-accent transition-colors">Teléfono</label>
                             <input 
                                 id="phone"
                                 type="tel" 
                                 name="phone"
                                 value={formData.phone}
                                 onChange={handleChange}
-                                className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/20 focus:outline-none focus:border-accent transition-all font-serif text-xl" 
+                                className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/40 focus:outline-none focus:border-accent transition-all font-serif text-xl" 
                                 placeholder="+34 000 000 000"
                             />
                         </div>
 
                         <div className="space-y-3 group">
-                            <label htmlFor="message" className="text-[10px] uppercase tracking-ultra dark:text-secondary/40 text-text-light/50 font-black group-focus-within:text-accent transition-colors">El Reto</label>
+                            <label htmlFor="message" className="text-[10px] uppercase tracking-ultra dark:text-secondary/70 text-text-light/70 font-black group-focus-within:text-accent transition-colors">El Reto</label>
                             <textarea 
                                 id="message"
                                 name="message"
@@ -153,7 +153,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                                 rows={2} 
                                 value={formData.message}
                                 onChange={handleChange}
-                                className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/20 focus:outline-none focus:border-accent transition-all resize-none font-serif text-xl"
+                                className="w-full bg-transparent border-b border-black/10 dark:border-white/5 px-0 py-4 dark:text-text-dark text-text-light placeholder:text-secondary/40 focus:outline-none focus:border-accent transition-all resize-none font-serif text-xl"
                                 placeholder="Cuéntame brevemente qué buscas lograr..."
                             />
                         </div>
@@ -165,7 +165,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                                      <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
                                      <span className="text-[10px] uppercase tracking-widest text-accent font-bold">Configuración IA Adjunta</span>
                                  </div>
-                                 <p className="text-[10px] opacity-50 ml-5 font-mono">
+                                 <p className="text-[10px] opacity-70 ml-5 font-mono">
                                     Se incluirá en el informe: {simulatorConfig.model.name} • {simulatorConfig.privacy === 'private' ? 'Privado' : 'Público'} • {simulatorConfig.totalPrice.toFixed(0)}€/mes
                                  </p>
                              </div>
@@ -183,7 +183,7 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
                                     className="w-5 h-5 dark:bg-bg-dark bg-white border-accent/30 rounded focus:ring-accent accent-accent cursor-pointer"
                                 />
                             </div>
-                            <label htmlFor="gdpr" className="text-[10px] leading-relaxed dark:text-text-dark/50 text-text-light/70 uppercase tracking-widest font-medium cursor-pointer select-none">
+                            <label htmlFor="gdpr" className="text-[10px] leading-relaxed dark:text-text-dark/70 text-text-light/80 uppercase tracking-widest font-medium cursor-pointer select-none">
                                 Acepto el <button type="button" onClick={onOpenPrivacy} className="text-accent underline hover:text-white transition-colors font-bold">Protocolo de Privacidad</button> de Webprodev (GDPR).
                             </label>
                         </div>
@@ -215,13 +215,13 @@ const Contact: React.FC<ContactProps> = ({ onOpenPrivacy, simulatorConfig }) => 
 
         <div className="mt-24 pt-12 border-t border-black/5 dark:border-white/5 flex flex-col md:flex-row items-center justify-center gap-12">
             <div className="text-center">
-                <p className="text-[9px] dark:text-secondary/40 text-text-light/30 uppercase tracking-ultra mb-4 font-black">Línea Directa</p>
+                <p className="text-[9px] dark:text-secondary/70 text-text-light/60 uppercase tracking-ultra mb-4 font-black">Línea Directa</p>
                 <a href="https://wa.me/34674979752" target="_blank" aria-label="Contactar por WhatsApp" className="text-accent hover:text-accent-light dark:hover:text-white transition-colors text-lg font-serif italic border-b border-accent/20 pb-1">
                     +34 674 97 97 52
                 </a>
             </div>
             <div className="text-center">
-                <p className="text-[9px] dark:text-secondary/40 text-text-light/30 uppercase tracking-ultra mb-4 font-black">Email Estratégico</p>
+                <p className="text-[9px] dark:text-secondary/70 text-text-light/60 uppercase tracking-ultra mb-4 font-black">Email Estratégico</p>
                 <a href="mailto:webprodev.eu@gmail.com" aria-label="Enviar Email" className="text-accent hover:text-accent-light dark:hover:text-white transition-colors text-lg font-serif italic border-b border-accent/20 pb-1">
                     webprodev.eu@gmail.com
                 </a>

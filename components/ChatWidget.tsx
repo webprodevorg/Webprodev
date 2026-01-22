@@ -1,5 +1,4 @@
 
-
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X, Send, Bot, Loader2 } from 'lucide-react';
@@ -174,7 +173,7 @@ const ChatWidget: React.FC = () => {
                   <span className="text-[9px] uppercase tracking-ultra text-accent font-bold opacity-80">Consultora IA</span>
                 </div>
               </div>
-              <button onClick={() => setIsOpen(false)} className="hover:text-accent transition-colors p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-full">
+              <button onClick={() => setIsOpen(false)} aria-label="Cerrar chat" className="hover:text-accent transition-colors p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-full">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -219,11 +218,13 @@ const ChatWidget: React.FC = () => {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyPress}
                   placeholder="Pregúntame lo que quieras..."
+                  aria-label="Escribe tu mensaje"
                   className="w-full bg-black/5 dark:bg-white/5 border border-transparent rounded-2xl pl-5 pr-14 py-4 text-sm focus:outline-none focus:bg-white dark:focus:bg-black focus:border-accent transition-all dark:text-white text-black placeholder:text-gray-400"
                 />
                 <button 
                   onClick={handleSend}
                   disabled={isLoading}
+                  aria-label="Enviar mensaje"
                   className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-accent text-bg-dark rounded-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all disabled:opacity-50 shadow-lg shadow-accent/20"
                 >
                   <Send className="w-4 h-4" />
@@ -238,6 +239,7 @@ const ChatWidget: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
+        aria-label={isOpen ? "Cerrar asistente" : "Abrir asistente virtual"}
         className="fixed bottom-6 right-6 w-16 h-16 bg-accent text-bg-dark rounded-full shadow-[0_10px_40px_-10px_rgba(201,169,110,0.6)] flex items-center justify-center z-[9980] cursor-hover border-2 border-white/20"
       >
         {isOpen ? <X className="w-6 h-6" /> : <MessageSquare className="w-7 h-7" />}

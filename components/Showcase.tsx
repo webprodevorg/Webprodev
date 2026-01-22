@@ -25,6 +25,7 @@ const Showcase: React.FC = () => {
           {PORTFOLIO.map((item, index) => {
             const isStealth = item.id === 'stealth';
             const isLab = item.category.includes('Benchmark');
+            const isPriority = index === 0; // LCP Optimization: First image loads eagerly
 
             return (
                 <motion.div
@@ -38,12 +39,12 @@ const Showcase: React.FC = () => {
                     {/* Visual Section (Left/Top) */}
                     <div className="lg:col-span-5 relative h-[300px] lg:h-auto overflow-hidden bg-black/5 dark:bg-white/5">
                         <div className="absolute inset-0 z-10 bg-gradient-to-t lg:bg-gradient-to-r from-black/80 via-transparent to-transparent opacity-60" />
-                        {/* PERFORMANCE OPTIMIZATION: Lazy Loading + Explicit Dimensions */}
+                        {/* PERFORMANCE OPTIMIZATION: Priority for first item, Lazy for rest */}
                         <motion.img 
                             src={item.image} 
                             alt={`Caso de éxito: ${item.title} - ${item.category}`}
-                            loading="lazy"
-                            decoding="async"
+                            loading={isPriority ? "eager" : "lazy"}
+                            decoding={isPriority ? "sync" : "async"}
                             width="600"
                             height="400"
                             className={`absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ${!isStealth ? 'group-hover:scale-110' : ''}`}
@@ -79,7 +80,7 @@ const Showcase: React.FC = () => {
                                     {item.category}
                                 </span>
                                 <h3 className="text-2xl md:text-4xl font-serif dark:text-text-dark text-text-light mb-1">{item.title}</h3>
-                                <span className="text-xs font-mono opacity-50 uppercase tracking-widest">{item.subtitle}</span>
+                                <span className="text-xs font-mono opacity-60 uppercase tracking-widest">{item.subtitle}</span>
                             </div>
                             
                             {!isStealth && (
@@ -98,18 +99,18 @@ const Showcase: React.FC = () => {
                         {/* Specs Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-8 md:mb-10 relative z-10">
                             <div className="space-y-2 md:space-y-3">
-                                <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold opacity-50">
+                                <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold opacity-60">
                                     <Target className="w-3 h-3" /> El Reto
                                 </div>
-                                <p className="text-sm dark:text-text-dark/80 text-text-light/80 leading-relaxed font-light">
+                                <p className="text-sm dark:text-text-dark/90 text-text-light/90 leading-relaxed font-light">
                                     {item.challenge}
                                 </p>
                             </div>
                             <div className="space-y-2 md:space-y-3">
-                                <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold opacity-50">
+                                <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold opacity-60">
                                     <Cpu className="w-3 h-3" /> La Ingeniería
                                 </div>
-                                <p className="text-sm dark:text-text-dark/80 text-text-light/80 leading-relaxed font-light">
+                                <p className="text-sm dark:text-text-dark/90 text-text-light/90 leading-relaxed font-light">
                                     {item.solution}
                                 </p>
                             </div>
@@ -120,7 +121,7 @@ const Showcase: React.FC = () => {
                             {item.techStack.map((tech, i) => (
                                 <span 
                                     key={i}
-                                    className="px-2 py-1 md:px-3 md:py-1.5 rounded-md text-[8px] md:text-[9px] uppercase tracking-wider font-mono bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 opacity-70"
+                                    className="px-2 py-1 md:px-3 md:py-1.5 rounded-md text-[8px] md:text-[9px] uppercase tracking-wider font-mono bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 opacity-80"
                                 >
                                     {tech}
                                 </span>
