@@ -1,0 +1,30 @@
+
+User-agent: *
+Allow: /
+Allow: /*.js$
+Allow: /*.css$
+
+# Bloqueo de parámetros de tracking (evita contenido duplicado)
+Disallow: /*?utm_
+Disallow: /*?fbclid=
+Disallow: /*?gclid=
+
+# Seguridad: Rutas Administrativas y Privadas
+Disallow: /admin
+Disallow: /private
+Disallow: /dashboard
+Disallow: /login
+Disallow: /cpanel
+
+# Seguridad: Firebase & API Internals
+Disallow: /api/
+Disallow: /firebase.json
+Disallow: /firestore.rules
+Disallow: /storage.rules
+Disallow: /__/auth/
+
+# Bing Optimization (Estrategia Híbrida)
+User-agent: Bingbot
+Crawl-delay: 1
+
+Sitemap: https://www.webprodev.eu/sitemap.xml

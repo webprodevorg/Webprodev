@@ -68,7 +68,7 @@ const PainPoints: React.FC = () => {
           </h2>
           <div className="space-y-6 md:space-y-8 text-base md:text-lg font-light dark:text-text-dark/60 text-text-light/80 leading-relaxed max-w-lg">
             <p>
-                No es suerte. Es una jerarquía matemática: <b>Contenido (23%)</b> > <b>Autoridad (13%)</b> > <b>Engagement (12%)</b>.
+                No es suerte. Es una jerarquía matemática: <b>Contenido (23%)</b> &gt; <b>Autoridad (13%)</b> &gt; <b>Engagement (12%)</b>.
             </p>
             <p>
                 La mayoría de agencias te venden "diseño bonito". Nosotros vendemos <span className="dark:text-white text-primary font-medium">Searcher Engagement</span> y <span className="dark:text-white text-primary font-medium">Core Web Vitals</span> perfectos. 
