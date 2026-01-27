@@ -1,0 +1,21 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.webprodev.eu/</loc>
+    <lastmod>2025-01-27</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&amp;fit=crop&amp;q=75&amp;w=600&amp;fm=webp</image:loc>
+      <image:title>Diseño Web Cardedeu - Quatre40 Optics Case Study</image:title>
+      <image:caption>Diseño web moderno y optimizado para expansión digital en Cardedeu</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&amp;fit=crop&amp;q=75&amp;w=600&amp;fm=webp</image:loc>
+      <image:title>Integración IA Web - LinguaFlow AI</image:title>
+      <image:caption>Soluciones de Inteligencia Artificial Generativa integradas en web</image:caption>
+    </image:image>
+  </url>
+</urlset>

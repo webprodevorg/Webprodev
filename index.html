@@ -1,25 +1,81 @@
 
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth dark">
+<html lang="es-ES" class="scroll-smooth dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Webprodev | Gerard Web Solutions</title>
-    <meta name="description" content="Diseño web exclusivo en Cardedeu. Arquitectura digital para negocios selectos." />
+    <title>Webprodev | Arquitectura Digital & IA en Cardedeu</title>
+    <meta name="description" content="Agencia de diseño web premium en Cardedeu. Desarrollo React, Integración IA (Gemini/OpenAI) y Estrategias Digitales Elite. Webs que venden y dominan." />
+    <meta name="keywords" content="Diseño web Cardedeu, Programador Web Barcelona, Agencia IA España, Webprodev, Gerard Web Solutions, Web Premium, SEO Avanzado" />
+    <meta name="author" content="Gerard Web Solutions" />
     <meta name="theme-color" content="#050505" />
     
+    <!-- SEO INTERNACIONAL & CANONICAL -->
+    <link rel="canonical" href="https://www.webprodev.eu/" />
+    <link rel="alternate" hreflang="es-ES" href="https://www.webprodev.eu/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.webprodev.eu/" />
+
+    <!-- ROBOTS & INDEXING (Google SGE Optimized) -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+
+    <!-- SOCIAL SIGNALS -->
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Webprodev | Arquitectura Digital Elite" />
+    <meta property="og:description" content="Fusionamos estética de vanguardia con la potencia disruptiva de la IA. Diseño web exclusivo en Cardedeu." />
+    <meta property="og:url" content="https://www.webprodev.eu/" />
+    <meta property="og:site_name" content="Webprodev" />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=75&w=1200" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Webprodev Digital Architecture Interface" />
+
+    <!-- TWITTER CARDS -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Webprodev | Arquitectura Digital Elite" />
+    <meta name="twitter:description" content="Diseño web premium y soluciones de Inteligencia Artificial para negocios que buscan la excelencia." />
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=75&w=1200" />
+
     <!-- PERFOMANCE OPTIMIZATION: PRECONNECTS -->
     <link rel="preconnect" href="https://cdn.tailwindcss.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
 
-    <!-- CRITICAL FONT PRELOAD -->
+    <!-- CRITICAL FONT PRELOAD (LCP Optimization) -->
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet"></noscript>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS -->
+    <!-- STRUCTURED DATA (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.webprodev.eu/#organization",
+          "name": "Webprodev | Gerard Web Solutions",
+          "url": "https://www.webprodev.eu/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.webprodev.eu/logo.png"
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+34-674-97-97-52",
+            "contactType": "customer service",
+            "areaServed": ["ES", "Global"],
+            "availableLanguage": ["es", "ca", "en"]
+          }
+        }
+      ]
+    }
+    </script>
+
+    <!-- Tailwind CSS (Optimized Config for Contrast) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -27,25 +83,25 @@
         theme: {
           extend: {
             colors: {
-              // Light Mode: Contrastes ajustados para WCAG AA (Lighthouse 100)
               'bg-light': '#FFFFFF',
               'surface-light': '#F9F9F9',
-              'text-light': '#1A1A1A', // Más oscuro para legibilidad (era #0A0A0A pero opacidades bajaban mucho)
-              'secondary': '#4A4A4A', // Gris oscuro en vez de gris medio
-              'accent-light': '#6B5428', 
+              'text-light': '#1A1A1A', 
+              'secondary': '#4A4A4A', 
               
-              // Dark Mode: Profundidad y Nitidez
               'bg-dark': '#050505',
               'surface-dark': '#0F0F0F',
-              'text-dark': '#EDEDED', // Blanco roto para evitar fatiga visual pero alto contraste
+              'text-dark': '#EDEDED',
               'secondary-dark': '#A1A1A1',
-              'accent-dark': '#D4AF37',
               
-              // Common
               primary: '#121212',
+              
+              // ACCENT OPTIMIZADO PARA CONTRASTE
+              // En modo claro, usamos un dorado más oscuro/tostado para texto.
+              // En modo oscuro, mantenemos el brillo.
               accent: '#C9A96E',
+              'accent-text-light': '#8C7035', // Darker gold for white backgrounds (Contrast > 4.5:1)
+              
               gold: '#D4AF37',
-              silver: '#E0E0E0',
               success: '#4ADE80',
             },
             fontFamily: {
@@ -62,11 +118,10 @@
       }
     </script>
     
-    <!-- Environment Shim for Client Side -->
+    <!-- Environment Shim -->
     <script>
       window.process = {
         env: {
-          // Environment variables wrapper
           API_KEY: '', 
           NODE_ENV: 'production'
         }
@@ -80,31 +135,14 @@
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
       }
-      
       html.dark body { background-color: #050505; color: #FAFAFA; }
       html:not(.dark) body { background-color: #FFFFFF; color: #0A0A0A; }
-
-      .glass {
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
-      }
-
-      html.dark .glass {
-        background: rgba(15, 15, 15, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-      }
-
-      html:not(.dark) .glass {
-        background: rgba(255, 255, 255, 0.9);
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        box-shadow: 0 15px 40px -10px rgba(0,0,0,0.08);
-      }
-
-      /* Custom Scrollbar */
+      .glass { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+      html.dark .glass { background: rgba(15, 15, 15, 0.8); border: 1px solid rgba(255, 255, 255, 0.1); }
+      html:not(.dark) .glass { background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 15px 40px -10px rgba(0,0,0,0.08); }
       ::-webkit-scrollbar { width: 4px; }
       ::-webkit-scrollbar-track { background: transparent; }
       ::-webkit-scrollbar-thumb { background: #C9A96E; border-radius: 10px; }
-
       ::selection { background: #C9A96E; color: #050505; }
     </style>
     <script type="importmap">

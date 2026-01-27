@@ -1,0 +1,16 @@
+
+User-agent: *
+Allow: /
+Allow: /*.js$
+Allow: /*.css$
+Disallow: /*?utm_
+Disallow: /*?fbclid=
+Disallow: /*?gclid=
+Disallow: /admin
+Disallow: /private
+
+# Crawl-delay específico para Bing (aun usado en ciertos contextos)
+User-agent: Bingbot
+Crawl-delay: 1
+
+Sitemap: https://www.webprodev.eu/sitemap.xml

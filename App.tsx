@@ -1,10 +1,7 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import CustomCursor from './components/CustomCursor';
 import DynamicBackground from './components/DynamicBackground';
-import CookieBanner from './components/CookieBanner';
-import PrivacyModal from './components/PrivacyModal';
-import ChatWidget from './components/ChatWidget';
 import Hero from './components/Hero';
 import PainPoints from './components/PainPoints';
 import Showcase from './components/Showcase';
@@ -15,15 +12,21 @@ import FAQ from './components/FAQ';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ThemeToggle from './components/ThemeToggle';
-import ClientLogin from './components/ClientLogin';
-import ClientDashboard from './components/ClientDashboard';
-import AdminDashboard from './components/AdminDashboard'; 
 import { Lock, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './firebaseConfig';
 import { ConfigState } from './types';
 import { AI_BRANDS } from './constants';
+
+// --- LAZY LOADING PARA REDUCIR TBT Y LCP ---
+// Solo cargamos los componentes críticos de inicio. El resto bajo demanda.
+const CookieBanner = lazy(() => import('./components/CookieBanner'));
+const PrivacyModal = lazy(() => import('./components/PrivacyModal'));
+const ChatWidget = lazy(() => import('./components/ChatWidget'));
+const ClientLogin = lazy(() => import('./components/ClientLogin'));
+const ClientDashboard = lazy(() => import('./components/ClientDashboard'));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 
 // Email del Super Admin
 const ADMIN_EMAIL = 'webprodev.eu@gmail.com';
@@ -100,11 +103,8 @@ function App() {
   };
 
   const handleLogoutSequence = () => {
-      // Activar flag de animación inversa
       setJustLoggedOut(true);
       setIsLoggedIn(false);
-      
-      // Desactivar flag tras la animación (2.5s)
       setTimeout(() => {
           setJustLoggedOut(false);
       }, 2500);
@@ -118,24 +118,27 @@ function App() {
     );
   }
 
+  // --- DASHBOARDS (LAZY LOADED) ---
   if (isLoggedIn) {
     return (
       <main className="w-full min-h-screen transition-colors duration-1000 dark:bg-bg-dark bg-bg-light dark:text-white text-primary selection:bg-accent/20 selection:text-accent">
         <DynamicBackground />
         <CustomCursor />
-        {isAdmin ? (
-            <AdminDashboard 
-                onLogout={handleLogoutSequence} 
-                isDark={isDark}
-                toggleTheme={toggleTheme}
-            />
-        ) : (
-            <ClientDashboard 
-                onLogout={handleLogoutSequence} 
-                isDark={isDark}
-                toggleTheme={toggleTheme}
-            />
-        )}
+        <Suspense fallback={<div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin w-8 h-8 text-accent"/></div>}>
+          {isAdmin ? (
+              <AdminDashboard 
+                  onLogout={handleLogoutSequence} 
+                  isDark={isDark}
+                  toggleTheme={toggleTheme}
+              />
+          ) : (
+              <ClientDashboard 
+                  onLogout={handleLogoutSequence} 
+                  isDark={isDark}
+                  toggleTheme={toggleTheme}
+              />
+          )}
+        </Suspense>
       </main>
     );
   }
@@ -149,15 +152,12 @@ function App() {
             <motion.div 
                 className="fixed inset-0 z-[10000] pointer-events-none flex items-center justify-center"
             >
-                {/* Fondo Negro que se abre */}
                 <motion.div 
                     initial={{ scaleY: 1 }}
                     animate={{ scaleY: 0 }}
                     transition={{ duration: 0.8, delay: 0.5, ease: [0.7, 0, 0.2, 1] }}
                     className="absolute inset-0 bg-black z-50 origin-center"
                 />
-
-                {/* Línea de Luz que se expande horizontalmente y luego desaparece */}
                 <motion.div 
                     initial={{ scaleX: 0, height: "2px", opacity: 0 }}
                     animate={{ 
@@ -173,21 +173,25 @@ function App() {
       </AnimatePresence>
 
       <DynamicBackground />
-      <CookieBanner onOpenPrivacy={() => setIsPrivacyOpen(true)} />
-      <PrivacyModal isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
       
-      <AnimatePresence>
-        {isLoginOpen && (
-            <ClientLogin 
-                onLogin={() => {
-                    setIsLoginOpen(false);
-                }} 
-                onClose={() => setIsLoginOpen(false)} 
-            />
-        )}
-      </AnimatePresence>
-
-      <ChatWidget />
+      {/* Lazy Loaded Heavy Components */}
+      <Suspense fallback={null}>
+        <CookieBanner onOpenPrivacy={() => setIsPrivacyOpen(true)} />
+        <PrivacyModal isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} />
+        <ChatWidget />
+        
+        <AnimatePresence>
+          {isLoginOpen && (
+              <ClientLogin 
+                  onLogin={() => {
+                      setIsLoginOpen(false);
+                  }} 
+                  onClose={() => setIsLoginOpen(false)} 
+              />
+          )}
+        </AnimatePresence>
+      </Suspense>
+      
       <ThemeToggle isDark={isDark} toggle={toggleTheme} />
       
       <motion.button

@@ -4,10 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AI_BRANDS, SIMULATOR_FEATURES } from '../constants';
 import { ConfigState, SimulatorAIModel } from '../types';
 import { 
-  Cpu, Zap, Ban, Lock, Globe, Brain, 
-  Image as ImageIcon, Type as TypeIcon, 
-  Info, CheckCircle2, ChevronRight,
-  Database, Shield, Rocket, Layers, Eye, EyeOff
+  Cpu, Ban, Globe, Brain, CheckCircle2, ChevronRight,
+  Database, Shield, Eye, EyeOff
 } from 'lucide-react';
 
 interface SimulatorProps {
@@ -15,7 +13,6 @@ interface SimulatorProps {
   onConfigChange: (newConfig: ConfigState) => void;
 }
 
-// --- DIDACTIC CONTENT ---
 const EXPLANATIONS: Record<string, { title: string; text: string; icon: any }> = {
   'arch_ai': {
     title: 'Arquitectura Cognitiva',
@@ -25,16 +22,16 @@ const EXPLANATIONS: Record<string, { title: string; text: string; icon: any }> =
   'arch_static': {
     title: 'Arquitectura Estática',
     text: 'Una web tradicional de alto rendimiento. Muestra contenido predefinido. Es perfecta si solo necesitas informar, pero no interactuar inteligentemente.',
-    icon: Layers
+    icon: Brain // Fallback icon
   },
   'privacy_public': {
     title: 'Infraestructura Estándar (Shared)',
-    text: 'Utilizamos la API comercial estándar. Tus datos viajan encriptados (TLS 1.3), pero los proveedores (Google/OpenAI) pueden retenerlos hasta 30 días para control de abuso. Es la opción más económica y suficiente para marketing o contenido público.',
+    text: 'Utilizamos la API comercial estándar. Tus datos viajan encriptados (TLS 1.3), pero los proveedores (Google/OpenAI) pueden retenerlos hasta 30 días.',
     icon: Globe
   },
   'privacy_private': {
     title: 'Entorno Blindado (Zero-Retention)',
-    text: 'Activamos políticas de "No-Logging" a nivel de servidor. Tus datos se procesan en memoria volátil y se destruyen inmediatamente después de generar la respuesta. Garantía contractual de que NADA se usa para entrenar futuros modelos.',
+    text: 'Activamos políticas de "No-Logging". Tus datos se procesan en memoria volátil y se destruyen inmediatamente. NADA se usa para entrenar.',
     icon: Shield
   },
   'model_select': {
@@ -44,7 +41,7 @@ const EXPLANATIONS: Record<string, { title: string; text: string; icon: any }> =
   },
   'thinking': {
     title: 'Thinking Mode (Razonamiento Profundo)',
-    text: 'La IA "piensa" antes de responder. Verifica hechos y simula escenarios. Aumenta la calidad y precisión, pero también el coste por token.',
+    text: 'La IA "piensa" antes de responder. Verifica hechos y simula escenarios. Aumenta la calidad y precisión, pero también el coste.',
     icon: Database
   }
 };
@@ -56,12 +53,9 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
   const [costs, setCosts] = useState({ fixed: BASE_SUBSCRIPTION, variable: 0, total: 0 });
   const [activeExplanation, setActiveExplanation] = useState<string>('arch_ai');
 
-  // --- COST CALCULATION ENGINE ---
   useEffect(() => {
     let variableCost = 0;
     let fixed = BASE_SUBSCRIPTION;
-
-    // Plugins
     const activePlugins = SIMULATOR_FEATURES.filter(f => config.features.includes(f.id));
     fixed += activePlugins.reduce((acc, curr) => acc + curr.price, 0);
 
@@ -70,11 +64,8 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
         if (config.isThinking && config.modality === 'texto' && config.model.thinkingCostPerUnit) {
             unitCost = config.model.thinkingCostPerUnit;
         }
-
-        // Regla de Negocio: Free Tier
         const isFreeTierEligible = config.model.id === 'g-25-lite' && config.privacy === 'public' && !config.isThinking;
         let billableVolume = config.volume;
-        
         if (config.modality === 'texto') {
              if (isFreeTierEligible) billableVolume = Math.max(0, config.volume - FREE_TIER_LIMIT);
              variableCost = (billableVolume / 1000) * unitCost;
@@ -86,13 +77,11 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
     const total = fixed + variableCost;
     setCosts({ fixed, variable: variableCost, total });
     
-    // Update parent only if significantly changed to avoid loops
     if (Math.abs((config.totalPrice || 0) - total) > 0.01) {
         onConfigChange({ ...config, totalPrice: total });
     }
   }, [config, onConfigChange]);
 
-  // --- HANDLERS ---
   const toggleFeature = (id: string) => {
     const newFeatures = config.features.includes(id)
       ? config.features.filter(f => f !== id)
@@ -110,29 +99,20 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
         
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
             
-            {/* --- LEFT COLUMN: THE MONITOR (RESULT & EXPLANATION) --- */}
+            {/* --- LEFT COLUMN --- */}
             <div className="lg:col-span-4 space-y-8 lg:sticky lg:top-32 h-fit">
-                
-                {/* 1. Price Card */}
                 <div className="p-8 rounded-[2.5rem] bg-accent text-bg-dark relative overflow-hidden group shadow-2xl">
                     <div className="absolute top-0 right-0 w-64 h-64 bg-white/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:scale-110 transition-transform duration-1000" />
                     <div className="relative z-10">
-                        <span className="text-[10px] uppercase tracking-ultra font-black opacity-60">Inversión Mensual</span>
+                        <span className="text-[10px] uppercase tracking-ultra font-black opacity-60 text-black">Inversión Mensual</span>
                         <div className="flex items-baseline gap-1 mt-2">
-                             <AnimatePresence mode="popLayout">
-                                <motion.span 
-                                    key={costs.total}
-                                    initial={{ y: 20, opacity: 0 }}
-                                    animate={{ y: 0, opacity: 1 }}
-                                    className="text-6xl md:text-7xl font-serif tracking-tighter"
-                                >
-                                    {costs.total.toFixed(0)}€
-                                </motion.span>
-                             </AnimatePresence>
-                             <span className="text-xs font-bold opacity-50">+ IVA</span>
+                             <span className="text-6xl md:text-7xl font-serif tracking-tighter text-black">
+                                {costs.total.toFixed(0)}€
+                             </span>
+                             <span className="text-xs font-bold opacity-50 text-black">+ IVA</span>
                         </div>
                         
-                        <div className="mt-6 pt-6 border-t border-black/10 flex flex-col gap-2 text-xs font-mono font-medium">
+                        <div className="mt-6 pt-6 border-t border-black/10 flex flex-col gap-2 text-xs font-mono font-medium text-black">
                             <div className="flex justify-between">
                                 <span className="opacity-60">Suscripción Base</span>
                                 <span>{costs.fixed}€</span>
@@ -145,7 +125,6 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                     </div>
                 </div>
 
-                {/* 2. Didactic Box (Contextual Help) */}
                 <div className="glass p-8 rounded-[2rem] border border-accent/20 relative overflow-hidden min-h-[200px]">
                     <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
                     <AnimatePresence mode="wait">
@@ -161,11 +140,11 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                                 const Icon = exp.icon;
                                 return (
                                     <>
-                                        <div className="flex items-center gap-3 mb-4 text-accent">
+                                        <div className="flex items-center gap-3 mb-4 text-accent-text-light dark:text-accent">
                                             <Icon className="w-5 h-5" />
                                             <span className="text-[10px] uppercase tracking-ultra font-black">{exp.title}</span>
                                         </div>
-                                        <p className="text-sm dark:text-text-dark/80 text-text-light/80 leading-relaxed font-light">
+                                        <p className="text-sm dark:text-text-dark/80 text-text-light/90 leading-relaxed font-light">
                                             {exp.text}
                                         </p>
                                     </>
@@ -175,23 +154,21 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                     </AnimatePresence>
                 </div>
                 
-                {/* CTA */}
                 <button 
                     onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
                     className="w-full py-5 bg-primary dark:bg-white text-bg-light dark:text-bg-dark rounded-full font-bold uppercase tracking-widest text-xs hover:scale-[1.02] transition-transform shadow-xl flex items-center justify-center gap-3 group"
                 >
                     Confirmar Configuración <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                 </button>
-
             </div>
 
-            {/* --- RIGHT COLUMN: THE MANUAL CONTROLS --- */}
+            {/* --- RIGHT COLUMN --- */}
             <div className="lg:col-span-8 space-y-12 pb-12">
                 
-                {/* STEP 1: ARCHITECTURE */}
+                {/* STEP 1 */}
                 <section>
                     <div className="flex items-center gap-4 mb-6">
-                        <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold text-xs">01</div>
+                        <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent-text-light dark:text-accent font-bold text-xs">01</div>
                         <h3 className="text-xl font-serif dark:text-white text-primary">Arquitectura del Sistema</h3>
                     </div>
                     
@@ -202,7 +179,7 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                         >
                             <Ban className="w-6 h-6 mb-4 dark:text-white text-primary" />
                             <div className="font-bold text-sm mb-1 dark:text-white text-primary">Web Estática</div>
-                            <div className="text-xs opacity-60">Informativa y rápida. Sin costes variables.</div>
+                            <div className="text-xs opacity-60 dark:text-white text-primary">Informativa y rápida. Sin costes variables.</div>
                         </button>
 
                         <button
@@ -225,10 +202,10 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                             exit={{ opacity: 0, height: 0 }}
                             className="space-y-12 overflow-hidden"
                         >
-                            {/* STEP 2: PRIVACY & SECURITY */}
+                            {/* STEP 2 */}
                             <section>
                                 <div className="flex items-center gap-4 mb-6">
-                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold text-xs">02</div>
+                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent-text-light dark:text-accent font-bold text-xs">02</div>
                                     <h3 className="text-xl font-serif dark:text-white text-primary">Protocolo de Datos</h3>
                                 </div>
                                 
@@ -244,46 +221,23 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                                     />
                                     <button 
                                         onClick={() => { onConfigChange({...config, privacy: 'public'}); setActiveExplanation('privacy_public'); }}
-                                        className={`flex-1 py-4 text-xs font-bold uppercase tracking-widest relative z-10 transition-colors flex items-center justify-center gap-2 ${config.privacy === 'public' ? 'text-primary dark:text-bg-dark' : 'opacity-50'}`}
+                                        className={`flex-1 py-4 text-xs font-bold uppercase tracking-widest relative z-10 transition-colors flex items-center justify-center gap-2 ${config.privacy === 'public' ? 'text-primary dark:text-bg-dark' : 'opacity-50 text-secondary'}`}
                                     >
                                         <Eye className="w-3 h-3" /> Nube Pública
                                     </button>
                                     <button 
                                         onClick={() => { onConfigChange({...config, privacy: 'private'}); setActiveExplanation('privacy_private'); }}
-                                        className={`flex-1 py-4 text-xs font-bold uppercase tracking-widest relative z-10 transition-colors flex items-center justify-center gap-2 ${config.privacy === 'private' ? 'text-primary dark:text-bg-dark' : 'opacity-50'}`}
+                                        className={`flex-1 py-4 text-xs font-bold uppercase tracking-widest relative z-10 transition-colors flex items-center justify-center gap-2 ${config.privacy === 'private' ? 'text-primary dark:text-bg-dark' : 'opacity-50 text-secondary'}`}
                                     >
                                         <EyeOff className="w-3 h-3" /> Nube Blindada
                                     </button>
                                 </div>
-
-                                {/* Descripción Contextual In-Situ */}
-                                <AnimatePresence mode="wait">
-                                    <motion.div 
-                                        key={config.privacy}
-                                        initial={{ opacity: 0, y: -5 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -5 }}
-                                        className="px-4"
-                                    >
-                                        {config.privacy === 'public' ? (
-                                            <p className="text-xs opacity-60 flex gap-2">
-                                                <span className="text-accent font-bold">INFO:</span>
-                                                Tus datos viajan encriptados por la API estándar. Es más barato, pero Google/OpenAI pueden usar metadatos anónimos para entrenar sus sistemas globales. Ideal para webs de marketing sin datos sensibles.
-                                            </p>
-                                        ) : (
-                                            <p className="text-xs opacity-60 flex gap-2">
-                                                <span className="text-accent font-bold">INFO:</span>
-                                                Política "Zero-Retention". Pagamos servidores dedicados donde los datos se borran de la memoria RAM inmediatamente tras procesarse. 0% Rastro. 0% Entrenamiento. Obligatorio para datos médicos/legales.
-                                            </p>
-                                        )}
-                                    </motion.div>
-                                </AnimatePresence>
                             </section>
 
-                            {/* STEP 3: MODEL SELECTION */}
+                            {/* STEP 3 */}
                             <section>
                                 <div className="flex items-center gap-4 mb-6">
-                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold text-xs">03</div>
+                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent-text-light dark:text-accent font-bold text-xs">03</div>
                                     <h3 className="text-xl font-serif dark:text-white text-primary">Motor de Inteligencia</h3>
                                 </div>
                                 
@@ -295,52 +249,31 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                                             className={`cursor-pointer p-5 rounded-2xl border transition-all ${config.model.id === model.id ? 'bg-accent/10 border-accent' : 'dark:bg-white/5 bg-white border-black/5 dark:border-white/5 hover:bg-black/5 dark:hover:bg-white/10'}`}
                                         >
                                             <div className="flex justify-between items-start mb-2">
-                                                <span className={`text-[9px] uppercase font-black tracking-widest px-2 py-1 rounded bg-black/5 dark:bg-white/5 ${config.model.id === model.id ? 'text-accent' : 'opacity-50'}`}>
+                                                <span className={`text-[9px] uppercase font-black tracking-widest px-2 py-1 rounded bg-black/5 dark:bg-white/5 ${config.model.id === model.id ? 'text-accent-text-light dark:text-accent' : 'opacity-50 text-secondary'}`}>
                                                     {model.modality}
                                                 </span>
                                                 {config.model.id === model.id && <CheckCircle2 className="w-4 h-4 text-accent" />}
                                             </div>
                                             <h4 className="font-bold text-sm mb-1 dark:text-white text-primary">{model.name}</h4>
-                                            <p className="text-xs opacity-60 mb-3">{model.tagline}</p>
-                                            <div className="text-[10px] font-mono opacity-50">
-                                                {model.costPerUnit.toFixed(3)}€ / {model.unitName.substring(0,3)}
-                                            </div>
+                                            <p className="text-xs opacity-60 mb-3 dark:text-white text-primary">{model.tagline}</p>
                                         </div>
                                     ))}
                                 </div>
-
-                                {/* Thinking Mode Toggle */}
-                                {config.modality === 'texto' && (
-                                    <div 
-                                        onClick={() => { onConfigChange({...config, isThinking: !config.isThinking}); setActiveExplanation('thinking'); }}
-                                        className={`mt-4 p-4 rounded-xl border flex items-center gap-4 cursor-pointer transition-all ${config.isThinking ? 'bg-purple-500/10 border-purple-500/50' : 'dark:bg-white/5 bg-white border-black/5 dark:border-white/5 opacity-60 hover:opacity-100'}`}
-                                    >
-                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${config.isThinking ? 'bg-purple-500 text-white' : 'bg-black/10 dark:bg-white/10'}`}>
-                                            <Brain className="w-5 h-5" />
-                                        </div>
-                                        <div className="flex-1">
-                                            <h4 className={`text-sm font-bold ${config.isThinking ? 'text-purple-400' : 'dark:text-white text-primary'}`}>Activar Thinking Mode</h4>
-                                            <p className="text-xs opacity-60">Habilita razonamiento profundo antes de responder (Cadena de Pensamiento).</p>
-                                        </div>
-                                        <div className={`w-12 h-6 rounded-full relative transition-colors ${config.isThinking ? 'bg-purple-500' : 'bg-gray-600'}`}>
-                                            <div className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${config.isThinking ? 'left-7' : 'left-1'}`} />
-                                        </div>
-                                    </div>
-                                )}
                             </section>
 
-                            {/* STEP 4: VOLUME */}
+                            {/* STEP 4 */}
                             <section>
                                 <div className="flex items-center gap-4 mb-6">
-                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold text-xs">04</div>
+                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent-text-light dark:text-accent font-bold text-xs">04</div>
                                     <h3 className="text-xl font-serif dark:text-white text-primary">Volumen Estimado</h3>
                                 </div>
                                 
                                 <div className="p-6 rounded-2xl dark:bg-white/5 bg-white border dark:border-white/5 border-black/5">
                                     <div className="flex justify-between items-end mb-4">
-                                        <span className="text-xs font-bold uppercase tracking-widest opacity-60">Interacciones / Mes</span>
-                                        <span className="text-2xl font-serif text-accent">{config.volume.toLocaleString()}</span>
+                                        <span className="text-xs font-bold uppercase tracking-widest opacity-60 dark:text-white text-primary">Interacciones / Mes</span>
+                                        <span className="text-2xl font-serif text-accent-text-light dark:text-accent">{config.volume.toLocaleString()}</span>
                                     </div>
+                                    {/* ACCESSIBILITY FIX: Added aria-label */}
                                     <input 
                                         type="range" 
                                         min={100} 
@@ -349,18 +282,19 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                                         value={config.volume}
                                         onChange={(e) => onConfigChange({...config, volume: Number(e.target.value)})}
                                         className="w-full h-2 bg-black/10 dark:bg-white/10 rounded-full appearance-none cursor-pointer accent-accent"
+                                        aria-label="Seleccionar volumen de interacciones mensuales"
                                     />
-                                    <div className="mt-4 flex justify-between text-[9px] opacity-40 uppercase font-bold tracking-widest">
+                                    <div className="mt-4 flex justify-between text-[9px] opacity-40 uppercase font-bold tracking-widest dark:text-white text-primary">
                                         <span>Startup (100)</span>
                                         <span>Enterprise (50k+)</span>
                                     </div>
                                 </div>
                             </section>
 
-                            {/* STEP 5: EXTRAS */}
+                            {/* STEP 5 */}
                             <section>
                                 <div className="flex items-center gap-4 mb-6">
-                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold text-xs">05</div>
+                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent-text-light dark:text-accent font-bold text-xs">05</div>
                                     <h3 className="text-xl font-serif dark:text-white text-primary">Módulos Extra</h3>
                                 </div>
                                 <div className="space-y-3">
@@ -376,10 +310,10 @@ const Simulator: React.FC<SimulatorProps> = ({ config, onConfigChange }) => {
                                                 </div>
                                                 <div>
                                                     <div className="text-sm font-bold dark:text-white text-primary">{feature.label}</div>
-                                                    <div className="text-xs opacity-60">{feature.description}</div>
+                                                    <div className="text-xs opacity-60 dark:text-white text-primary">{feature.description}</div>
                                                 </div>
                                             </div>
-                                            <div className="text-xs font-mono font-bold text-accent">
+                                            <div className="text-xs font-mono font-bold text-accent-text-light dark:text-accent">
                                                 {feature.price === 0 ? 'GRATIS' : `+${feature.price}€`}
                                             </div>
                                         </div>
