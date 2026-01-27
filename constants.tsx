@@ -255,53 +255,53 @@ export const PORTFOLIO: ShowcaseItem[] = [
 export const PROCESS_STEPS: ProcessStep[] = [
   {
     number: '01',
-    title: 'Auditoría',
-    description: 'Entendemos tu negocio y tus objetivos antes de escribir una línea de código.',
+    title: 'Keyword Clustering',
+    description: 'Investigación de Nicho (13% impacto SEO). Detectamos oportunidades de baja competencia en Bing y Google.',
     icon: MessageSquare
   },
   {
     number: '02',
-    title: 'Diseño UX/UI',
-    description: 'Prototipamos una experiencia visual única y orientada a la conversión.',
+    title: 'Diseño Neuro-Visual',
+    description: 'UI enfocada en maximizar el CTR (39% objetivo) y Tiempo de Permanencia (Searcher Engagement).',
     icon: LayoutTemplate
   },
   {
     number: '03',
-    title: 'Desarrollo',
-    description: 'Implementación técnica con las mejores prácticas y tecnologías modernas.',
+    title: 'Desarrollo CWV',
+    description: 'Código React optimizado para pasar Core Web Vitals en Verde (Tie-breaker del 3% que marca la diferencia).',
     icon: Brain
   },
   {
     number: '04',
-    title: 'Lanzamiento',
-    description: 'Despliegue, optimización y formación para que tomes el control.',
+    title: 'Indexación Híbrida',
+    description: 'Despliegue simultáneo en Google y Bing IndexNow para capturar el 100% del mercado de búsqueda.',
     icon: Rocket
   }
 ];
 
 export const FAQS: FAQItem[] = [
   {
-    question: "¿Por qué una suscripción mensual?",
-    answer: "Para garantizar que tu web siempre esté actualizada, segura y funcionando, sin costes imprevistos de mantenimiento o servidores."
+    question: "¿Por qué insistís tanto en Core Web Vitals?",
+    answer: "Porque son un 'Tie-Breaker' en el algoritmo de 2025. Si tu contenido es igual de bueno que tu competencia, pero tú cargas 1 segundo más rápido, tú rankeas #1 y ellos #2. La diferencia de clicks entre #1 y #2 es del 112%."
   },
   {
-    question: "¿Puedo cancelar cuando quiera?",
-    answer: "Sí, no hay permanencia. Puedes cancelar tu suscripción en cualquier momento con 30 días de antelación."
+    question: "¿Qué es la Estrategia Híbrida (Google/Bing)?",
+    answer: "Aunque Bing solo tiene un 8% de mercado, su tráfico convierte mejor (B2B) y los CPCs son 70% más baratos. Optimizamos para ambos para darte una ventaja competitiva donde nadie más mira."
   },
   {
-    question: "¿Qué incluye el mantenimiento?",
-    answer: "Hosting premium, dominio, certificados SSL, copias de seguridad diarias y actualizaciones de contenido ilimitadas."
+    question: "¿El contenido realmente pesa más que los enlaces?",
+    answer: "Sí. Algorítmicamente el Contenido pesa un 23% vs un 13% de los Backlinks. Priorizamos crear 'Clusters de Contenido' que demuestren autoridad en tu nicho sobre comprar enlaces basura."
   },
   {
-    question: "¿La IA está incluida?",
-    answer: "El plan base incluye 500 interacciones mensuales si seleccionas el Canal Público. Para el modo Privado o volúmenes superiores, se aplica nuestra tarifa por uso."
+    question: "¿Qué es el ROI SEO vs Tradicional?",
+    answer: "Estadísticamente, el SEO tiene un ratio de cierre del 14.6% frente al 1.7% del marketing tradicional (folletos, llamadas frías). Es una inversión, no un gasto."
   },
   {
     question: "¿La web es de mi propiedad?",
-    answer: "No. Webprodev opera bajo un modelo de Suscripción de Servicio (SaaS). La arquitectura, el diseño y la tecnología son propiedad intelectual de la agencia y se te licencian exclusivamente mientras la suscripción esté activa. Si cancelas, la web dejará de estar operativa inmediatamente, ya que depende de nuestro ecosistema para funcionar."
+    answer: "No. Webprodev opera bajo un modelo de Suscripción de Servicio (SaaS). La arquitectura, el diseño y la tecnología son propiedad intelectual de la agencia y se te licencian exclusivamente mientras la suscripción esté activa."
   },
   {
     question: "¿Cuánto tardáis en entregar?",
-    answer: "El plazo varía estrictamente según la complejidad arquitectónica. El tiempo medio de producción es de 3 semanas. Para despliegues 'Sprint' básicos podemos entregar en 1 semana, mientras que ecosistemas complejos con IA avanzada pueden requerir entre 8 y 15 semanas para garantizar la excelencia."
+    answer: "El plazo varía estrictamente según la complejidad arquitectónica. El tiempo medio de producción es de 3 semanas para garantizar un lanzamiento técnicamente perfecto."
   }
 ];

@@ -1,34 +1,43 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Activity, Gauge, MousePointerClick, ShieldCheck } from 'lucide-react';
+import { Activity, Gauge, MousePointerClick, ShieldCheck, TrendingUp, Search } from 'lucide-react';
 
 const specs = [
   {
     id: 'performance',
     icon: Gauge,
-    label: 'Velocidad de Respuesta',
-    market: 'Lento (2.5s)',
-    webprodev: 'Instantáneo (0.4s)',
-    desc: 'Google ignora las webs lentas. Tus clientes las cierran. Nosotros las hacemos volar.',
+    label: 'Core Web Vitals (3% Weight)',
+    market: 'Poor / Needs Impr.',
+    webprodev: 'All Green (100)',
+    desc: 'Caso CoinStats: Pasar de "Poor" a "Good" aumentó impresiones en +300%. El 59% de tu competencia falla aquí. Nosotros no.',
     eliteColor: 'from-accent to-white'
   },
   {
     id: 'conversion',
-    icon: MousePointerClick,
-    label: 'Reacción del Usuario',
-    market: 'Indiferencia',
-    webprodev: 'Deseo',
-    desc: 'No diseñamos para informar. Diseñamos para generar una necesidad inmediata de compra.',
+    icon: TrendingUp,
+    label: 'ROI Financiero',
+    market: '1.7% (Tradicional)',
+    webprodev: '14.6% (SEO Lead)',
+    desc: 'Datos reales de industria: El SEO bien ejecutado tiene un ratio de cierre 8.5 veces mayor que el marketing outbound tradicional.',
     eliteColor: 'from-success to-emerald-300'
   },
   {
+    id: 'ctr',
+    icon: MousePointerClick,
+    label: 'CTR Orgánico (Pos #1)',
+    market: '10.2% (Pos #3)',
+    webprodev: '39.8% (Pos #1)',
+    desc: 'La posición #1 recibe 19x más clicks que el mejor anuncio pagado. Optimizamos Schema y Meta-títulos para capturar ese 39.8%.',
+    eliteColor: 'from-blue-400 to-indigo-500'
+  },
+  {
     id: 'tech',
-    icon: ShieldCheck,
-    label: 'Fiabilidad Técnica',
-    market: 'Incertidumbre',
-    webprodev: 'Control Total',
-    desc: 'Sin sorpresas. Sin caídas. Una infraestructura invisible que funciona mientras duermes.',
+    icon: Search,
+    label: 'Visibilidad Híbrida',
+    market: 'Google Only',
+    webprodev: 'Google + Bing',
+    desc: 'Bing tiene 48% mayor CTR y CPC 70% más barato. Optimizamos para ambos motores para capturar tráfico de baja competencia.',
     eliteColor: 'from-accent to-gold'
   }
 ];
@@ -51,24 +60,26 @@ const PainPoints: React.FC = () => {
         >
           <div className="flex items-center gap-4 mb-6 md:mb-8">
             <div className="w-8 h-px bg-accent/30" />
-            <span className="text-[10px] uppercase tracking-ultra text-accent-text-light dark:text-accent font-bold">Análisis Técnico</span>
+            <span className="text-[10px] uppercase tracking-ultra text-accent-text-light dark:text-accent font-bold">La Verdad Incómoda</span>
           </div>
           <h2 className="text-4xl md:text-6xl font-serif mb-8 md:mb-10 leading-[1.1] tracking-tightest dark:text-white text-primary">
-            La brecha entre <br/>
-            <span className="italic text-accent-text-light dark:text-accent opacity-50">existir</span> y <span className="text-accent-text-light dark:text-accent">dominar.</span>
+            El 96.55% de las webs tienen <br/>
+            <span className="italic text-accent-text-light dark:text-accent opacity-50">CERO</span> tráfico orgánico.
           </h2>
           <div className="space-y-6 md:space-y-8 text-base md:text-lg font-light dark:text-text-dark/60 text-text-light/80 leading-relaxed max-w-lg">
             <p>
-                La mayoría de las webs son "tarjetas de visita" digitales: bonitas pero irrelevantes. Generan aburrimiento y rechazo subconsciente.
+                No es suerte. Es una jerarquía matemática: <b>Contenido (23%)</b> > <b>Autoridad (13%)</b> > <b>Engagement (12%)</b>.
             </p>
             <p>
-                Nosotros construimos activos digitales diseñados para capturar cuota de mercado mediante psicología visual y rendimiento técnico absoluto.
+                La mayoría de agencias te venden "diseño bonito". Nosotros vendemos <span className="dark:text-white text-primary font-medium">Searcher Engagement</span> y <span className="dark:text-white text-primary font-medium">Core Web Vitals</span> perfectos. 
+                <br/><br/>
+                <span className="text-sm opacity-70 italic">Datos: 1 segundo de retraso = -4.4% conversión. En un negocio de 500€/día, pierdes 13.000€ al año por lentitud.</span>
             </p>
           </div>
           
           <div className="mt-12 md:mt-16 flex items-center gap-4">
              <Activity className="w-5 h-5 text-accent-text-light dark:text-accent" />
-             <span className="text-[10px] uppercase tracking-widest font-bold opacity-60 dark:text-white text-primary">Live Performance Metrics</span>
+             <span className="text-[10px] uppercase tracking-widest font-bold opacity-60 dark:text-white text-primary">Algoritmo Q1 2025 Compatible</span>
           </div>
         </motion.div>
 
@@ -77,9 +88,9 @@ const PainPoints: React.FC = () => {
              <div className="absolute -inset-1 bg-gradient-to-b from-accent/20 to-transparent rounded-[2.5rem] blur-xl opacity-30" />
              <div className="relative dark:bg-surface-dark bg-surface-light rounded-[2rem] p-6 md:p-12 border border-black/5 dark:border-white/5 shadow-2xl">
                 <div className="flex justify-between items-end mb-8 md:mb-12 border-b border-black/5 dark:border-white/5 pb-6">
-                    <h3 className="text-xl md:text-2xl font-serif dark:text-white text-primary">Comparativa</h3>
+                    <h3 className="text-xl md:text-2xl font-serif dark:text-white text-primary">Auditoría vs Mercado</h3>
                     <div className="flex gap-4 md:gap-8 text-[9px] uppercase tracking-ultra font-black">
-                        <span className="opacity-40 text-primary dark:text-white">Mercado</span>
+                        <span className="opacity-40 text-primary dark:text-white">Estándar</span>
                         <span className="text-accent-text-light dark:text-accent">Webprodev</span>
                     </div>
                 </div>

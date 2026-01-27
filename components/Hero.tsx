@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, Diamond } from 'lucide-react';
 
@@ -31,14 +31,14 @@ const Hero: React.FC = () => {
           
           {/* Tagline - Renderizado inmediato */}
           <div className="mb-6 md:mb-8 flex items-center gap-4">
-             <span className="text-[9px] md:text-[10px] uppercase tracking-ultra dark:text-accent text-accent-text-light font-bold">Arquitectura Digital Elite</span>
+             <span className="text-[9px] md:text-[10px] uppercase tracking-ultra dark:text-accent text-accent-text-light font-bold">Arquitectura Digital ROI-First</span>
           </div>
 
           {/* LCP CRITICAL: H1 must be visible immediately. Removed hidden variants. */}
           <h1 className="flex flex-col items-center">
               <span className="block overflow-visible mb-6 md:mb-2">
                  <span className="block text-5xl sm:text-6xl md:text-8xl lg:text-[10rem] font-serif dark:text-text-dark text-text-light tracking-tightest leading-[1.2] md:leading-[0.9]">
-                    Webs que
+                    Diseño que
                  </span>
               </span>
               <span className="block overflow-visible">
@@ -48,7 +48,7 @@ const Hero: React.FC = () => {
                     transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
                     className="block text-5xl sm:text-6xl md:text-8xl lg:text-[10rem] font-serif italic text-accent tracking-tightest leading-[1.2] md:leading-[1]"
                  >
-                    trascienden.
+                    convierte.
                  </motion.span>
               </span>
           </h1>
@@ -61,7 +61,7 @@ const Hero: React.FC = () => {
           className="max-w-xl mx-auto space-y-8 md:space-y-12"
         >
           <p className="text-base md:text-xl dark:text-text-dark/60 text-text-light/80 font-sans font-light tracking-wide leading-relaxed text-balance px-4 md:px-0">
-            Fusionamos <span className="dark:text-text-dark text-text-light font-normal">estética de vanguardia</span> con la potencia disruptiva de la <span className="text-accent-text-light dark:text-accent font-normal italic">IA de nueva generación</span>.
+            No somos "bonitos". Somos <span className="dark:text-text-dark text-text-light font-normal">estadísticamente superiores</span>. Aplicamos los datos del <span className="text-accent-text-light dark:text-accent font-normal italic">Algoritmo 2025</span> para garantizar tráfico orgánico real.
           </p>
 
           <div className="flex flex-col items-center gap-8 md:gap-10">
@@ -69,7 +69,7 @@ const Hero: React.FC = () => {
               href="#simulator" 
               className="group relative px-10 md:px-16 py-4 md:py-5 dark:bg-accent bg-primary text-bg-light dark:text-bg-dark rounded-full text-[9px] md:text-[10px] uppercase tracking-ultra font-bold transition-all hover:scale-[1.02] active:scale-[0.98] shadow-2xl shadow-accent/20 cursor-hover w-full md:w-auto flex justify-center items-center"
             >
-              Configurar Proyecto
+              Calcular Inversión
               <motion.span 
                 animate={{ x: [0, 5, 0] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
