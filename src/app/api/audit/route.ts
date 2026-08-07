@@ -270,30 +270,49 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
     // Síntesis final — la config exacta pedida por Gerard para el Ultra:
     // temperature 1 · top_p 0.95 · max_tokens 16384 · reasoning_budget 16384
     // · enable_thinking true. Exhaustiva (el análisis NO debe ser rápido:
-    // debe pensar). Si se pasa de 50s, el relato determinista cubre la bajada.
-    const fin = await nimChat({
-      model: NIM_MODEL_ULTRA,
-      messages: [
-        ...mensajes,
-        { role: "user", content: "Con todo lo anterior, entrega el informe final como JSON (sin markdown, solo el objeto)." },
-      ],
-      temperature: 1,
-      top_p: 0.95,
-      // v3.36: overrides por entorno (Gerard: «más thinking y más output»).
-      // Los defectos son los del snippet oficial de build.nvidia.com.
-      // v3.37: timeout 50 s → presupuesto vivo (lo que quede de 265 s tras
-      // batería y herramientas; env = techo máximo). Medición real
-      // 7-ago-2026: 55 s con evidencia mínima; con la evidencia completa
-      // del escáner puede irse mucho más arriba. Si no llega, el relato
-      // determinista cubre la bajada (igual de honesto, menos prosa).
-      max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 16384),
-      enableThinking: true,
-      reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 16384),
-      timeoutMs: Math.min(
-        Number(process.env.NVIDIA_AUDIT_TIMEOUT_MS ?? 265_000),
-        queda()
-      ),
-    });
+    // debe pensar). Si se pasa de tiempo, el relato determinista cubre la bajada.
+    // v3.37: timeout 50 s → presupuesto vivo (lo que quede de 265 s tras
+    // batería y herramientas; env = techo máximo). Medición real
+    // 7-ago-2026: 55 s con evidencia mínima; con la evidencia completa
+    // del escáner puede irse mucho más arriba. Si no llega, el relato
+    // determinista cubre la bajada (igual de honesto, menos prosa).
+    // v3.38: REINTENTOS con deadline — el nivel gratuito de NIM responde a
+    // veces 503 «worker saturado» de forma transitoria (~0,3 s, medido hoy);
+    // un reintento a los pocos segundos convierte plan B en relato IA.
+    // Cada intento usa solo el margen vivo (queda()): ninguno nace condenado
+    // a cruzar el techo de la función.
+    const intentosMax = Math.max(1, Number(process.env.NVIDIA_AUDIT_RETRIES ?? 3));
+    const pausaMs = Math.max(1_000, Number(process.env.NVIDIA_AUDIT_RETRY_DELAY_MS ?? 5_000));
+    let fin: Awaited<ReturnType<typeof nimChat>> | null = null;
+    let ultimoFallo: unknown = null;
+    for (let intento = 1; intento <= intentosMax; intento++) {
+      const restante = queda();
+      if (restante < 6_000) break; // sin margen útil: fuera, que cubra el determinista
+      try {
+        fin = await nimChat({
+          model: NIM_MODEL_ULTRA,
+          messages: [
+            ...mensajes,
+            { role: "user", content: "Con todo lo anterior, entrega el informe final como JSON (sin markdown, solo el objeto)." },
+          ],
+          temperature: 1,
+          top_p: 0.95,
+          max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 16384),
+          enableThinking: true,
+          reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 16384),
+          timeoutMs: Math.min(
+            Number(process.env.NVIDIA_AUDIT_TIMEOUT_MS ?? 265_000),
+            restante
+          ),
+        });
+        break; // éxito
+      } catch (e) {
+        ultimoFallo = e;
+        console.warn(`[audit] síntesis intento ${intento}/${intentosMax} falló:`, e instanceof Error ? e.message.slice(0, 160) : e);
+        if (queda() > 12_000) await new Promise((r) => setTimeout(r, pausaMs)); // pausa solo si aún hay margen
+      }
+    }
+    if (!fin) throw ultimoFallo instanceof Error ? ultimoFallo : new Error("NIM_SIN_MARGEN");
 
     const m = fin.content.replace(/```(?:json)?/gi, "").trim();
     const ini = m.indexOf("{");

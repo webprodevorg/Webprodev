@@ -190,9 +190,15 @@ export async function POST(req: NextRequest) {
   }
 
   const REINTENTABLES = new Set([429, 500, 502, 503, 504]);
+  // v3.38: la saturación gratuita llega en RACHAS de decenas de segundos
+  // (medido 7-ago-2026: 33/32 workers). 2 intentos no bastaban; con 4 y
+  // pausa progresiva (8 s → 12 s → 16 s) se aguanta la racha entera y el
+  // visitante solo nota unos segundos extra en la primera respuesta.
+  const intentosMax = Math.max(1, Number(process.env.NVIDIA_CHAT_RETRIES ?? 4));
+  const pausa = (intento: number) => 4_000 + intento * 4_000; // 8 s, 12 s, 16 s…
   let cuerpoFinal: ReadableStream<Uint8Array> | null = null;
   let ultimoFallo = "sin respuesta";
-  for (let intento = 1; intento <= 2; intento++) {
+  for (let intento = 1; intento <= intentosMax; intento++) {
     let upstream: Response;
     try {
       upstream = await fetch(`${NIM_BASE_URL}/chat/completions`, {
@@ -223,19 +229,19 @@ export async function POST(req: NextRequest) {
       const detail = await upstream.text().catch(() => "");
       ultimoFallo = `error ${upstream.status}`;
       console.error(
-        `[aurora] NIM ${upstream.status} (intento ${intento}/2, modelo ${NIM_MODEL_FAST}): ${detail.slice(0, 400)}`
+        `[aurora] NIM ${upstream.status} (intento ${intento}/${intentosMax}, modelo ${NIM_MODEL_FAST}): ${detail.slice(0, 400)}`
       );
-      if (!REINTENTABLES.has(upstream.status) || intento === 2) break;
-      await new Promise((r) => setTimeout(r, 8_000));
+      if (!REINTENTABLES.has(upstream.status) || intento === intentosMax) break;
+      await new Promise((r) => setTimeout(r, pausa(intento)));
       continue;
     }
 
     const { cuerpo, error } = await esperarPrimerFrameSano(upstream);
     if (cuerpo) { cuerpoFinal = cuerpo; break; }
     ultimoFallo = `error en stream: ${(error ?? "").slice(0, 160)}`;
-    console.warn(`[aurora] NIM ${ultimoFallo} (intento ${intento}/2, modelo ${NIM_MODEL_FAST})`);
-    if (intento === 2) break;
-    await new Promise((r) => setTimeout(r, 8_000));
+    console.warn(`[aurora] NIM ${ultimoFallo} (intento ${intento}/${intentosMax}, modelo ${NIM_MODEL_FAST})`);
+    if (intento === intentosMax) break;
+    await new Promise((r) => setTimeout(r, pausa(intento)));
   }
 
   if (!cuerpoFinal) {
