@@ -132,38 +132,117 @@ export async function POST(req: NextRequest) {
   // pidió Aurora RÁPIDA—; NVIDIA_CHAT_THINKING=1 lo activa si quiere probarlo.
   const thinking = (process.env.NVIDIA_CHAT_THINKING ?? "0") === "1";
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(`${NIM_BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        Accept: "text/event-stream",
+  // v3.37: el catálogo gratuito de NIM se satura a rachas (verificado
+  // 7-ago-2026) y lo hace de DOS formas:
+  //   a) HTTP 503 «Worker local total request limit reached» en ~0,3 s, o
+  //   b) HTTP 200 con el error DENTRO del primer frame SSE
+  //      (`data: {"error":{"message":"ResourceExhausted…","code":500}}`),
+  //      que si se reenvía tal cual deja a Aurora respondiendo en blanco.
+  // Se reintenta en ambos casos (fallos instantáneos); si la llamada muere
+  // por timeout es que estaba generando de verdad → error claro, sin bucle.
+
+  /** Lee el primer frame SSE sin perder bytes: devuelve el cuerpo rearmado
+     (frame ya leído + resto del stream) si es un delta sano, o el mensaje
+     de error si NIM disfrazó el fallo de 200. */
+  async function esperarPrimerFrameSano(
+    resp: Response
+  ): Promise<{ cuerpo: ReadableStream<Uint8Array> | null; error: string | null }> {
+    const reader = resp.body!.getReader();
+    const trozos: Uint8Array[] = [];
+    let total = 0;
+    let finFrame = -1;
+    let fusion: Uint8Array = new Uint8Array(0);
+    while (finFrame === -1 && total < 8192) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      trozos.push(value);
+      total += value.length;
+      fusion = new Uint8Array(total);
+      let off = 0;
+      for (const t of trozos) { fusion.set(t, off); off += t.length; }
+      for (let i = 0; i + 1 < fusion.length; i++) {
+        if (fusion[i] === 10 && fusion[i + 1] === 10) { finFrame = i; break; }
+      }
+    }
+    const primer = new TextDecoder()
+      .decode(fusion.slice(0, finFrame === -1 ? fusion.length : finFrame))
+      .trim();
+    if (primer.startsWith('data: {"error"')) {
+      let msg = primer.slice(6, 220);
+      try { msg = String(JSON.parse(primer.slice(6))?.error?.message ?? msg); } catch { /* texto plano */ }
+      await reader.cancel().catch(() => {});
+      return { cuerpo: null, error: msg };
+    }
+    const cuerpo = new ReadableStream<Uint8Array>({
+      async start(ctrl) {
+        for (const t of trozos) ctrl.enqueue(t);
+        try {
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            ctrl.enqueue(value);
+          }
+        } catch { /* cliente o NIM cortó a mitad */ }
+        ctrl.close();
       },
-      signal: AbortSignal.timeout(45_000),
-      body: JSON.stringify({
-        model: NIM_MODEL_FAST,
-        // El sistema lo firma el servidor; el cliente solo aporta la conversación.
-        messages: [{ role: "system", content: sistemaPara(lang) }, ...historial],
-        // Perfil RÁPIDO: thinking apagado (ver nota arriba), respuesta corta.
-        chat_template_kwargs: { enable_thinking: thinking },
-        max_tokens: 600,
-        temperature: 1,
-        top_p: 0.95,
-        stream: true,
-      }),
     });
-  } catch {
-    return new Response("NVIDIA NIM inalcanzable o timeout", { status: 502 });
-  }
-  if (!upstream.ok || !upstream.body) {
-    const detail = await upstream.text().catch(() => "");
-    console.error(`[aurora] NIM ${upstream.status} (modelo ${NIM_MODEL_FAST}): ${detail.slice(0, 400)}`);
-    return new Response(`NIM error ${upstream.status}`, { status: 502 });
+    return { cuerpo, error: null };
   }
 
-  return new Response(upstream.body, {
+  const REINTENTABLES = new Set([429, 500, 502, 503, 504]);
+  let cuerpoFinal: ReadableStream<Uint8Array> | null = null;
+  let ultimoFallo = "sin respuesta";
+  for (let intento = 1; intento <= 2; intento++) {
+    let upstream: Response;
+    try {
+      upstream = await fetch(`${NIM_BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          Accept: "text/event-stream",
+        },
+        signal: AbortSignal.timeout(45_000),
+        body: JSON.stringify({
+          model: NIM_MODEL_FAST,
+          // El sistema lo firma el servidor; el cliente solo aporta la conversación.
+          messages: [{ role: "system", content: sistemaPara(lang) }, ...historial],
+          // Perfil RÁPIDO: thinking apagado (ver nota arriba), respuesta corta.
+          chat_template_kwargs: { enable_thinking: thinking },
+          max_tokens: 600,
+          temperature: 1,
+          top_p: 0.95,
+          stream: true,
+        }),
+      });
+    } catch {
+      return new Response("NVIDIA NIM inalcanzable o timeout", { status: 502 });
+    }
+
+    if (!upstream.ok || !upstream.body) {
+      const detail = await upstream.text().catch(() => "");
+      ultimoFallo = `error ${upstream.status}`;
+      console.error(
+        `[aurora] NIM ${upstream.status} (intento ${intento}/2, modelo ${NIM_MODEL_FAST}): ${detail.slice(0, 400)}`
+      );
+      if (!REINTENTABLES.has(upstream.status) || intento === 2) break;
+      await new Promise((r) => setTimeout(r, 8_000));
+      continue;
+    }
+
+    const { cuerpo, error } = await esperarPrimerFrameSano(upstream);
+    if (cuerpo) { cuerpoFinal = cuerpo; break; }
+    ultimoFallo = `error en stream: ${(error ?? "").slice(0, 160)}`;
+    console.warn(`[aurora] NIM ${ultimoFallo} (intento ${intento}/2, modelo ${NIM_MODEL_FAST})`);
+    if (intento === 2) break;
+    await new Promise((r) => setTimeout(r, 8_000));
+  }
+
+  if (!cuerpoFinal) {
+    return new Response(`NIM ${ultimoFallo}`, { status: 502 });
+  }
+
+  return new Response(cuerpoFinal, {
     status: 200,
     headers: {
       "Content-Type": "text/event-stream; charset=utf-8",

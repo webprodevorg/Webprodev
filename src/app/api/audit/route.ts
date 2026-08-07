@@ -28,7 +28,14 @@ const REDACTA_EN: Record<Lang, string> = {
 };
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// v3.37: 300 s. La síntesis con Nemotron Ultra (thinking 16K, salida 16K,
+// a petición explícita de Gerard) se medió real el 7-ago-2026: ~55 s con
+// evidencia mínima → con evidencia completa y herramientas puede superar los
+// 60 s con holgura. 300 s es el techo de Vercel con Fluid Compute (plan
+// Hobby incluido; Gerard: Fluid viene activo por defecto en proyectos
+// actuales — si el deploy protesta por maxDuration, actívalo en Settings).
+// Si aun así no llega, el relato determinista cubre la bajada.
+export const maxDuration = 300;
 
 const RL_LIMIT = 4;
 const RL_WINDOW = 10 * 60 * 1000;
@@ -214,19 +221,37 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
     },
   ];
 
+  // v3.37: presupuesto de tiempo vivo. La función entera tiene 300 s de
+  // techo (Vercel Fluid, plan Hobby incluido) y la batería ya gastó unos
+  // 10-15 s. Las rondas de herramientas y la síntesis se reparten lo que
+  // queda, para que la llamada final no nazca condenada a morir a mitad:
+  // si el modelo no llega, devolvemos null y el relato determinista cubre.
+  const t0 = Date.now();
+  const queda = () => Math.max(30_000, 265_000 - (Date.now() - t0));
   try {
     // Hasta 2 rondas de tool calling: la IA examina y llama herramientas; paramos
     // cuando responde contenido, cuando agota rondas o cuando no hay llamadas.
+    // Si una ronda falla o se pasa de tiempo, se sigue a la síntesis con la
+    // evidencia ya medida (la batería ya trae todo lo esencial).
     for (let ronda = 0; ronda < 2; ronda++) {
-      const r = await nimChat({
-        model: NIM_MODEL_ULTRA,
-        messages: mensajes,
-        temperature: 0.3,
-        top_p: 0.95,
-        max_tokens: 3000,
-        enableThinking: false,
-        tools: TOOLS,
-      });
+      let r: Awaited<ReturnType<typeof nimChat>>;
+      try {
+        r = await nimChat({
+          model: NIM_MODEL_ULTRA,
+          messages: mensajes,
+          temperature: 0.3,
+          top_p: 0.95,
+          max_tokens: 3000,
+          enableThinking: false,
+          tools: TOOLS,
+          timeoutMs: Math.min(45_000, queda()),
+        });
+      } catch (e) {
+        console.warn(
+          `[audit] ronda de herramientas ${ronda + 1} falló (${e instanceof Error ? e.message : e}) — se redacta con la evidencia ya medida`
+        );
+        break;
+      }
       mensajes.push({
         role: "assistant",
         content: r.content || null,
@@ -255,13 +280,19 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
       temperature: 1,
       top_p: 0.95,
       // v3.36: overrides por entorno (Gerard: «más thinking y más output»).
-      // Ojo al equilibrio: más presupuesto = más latencia; si se pasa de 50 s,
-      // el relato determinista cubre la bajada. Los defectos son los del
-      // snippet oficial de build.nvidia.com.
+      // Los defectos son los del snippet oficial de build.nvidia.com.
+      // v3.37: timeout 50 s → presupuesto vivo (lo que quede de 265 s tras
+      // batería y herramientas; env = techo máximo). Medición real
+      // 7-ago-2026: 55 s con evidencia mínima; con la evidencia completa
+      // del escáner puede irse mucho más arriba. Si no llega, el relato
+      // determinista cubre la bajada (igual de honesto, menos prosa).
       max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 16384),
       enableThinking: true,
       reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 16384),
-      timeoutMs: 50_000,
+      timeoutMs: Math.min(
+        Number(process.env.NVIDIA_AUDIT_TIMEOUT_MS ?? 265_000),
+        queda()
+      ),
     });
 
     const m = fin.content.replace(/```(?:json)?/gi, "").trim();

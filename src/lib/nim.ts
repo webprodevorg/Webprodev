@@ -80,25 +80,43 @@ export async function nimChat(opts: {
     body.tool_choice = "auto";
   }
 
-  const res = await fetch(`${NIM_BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${key}`,
-    },
-    signal: AbortSignal.timeout(opts.timeoutMs ?? 45000),
-    body: JSON.stringify(body),
-  });
+  // v3.37: el catálogo gratuito de NIM se satura a rachas —verificado el
+  // 7-ago-2026: 503 «Worker local total request limit reached» en ~0,3 s,
+  // varias veces seguidas, y luego deja pasar—. Se reintenta SOLO ante esos
+  // fallos instantáneos; una llamada que muere por timeout es que estaba
+  // generando de verdad → no se reintenta, se declara y cubre el fallback.
+  const REINTENTABLES = new Set([429, 500, 502, 503, 504]);
+  let ultimoError: Error | null = null;
 
-  if (!res.ok) {
+  for (let intento = 1; intento <= 3; intento++) {
+    const res = await fetch(`${NIM_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+      },
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 45000),
+      body: JSON.stringify(body),
+    });
+
+    if (res.ok) {
+      const json = await res.json();
+      const msg = json?.choices?.[0]?.message ?? {};
+      return {
+        content: typeof msg.content === "string" ? msg.content : "",
+        toolCalls: Array.isArray(msg.tool_calls) ? msg.tool_calls : [],
+        raw: json,
+      };
+    }
+
     const detail = await res.text().catch(() => "");
-    throw new Error(`NIM_${res.status}:${detail.slice(0, 300)}`);
+    ultimoError = new Error(`NIM_${res.status}:${detail.slice(0, 300)}`);
+    if (!REINTENTABLES.has(res.status) || intento === 3) throw ultimoError;
+    const espera = intento * 8_000; // 8 s, luego 16 s
+    console.warn(
+      `[nim] HTTP ${res.status} (intento ${intento}/3, modelo ${opts.model}) — reintento en ${espera / 1000}s`
+    );
+    await new Promise((r) => setTimeout(r, espera));
   }
-  const json = await res.json();
-  const msg = json?.choices?.[0]?.message ?? {};
-  return {
-    content: typeof msg.content === "string" ? msg.content : "",
-    toolCalls: Array.isArray(msg.tool_calls) ? msg.tool_calls : [],
-    raw: json,
-  };
+  throw ultimoError ?? new Error("NIM_ERROR_DESCONOCIDO");
 }
