@@ -23,7 +23,7 @@ export type Informe = {
   tls: { emisor: string; caduca: string; dias: number } | null;
   correo: { mx: string[]; spf: boolean; dmarc: boolean };
   captura: string | null;
-  ia: { resumen: string; secciones: { cat: CatKey; texto: string }[]; plan: string[]; conjunto?: string } | null;
+  ia: { resumen: string; secciones: { cat: CatKey; texto: string }[]; plan: string[]; conjunto?: string; whatsapp?: string } | null;
 };
 
 /* v3.22: las etiquetas del informe en los 6 idiomas. */

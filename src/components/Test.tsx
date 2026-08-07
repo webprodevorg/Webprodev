@@ -456,7 +456,31 @@ export default function Test() {
                   "Jede Nachricht ist schon mit deinem Namen und Ergebnis geschrieben. Dein WhatsApp öffnet sich und DU schickst sie ab — oder niemand. Gerard antwortet in unter 24 h.",
                   "Chaque message est déjà rédigé avec ton nom et ton résultat. C'est ton WhatsApp qui s'ouvre et c'est TOI qui envoies — ou personne. Gerard répond en moins de 24 h.")}
               </p>
-              <div className="mt-7 space-y-3">
+              {/* v3.41 (Gerard): si la IA aterrizó, SU mensaje a medida va el
+                 primero — lo escribió Nemotron con el diagnóstico de esta
+                 persona; si no, quedan las plantillas fijas (honestas). */}
+              {informe?.ia?.whatsapp && (
+                <a
+                  href={`https://wa.me/34674979752?text=${encodeURIComponent(informe.ia.whatsapp)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="group mt-7 flex items-center justify-between gap-4 border border-atlantic/65 bg-atlantic/10 px-5 py-4 transition-colors duration-300 hover:border-atlantic"
+                >
+                  <div>
+                    <p className="font-sans text-sm font-medium text-nink">
+                      ✳ {tr(lang,
+                        "escrito por Aurora con tu diagnóstico",
+                        "escrit per l'Aurora amb el teu diagnòstic",
+                        "written by Aurora using your diagnosis",
+                        "scritto da Aurora con la tua diagnosi",
+                        "von Aurora anhand deiner Diagnose geschrieben",
+                        "rédigé par Aurora à partir de ton diagnostic")}
+                    </p>
+                    <p className="mt-1 line-clamp-2 font-mono text-[12.5px] leading-relaxed text-ash">«{informe.ia.whatsapp}»</p>
+                  </div>
+                  <span className="lbl shrink-0 text-atlantic transition-transform duration-500 group-hover:translate-x-1">WhatsApp →</span>
+                </a>
+              )}
+              <div className={`${informe?.ia?.whatsapp ? "mt-3" : "mt-7"} space-y-3`}>
                 {(WA_POR_PERFIL[resTest.perfil.id] ?? []).map((id) => {
                   const m = MENSAJES.find((x) => x.id === id);
                   if (!m) return null;

@@ -165,7 +165,7 @@ async function leerConScraper(urlAbs: string): Promise<string | null> {
         const md = j?.data?.markdown;
         if (typeof md === "string" && md.trim().length > 40) {
           const titulo = String(j?.data?.metadata?.title ?? "(sin título)").slice(0, 120);
-          return `[vía Firecrawl — render JS real] «${titulo}»\n${md.slice(0, 1800)}`;
+          return `[vía Firecrawl — render JS real] «${titulo}»\n${md.slice(0, 2500)}`;
         }
       }
       // falla Firecrawl (red/cuota) → seguimos bajando capas
@@ -185,7 +185,7 @@ async function leerConScraper(urlAbs: string): Promise<string | null> {
     if (r.ok) {
       const md = await r.text();
       if (md.trim().length > 40) {
-        return `[vía Jina Reader — markdown limpio]\n${md.slice(0, 1800)}`;
+        return `[vía Jina Reader — markdown limpio]\n${md.slice(0, 2500)}`;
       }
     }
     // 429/5xx: la cuota pública compartida va saturada → cae al fetch directo
@@ -224,7 +224,7 @@ async function ejecutarHerramienta(
       .replace(/<[^>]+>/g, " ")
       .replace(/\s+/g, " ")
       .trim()
-      .slice(0, 1800);
+      .slice(0, 2500);
     return `HTTP ${r.status} · «${titulo}»\n${texto}`;
   } catch {
     return `ERROR al pedir ${ruta} (inalcanzable o timeout).`;
@@ -253,15 +253,20 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
 
 REGLAS DURAS:
 - Solo puedes afirmar lo que la evidencia JSON respalda. Nunca inventes datos, cifras ni porcentajes.
-- Tono: claro, directo, respetuoso. Prohibido el jargon (nada de "Core Web Vitals", "render-blocking", "LCP" sin traducir a efecto real). Traduce cada hallazgo a impacto de negocio: clientes, llamadas, confianza.
+- Tono: el de este estudio — honesto, cercano, cero gurú, nada engreído. PROHIBIDO: emojis, exclamaciones vacías («¡enhorabuena!», «¡tu web es increíble!»), superlativos sin dato y cualquier frase de marketing. Prohibido el jargon (nada de "Core Web Vitals", "render-blocking", "LCP" sin traducir a efecto real). Traduce cada hallazgo a impacto de negocio: clientes, llamadas, confianza.
 - No prometas resultados ("si arreglas esto venderás más"). Di lo que el fallo cuesta hoy, no lo que el arreglo garantizaría.
+- ESTRUCTURA (síguela a rajatabla, es lo que la gente puede leer de un vistazo):
+  · "resumen": 4 frases en este orden — estado general medido · la avería que más le cuesta hoy · lo que aguanta bien · por dónde empezar.
+  · cada sección: EMPIEZA con el dato medido (el número o el hallazgo), CIERRA con lo que significa para su negocio en plata.
+  · "plan": 3 pasos, verbo primero, cada uno de 14 palabras o menos.
 - Si hay herramientas disponibles, puedes pedir UNA o DOS lecturas extra (páginas internas del dominio) para confirmar una sospecha. No más.
 - Tu respuesta final es ÚNICAMENTE un objeto JSON válido (sin markdown, sin \`\`\`), exactamente con esta forma:
 {
-  "resumen": "3-5 frases: estado general verdadero y tono calmado",
+  "resumen": "4 frases con la estructura de arriba",
   "secciones": [{"cat": "velocidad|visibilidad|presenciaIA|conversion|seguridad|correo", "texto": "2-4 frases en plata de esa categoría"}],
   "plan": ["paso 1 concreto y accionable", "paso 2", "paso 3"]${ctx ? `,
-  "conjunto": "2-4 frases saludando a la persona por su nombre y uniendo las dos miradas: lo que respondió en el test (su autodiagnóstico y dolores) contra lo medido en su web. Di si cuentan la misma historia o se contradicen, y qué significa eso para su negocio. Es la tesis del informe; no repitas cifras ya dadas.` : ""}
+  "conjunto": "2-4 frases saludando a la persona por su nombre y uniendo las dos miradas: lo que respondió en el test (su autodiagnóstico y dolores) contra lo medido en su web. Di si cuentan la misma historia o se contradicen, y qué significa eso para su negocio. Es la tesis del informe; no repitas cifras ya dadas.` : ""},
+  "whatsapp": "Mensaje DE PARTE DEL VISITANTE hacia Gerard: 1-2 frases, máx. 180 caracteres, sin emojis ni florituras. Saluda con el nombre de la persona, di que acaba de pasar el diagnóstico y menciona SU avería principal en palabras de la calle. Ejemplo de tono: 'Hola Gerard, soy Marta. Acabo de pasar el diagnóstico y mi web tarda muchísimo y mi teléfono no aparece. ¿Lo miramos?'"
 }
 - Las 6 categorías deben aparecer en "secciones", cada una con su "texto". El "plan" son los 3 arreglos que más cliente recuperan, en orden.
 - Sobre seguridad: las comprobaciones son pasivas y públicas (estilo OWASP Top 10 visto desde fuera: configuración expuesta, componentes con versión anunciada, fugas de información pública). Si hay una vulnerabilidad PÚBLICA visible, dila con calma y sin dramatismo; nunca propongas explotarla.
@@ -374,9 +379,12 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
           ],
           temperature: 1,
           top_p: 0.95,
-          max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 16384),
+          // v3.41 (Gerard): thinking RAZONABLE — con 16384 la síntesis se
+          // medía ~66 s; con 6000 piensa lo que toca y aterriza en ~25-40 s.
+          // El modo tesis doctoral queda a un env de distancia.
+          max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 8000),
           enableThinking: true,
-          reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 16384),
+          reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 6000),
           timeoutMs: Math.min(
             Number(process.env.NVIDIA_AUDIT_TIMEOUT_MS ?? 265_000),
             restante
@@ -409,6 +417,10 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
       plan: (parsed.plan as any[]).filter((p) => typeof p === "string").slice(0, 4),
       ...(typeof parsed.conjunto === "string" && parsed.conjunto.trim()
         ? { conjunto: parsed.conjunto.slice(0, 900) }
+        : {}),
+      // v3.41 (Gerard): el WhatsApp a medida, saneado — texto plano, ≤240.
+      ...(typeof parsed.whatsapp === "string" && parsed.whatsapp.trim()
+        ? { whatsapp: parsed.whatsapp.replace(/\s+/g, " ").trim().slice(0, 240) }
         : {}),
     };
   } catch (e) {

@@ -83,6 +83,9 @@ export type Informe = {
     plan: string[];
     /** Párrafo que une test + radiografía (solo si llega contexto del test) */
     conjunto?: string;
+    /** v3.41 (Gerard): WhatsApp escrito por la IA según el diagnóstico —
+        de parte del visitante hacia Gerard. Si no viene, plantillas fijas. */
+    whatsapp?: string;
   } | null;
 };
 
