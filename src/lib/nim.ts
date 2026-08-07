@@ -1,0 +1,102 @@
+// ══ NVIDIA NIM — cliente compartido del taller ═══════════════════════════
+// Un solo sitio para hablar con integrate.api.nvidia.com:
+//   · Aurora (chat)             → modelo RÁPIDO, respuesta corta y al punto.
+//   · La radiografía (análisis) → modelo ULTRA, exhaustivo, con tool calling.
+// Todo con overrides por variables de entorno y degradación elegante sin key.
+
+export const NIM_BASE_URL = (
+  process.env.NVIDIA_BASE_URL ?? "https://integrate.api.nvidia.com/v1"
+).replace(/\/$/, "");
+
+/** Chat rápido (Aurora): el mistral-small-4 que ya funcionaba en v3. */
+export const NIM_MODEL_FAST =
+  process.env.NVIDIA_MODEL ?? "mistralai/mistral-small-4-119b-2603";
+
+/** Análisis exhaustivo (radiografía): el modelo que indicó Gerard. */
+export const NIM_MODEL_ULTRA =
+  process.env.NVIDIA_MODEL_ULTRA ?? "nvidia/nemotron-3-ultra-550b-a55b";
+
+export function nimKey(): string | null {
+  return process.env.NVIDIA_API_KEY ?? process.env.AI_API_KEY ?? null;
+}
+
+export type NimTool = {
+  type: "function";
+  function: {
+    name: string;
+    description: string;
+    parameters: Record<string, unknown>;
+  };
+};
+
+export type NimToolCall = {
+  id: string;
+  type: "function";
+  function: { name: string; arguments: string };
+};
+
+export type NimResult = {
+  content: string;
+  toolCalls: NimToolCall[];
+  raw: unknown;
+};
+
+/** Llamada NO-streaming a NIM (compatible OpenAI), con tool calling opcional. */
+export async function nimChat(opts: {
+  model: string;
+  messages: { role: string; content: string | null; tool_call_id?: string; tool_calls?: unknown }[];
+  temperature?: number;
+  top_p?: number;
+  max_tokens?: number;
+  enableThinking?: boolean;
+  reasoningBudget?: number;
+  tools?: NimTool[];
+  timeoutMs?: number;
+}): Promise<NimResult> {
+  const key = nimKey();
+  if (!key) throw new Error("NIM_SIN_CLAVE");
+
+  const body: Record<string, unknown> = {
+    model: opts.model,
+    messages: opts.messages,
+    temperature: opts.temperature ?? 0.6,
+    top_p: opts.top_p ?? 1,
+    max_tokens: opts.max_tokens ?? 1024,
+    stream: false,
+  };
+  if (opts.enableThinking !== undefined) {
+    body.chat_template_kwargs = { enable_thinking: opts.enableThinking };
+    if (opts.enableThinking && opts.reasoningBudget) {
+      body.chat_template_kwargs = {
+        ...(body.chat_template_kwargs as object),
+        reasoning_budget: opts.reasoningBudget,
+      };
+    }
+  }
+  if (opts.tools?.length) {
+    body.tools = opts.tools;
+    body.tool_choice = "auto";
+  }
+
+  const res = await fetch(`${NIM_BASE_URL}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${key}`,
+    },
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 45000),
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`NIM_${res.status}:${detail.slice(0, 300)}`);
+  }
+  const json = await res.json();
+  const msg = json?.choices?.[0]?.message ?? {};
+  return {
+    content: typeof msg.content === "string" ? msg.content : "",
+    toolCalls: Array.isArray(msg.tool_calls) ? msg.tool_calls : [],
+    raw: json,
+  };
+}

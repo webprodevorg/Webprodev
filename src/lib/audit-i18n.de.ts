@@ -1,0 +1,278 @@
+// v3.23 — Dieselben 64 Röntgen-Karten auf Deutsch.
+// Gemessene Daten unberührt ({var}); nur die Worte ändern sich.
+import type { HallazgosPack } from "./audit-i18n";
+
+export const HALLAZGOS_DE: HallazgosPack = {
+  desc_error: {
+    titulo: "Deine Website antwortet mit Fehler {status}",
+    detalle: "Die angegebene Adresse endet in einem HTTP {status}{extra}.",
+    queSignifica: "Für einen Kunden ist deine Website geschlossen. Nicht hässlich: geschlossen. Das kostet dich jeden Tag Kunden.",
+  },
+  desc_saltos: {
+    titulo: "Deine Adresse macht {n} Sprünge, bevor sie lädt",
+    queSignifica: "Jeder Sprung sind verschenkte Zehntelsekunden und Verwirrung für den Kunden. Deine Website sollte direkt antworten.",
+  },
+  ttfb_fallo: {
+    titulo: "Der Server braucht {ms} ms, nur um mit der Antwort zu beginnen",
+    detalle: "Gemessen aus Barcelona, mobil. Gesund sind unter 600 ms.",
+    queSignifica: "Bevor sie irgendetwas zeigt, lässt deine Website schon warten. Wer wartet, geht — besonders mit mobilen Daten.",
+  },
+  ttfb_aviso: {
+    titulo: "Dein Server braucht {ms} ms für die Antwort",
+    detalle: "Akzeptabel, aber verbesserbar. Unter 600 ms ist empfehlenswert.",
+    queSignifica: "Es verschreckt niemanden, hilft aber auch nicht: Jede Zehntelsekunde zählt, wenn der Kunde vergleicht.",
+  },
+  ttfb_ok: {
+    titulo: "Schnelle Serverantwort ({ms} ms)",
+    queSignifica: "Der Server antwortet, bevor der Kunde blinzelt. Gut.",
+  },
+  noindex: {
+    titulo: "Deine Website sagt Google, dass sie NICHT gezeigt werden soll",
+    detalle: "Das Robots-Tag lautet „{robots}“ — fast immer ein Überbleibsel aus der Bauzeit.",
+    queSignifica: "Es ist der schwerste Fehler, den eine Website haben kann: Du existierst, aber du hast darum gebeten, nicht in der Suche zu erscheinen. Dringende Prüfung.",
+  },
+  sin_title: {
+    titulo: "Deine Seite hat keinen Titel",
+    queSignifica: "Der Titel ist dein Schild bei Google. Ohne ihn improvisiert Google — und improvisiert schlecht.",
+  },
+  title_largo: {
+    titulo: "Der Titel ist {n} Zeichen lang (ideal: 15–65)",
+    queSignifica: "Google schneidet ihn mittendrin ab und deine Botschaft hinkt.",
+  },
+  title_corto: {
+    titulo: "Der Titel ist {n} Zeichen lang (ideal: 15–65)",
+    queSignifica: "Du verschenkst Platz, um zu sagen, was du tust und wo du bist.",
+  },
+  title_ok: {
+    titulo: "Titel in Ordnung",
+    queSignifica: "Dein Schild bei Google sitzt richtig.",
+  },
+  sin_desc: {
+    titulo: "Keine Beschreibung für Google",
+    queSignifica: "Es ist der graue Text unter deinem Namen in der Suche. Ohne sie füllt Google mit irgendetwas auf — manchmal mit dem Schlechtesten der Seite.",
+  },
+  desc_len: {
+    titulo: "Die Beschreibung ist {n} Zeichen lang (ideal: 70–170)",
+    queSignifica: "Es ist dein Schaufenster bei Google: Nutze es ganz und lass es verkaufen.",
+  },
+  desc_ok: {
+    titulo: "Beschreibung in Ordnung",
+    queSignifica: "Der Text, der dich bei Google vorstellt, ist gearbeitet.",
+  },
+  sin_h1: {
+    titulo: "Die Seite hat keine Hauptüberschrift (H1)",
+    queSignifica: "Weder Google noch der hereinkommende Kunde weiß auf den ersten Blick, worum es geht. Wie ein Schaufenster ohne Schild.",
+  },
+  multi_h1: {
+    titulo: "Es gibt {n} H1-Überschriften, und es sollte eine sein",
+    queSignifica: "Mit mehreren Schildern gleichzeitig weiß Google nicht, welches wichtig ist, und verwässert deine Botschaft.",
+  },
+  h1_ok: {
+    titulo: "Eine klare Hauptüberschrift",
+    queSignifica: "Man versteht auf einen Blick, worum es geht. So ist es richtig.",
+  },
+  lang_ok: {
+    titulo: "Deklarierte Sprache ({lang})",
+    queSignifica: "Google weiß, in welcher Sprache du sprichst und wem man dich zeigen soll.",
+  },
+  lang_no: {
+    titulo: "Sprache der Seite nicht deklariert",
+    queSignifica: "Google kann deine Website Leuten zeigen, die in einer anderen Sprache suchen. Klein, aber leicht zu beheben.",
+  },
+  sin_viewport: {
+    titulo: "Die Seite ist nicht für Mobilgeräte vorbereitet (kein Viewport)",
+    queSignifica: "Die meisten deiner Kunden sehen dich vom Handy aus, und die Seite erscheint winzig. Ein Fehler, der die Tür schließt.",
+  },
+  imgs_alt: {
+    titulo: "Nur {alt} von {n} Bildern haben Alternativtext",
+    queSignifica: "Fotos deiner Arbeit helfen dir nicht, gefunden zu werden, wenn niemand Google sagt, was sie zeigen. Und Menschen mit Screenreader bleiben außen vor.",
+  },
+  pocas_palabras: {
+    titulo: "Sehr wenig Text auf der Startseite (~{n} nützliche Wörter)",
+    queSignifica: "Bei so wenig Lesestoff hat Google nichts, um zu wissen, wann es dich empfehlen soll. Weniger schöne Fotos, mehr sagen, was du tust.",
+  },
+  robots_ok: {
+    titulo: "robots.txt vorhanden",
+    queSignifica: "Suchmaschinen haben klare Anweisungen, um dich zu lesen.",
+  },
+  robots_bloquea: {
+    titulo: "Deine robots.txt blockiert die GANZE Website für Suchmaschinen",
+    queSignifica: "Derselbe schwere Fehler wie noindex: Deine Website verbietet Google das Lesen. Dringende Prüfung.",
+  },
+  sin_robots: {
+    titulo: "Es gibt keine robots.txt",
+    queSignifica: "Suchmaschinen kommen trotzdem rein, aber ohne Plan vom Haus. Leicht zu beheben und wirkt professionell.",
+  },
+  sitemap_ok: {
+    titulo: "sitemap.xml vorhanden",
+    queSignifica: "Google kennt alle deine Seiten und lässt keine aus.",
+  },
+  sin_sitemap: {
+    titulo: "Es gibt keine sitemap.xml",
+    queSignifica: "Google findet dich zwar auch so, aber später — und könnte Seiten auslassen. Zehn Minuten Arbeit.",
+  },
+  sin_favicon: {
+    titulo: "Kein Icon (Favicon)",
+    detalle: "Weder /favicon.ico noch <link rel=\"icon\"> im Code.",
+    queSignifica: "Im Browser-Tab und in den Google-Ergebnissen erscheinst du ohne deine Marke. Ein Detail, das Nachlässigkeit ausstrahlt.",
+  },
+  git_exp: {
+    titulo: "Der interne Code deiner Website ist öffentlich (.git offen)",
+    detalle: "{url} antwortet offen",
+    queSignifica: "Jeder kann den kompletten Code deiner Website herunterladen — Passwörter inklusive, falls sie jemand darin liegen ließ. Das ist ein echtes Sicherheitsproblem, kein Schreckgespenst.",
+  },
+  wpjson: {
+    titulo: "WordPress legt seine öffentliche API offen (/wp-json/)",
+    queSignifica: "Standardverhalten von WordPress, kein Hack — aber es verschenkt Informationen (Benutzer, Inhalte), die gezielte Angriffe erleichtern. Man kann es einschränken.",
+  },
+  negocio_ok: {
+    titulo: "Strukturierte Geschäftsdaten ({tipos})",
+    queSignifica: "Google und KIs wissen, was du bist, wo du bist und was du tust — ganz ohne Raten. Genau das ermöglicht es einer KI, dich zu empfehlen.",
+  },
+  negocio_aviso: {
+    titulo: "Du hast strukturierte Daten, aber keine Geschäftsdaten ({tipos})",
+    queSignifica: "Du sagst den Maschinen Dinge über deine Website, aber nicht das Wesentliche: was du bist, wo du bist, wann du öffnest. Genau das braucht eine KI, um dich zu empfehlen.",
+  },
+  negocio_cero: {
+    titulo: "Null strukturierte Daten: Die Maschinen müssen dich erraten",
+    queSignifica: "Weder Google noch ChatGPT wissen mit Sicherheit, was du bist oder wo du bist. Jeden Tag fragen mehr Menschen eine KI, wo sie kaufen sollen — und dich kann sie nicht sicher nennen.",
+  },
+  llms_ok: {
+    titulo: "Du hast eine llms.txt (das „Lies-mich“ für KIs)",
+    queSignifica: "Du bist 95 % der Websites voraus: KI-Assistenten bekommen direkte Anweisungen, um dich zu verstehen.",
+  },
+  sin_llms: {
+    titulo: "Keine llms.txt",
+    queSignifica: "KI-Assistenten haben dein „Lies-mich“ nicht: ein neuer, kostenloser Standard, der ihnen sagt, wer du bist und was auf deiner Website wichtig ist. Wenige haben ihn schon — ein leichter Vorsprung.",
+  },
+  faq_ok: {
+    titulo: "FAQs für Suchmaschinen und KIs ausgezeichnet",
+    queSignifica: "Deine Antworten können direkt bei Google und in KI-Antworten zitiert werden.",
+  },
+  hreflang_ok: {
+    titulo: "Sprachen sauber ausgezeichnet (hreflang)",
+    queSignifica: "Google weiß, welche Version deiner Website jeder Kunde sehen soll. Deine Sprachen kommen sich nicht in die Quere.",
+  },
+  tel_ok: {
+    titulo: "Anklickbare Telefonnummer",
+    queSignifica: "Ein Kunde mit dem Handy ruft dich mit einem Tippen an. So gehört es sich.",
+  },
+  tel_no: {
+    titulo: "Die Telefonnummer lässt sich nicht zum Anrufen antippen",
+    queSignifica: "Vom Handy aus muss der Kunde deine Nummer auswendig lernen und eintippen. Bei dieser Geste geht ein Teil der Anrufe verloren. Fünf Minuten Arbeit, kostet nichts.",
+  },
+  sin_vias: {
+    titulo: "Kein Weg, dir zu schreiben: weder Formular noch WhatsApp noch anklickbare E-Mail",
+    queSignifica: "Der Kunde, der nicht anrufen will, hat keine Tür. Jeder schüchterne Interessent ist ein lautlos verlorener Kunde.",
+  },
+  vias_wa: {
+    titulo: "Kontaktwege (WhatsApp inklusive)",
+    queSignifica: "Es gibt eine Tür für die Anrufer und für die Schreiber.",
+  },
+  vias_contacto: {
+    titulo: "Kontaktwege",
+    queSignifica: "Es gibt eine Tür für die Anrufer und für die Schreiber.",
+  },
+  sin_wa: {
+    titulo: "Kein direktes WhatsApp",
+    queSignifica: "WhatsApp ist der natürliche Kanal lokaler Betriebe: Der Kunde schreibt unverbindlich, und du antwortest, wenn du kannst. Ein Link kostet nichts.",
+  },
+  propone_ok: {
+    titulo: "Die Website schlägt etwas vor (Termin, Angebot, Bewertungen…)",
+    queSignifica: "Sie informiert nicht nur: Sie drängt zum nächsten Schritt. Genau das macht Besucher zu Kunden.",
+  },
+  no_propone: {
+    titulo: "Die Website schlägt keinen nächsten Schritt vor",
+    queSignifica: "Sie informiert, fragt aber nie nach etwas: kein Termin, kein Angebot, kein Anruf. Eine Website, die nichts vorschlägt, ist wie ein Verkäufer, der dich ansieht und schweigt.",
+  },
+  direccion_ok: {
+    titulo: "Adresse sichtbar",
+    queSignifica: "Der Kunde weiß, wo du bist — und Google auch, was hilft, auf der Karte zu erscheinen.",
+  },
+  sin_horario: {
+    titulo: "Keine Öffnungszeiten auf der Startseite sichtbar",
+    queSignifica: "„Haben die jetzt offen?“ ist eine der meistgesuchten Fragen bei lokalen Betrieben. Wenn sie nicht sichtbar ist, fragt der Kunde deine Konkurrenz.",
+  },
+  sin_legal: {
+    titulo: "Kein Impressum/Datenschutz sichtbar",
+    queSignifica: "Abgesehen von der Pflicht, wenn du Daten erhebst, ist es ein Vertrauenssignal. Sein Fehlen macht aufmerksame Kunden stutzig.",
+  },
+  sin_https: {
+    titulo: "Deine Website nutzt kein HTTPS",
+    queSignifica: "Der Browser markiert sie vor deinen Kunden als „nicht sicher“, und Google vergräbt sie. Heute ist das keine Option mehr.",
+  },
+  cab_fallo: {
+    titulo: "Unvollständige Sicherheits-Header (fehlen: {lista})",
+    queSignifica: "Deine Website funktioniert, aber sie fährt ohne Gurt: kostenlose Server-Einstellungen, die übliche Angriffe erschweren. Üblich bei Websites ohne Wartung; ein Techniker richtet es in einer Stunde.",
+  },
+  cab_menor: {
+    titulo: "Kleinere Sicherheitsdetails fehlen ({lista})",
+    queSignifica: "Nichts Dringendes; es sind die letzten Schliffe einer gut geschützten Website.",
+  },
+  cab_ok: {
+    titulo: "Sicherheits-Header vollständig",
+    queSignifica: "Der Server fährt mit Gurt und Airbag. Vorbildlich.",
+  },
+  server_anuncia: {
+    titulo: "Dein Server verrät seine Technologie ({tec})",
+    queSignifica: "Wie das Alarmanlagen-Modell an der Tür: Es öffnet selbst nichts, erleichtert aber die Arbeit dessen, der nach Rissen sucht.",
+  },
+  version_anuncia: {
+    titulo: "Die Website verrät ihre Version („{version}“)",
+    queSignifica: "Wenn diese Version eine bekannte Lücke hat, hast du es gerade allen erzählt. Die echte Lösung ist, Software aktuell zu halten — und sie nicht anzupreisen.",
+  },
+  cert_caducado: {
+    titulo: "Das Sicherheitszertifikat ist ABGELAUFEN!",
+    detalle: "Abgelaufen am {caduca} ({emisor})",
+    queSignifica: "Browser zeigen deinen Kunden GERADE JETZT einen riesigen Sicherheitsalarm. Praktisch niemand kommt rein: geschlossene Tür mit Gefahrenschild.",
+  },
+  cert_pronto: {
+    titulo: "Das Zertifikat läuft in {dias} Tagen ab ({caduca})",
+    queSignifica: "Wird es nicht erneuert, zeigt deine Website in drei Wochen jedem Besucher einen Sicherheitsalarm. Klingt nach Alarm, weil es einer ist.",
+  },
+  cert_ok: {
+    titulo: "Zertifikat gültig bis {caduca}",
+    queSignifica: "Das Schloss im Browser funktioniert, und es gibt nichts zu befürchten.",
+  },
+  sin_mx: {
+    titulo: "Die Domain deklariert keinen Mailserver (MX)",
+    queSignifica: "Wo landen die E-Mails der Formulare? Wenn du Gmail/Hotmail fürs Geschäft nutzt, stell sicher, dass die Nachrichten der Website nicht unterwegs verloren gehen.",
+  },
+  sin_spf: {
+    titulo: "Kein SPF-Eintrag",
+    queSignifica: "Jeder kann E-Mails in deinem Domain-Namen verschicken, und deine eigenen Mails landen leichter im Spam. Zehn Minuten Arbeit im DNS.",
+  },
+  sin_dmarc: {
+    titulo: "Kein DMARC",
+    queSignifica: "Ohne DMARC bremst niemand, wenn jemand deine E-Mail fälscht, um einen deiner Kunden zu betrügen. Und deine Angebote landen öfter im Spam. Die am häufigsten vergessene Mail-Prüfung bei Kleinbetrieben.",
+  },
+  correo_ok: {
+    titulo: "E-Mail gut abgeschirmt (MX + SPF + DMARC)",
+    queSignifica: "Deine E-Mails kommen an, und niemand gibt sich für dich aus. Glückwunsch — das sieht man selten.",
+  },
+  psi_fallo: {
+    titulo: "Google misst deine Geschwindigkeit mit {perf}/100 (mobil)",
+    queSignifica: "Für Google ist deine Website wirklich langsam: Der Hauptinhalt braucht {lcp}, bis er erscheint. Mit mobilen Daten warten viele nicht so lange.",
+  },
+  psi_aviso: {
+    titulo: "Google misst deine Geschwindigkeit mit {perf}/100 (mobil)",
+    queSignifica: "Kein Desaster, aber du lässt Punkte (und ungeduldige Kunden) auf dem Tisch liegen. Schnelle Websites verkaufen mehr: eines der am häufigsten gemessenen Fakten im Netz.",
+  },
+  psi_ok: {
+    titulo: "Vorbildliche Geschwindigkeit: {perf}/100 laut Google",
+    queSignifica: "Deine Website lädt, wie sie soll. Ein Verkaufsargument, kein technisches Detail.",
+  },
+  psi_seo: {
+    titulo: "Google bewertet dein technisches SEO mit {seo}/100",
+    queSignifica: "Laut Googles eigenem Werkzeug gibt es technische Hausaufgaben. Genau das, was die Röntgenaufnahme oben auflistet.",
+  },
+  psi_cuota: {
+    titulo: "Heute konnten wir nicht mit Googles offiziellem Messgerät messen",
+    detalle: "Das kostenlose Tageskontingent von PageSpeed ist im Moment erschöpft. Der Rest des Berichts nutzt eigene Messungen.",
+    queSignifica: "Nicht deine Schuld: Es ist die Grenze von Googles Gratisdienst. Versuch es in ein paar Stunden erneut, dann bekommst du auch die offizielle Note.",
+  },
+  kb_pesada: {
+    titulo: "Die Startseite wiegt {kb} KB allein an Code",
+    queSignifica: "Viel Code für eine Seite: Kommt meist von Baukästen, die alles laden, obwohl nur zwei Sätze gezeigt werden. Man spürt es auf dem Handy.",
+  },
+};

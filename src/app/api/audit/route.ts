@@ -1,0 +1,399 @@
+// ══ /api/audit — La radiografía: exhaustiva, con tool calling ═══════════
+// Flujo (stream SSE para que el cliente vea el trabajo en directo):
+//   1. Batería determinista (lib/audit.ts): medición real, paso a paso.
+//   2. Aurora-analista (NIM ultra): recibe la evidencia y puede PEDIR más
+//      datos con herramientas (leer subpáginas, probar rutas del dominio) —
+//      tool calling real, máx. 2 rondas — y redacta el informe en idioma
+//      de negocio. Si no hay clave o el modelo falla, el relato
+//      determinista (igual de honesto) toma el relevo.
+// Lo que no se puede medir se declara "no verificable". Nunca se inventa.
+import { NextRequest } from "next/server";
+import {
+  ejecutarBateria, normalizaUrl, relatoDeterminista,
+  type ContextoTest, type Informe, type Paso,
+} from "@/lib/audit";
+import { NIM_MODEL_ULTRA, nimChat, nimKey, type NimTool } from "@/lib/nim";
+import { LANGS, tr, type Lang } from "@/lib/i18n";
+
+/* v3.22: la radiografía habla el idioma del visitante. Los textos del
+   informe (resumen, secciones, plan, conjunto) y los pasos en vivo viajan
+   en su idioma; las CLAVES del JSON y los valores de "cat" no se traducen. */
+const REDACTA_EN: Record<Lang, string> = {
+  es: "Escribe TODOS los textos del JSON en castellano.",
+  ca: "Escriu TOTS els textos del JSON en català natural (sense calcs del castellà).",
+  en: "Write ALL JSON text fields in natural English (no word-for-word calques from Spanish).",
+  it: "Scrivi TUTTI i testi del JSON in italiano naturale (senza calchi dallo spagnolo).",
+  de: "Schreibe ALLE Textfelder des JSON in natürlichem Deutsch (keine wörtlichen Übertragungen aus dem Spanischen).",
+  fr: "Écris TOUS les textes du JSON en français naturel (sans calques littéraux de l'espagnol).",
+};
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const RL_LIMIT = 4;
+const RL_WINDOW = 10 * 60 * 1000;
+const rlBucket = new Map<string, { n: number; reset: number }>();
+
+function rateLimit(req: NextRequest): { ok: boolean; retryAfter: number } {
+  const ip = (
+    req.headers.get("x-forwarded-for")?.split(",")[0] ??
+    req.headers.get("x-real-ip") ?? "anon"
+  ).trim();
+  const now = Date.now();
+  const e = rlBucket.get(ip);
+  if (rlBucket.size > 10_000) rlBucket.clear();
+  if (e && now < e.reset) {
+    if (e.n >= RL_LIMIT) return { ok: false, retryAfter: Math.ceil((e.reset - now) / 1000) };
+    e.n += 1;
+    return { ok: true, retryAfter: 0 };
+  }
+  rlBucket.set(ip, { n: 1, reset: now + RL_WINDOW });
+  return { ok: true, retryAfter: 0 };
+}
+
+/* ── Herramientas del analista (tool calling) ──
+   leer_pagina / probar_ruta: dentro del dominio auditado.
+   buscar_web: OSINT público vía DuckDuckGo Lite (sin clave): la IA puede
+   contrastar UNA sospecha concreta (directorios, CMS/CVE públicos, presencia
+   de la marca). Lo que se afirme debe seguir saliendo de las mediciones. */
+const TOOLS: NimTool[] = [
+  {
+    type: "function",
+    function: {
+      name: "buscar_web",
+      description:
+        "Busca en la web pública (DuckDuckGo) y devuelve hasta 5 resultados (título, URL, fragmento). Úsala COMO MUCHO una vez, solo para una sospecha concreta: p.ej. presencia del negocio en directorios/mapas, versión de CMS con CVE públicos conocidos, o cómo se presenta la marca fuera de su web.",
+      parameters: {
+        type: "object",
+        properties: {
+          consulta: { type: "string", description: "Búsqueda concreta, p.ej. \"midominio.com\" reseñas, o \"WordPress 6.4\" CVE" },
+        },
+        required: ["consulta"],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "leer_pagina",
+      description:
+        "Lee una página del MISMO dominio auditado (p.ej. /contacto, /servicios) y devuelve su título y su texto visible resumido. Úsala para comprobar sospechas: si el contacto está en otra página, si hay horarios, qué servicios declara…",
+      parameters: {
+        type: "object",
+        properties: {
+          ruta: { type: "string", description: "Ruta dentro del dominio, p.ej. \"/contacto\"" },
+        },
+        required: ["ruta"],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "probar_ruta",
+      description:
+        "Comprueba el estado HTTP de una ruta concreta del dominio auditado (útil para comprobaciones puntuales: /blog, /reservas, /aviso-legal…).",
+      parameters: {
+        type: "object",
+        properties: { ruta: { type: "string", description: "Ruta, p.ej. \"/blog\"" } },
+        required: ["ruta"],
+        additionalProperties: false,
+      },
+    },
+  },
+];
+
+/** OSINT público sin clave: DuckDuckGo Lite (HTML estático). */
+async function buscarWeb(consulta: string): Promise<string> {
+  const q = consulta.slice(0, 120);
+  try {
+    const r = await fetch(`https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(q)}`, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; RadiografiaWebProDev/1.0)" },
+      signal: AbortSignal.timeout(9000),
+      cache: "no-store",
+    });
+    if (!r.ok) return `ERROR: buscador no disponible ahora (HTTP ${r.status}). No inventes el dato.`;
+    const html = await r.text();
+    const out: string[] = [];
+    const re = /<a[^>]+class="result-link"[^>]+href="([^"]+)"[^>]*>([\s\S]{0,200}?)<\/a>/gi;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(html)) !== null && out.length < 5) {
+      const titulo = m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const url = m[1].replace(/^\/l\/\?kh=-1&uddg=/, "");
+      out.push(`· ${titulo} — ${decodeURIComponent(url).slice(0, 140)}`);
+    }
+    if (out.length === 0) return "Sin resultados claros para esa búsqueda. Decláralo, no lo inventes.";
+    return out.join("\n");
+  } catch {
+    return "ERROR: búsqueda no disponible (timeout/red). No inventes el dato.";
+  }
+}
+
+async function ejecutarHerramienta(
+  nombre: string, args: { ruta?: string; consulta?: string }, origen: string,
+): Promise<string> {
+  if (nombre === "buscar_web") return buscarWeb(String(args.consulta ?? ""));
+  const ruta = String(args.ruta ?? "");
+  if (!ruta.startsWith("/") || ruta.startsWith("//") || ruta.length > 120) {
+    return "ERROR: solo rutas internas relativas (\"/contacto\").";
+  }
+  try {
+    const r = await fetch(`${origen}${ruta}`, {
+      headers: { "User-Agent": "RadiografiaWebProDev/1.0 (+https://webprodev.eu/analiza)" },
+      signal: AbortSignal.timeout(10_000),
+      redirect: "follow",
+      cache: "no-store",
+    });
+    if (nombre === "probar_ruta") return `HTTP ${r.status} en ${ruta}`;
+    const html = await r.text();
+    const titulo = html.match(/<title[^>]*>([\s\S]{0,200}?)<\/title>/i)?.[1]?.trim() ?? "(sin título)";
+    const texto = html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 1800);
+    return `HTTP ${r.status} · «${titulo}»\n${texto}`;
+  } catch {
+    return `ERROR al pedir ${ruta} (inalcanzable o timeout).`;
+  }
+}
+
+/* ── Síntesis con NIM ultra ── */
+async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = "es"): Promise<Informe["ia"]> {
+  if (!nimKey()) return null;
+  const origen = new URL(inf.finalUrl).origin;
+
+  const evidencia = {
+    url_final: inf.finalUrl,
+    notas_de_categoria: inf.scores,
+    hallazgos_ordenados: inf.hallazgos.map((h) => ({
+      categoria: h.cat, gravedad: h.sev, titulo: h.titulo, detalle: h.detalle,
+    })),
+    metricas: inf.metricas,
+    psi: inf.psi ? { rendimiento: inf.psi.perf, seo: inf.psi.seo, accesibilidad: inf.psi.a11y, practicas: inf.psi.bp, lcp: inf.psi.lcp, tbt: inf.psi.tbt, cls: inf.psi.cls } : "Google PageSpeed no disponible hoy (cuota agotada): declarado al usuario",
+    tls: inf.tls,
+    correo: inf.correo,
+  };
+
+  const SISTEMA = `Eres una auditora web senior que trabaja para un estudio honesto. Tu lector NO es técnico: es el dueño de una óptica, una clínica, un restaurante o una constructora. Tu misión: explicarle el estado de su web para que DECIDA, sin asustarle ni venderle humo.
+
+REGLAS DURAS:
+- Solo puedes afirmar lo que la evidencia JSON respalda. Nunca inventes datos, cifras ni porcentajes.
+- Tono: claro, directo, respetuoso. Prohibido el jargon (nada de "Core Web Vitals", "render-blocking", "LCP" sin traducir a efecto real). Traduce cada hallazgo a impacto de negocio: clientes, llamadas, confianza.
+- No prometas resultados ("si arreglas esto venderás más"). Di lo que el fallo cuesta hoy, no lo que el arreglo garantizaría.
+- Si hay herramientas disponibles, puedes pedir UNA o DOS lecturas extra (páginas internas del dominio) para confirmar una sospecha. No más.
+- Tu respuesta final es ÚNICAMENTE un objeto JSON válido (sin markdown, sin \`\`\`), exactamente con esta forma:
+{
+  "resumen": "3-5 frases: estado general verdadero y tono calmado",
+  "secciones": [{"cat": "velocidad|visibilidad|presenciaIA|conversion|seguridad|correo", "texto": "2-4 frases en plata de esa categoría"}],
+  "plan": ["paso 1 concreto y accionable", "paso 2", "paso 3"]${ctx ? `,
+  "conjunto": "2-4 frases saludando a la persona por su nombre y uniendo las dos miradas: lo que respondió en el test (su autodiagnóstico y dolores) contra lo medido en su web. Di si cuentan la misma historia o se contradicen, y qué significa eso para su negocio. Es la tesis del informe; no repitas cifras ya dadas.` : ""}
+}
+- Las 6 categorías deben aparecer en "secciones", cada una con su "texto". El "plan" son los 3 arreglos que más cliente recuperan, en orden.
+- Sobre seguridad: las comprobaciones son pasivas y públicas (estilo OWASP Top 10 visto desde fuera: configuración expuesta, componentes con versión anunciada, fugas de información pública). Si hay una vulnerabilidad PÚBLICA visible, dila con calma y sin dramatismo; nunca propongas explotarla.
+
+IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan exactamente como se piden; solo se traduce el texto legible.`;
+
+  const mensajes: any[] = [
+    { role: "system", content: SISTEMA },
+    {
+      role: "user",
+      content:
+        (ctx
+          ? `La persona que ha pedido el informe se llama ${ctx.nombre}. Antes ha hecho el test del taller y le ha salido «${ctx.plata}» (${ctx.notaTest}/100)` +
+            (ctx.marcas.length ? `, con estos dolores confesados: ${ctx.marcas.join("; ")}` : "") +
+            `.\n\n`
+          : "") +
+        `Audita y redacta el informe de esta evidencia medida HOY (todo lo que afirmes debe salir de aquí):\n\n` +
+        JSON.stringify(evidencia),
+    },
+  ];
+
+  try {
+    // Hasta 2 rondas de tool calling: la IA examina y llama herramientas; paramos
+    // cuando responde contenido, cuando agota rondas o cuando no hay llamadas.
+    for (let ronda = 0; ronda < 2; ronda++) {
+      const r = await nimChat({
+        model: NIM_MODEL_ULTRA,
+        messages: mensajes,
+        temperature: 0.3,
+        top_p: 0.95,
+        max_tokens: 3000,
+        enableThinking: false,
+        tools: TOOLS,
+      });
+      mensajes.push({
+        role: "assistant",
+        content: r.content || null,
+        ...(r.toolCalls.length ? { tool_calls: r.toolCalls } : {}),
+      });
+      if (r.toolCalls.length === 0) break; // ya habla: no hay más lecturas que dar
+      // Ejecuta las herramientas pedidas (máx. 2 por ronda; presupuesto de factura)
+      for (const tc of r.toolCalls.slice(0, 2)) {
+        let args: { ruta?: string } = {};
+        try { args = JSON.parse(tc.function.arguments); } catch { /* args rotos */ }
+        const salida = await ejecutarHerramienta(tc.function.name, args, origen);
+        mensajes.push({ role: "tool", tool_call_id: tc.id, content: salida });
+      }
+    }
+
+    // Síntesis final — la config exacta pedida por Gerard para el Ultra:
+    // temperature 1 · top_p 0.95 · max_tokens 16384 · reasoning_budget 16384
+    // · enable_thinking true. Exhaustiva (el análisis NO debe ser rápido:
+    // debe pensar). Si se pasa de 50s, el relato determinista cubre la bajada.
+    const fin = await nimChat({
+      model: NIM_MODEL_ULTRA,
+      messages: [
+        ...mensajes,
+        { role: "user", content: "Con todo lo anterior, entrega el informe final como JSON (sin markdown, solo el objeto)." },
+      ],
+      temperature: 1,
+      top_p: 0.95,
+      max_tokens: 16384,
+      enableThinking: true,
+      reasoningBudget: 16384,
+      timeoutMs: 50_000,
+    });
+
+    const m = fin.content.replace(/```(?:json)?/gi, "").trim();
+    const ini = m.indexOf("{");
+    const finIdx = m.lastIndexOf("}");
+    if (ini === -1 || finIdx === -1) return null;
+    const parsed = JSON.parse(m.slice(ini, finIdx + 1));
+    if (
+      typeof parsed?.resumen !== "string" ||
+      !Array.isArray(parsed?.secciones) ||
+      !Array.isArray(parsed?.plan)
+    ) return null;
+    return {
+      resumen: parsed.resumen.slice(0, 1200),
+      secciones: (parsed.secciones as any[])
+        .filter((s) => s && typeof s.cat === "string" && typeof s.texto === "string")
+        .map((s) => ({ cat: s.cat, texto: String(s.texto).slice(0, 900) })),
+      plan: (parsed.plan as any[]).filter((p) => typeof p === "string").slice(0, 4),
+      ...(typeof parsed.conjunto === "string" && parsed.conjunto.trim()
+        ? { conjunto: parsed.conjunto.slice(0, 900) }
+        : {}),
+    };
+  } catch (e) {
+    console.error("[audit] NIM ultra falló:", e instanceof Error ? e.message : e);
+    return null; // el relato determinista cubre la bajada
+  }
+}
+
+/* ── La ruta: stream SSE ── */
+export async function POST(req: NextRequest) {
+  const rl = rateLimit(req);
+  if (!rl.ok) {
+    return new Response(JSON.stringify({ error: `Demasiadas radiografías seguidas (${RL_LIMIT}/10 min). Prueba en unos minutos.` }), {
+      status: 429, headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  let urlInput: string;
+  let contexto: ContextoTest | null = null;
+  let lang: Lang = "es";
+  try {
+    const body = await req.json();
+    urlInput = String(body?.url ?? "");
+    // v3.23: el idioma también puede venir en la raíz (radiografía suelta,
+    // sin contexto de test). Si hay contexto, su lang manda.
+    const lr = String(body?.lang ?? "");
+    if ((LANGS as readonly string[]).includes(lr)) lang = lr as Lang;
+    const c = body?.contexto;
+    if (c && typeof c === "object" && typeof c.nombre === "string" && c.nombre.trim()) {
+      const l = String(c.lang ?? "es");
+      lang = (LANGS as readonly string[]).includes(l) ? (l as Lang) : "es";
+      contexto = {
+        nombre: String(c.nombre).slice(0, 60),
+        notaTest: Math.max(0, Math.min(100, Number(c.notaTest) || 0)),
+        perfil: String(c.perfil ?? "").slice(0, 40),
+        plata: String(c.plata ?? "").slice(0, 80),
+        marcas: Array.isArray(c.marcas) ? c.marcas.slice(0, 8).map((m: unknown) => String(m).slice(0, 60)) : [],
+        lang,
+      };
+    }
+  } catch {
+    return new Response(JSON.stringify({ error: "JSON inválido" }), { status: 400 });
+  }
+  const u = normalizaUrl(urlInput);
+  if (!u) {
+    return new Response(JSON.stringify({ error: tr(lang,
+      "Esa dirección no la entiendo. Pégala tal como la escribes en el navegador, p. ej. tuweb.com",
+      "Aquesta adreça no l'entenc. Enganxa-la tal com l'escrius al navegador, p. ex. laweb.cat",
+      "I can't read that address. Paste it exactly as you type it in the browser, e.g. yoursite.com",
+      "Non capisco questo indirizzo. Incollalo come lo scrivi nel browser, es. tuosito.it",
+      "Diese Adresse verstehe ich nicht. Füg sie so ein, wie du sie im Browser tippst, z. B. deineseite.de",
+      "Je ne comprends pas cette adresse. Colle-la telle que tu la tapes dans le navigateur, p. ex. tonsite.fr") }), { status: 400 });
+  }
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const enc = new TextEncoder();
+      const enviar = (obj: unknown) => {
+        try { controller.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`)); } catch { /* cliente desconectado */ }
+      };
+      try {
+        const informe = await ejecutarBateria(u, async (p: Paso) => enviar({ t: "paso", paso: p }), lang);
+        enviar({ t: "ia", estado: "run", detalle: tr(lang,
+          "Aurora redacta tu informe en idioma de negocio…",
+          "L'Aurora redacta el teu informe en idioma de negoci…",
+          "Aurora is drafting your report in plain business language…",
+          "Aurora sta scrivendo il tuo report in un linguaggio semplice…",
+          "Aurora schreibt deinen Bericht in klarer Geschäftssprache…",
+          "Aurora rédige ton rapport en langage business clair…") });
+        informe.ia = (await sintesisIA(informe, contexto, lang)) ?? relatoDeterminista(informe, contexto, lang);
+        enviar({ t: "ia", estado: "ok" });
+        // La captura de pantalla viaja aparte del informe si es muy grande
+        enviar({ t: "fin", informe });
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "ERROR";
+        const amigable =
+          msg === "HOST_PRIVADO" ? tr(lang,
+            "Esa dirección apunta a una red privada; solo analizo webs públicas.",
+            "Aquesta adreça apunta a una xarxa privada; només analitzo webs públiques.",
+            "That address points to a private network; I only scan public websites.",
+            "Questo indirizzo punta a una rete privata; analizzo solo siti pubblici.",
+            "Diese Adresse zeigt auf ein privates Netzwerk; ich analysiere nur öffentliche Websites.",
+            "Cette adresse pointe vers un réseau privé ; je n'analyse que des sites publics.") :
+          msg === "DEMASIADAS_REDIRECCIONES" ? tr(lang,
+            "Esa web da demasiados saltos de redirección; algo raro pasa con su configuración.",
+            "Aquest web fa massa salts de redirecció; alguna cosa rara passa amb la seva configuració.",
+            "That website makes too many redirect hops; something odd is going on with its configuration.",
+            "Questo sito fa troppi salti di reindirizzamento; c'è qualcosa di strano nella sua configurazione.",
+            "Diese Website macht zu viele Weiterleitungssprünge; mit ihrer Konfiguration stimmt etwas nicht.",
+            "Ce site fait trop de sauts de redirection ; quelque chose cloche dans sa configuration.") :
+          /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|certificate|Timeout/i.test(msg)
+            ? tr(lang,
+              "No he podido abrir esa web (¿está caída, mal escrita o bloquea bots?). Comprueba que carga en tu navegador y reintenta.",
+              "No he pogut obrir aquest web (està caiguda, mal escrita o bloqueja robots?). Comprova que carregui al teu navegador i torna-ho a provar.",
+              "I couldn't open that website (is it down, misspelled, or blocking bots?). Check it loads in your browser and try again.",
+              "Non sono riuscita ad aprire quel sito (è giù, scritto male o blocca i bot?). Controlla che si carichi nel tuo browser e riprova.",
+              "Ich konnte diese Website nicht öffnen (ist sie down, falsch geschrieben oder blockiert sie Bots?). Prüfe, ob sie in deinem Browser lädt, und versuch es erneut.",
+              "Je n'ai pas pu ouvrir ce site (est-il en panne, mal orthographié ou bloque-t-il les robots ?). Vérifie qu'il se charge dans ton navigateur et réessaie.")
+            : tr(lang,
+              `No he podido completar el análisis (${msg.slice(0, 120)}).`,
+              `No he pogut completar l'anàlisi (${msg.slice(0, 120)}).`,
+              `I couldn't complete the analysis (${msg.slice(0, 120)}).`,
+              `Non sono riuscita a completare l'analisi (${msg.slice(0, 120)}).`,
+              `Ich konnte die Analyse nicht abschließen (${msg.slice(0, 120)}).`,
+              `Je n'ai pas pu terminer l'analyse (${msg.slice(0, 120)}).`);
+        enviar({ t: "error", mensaje: amigable });
+      } finally {
+        try { controller.close(); } catch { /* ya cerrado */ }
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

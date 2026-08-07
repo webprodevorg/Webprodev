@@ -1,0 +1,58 @@
+// v3.22 — The SAME cases in English (1:1 translation of casos.ts).
+// Same doctrine: only what can be verified.
+import type { Caso } from "./casos";
+
+export const CASOS_EN: Caso[] = [
+  {
+    slug: "optica-cardedeu",
+    name: "The Cardedeu optician's",
+    sector: "Optician\u2019s",
+    lugar: "Cardedeu (Vallès Oriental)",
+    año: "2025",
+    resultado: "Measured on the live website: two top marks from Google's meter",
+    problema:
+      "They lived off word of mouth: the website was a dead business card that brought nobody through the door.",
+    solucion:
+      "A truly immersive website, with an assistant in four languages and built to be found locally: anyone searching for an optician in Cardedeu or the Vallès Oriental finds them, not the first result on Google Maps.",
+    stat: { n: "100×2", label: "well-made inside and easy to find, by Google's public meter — measurement linked, check it yourself" },
+    chips: ["Immersive website", "built to be found locally", "Word of mouth → search engine"],
+    cover: "/img/optica-cardedeu-cover.jpg",
+    detail: "/img/optica-cardedeu-detail.avif",
+    video: {
+      src: "/video/caso-optica-cardedeu.mp4",
+      poster: "/img/caso-optica-cardedeu-poster.jpg",
+      nota: "a workshop sample piece: an optician's website in motion, illustrated with AI",
+    },
+    psi: {
+      score: 95,
+      // lab metrics retiradas: eran del informe del 5 ago; la medición del 6 ago
+      // llegó con las 4 categorías. Cuando se vuelva a medir, se reponen con fecha.
+      fecha: "6 Aug 2026",
+      verifyUrl: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fquatre40optics.com",
+      cats: [
+        { label: "easy for everyone to use", score: 86 },
+        { label: "well-made inside", score: 100 },
+        { label: "easy to find on Google", score: 100 },
+      ],
+    },
+  },
+  {
+    slug: "arnamar",
+    name: "Arnamar",
+    sector: "Renovations & interior design",
+    lugar: "Girona",
+    año: "2025",
+    resultado: "The client sees their renovation before paying for it",
+    problema:
+      "Nobody pays for a renovation blind: without seeing it, doubt freezes the decision and the quote dies in a drawer.",
+    solucion:
+      "Generative AI that draws the renovation over the photo of your own home. The \u201cbefore\u201d becomes the \u201cafter\u201d, and indecision becomes a signature.",
+    stat: { n: "photo → signature", label: "the client sees their renovation drawn over the photo of their home before deciding" },
+    chips: ["Generative AI", "Renovation visualisation", "Fewer dead quotes"],
+    cover: "/img/arnamar-cover.jpg",
+    detail: "/img/arnamar-detail.avif",
+    antes: "/img/arnamar-antes.avif",
+    despues: "/img/arnamar-despues.avif",
+    antesNota: "their previous website ↔ the current one, with Imagina AI in the menu: the still brochure learned to draw renovations",
+  },
+];

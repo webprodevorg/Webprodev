@@ -1,0 +1,250 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ── Tema claro (por defecto) — valores canónicos del taller ── */
+  --paper: 250 249 246;   /* #FAF9F6 */
+  --ink: 26 23 19;        /* #1A1713 */
+  --mute: 111 100 84;     /* #6F6454 — AA 5.46 sobre paper    */
+  --ochre: 126 101 71;    /* #7E6547 — AA 5.16 sobre paper    */
+  --gold: 154 126 95;     /* #9A7E5F — AA-large sobre paper   */
+
+  /* ── Skin del chat (Aurora) — papel en claro, noche en oscuro ── */
+  --chat-bg: 250 249 246;
+  --chat-fg: 26 23 19;
+  --chat-faint: 111 100 84;
+  --chat-acc: 12 116 96;  /* teal profundo: AA de texto sobre paper */
+
+  /* ── Suelo del efecto Fill (statement que se enciende al scroll).
+     Antes: opacity 0.13 ≈ 1.3:1 → suspenso de contraste. Ahora es un
+     color sólido con ≥4.5:1 sobre su fondo: el efecto lee igual (va del
+     gris cálido al tinta pleno) pero es legible de principio a fin. ── */
+  --fill-lo: #6f6454; /* = mute sobre paper: 5.46:1 */
+}
+
+html.dark {
+  /* ── Tema oscuro: el taller pasa a vivir en la noche ── */
+  --paper: 12 10 16;      /* = night #0C0A10 */
+  --ink: 239 236 230;     /* = nink  #EFECE6 */
+  --mute: 167 155 138;    /* = ash   #A79B8A — AA 7.02 sobre night */
+  --ochre: 181 159 130;   /* = brassl#B59F82 — AA 7.52 sobre night */
+  --gold: 181 159 130;    /* = brassl */
+
+  --chat-bg: 12 10 16;
+  --chat-fg: 239 236 230;
+  --chat-faint: 167 155 138;
+  --chat-acc: 87 230 196; /* atlantic */
+
+  --fill-lo: #a79b8a; /* = ash sobre night: 7.02:1 */
+}
+
+/* Los capítulos noche (fijos en ambos temas) toman su propio suelo Fill.
+   v3.30 (el contraste que Gerard no veía): dentro de un capítulo noche los
+   TOKENS DE TEXTO también se quedan en noche — si no, en modo claro los
+   textos adaptables (ink/mute/ochre) heredaban valores de papel y se
+   volvían invisibles sobre el fondo oscuro. */
+.night-fallback {
+  --paper: 12 10 16;      /* night  */
+  --ink: 239 236 230;     /* nink   */
+  --mute: 167 155 138;    /* ash — AA 7.02 sobre night */
+  --ochre: 181 159 130;   /* brassl — AA 7.52 sobre night */
+  --gold: 181 159 130;    /* brassl */
+  --fill-lo: #a79b8a;     /* ash sobre #0C0A10: 7.02:1 */
+}
+
+html {
+  scroll-padding-top: 1.5rem;
+}
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  overflow-x: clip;
+  font-feature-settings: "ss01" on;
+}
+::selection {
+  background: rgb(var(--mute));
+  color: rgb(var(--paper));
+}
+:focus-visible {
+  outline: 2px solid #b59f82;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── Accesibilidad ── */
+.skip {
+  @apply sr-only z-[400] bg-ink px-4 py-2 font-mono text-xs text-paper focus:not-sr-only focus:fixed focus:left-3 focus:top-3;
+}
+
+/* ── Etiqueta mono (patrón editorial) ──
+   v3.11: 11→12 px. La auditoría móvil de Google daba por "ilegible"
+   <12 px y el patrón .lbl está en todas las etiquetas del sitio.
+   El cambio óptico es prácticamente nulo, la lectura mejora. */
+.lbl {
+  @apply font-mono text-[12.5px] uppercase tracking-[0.22em];
+}
+
+/* ── WordReveal SSR-seguro ─────────────────────────────────────────
+   Regla de oro: SIN JS todo el texto se ve. Con JS (html.js) las
+   palabras se enmascaran y un IntersectionObserver añade .wr-in.   */
+html.js .wr .wr-w {
+  transform: translateY(112%);
+  transition: transform 0.95s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+html.js .wr.wr-in .wr-w {
+  transform: translateY(0%);
+}
+/* v3.11 perf: will-change solo MIENTRAS hay animación pendiente. Las
+   palabras ya reveladas sueltan su capa del compositor — con decenas de
+   titulares por página, tenerlos todos en capas propias encarecía cada
+   repaint/raster (se nota en trazas y en móviles modestos). */
+html.js .wr .wr-w {
+  will-change: transform;
+}
+html.js .wr.wr-in .wr-w {
+  will-change: auto;
+}
+
+/* ── Preloader: NUNCA bloquea sin JS ── */
+.prel {
+  display: none;
+}
+html.js .prel {
+  display: block;
+}
+/* ── ...y para robots/medidores nunca existe (la clase la pone jsInit) ── */
+html.no-intro .prel {
+  display: none !important;
+}
+
+/* ── Aviso de cookies SSR (v3.11) ─────────────────────────────────────
+   La tarjeta está en el HTML siempre; el CSS decide quién la ve:
+   · html.wpd-consent (la pone jsInit si NO consta respuesta) → visible.
+   · Personas con JS: espera cortés de 1,6 s + entrada animada.
+   · html.no-intro (robots/medidores): presente desde el primer pintado,
+     sin animación — no falsea el LCP.
+   · Cualquier otro caso (ya respondida, o sin JS = nada que guardar):
+     oculta, sin flash.                                                       */
+.cookie-card {
+  display: none;
+}
+@keyframes cookie-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+html.wpd-consent .cookie-card {
+  display: block;
+}
+html.js.wpd-consent .cookie-card {
+  animation: cookie-in 0.6s var(--ease) 1.6s backwards;
+}
+html.no-intro .cookie-card {
+  /* Robots/medidores: el aviso es una pieza legal-informativa para personas
+     (única que puede consentir o guardar algo). A un bot se le oculta, igual
+     que la intro: el texto íntegro sigue público en /legal/cookies.
+     Además evita que su ocurrencia de Space Grotesk (bloque grande) se
+     convierta en el LCP de la página en el laboratorio. */
+  display: none !important;
+}
+
+/* ── Cue de scroll: línea que respira ── */
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.cue {
+  animation: cue 2.2s var(--ease) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cue {
+    animation: none;
+  }
+}
+
+/* ── Canvas aurora: colores de reserva si WebGL no existe ── */
+.night-fallback {
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(87, 230, 196, 0.14), transparent 55%),
+    radial-gradient(110% 80% at 80% 20%, rgba(180, 140, 255, 0.16), transparent 60%),
+    radial-gradient(90% 90% at 55% 60%, rgba(111, 168, 255, 0.12), transparent 55%),
+    #0c0a10;
+}
+
+/* ── Skin del chat de Aurora — papel en tema claro, noche en oscuro ── */
+.c-bg { background-color: rgb(var(--chat-bg)); }
+.c-fg { color: rgb(var(--chat-fg)); }
+.c-faint { color: rgb(var(--chat-faint)); }
+.c-acc { color: rgb(var(--chat-acc)); }
+.c-accbg { background-color: rgb(var(--chat-acc)); }
+.c-bord { border-color: rgb(var(--chat-fg) / 0.16); }
+.c-bubble-tu { background-color: rgb(var(--chat-acc) / 0.16); color: rgb(var(--chat-fg)); }
+.c-bubble-ia { background-color: rgb(var(--chat-fg) / 0.08); color: rgb(var(--chat-fg)); }
+.c-error {
+  border: 1px solid rgb(var(--chat-faint) / 0.4);
+  background-color: rgb(var(--chat-faint) / 0.1);
+  color: rgb(var(--chat-faint));
+}
+.c-chip {
+  border: 1px solid rgb(var(--chat-fg) / 0.16);
+  color: rgb(var(--chat-faint));
+  transition: border-color 0.3s, color 0.3s;
+}
+.c-chip:hover { border-color: rgb(var(--chat-acc) / 0.55); color: rgb(var(--chat-fg)); }
+.c-send {
+  border: 1px solid rgb(var(--chat-acc) / 0.45);
+  color: rgb(var(--chat-acc));
+  transition: background-color 0.3s, color 0.3s;
+}
+.c-send:hover:not(:disabled) { background-color: rgb(var(--chat-acc)); color: rgb(var(--chat-bg)); }
+.c-send:disabled { cursor: not-allowed; opacity: 0.4; }
+.c-input { color: rgb(var(--chat-fg)); }
+.c-input::placeholder { color: rgb(var(--chat-faint) / 0.6); }
+
+/* Ulink — subrayado SVG que se dibuja en hover (estilo AnimatedSVGUnderlink, paleta propia) */
+.ulink-path { stroke-dasharray: 102; stroke-dashoffset: 102; transition: stroke-dashoffset 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
+a:hover .ulink-path, a:focus-visible .ulink-path { stroke-dashoffset: 0; }
+
+/* ── SoundFX: mini ecualizador (v3.12) ───────────────────────────────
+   Las barras solo bailan cuando el audio está encendido (.is-on).
+   Apagadas: raya baja y quieta. Bots (no-intro): el botón no se pinta. */
+.eq-bar {
+  height: 3px;
+  transition: height 0.4s var(--ease);
+}
+.sound-toggle.is-on .eq-bar {
+  animation: eq-dance 1s ease-in-out infinite alternate;
+}
+@keyframes eq-dance {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-toggle.is-on .eq-bar { animation: none; height: 8px; }
+}
+html.no-intro .sound-toggle,
+html.no-intro .aurora-toggle {
+  display: none !important;
+}

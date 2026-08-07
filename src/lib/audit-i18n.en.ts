@@ -1,0 +1,278 @@
+// v3.23 — The same 64 X-ray cards in English.
+// Measured data untouched ({var}); only the words change.
+import type { HallazgosPack } from "./audit-i18n";
+
+export const HALLAZGOS_EN: HallazgosPack = {
+  desc_error: {
+    titulo: "Your website answers with error {status}",
+    detalle: "The given address ends in an HTTP {status}{extra}.",
+    queSignifica: "To a customer, your website is closed. Not ugly: closed. That costs you customers every single day.",
+  },
+  desc_saltos: {
+    titulo: "Your address takes {n} hops before it loads",
+    queSignifica: "Every hop is tenths of a second given away and confusion for the customer. Your website should answer directly.",
+  },
+  ttfb_fallo: {
+    titulo: "The server takes {ms} ms just to start responding",
+    detalle: "Measured from Barcelona, on mobile. Healthy is under 600 ms.",
+    queSignifica: "Before showing anything, your website already keeps people waiting. People who wait, leave — especially on mobile data.",
+  },
+  ttfb_aviso: {
+    titulo: "Your server takes {ms} ms to respond",
+    detalle: "Acceptable, but improvable. Under 600 ms is recommended.",
+    queSignifica: "It scares no one away, but it doesn't help either: every tenth counts when the customer is comparing.",
+  },
+  ttfb_ok: {
+    titulo: "Fast server response ({ms} ms)",
+    queSignifica: "The server answers before the customer blinks. Good.",
+  },
+  noindex: {
+    titulo: "Your website tells Google NOT to show it",
+    detalle: "The robots tag says \"{robots}\" — almost always a leftover from when the site was built.",
+    queSignifica: "It's the most serious flaw a website can have: you exist, but you've asked not to appear in search. Urgent fix.",
+  },
+  sin_title: {
+    titulo: "Your page has no title",
+    queSignifica: "The title is your sign on Google. Without it, Google improvises — and improvises badly.",
+  },
+  title_largo: {
+    titulo: "The title is {n} characters long (ideal: 15–65)",
+    queSignifica: "Google will cut it in half and your message gets crippled.",
+  },
+  title_corto: {
+    titulo: "The title is {n} characters long (ideal: 15–65)",
+    queSignifica: "You're wasting space to say what you do and where you are.",
+  },
+  title_ok: {
+    titulo: "Correct title",
+    queSignifica: "Your sign on Google is properly placed.",
+  },
+  sin_desc: {
+    titulo: "No description for Google",
+    queSignifica: "It's the grey text under your name in search. Without it, Google fills it with anything — sometimes with the worst of the page.",
+  },
+  desc_len: {
+    titulo: "The description is {n} characters long (ideal: 70–170)",
+    queSignifica: "It's your shop window on Google: worth using it fully and making it sell.",
+  },
+  desc_ok: {
+    titulo: "Correct description",
+    queSignifica: "The text that introduces you on Google is well worked.",
+  },
+  sin_h1: {
+    titulo: "The page has no main headline (H1)",
+    queSignifica: "Neither Google nor the customer walking in knows what the page is about at first sight. Like a shop window with no sign.",
+  },
+  multi_h1: {
+    titulo: "There are {n} H1 headlines and there should be one",
+    queSignifica: "With several signs at once, Google doesn't know which one matters and dilutes your message.",
+  },
+  h1_ok: {
+    titulo: "One clear main headline",
+    queSignifica: "You can tell what the page is about at a glance. That's the way.",
+  },
+  lang_ok: {
+    titulo: "Declared language ({lang})",
+    queSignifica: "Google knows which language you speak and who to show you to.",
+  },
+  lang_no: {
+    titulo: "Page language not declared",
+    queSignifica: "Google may show your website to people searching in another language. Small, but easy to fix.",
+  },
+  sin_viewport: {
+    titulo: "The page is not ready for mobile (no viewport)",
+    queSignifica: "Most of your customers will see you from a phone and the page will come out tiny. The kind of flaw that closes the door.",
+  },
+  imgs_alt: {
+    titulo: "Only {alt} of {n} images have alt text",
+    queSignifica: "Photos of your work won't help you get found if nobody tells Google what they show. And people with screen readers are left out.",
+  },
+  pocas_palabras: {
+    titulo: "Very little text on the homepage (~{n} useful words)",
+    queSignifica: "With so little to read, Google has nothing to know when to recommend you. Fewer pretty photos, more saying what you do.",
+  },
+  robots_ok: {
+    titulo: "robots.txt present",
+    queSignifica: "Search engines have clear instructions to read you.",
+  },
+  robots_bloquea: {
+    titulo: "Your robots.txt blocks the WHOLE site from search engines",
+    queSignifica: "Same serious flaw as noindex: your website forbids Google from reading it. Urgent fix.",
+  },
+  sin_robots: {
+    titulo: "There is no robots.txt",
+    queSignifica: "Search engines get in anyway, but with no map of the house. Easy to fix and it looks professional.",
+  },
+  sitemap_ok: {
+    titulo: "sitemap.xml present",
+    queSignifica: "Google knows all your pages and won't miss any.",
+  },
+  sin_sitemap: {
+    titulo: "There is no sitemap.xml",
+    queSignifica: "Google finds you anyway, but later — and possibly missing pages. Ten minutes to fix.",
+  },
+  sin_favicon: {
+    titulo: "No icon (favicon)",
+    detalle: "Neither /favicon.ico nor <link rel=\"icon\"> in the code.",
+    queSignifica: "In the browser tab and in Google results you show up without your brand. A detail that reads as carelessness.",
+  },
+  git_exp: {
+    titulo: "Your website's internal code is public (.git exposed)",
+    detalle: "{url} answers openly",
+    queSignifica: "Anyone can download your website's complete code — passwords included if someone left them inside. It's a real security flaw, not a scare.",
+  },
+  wpjson: {
+    titulo: "WordPress exposes its public API (/wp-json/)",
+    queSignifica: "It's WordPress's standard behaviour, not a hack — but it gives away information (users, content) that makes targeted attacks easier. It can be limited.",
+  },
+  negocio_ok: {
+    titulo: "Business structured data ({tipos})",
+    queSignifica: "Google and AIs know what you are, where you are and what you do, without eyeballing it. This is what makes an AI able to recommend you.",
+  },
+  negocio_aviso: {
+    titulo: "You have structured data, but not business data ({tipos})",
+    queSignifica: "You tell machines things about your site, but not the essentials: what you are, where you are, when you open. That's what an AI needs to recommend you.",
+  },
+  negocio_cero: {
+    titulo: "Zero structured data: machines have to guess you",
+    queSignifica: "Neither Google nor ChatGPT know for sure what you are or where you are. Every day more people ask an AI where to buy — and it can't name you with confidence.",
+  },
+  llms_ok: {
+    titulo: "You have llms.txt (the \"read me\" for AIs)",
+    queSignifica: "You're ahead of 95% of websites: AI assistants have direct instructions to understand you.",
+  },
+  sin_llms: {
+    titulo: "No llms.txt",
+    queSignifica: "AI assistants don't have your \"read me\": it's a new, free standard that tells them who you are and what matters on your site. Few have it yet — easy advantage.",
+  },
+  faq_ok: {
+    titulo: "FAQs marked up for search engines and AIs",
+    queSignifica: "Your answers can be quoted directly on Google and in AI answers.",
+  },
+  hreflang_ok: {
+    titulo: "Languages properly tagged (hreflang)",
+    queSignifica: "Google knows which version of your site to show each customer. Your languages don't trip over each other.",
+  },
+  tel_ok: {
+    titulo: "Clickable phone",
+    queSignifica: "A customer on their phone calls you with one tap. That's how it's done.",
+  },
+  tel_no: {
+    titulo: "The phone number can't be tapped to call",
+    queSignifica: "From a mobile, the customer has to memorise your number and type it in. Part of your calls die in that gesture. A five-minute fix that costs nothing.",
+  },
+  sin_vias: {
+    titulo: "No way to write to you: no form, no WhatsApp, no clickable email",
+    queSignifica: "The customer who doesn't want to call has no door. Every shy prospect is a customer lost in silence.",
+  },
+  vias_wa: {
+    titulo: "Contact channels (WhatsApp included)",
+    queSignifica: "There's a door for those who call and for those who write.",
+  },
+  vias_contacto: {
+    titulo: "Contact channels",
+    queSignifica: "There's a door for those who call and for those who write.",
+  },
+  sin_wa: {
+    titulo: "No direct WhatsApp",
+    queSignifica: "WhatsApp is the natural channel of local business: the customer writes with no commitment, and you reply when you can. A link costs nothing.",
+  },
+  propone_ok: {
+    titulo: "The website proposes something (appointment, quote, reviews…)",
+    queSignifica: "It doesn't just inform: it pushes to the next step. This is what turns visits into customers.",
+  },
+  no_propone: {
+    titulo: "The website proposes no next step",
+    queSignifica: "It informs, but never asks for anything: no appointment, no quote, no call. A website that proposes nothing is like a shop assistant who looks at you and says nothing.",
+  },
+  direccion_ok: {
+    titulo: "Visible address",
+    queSignifica: "The customer knows where you are — and so does Google, which helps you show up on the map.",
+  },
+  sin_horario: {
+    titulo: "No opening hours visible on the homepage",
+    queSignifica: "\"Are they open now?\" is one of the most-searched questions for a local business. If it's not in plain sight, the customer asks your competition.",
+  },
+  sin_legal: {
+    titulo: "No visible legal notice/privacy",
+    queSignifica: "Besides being a legal obligation if you collect data, it's a trust signal. Its absence raises eyebrows with attentive customers.",
+  },
+  sin_https: {
+    titulo: "Your website doesn't use HTTPS",
+    queSignifica: "The browser marks it as \"not secure\" in front of your customers, and Google buries it. Today this isn't optional.",
+  },
+  cab_fallo: {
+    titulo: "Incomplete security headers (missing: {lista})",
+    queSignifica: "Your website works, but travels without a seatbelt: free server settings that make common attacks harder. Typical of websites without maintenance; a technician fixes it in an hour.",
+  },
+  cab_menor: {
+    titulo: "Minor security details missing ({lista})",
+    queSignifica: "Nothing urgent; they're the final touches of a well-protected website.",
+  },
+  cab_ok: {
+    titulo: "Complete security headers",
+    queSignifica: "The server travels with seatbelt and airbag. Exemplary.",
+  },
+  server_anuncia: {
+    titulo: "Your server announces its technology ({tec})",
+    queSignifica: "It's like posting your alarm model on the door: it opens nothing by itself, but makes the job easier for anyone looking for cracks.",
+  },
+  version_anuncia: {
+    titulo: "The website announces its version (\"{version}\")",
+    queSignifica: "If that version has a known hole, you've just told everyone. The real fix is keeping software up to date — and not advertising it.",
+  },
+  cert_caducado: {
+    titulo: "The security certificate has EXPIRED!",
+    detalle: "It expired on {caduca} ({emisor})",
+    queSignifica: "Browsers are showing a giant security alarm to your customers RIGHT NOW. Practically nobody gets in: it's a closed door with a danger sign.",
+  },
+  cert_pronto: {
+    titulo: "The certificate expires in {dias} days ({caduca})",
+    queSignifica: "If it's not renewed, in three weeks your website will show a security alarm to everyone who visits. It sounds like an alarm because it is one.",
+  },
+  cert_ok: {
+    titulo: "Certificate in order until {caduca}",
+    queSignifica: "The browser padlock works and there's nothing to worry about.",
+  },
+  sin_mx: {
+    titulo: "The domain declares no mail server (MX)",
+    queSignifica: "Where do form emails land? If you use Gmail/Hotmail for business, make sure website messages don't get lost along the way.",
+  },
+  sin_spf: {
+    titulo: "No SPF record",
+    queSignifica: "Anyone can send emails impersonating your domain, and your own emails land in spam more easily. A 10-minute DNS fix.",
+  },
+  sin_dmarc: {
+    titulo: "No DMARC",
+    queSignifica: "Without DMARC, if someone spoofs your email to scam one of your customers, nothing stops them. And your quotes land in spam more often. The most forgotten email check in small business.",
+  },
+  correo_ok: {
+    titulo: "Well-shielded email (MX + SPF + DMARC)",
+    queSignifica: "Your emails arrive and nobody can impersonate you. Congratulations — this is rare to see.",
+  },
+  psi_fallo: {
+    titulo: "Google measures your speed at {perf}/100 (mobile)",
+    queSignifica: "For Google, your website is genuinely slow: the main content takes {lcp} to appear. On mobile data, many people won't wait that long.",
+  },
+  psi_aviso: {
+    titulo: "Google measures your speed at {perf}/100 (mobile)",
+    queSignifica: "Not a disaster, but you're leaving points (and impatient customers) on the table. Fast websites sell more: it's one of the most-measured facts on the internet.",
+  },
+  psi_ok: {
+    titulo: "Exemplary speed: {perf}/100 according to Google",
+    queSignifica: "Your website loads the way it should. It's a commercial asset, not a technical detail.",
+  },
+  psi_seo: {
+    titulo: "Google scores your technical SEO at {seo}/100",
+    queSignifica: "According to Google's own tool, there's technical homework undone. Exactly what the X-ray details above.",
+  },
+  psi_cuota: {
+    titulo: "Today we couldn't measure with Google's official gauge",
+    detalle: "PageSpeed's free daily quota is exhausted right now. The rest of the report uses our own measurements.",
+    queSignifica: "Not your fault: it's the limitation of Google's free service. Try again in a few hours and you'll get its official score too.",
+  },
+  kb_pesada: {
+    titulo: "The homepage weighs {kb} KB of code alone",
+    queSignifica: "A lot of code for one page: it usually comes from builders that load everything even if only two sentences are shown. You feel it on mobile.",
+  },
+};

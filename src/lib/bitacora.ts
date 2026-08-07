@@ -1,0 +1,592 @@
+// La bitácora — piezas para dueños de negocio, no para programadores.
+// Sin humo, sin palabrotas de gurú, siempre con algo accionable al final.
+//
+// AUTOPUBLICACIÓN: cada artículo tiene `fechaISO`. Hasta que llega esa fecha
+// (09:00 Europe/Madrid) el artículo NO aparece ni en la portada de la sección,
+// ni en su URL, ni en el sitemap, ni en el RSS. Las páginas se regeneran con
+// ISR (revalidate diario en bitacora/[slug]), así que el martes que toca,
+// el artículo "se publica solo" sin tocar nada. Calendario: un martes cada
+// semana durante el otoño de 2026 — cadencia constante, que es lo que los
+// buscadores premian.
+import { BITACORA_CA } from "./bitacora.ca";
+import { BITACORA_EN } from "./bitacora.en";
+import { BITACORA_IT } from "./bitacora.it";
+import { BITACORA_DE } from "./bitacora.de";
+import { BITACORA_FR } from "./bitacora.fr";
+import type { Lang } from "./i18n";
+
+export type Bloque =
+  | { tipo: "p" | "h" | "cita"; texto: string }
+  | { tipo: "cta"; href: string; texto: string; boton: string };
+
+export type Articulo = {
+  slug: string;
+  titulo: string;
+  categoria: string;
+  minutos: number;
+  fecha: string; // texto humano mostrado ("ago 2026")
+  fechaISO: string; // "2026-08-11" — día de autopublicación
+  portada?: string; // si falta, se dibuja portada editorial por categoría
+  intro: string;
+  bloques: Bloque[];
+};
+
+const DIA_MS = 86400000;
+
+/** Instant exacte de publicación (martes 09:00 Europe/Madrid). */
+export function publicacionTs(a: Articulo): number {
+  return Date.parse(`${a.fechaISO}T09:00:00+02:00`);
+}
+
+/** Publicado si hoy (Europe/Madrid) ya pasó la fechaISO. */
+export function estaPublicado(a: Articulo, ahora = Date.now()): boolean {
+  return ahora >= publicacionTs(a);
+}
+
+/* v3.34 (Gerard): las ventanas de expectación de la bitácora.
+   · 2 días antes de publicar aparece la CUENTA ATRÁS viva.
+   · 1 día antes se DESVELA el tema (título + categoría); antes de ese
+     momento la portada de la sección solo anuncia la fecha y la categoría,
+     el título queda guardado (sorpresa de verdad, no spoiler).
+   Nota técnica, honesta: la web es estática, así que el texto vive en el
+   paquete de la página; no prometemos secreto de estado — prometemos que
+   la portada no lo chiva hasta su día. */
+export const CUENTA_ATRAS_MS = 2 * DIA_MS; // desde -48 h hasta publicar
+export const DESVELO_MS = 1 * DIA_MS; // desde -24 h hasta publicar
+
+/** ¿Está la pieza dentro de la ventana de cuenta atrás (2 días)? */
+export function enCuentaAtras(a: Articulo, ahora: number): boolean {
+  const p = publicacionTs(a);
+  return ahora >= p - CUENTA_ATRAS_MS && ahora < p;
+}
+
+/** ¿Ya se puede enseñar el tema (1 día antes)? */
+export function temaDesvelado(a: Articulo, ahora: number): boolean {
+  const p = publicacionTs(a);
+  return ahora >= p - DESVELO_MS && ahora < p;
+}
+
+/** v3.22: la bitácora íntegra en los 6 idiomas (mismos 16 artículos, mismos slugs). */
+export function getBitacora(lang: Lang = "es"): Articulo[] {
+  switch (lang) {
+    case "ca": return BITACORA_CA;
+    case "en": return BITACORA_EN;
+    case "it": return BITACORA_IT;
+    case "de": return BITACORA_DE;
+    case "fr": return BITACORA_FR;
+    default:  return BITACORA;
+  }
+}
+
+export function articulosPublicados(ahora = Date.now(), lang: Lang = "es"): Articulo[] {
+  return getBitacora(lang).filter((a) => estaPublicado(a, ahora));
+}
+
+/** Próximos artículos programados (transparencia: el plan es público). */
+export function articulosProgramados(ahora = Date.now(), lang: Lang = "es"): Articulo[] {
+  return getBitacora(lang).filter((a) => !estaPublicado(a, ahora)).sort((x, y) =>
+    x.fechaISO.localeCompare(y.fechaISO),
+  );
+}
+
+export const BITACORA: Articulo[] = [
+  // ══ Publicadas (julio 2026) ══════════════════════════════════════════════
+  {
+    slug: "por-que-tarda-cuatro-segundos",
+    titulo: "Por qué tu web tarda cuatro segundos (y qué hago yo distinto)",
+    categoria: "Ingeniería",
+    minutos: 5,
+    fecha: "jul 2026",
+    fechaISO: "2026-07-07",
+    portada: "/img/bitacora-velocidad.jpg",
+    intro: "La mayoría de webs de negocios locales cargan como una carreta. No es mala suerte: es cómo están construidas.",
+    bloques: [
+      { tipo: "p", texto: "Abre la web de cualquier negocio de tu ciudad con el móvil y cuenta: uno, dos, tres… Si pasas de dos segundos y medio, la mitad de la gente ya no está mirando. Y la mayoría de webs locales tardan cuatro o más. No es maldición, son causas muy concretas — y todas tienen arreglo." },
+      { tipo: "h", texto: "Las tres causas de siempre" },
+      { tipo: "p", texto: "Primera: hosting compartido barato, donde tu web convive con miles de páginas en el mismo ordenador y sufre los atascos de todos tus vecinos. Segunda: constructores visuales que cargan el mundo entero aunque la página solo enseñe dos frases — megas de código para mostrar un horario. Tercera: fotos sacadas directamente del móvil a la web, pesadas como piedras, sin redimensionar ni comprimir." },
+      { tipo: "h", texto: "Lo que hago yo en su lugar" },
+      { tipo: "p", texto: "Construyo a mano, solo con lo que la página necesita. La web se pre-renderiza: el servidor no piensa en cada visita, la página ya existe y viaja desde el punto de la red más cercano al visitante. Las imágenes se sirven con el tamaño exacto de cada pantalla. Y el código interactivo se reduce al mínimo necesario para que la experiencia sea viva sin pagarla en segundos." },
+      { tipo: "cita", texto: "La velocidad no es estética. Es respeto por el tiempo del que te busca — y el primer factor por el que Google decide si te enseña o te entierra." },
+      { tipo: "cta", href: "/test", texto: "¿Quieres saber cuánto tarda exactamente tu web, medido con el medidor de Google?", boton: "Pasársela la radiografía — gratis ↗" },
+    ],
+  },
+  {
+    slug: "la-maquina-que-contesta-a-las-23-47",
+    titulo: "La máquina que contesta a las 23:47 (IA sin humo)",
+    categoria: "IA aplicada",
+    minutos: 5,
+    fecha: "jul 2026",
+    fechaISO: "2026-07-14",
+    portada: "/img/bitacora-aurora.jpg",
+    intro: "Lo que una centralita con IA hace de verdad por un negocio local — y lo que jamás debería hacer.",
+    bloques: [
+      { tipo: "p", texto: "Son las 23:47 de un domingo. Alguien tiene un dolor de muelas, unas gafas rotas o una duda sobre tu precio. Tu negocio duerme; tu competencia también. La diferencia es qué pasa con ese mensaje: se enfría hasta el lunes (y a lo mejor se pierde) o recibe respuesta en el momento." },
+      { tipo: "h", texto: "Lo que sí hace" },
+      { tipo: "p", texto: "Una centralita con IA bien montada responde con TU información: horarios reales, precios reales, servicios reales. Propone citas dentro de tu agenda. Responde en castellano, catalán o inglés según quién escriba. Y te deja un resumen en WhatsApp para que por la mañana solo tengas que mirar una lista, no pelear con un buzón." },
+      { tipo: "p", texto: "Las dudas repetidas —sí abrís los sábados, dónde aparco, cuánto cuesta una limpieza— son una parte enorme de los mensajes de cualquier negocio local. Que una máquina las resuelva al momento no es ciencia ficción: es el caso de uso más aburrido y más rentable de la IA actual." },
+      { tipo: "h", texto: "Lo que jamás debería hacer" },
+      { tipo: "cita", texto: "Inventar. Un sistema serio contesta con tus datos o deriva a un humano. La IA que se inventa horarios, precios o promesas no es un empleado: es un problema con sueldo." },
+      { tipo: "p", texto: "Por eso las reglas del taller: la IA responde solo lo que tú has confirmado, marca claramente cuándo algo se escapa de su terreno, y te pasa el testigo. Sin teatro de «inteligencia artificial revolucionaria»: una empleada nocturna que hace bien tres cosas y no toca las demás." },
+      { tipo: "cta", href: "/#motor", texto: "En esta misma página puedes hablar con Aurora, la versión del taller. Pregúntale lo que le preguntaría un cliente tuyo.", boton: "Probar a Aurora ↗" },
+    ],
+  },
+  {
+    slug: "cuando-quien-recomienda-tu-negocio-ya-no-es-google",
+    titulo: "Cuando quien recomienda tu negocio ya no es Google",
+    categoria: "Posicionamiento",
+    minutos: 6,
+    fecha: "jul 2026",
+    fechaISO: "2026-07-21",
+    portada: "/img/bitacora-geo.avif",
+    intro: "Cada vez más gente no busca: pregunta. Y quien responde es un asistente con IA. GEO es aprender a ser la respuesta.",
+    bloques: [
+      { tipo: "p", texto: "Durante veinte años, «estar en internet» significaba salir en Google. Eso sigue contando, pero hay un giro silencioso: cada vez más gente no teclea «óptica Torroella» en un buscador — se lo pregunta a un asistente con IA. Y el asistente no enseña diez enlaces: recomienda uno o dos." },
+      { tipo: "h", texto: "Qué mira una IA para recomendarte" },
+      { tipo: "p", texto: "No lee tu web como una persona: la digiere como datos. Le sirve que la información esté estructurada y sea inequívoca (qué eres, dónde estás, qué haces, cuándo abres), que tu identidad sea consistente en toda la red, y que haya contenido escrito con claridad — no párrafos de relleno para «posicionar». A eso se le ha dado en llamar GEO: optimizar para que te entiendan las máquinas que aconsejan a las personas." },
+      { tipo: "p", texto: "La buena noticia para un negocio local: aquí el tamaño importa menos que la claridad. Una óptica pequeña con datos limpios y dirección verificable puede ser la recomendación de su comarca antes que una cadena con web confusa." },
+      { tipo: "cita", texto: "SEO era que Google te encontrara. GEO es que una IA te entienda, confíe y te nombre. Se hace igual que casi todo en este taller: con orden, datos reales y cero trucos." },
+      { tipo: "p", texto: "Cada web que entrego sale con esa base por defecto: datos estructurados, identidad local clara, velocidad que los rastreadores agradecen. No es un extra de marketing: es que tu negocio sea legible para quien recomienda, sea humano o máquina." },
+      { tipo: "cta", href: "/test", texto: "La radiografía mide también esto: si una IA puede entender qué es tu negocio y recomendarlo.", boton: "Ver mi informe ↗" },
+    ],
+  },
+
+  // ══ Autoprogramadas — un martes por semana, otoño 2026 ═══════════════════
+  {
+    slug: "cuanto-cuesta-una-pagina-web-en-2026",
+    titulo: "Cuánto cuesta una página web en 2026 (precios reales, sin letra pequeña)",
+    categoria: "Dinero",
+    minutos: 6,
+    fecha: "ago 2026",
+    fechaISO: "2026-07-28",
+    intro: "La pregunta más buscada — y la peor contestada — de internet español. Aquí van los números con nombre y apellido.",
+    bloques: [
+      { tipo: "p", texto: "Pregunta en Google «cuánto cuesta una página web» y encontrarás catorce artículos que dicen «depende» y ninguna cifra. Como yo también cobro por webs, te voy a dar los números dos veces: los del mercado y los míos. Si los míos no te convencen, al menos sales sabiendo qué es caro y qué no." },
+      { tipo: "h", texto: "Lo que cobra el mercado en España (2026)" },
+      { tipo: "p", texto: "Comparando estudios y guías de precios publicadas este año: una landing sencilla, entre 300€ y 800€; una web corporativa de negocio, entre 800€ y 3.500€ según páginas y diseño; una tienda online, desde 1.500€ hacia arriba; proyectos con IA a medida, de 3.000€ a 15.000€. En Barcelona las agencias se mueven en la parte alta de esas horquillas. Y el mantenimiento suele ser otra factura aparte: 30–100€ al mes, cuando existe." },
+      { tipo: "h", texto: "Lo que cobro yo (y puedes verificarlo en esta misma web)" },
+      { tipo: "p", texto: "Landing desde 600€, web con funciones (reservas, blog, chatbot) 1.200€, proyecto con IA a medida desde 2.500€. Mantenimiento con hosting, seguridad y soporte por WhatsApp: 100€/mes. Precio cerrado por escrito antes de empezar, 50% al arrancar y 50% al entregar. Estoy en la parte baja del mercado no por calidad sino por costes: no hay agencia, ni comerciales, ni oficina con futbolín que pagar entre todos." },
+      { tipo: "cita", texto: "Desconfía de quien no publica sus precios: la mayoría de las veces significa que el precio depende de cuánto cree que puedes pagar." },
+      { tipo: "p", texto: "Tres cosas que encarecen cualquier presupuesto y conviene saber antes de pedirlo: muchas páginas distintas (no es lo mismo una que quince), funciones a medida (reservas, tienda, área de cliente) e idiomas. Y una que NO debería encarecerlo: «el SEO». El SEO técnico de base — títulos correctos, velocidad, datos estructurados — debería venir incluido en cualquier web seria, no vendido como extra." },
+      { tipo: "cta", href: "/presupuesto", texto: "He montado una calculadora que trabaja con estos precios congelados: en un minuto te da una horquilla honesta para tu caso.", boton: "Calcular mi horquilla ↗" },
+    ],
+  },
+  {
+    slug: "mi-negocio-no-tiene-web",
+    titulo: "Mi negocio no tiene web: esto es lo que pierde cada mes",
+    categoria: "Negocio",
+    minutos: 5,
+    fecha: "ago 2026",
+    fechaISO: "2026-08-04",
+    intro: "No una charla de marketing: una cuenta de la vieja con lo que pasa cuando alguien te busca y no te encuentra.",
+    bloques: [
+      { tipo: "p", texto: "Si tu negocio va bien sin web, te diré algo incómodo: precisamente por eso es difícil ver lo que estás perdiendo. Nadie te llama para decirte «hoy he buscado tu servicio y he terminado en tu competencia». La pérdida es invisible, silenciosa y diaria." },
+      { tipo: "h", texto: "Lo que hace un cliente antes de llamarte" },
+      { tipo: "p", texto: "Hoy casi nadie entra por la puerta de frío: primero busca el nombre en Google, mira horarios, fotos y reseñas, compara con dos o tres más y entonces decide. Si en ese camino no hay web — o hay una que da vergüenza — el mensaje que recibe es «este negocio no se cuida», aunque tu trabajo sea impecable. La web actual no es un folleto: es el escaparate donde se toma la decisión." },
+      { tipo: "h", texto: "«Pero es que el boca a boca…»" },
+      { tipo: "p", texto: "El boca a boca sigue funcionando — lo que ha cambiado es lo que hace la gente con la recomendación. Antes llamaban directamente; ahora escriben tu nombre en el buscador. Si ahí no aparece nada sólido, la recomendación de tu mejor cliente compite en igualdad de condiciones con el anuncio de tu competidor. El boca a boca necesita un sitio donde aterrizar." },
+      { tipo: "cita", texto: "No tener web no cuesta dinero una vez: cuesta un poquito cada día, sin que llegue ninguna factura que lo haga visible." },
+      { tipo: "p", texto: "¿Cuánto? No hay cifra honesta universal: depende de tu sector y tu ciudad. Lo que sí puedes hacer hoy es medir tu situación real: busca tu servicio + tu pueblo como lo haría un cliente, cuenta en qué posición sales (si sales) y mira tus horarios y teléfono tal como los ve un desconocido. Eso ya es diagnóstico, y es gratis." },
+      { tipo: "cta", href: "/test", texto: "El test del taller hace exactamente esa cuenta contigo en 90 segundos — con web o sin ella.", boton: "Hacer el test ↗" },
+    ],
+  },
+  {
+    slug: "tu-web-no-trae-clientes-siete-motivos",
+    titulo: "Tu web no te trae clientes: los siete motivos de siempre",
+    categoria: "Negocio",
+    minutos: 6,
+    fecha: "ago 2026",
+    fechaISO: "2026-08-11",
+    intro: "Tener web y que no sirva es casi peor que no tenerla: pagas dominio, hosting y decepción. Estos son los fallos que me encuentro una y otra vez.",
+    bloques: [
+      { tipo: "p", texto: "Una web puede estar «bien hecha» y aun así no traer ni un cliente. Después de auditar webs de negocios locales, los motivos se repiten tanto que se pueden contar con los dedos. Aquí van, del más común al menos." },
+      { tipo: "h", texto: "Los siete motivos" },
+      { tipo: "p", texto: "Uno: no se entiende qué haces en tres segundos. Si al abrir tu web alguien tiene que pensar para saber si le sirves, ya está comparando con el siguiente. Dos: el teléfono no se puede tocar para llamar — suena absurdo y es epidemia. Tres: tarda más de tres segundos en abrir desde un móvil con datos. Cuatro: no hay ni una llamada a la acción clara («pide cita», «pide presupuesto»); la web informa, pero nunca propone nada." },
+      { tipo: "p", texto: "Cinco: textos escritos para la empresa («somos líderes en soluciones») y no para el cliente («te arreglo la caldera hoy»). Seis: Google no sabe dónde estás ni qué eres — sin datos estructurados ni SEO local, eres invisible en tu propia ciudad. Siete: la web lleva muerta años. Un «última noticia: 2019» espanta más que atrae: si no cuidan su web, ¿cuidarán mi pedido?" },
+      { tipo: "cita", texto: "Una web que no propone nada es como un dependiente que te mira y no te habla. Está, pero no vende." },
+      { tipo: "h", texto: "Cómo saber cuáles te tocan a ti" },
+      { tipo: "p", texto: "Puedes revisarlos a mano con esta lista — es literal: abre tu web desde el móvil y ve marcando. Los dos primeros y el cuarto los ves con los ojos; el tercero y el sexto necesitan medidor. Y si quieres la versión automática, la radiografía del taller mide precisamente estos siete puntos y te los ordena por gravedad." },
+      { tipo: "cta", href: "/test", texto: "Gratis y sin registro: pega tu dirección y recibe el informe con los siete puntos medidos.", boton: "Radiografiar mi web ↗" },
+    ],
+  },
+  {
+    slug: "la-ficha-de-google-no-es-tu-web",
+    titulo: "«Ya estoy en Google Maps»: por qué la ficha no es una web",
+    categoria: "Posicionamiento",
+    minutos: 4,
+    fecha: "sep 2026",
+    fechaISO: "2026-08-18",
+    intro: "La ficha de Google es gratis y útil — pero es terreno alquilado. Esto es lo que puede y lo que no puede hacer por ti.",
+    bloques: [
+      { tipo: "p", texto: "La ficha de Google Business es probablemente lo más rentable que tiene un negocio local por euro invertido (cero euros). Si no la tienes reclamada, deja esta lectura aquí mismo y hazlo hoy. Pero hay un error muy extendido: creer que con la ficha ya está todo el trabajo hecho." },
+      { tipo: "h", texto: "Lo que la ficha hace bien" },
+      { tipo: "p", texto: "Te pone en el mapa — literalmente. Horarios, fotos, reseñas, llamadas con un toque. Para búsquedas de «cerca de mí» es insustituible. Y las reseñas que acumulas ahí son tu reputación pública: cuídalas y respóndelas todas." },
+      { tipo: "h", texto: "Lo que no puede hacer" },
+      { tipo: "p", texto: "No cuenta tu historia, no explica tus servicios con detalle, no propone citas por sí misma, no posiciona por los servicios que ofreces (solo por tu categoría y tu nombre) y, sobre todo, no es tuya: Google cambia las reglas cuando quiere y la ficha vive en su casa. En el momento en que alguien quiere saber más — comparar precios, ver trabajos, entender el proceso — la ficha se queda corta y el cliente salta… a la web del siguiente." },
+      { tipo: "cita", texto: "La ficha de Google es tu señal luminosa en la calle. La web es tu local. Una señal sin local detrás no cierra ventas." },
+      { tipo: "p", texto: "La combinación que funciona: ficha cuidada (reseñas activas, fotos reales, horarios exactos) + web propia a donde la ficha apunta. Una alimenta a la otra: la ficha trae al cliente con intención caliente y la web acaba de convencerlo. Cada una sola hace medio trabajo." },
+      { tipo: "cta", href: "/test", texto: "El test incluye precisamente esta pregunta: ¿dónde aterriza tu cliente cuando decide que quiere saber más?", boton: "Comprobar mi caso ↗" },
+    ],
+  },
+  {
+    slug: "como-te-encuentran-en-google-tu-ciudad",
+    titulo: "Cómo te encuentran en Google en tu ciudad (SEO local para negocios, en plata)",
+    categoria: "Posicionamiento",
+    minutos: 6,
+    fecha: "sep 2026",
+    fechaISO: "2026-08-25",
+    intro: "El SEO local no es brujería ni un contrato de 600€/mes. Es una lista de deberes concretos — aquí está, completa.",
+    bloques: [
+      { tipo: "p", texto: "«SEO» suena a humo caro porque durante años se vendió así: informes mensuales incomprensibles para justificar facturas. La realidad es más aburrida y más amable: para un negocio local, posicionar es hacer bien una lista de deberes concretos. No garantiza el primer puesto — nadie honesto garantiza posiciones — pero te pone en el partido." },
+      { tipo: "h", texto: "La lista de deberes (de verdad)" },
+      { tipo: "p", texto: "Uno: ficha de Google reclamada, completa y con reseñas respondidas. Dos: tu web dice claramente QUÉ haces y DÓNDE — «óptica en Cardedeu», no «soluciones visuales integrales». Tres: títulos y descripciones de cada página escritos para eso. Cuatro: datos estructurados de negocio local (el formato en que Google lee dirección, horario y teléfono sin equivocarse). Cinco: velocidad decente en móvil. Seis: tu nombre, dirección y teléfono iguales en todos los sitios donde aparezcas (web, ficha, directorios, redes)." },
+      { tipo: "p", texto: "Siete, el más olvidado: algo de contenido útil de tu zona. Una clínica que explica sus tratamientos en su blog responde búsquedas que su competencia ni sabe que existen. No hace falta escribir cada semana: hace falta escribir bien de vez en cuando." },
+      { tipo: "cita", texto: "El SEO local no consiste en engañar a Google: consiste en ponerle fácil a Google decir la verdad sobre ti." },
+      { tipo: "p", texto: "¿Cuánto tarda en notarse? Meses, no días — quien prometa resultados en una semana está vendiendo otra cosa. La buena noticia: tus competidores de barrio casi nunca hacen ni la mitad de esta lista. Con hacerla entera ya juegas otra liga." },
+      { tipo: "cta", href: "/test", texto: "Los puntos dos, tres, cuatro y cinco de la lista los mide la radiografía automáticamente.", boton: "Ver qué me falta ↗" },
+    ],
+  },
+  {
+    slug: "citas-online-sin-descolgar-el-telefono",
+    titulo: "Citas online sin descolgar el teléfono: lo que gana un negocio que reserva solo",
+    categoria: "Negocio",
+    minutos: 5,
+    fecha: "sep 2026",
+    fechaISO: "2026-09-01",
+    intro: "Cada llamada para pedir cita son dos minutos de alguien. Cada llamada que no coges es una cita que se va a otro.",
+    bloques: [
+      { tipo: "p", texto: "Haz la cuenta de tu semana: cuántas llamadas eran para pedir, cambiar o anular una cita. En clínicas, ópticas, peluquerías o asesorías es habitual que sea la mayoría del teléfono. Eso son horas de tu equipo al mes haciendo de agenda humana — y llamadas perdidas en horas puntas que nadie contabiliza." },
+      { tipo: "h", texto: "Qué cambia con la reserva online" },
+      { tipo: "p", texto: "El cliente elige hueco mirando tu agenda real, a la hora que le viene bien a él — que sorprendentemente suele ser cuando tú estás cerrado. Recibe confirmación y recordatorio (los no-presentados bajan mucho con un simple recordatorio automático). Y tu teléfono queda libre para las conversaciones que sí necesitan humano: dudas, presupuestos, urgencias." },
+      { tipo: "h", texto: "Lo que hay que montar bien" },
+      { tipo: "p", texto: "Tres reglas del taller: la agenda que ve el cliente es la de verdad (si prometes huecos que no existen, es peor que no tenerlo), reservar cuesta dos toques y no un formulario de once campos, y siempre queda la puerta humana abierta — hay gente que quiere llamar y tiene derecho. La reserva online suma; no sustituye a la fuerza." },
+      { tipo: "cita", texto: "La gente quiere cita cuando le duele — a las 23h —, no cuando tú abres. Un sistema que reserva solo convierte las ganas de esa hora en agenda de mañana." },
+      { tipo: "p", texto: "¿Plataforma externa o integrada en tu web? Las plataformas cobran mensualidad y se llevan al cliente a su terreno; integrada en tu web, el cliente nunca sale de casa y no pagas peaje por reserva. Para la mayoría de negocios locales una agenda integrada y sencilla es suficiente — y se paga una vez." },
+      { tipo: "cta", href: "/presupuesto", texto: "Las reservas entran en la web con funciones (1.200€, precio público y congelado). La calculadora te lo confirma en un minuto.", boton: "Ver mi caso ↗" },
+    ],
+  },
+  {
+    slug: "chatbot-para-un-negocio-local",
+    titulo: "Chatbot en un negocio local: qué hace de verdad y qué no (sin ciencia ficción)",
+    categoria: "IA aplicada",
+    minutos: 5,
+    fecha: "sep 2026",
+    fechaISO: "2026-09-08",
+    intro: "Ni robot revolucionario ni juguete inútil: el chatbot es un empleado muy bueno en tres cosas y malo en todo lo demás.",
+    bloques: [
+      { tipo: "p", texto: "Sobre los chatbots se dicen dos mentiras simétricas: que van a sustituir a tu equipo, y que no sirven para nada. Para un negocio local la verdad es mucho más modesta y mucho más útil: un chatbot bien montado hace tres cosas concretas mejor que cualquier humano cansado." },
+      { tipo: "h", texto: "Las tres cosas que hace bien" },
+      { tipo: "p", texto: "Primera: responder al momento las preguntas repetidas (horario, precios básicos, aparcamiento, si trabajas tal material). Son la mayoría de los mensajes de un negocio local y responderlas a las 23:47 un domingo marca la diferencia entre cliente ganado y cliente enfriado. Segunda: captar el contacto del interesado aunque se resista («déjame tu WhatsApp y te llamo mañana») en vez de dejarlo marchar. Tercera: proponer citas dentro de tu agenda real." },
+      { tipo: "h", texto: "Lo que no debe hacer jamás" },
+      { tipo: "p", texto: "Inventarse nada. Un chatbot serio responde solo con la información que tú has confirmado (tus horarios, tus precios, tus servicios) y cuando algo se sale de ese perímetro, lo dice y deriva: «esto te lo confirma mejor Gerard mañana a primera hora». La diferencia entre un empleado y un problema con sueldo es exactamente esa." },
+      { tipo: "cita", texto: "Un chatbot no es inteligente: es obediente. Y para atender clientes fuera de horario, obediente es justo lo que necesitas." },
+      { tipo: "p", texto: "¿Y el precio? Los widgets genéricos cuestan 15–50€/mes y hablan de todo y de nada; uno montado sobre tu web con tus datos y tu WhatsApp es obra de taller: se construye una vez, responde como tu negocio y en tres idiomas si hace falta. En esta misma web puedes hablar con uno ahora mismo — se llama Aurora y es la versión para el taller." },
+      { tipo: "cta", href: "/#motor", texto: "Antes de decidir nada, habla con Aurora y juzga tú: pregúntale precios, horarios o por qué no trabaja con WordPress.", boton: "Hablar con Aurora ↗" },
+    ],
+  },
+  {
+    slug: "renovar-web-cada-cuanto-senales",
+    titulo: "¿Cada cuánto hay que renovar una web? Las señales que no engañan",
+    categoria: "Negocio",
+    minutos: 4,
+    fecha: "sep 2026",
+    fechaISO: "2026-09-15",
+    intro: "No hay calendario válido — hay síntomas válidos. Siete señales de que tu web se quedó atrás (y una que NO lo es).",
+    bloques: [
+      { tipo: "p", texto: "«Hay que renovar la web cada tres años» lo dicen quienes venden webs. La verdad: una web bien construida puede servir cinco o más con mantenimiento, y una mal construida puede estar vieja al salir. No mires el calendario: mira las señales." },
+      { tipo: "h", texto: "Las siete señales reales" },
+      { tipo: "p", texto: "Uno: carga lenta en móvil (más de tres segundos). Dos: se ve mal o se usa mal desde el teléfono — y hoy la mayoría te visita desde ahí. Tres: tu teléfono/email no se puede tocar para contactar. Cuatro: el contenido habla de servicios que ya no das o precios que ya no son. Cinco: Google Search Console te enseña errores que nadie arregla. Seis: da vergüenza compartirla (esta es la señal más honesta de todas). Siete: no sabes ni quién tiene las contraseñas." },
+      { tipo: "h", texto: "Y la señal falsa" },
+      { tipo: "p", texto: "«Se ve anticuada» sin más. El diseño envejece, sí, pero una web algo sobria que carga rápido, informa claro y convierte bien no necesita bisturí: necesita mantenimiento. No renovamos lo que funciona por aburrimiento. Regla del taller: si funciona, se cuida; si frena, se cambia." },
+      { tipo: "cita", texto: "Renovar una web por fecha es como cambiar de coche porque cumple años: se cambia cuando cuesta más mantenerlo que lo que te da." },
+      { tipo: "cta", href: "/test", texto: "Las señales uno, dos, tres y cinco las mide la radiografía sin tu opinión ni la mía: solo datos.", boton: "Medir mis señales ↗" },
+    ],
+  },
+  {
+    slug: "hacer-la-web-tu-mismo-lo-que-nadie-cuenta",
+    titulo: "Hacer la web tú mismo (Wix, WordPress, plantillas): lo que nadie te cuenta antes",
+    categoria: "Dinero",
+    minutos: 5,
+    fecha: "oct 2026",
+    fechaISO: "2026-09-22",
+    intro: "Tengo clientes que antes lo intentaron solos. No vengo a reírme del DIY: vengo a contarte su factura completa.",
+    bloques: [
+      { tipo: "p", texto: "Hacer tu propia web con un constructor visual es una opción legítima, y para algunos casos la correcta: validar una idea, un hobby, una asociación sin presupuesto. Lo que no es legítimo es cómo se vende: «gratis» y «en una tarde». Ambas cosas son técnicamente ciertas y prácticamente falsas. Aquí va la factura completa." },
+      { tipo: "h", texto: "La factura visible y la invisible" },
+      { tipo: "p", texto: "Visible: el plan que necesitas de verdad (dominio propio, sin publicidad, funciones decentes) ronda 20–40€/mes, eternos. Invisible: tu tiempo. Treinta o cuarenta horas aprendiendo la herramienta, peleando con la plantilla y escribiendo textos que no cargan con tu negocio — horas de dueño, que valen bastante más que la tarifa mensual. Y al final, la mayoría de esas webs comparten tres problemas: cargan lento (mucho código de plantilla), se parecen a todas y nadie las mantiene." },
+      { tipo: "h", texto: "Cuándo hacerlo tú y cuándo no" },
+      { tipo: "p", texto: "Hazlo tú si: el presupuesto es literalmente cero, la web no es tu canal de clientes, o disfrutas del proceso y tienes las horas. No lo hagas si: tu web debe traer clientes (entonces es herramienta de trabajo, no de afición), si necesitas funciones serias (reservas, idiomas, SEO local), o si tu hora vale más que el ahorro. La cuenta honesta no es «600€ versus gratis»: es «600€ versus 35 horas mías que ya no doy a mis clientes»." },
+      { tipo: "cita", texto: "La pregunta no es cuánto cuesta la web: es cuánto cuesta tu hora cuando la pasas peleando con una plantilla." },
+      { tipo: "cta", href: "/presupuesto", texto: "Compara con datos: la calculadora te da mi horquilla y tú la pones contra tus horas. Sin compromiso.", boton: "Hacer la cuenta ↗" },
+    ],
+  },
+  {
+    slug: "tu-web-en-catalan-castellano-e-ingles",
+    titulo: "Tu web en catalán, castellano e inglés: cuándo merece la pena y cuándo no",
+    categoria: "Posicionamiento",
+    minutos: 4,
+    fecha: "oct 2026",
+    fechaISO: "2026-09-29",
+    intro: "Más idiomas no siempre significa más clientes. Criterio honesto para decidir — también para decir que no.",
+    bloques: [
+      { tipo: "p", texto: "En Catalunya la pregunta llega siempre: ¿la web en catalán, en castellano, en ambos, y con inglés? La respuesta tipo «cuantos más idiomas mejor» es perezosa: cada idioma es contenido que mantener — y contenido medio actualizado es peor que no tenerlo. Criterio de verdad: los idiomas de tu web deben ser los de tus clientes, no los de tu mapa." },
+      { tipo: "h", texto: "Catalán y castellano: la base" },
+      { tipo: "p", texto: "Para un negocio local en Catalunya, ofrecer ambos es casi siempre acierto con retorno: parte de tu clientela prefiere leerte en catalán, y Google también indexa búsquedas en catalán donde hay mucha menos competencia («òptica a Cardedeu» es mucho más ganable que «óptica en Cardedeu»). No hace falta traducir cada coma del blog desde el día uno: empieza por las páginas que venden y crece después." },
+      { tipo: "h", texto: "Inglés: solo si hay turista o cliente extranjero real" },
+      { tipo: "p", texto: "Si tu mercado son los vecinos del barrio, el inglés es decoración. Si estás en zona turística, das servicio a expatriados o vendes online fuera, entonces sí — y bien hecho: textos nativos, no traducción automática visible, con URL limpias por idioma para que Google entienda qué versión enseñar a quién." },
+      { tipo: "cita", texto: "Un idioma más en la web no es una banderita en el menú: es una promesa de que mantendrás ese contenido tan vivo como el primero." },
+      { tipo: "p", texto: "Cómo se hace técnicamente marca la diferencia: rutas por idioma (/es, /ca, /en), etiquetas hreflang para que Google no los confunda, y traducciones tratadas como contenido propio. Montado así desde el principio, añadir el segundo idioma un año después no es rehacer la web: es desbloquearla." },
+      { tipo: "cta", href: "/test", texto: "¿Tu web actual ya está en varios idiomas? La radiografía comprueba si los idiomas están bien etiquetados para Google.", boton: "Comprobar mi web ↗" },
+    ],
+  },
+  {
+    slug: "mantenimiento-web-como-el-del-coche",
+    titulo: "El mantenimiento web es como el del coche: qué pasa si no pasas la revisión",
+    categoria: "Dinero",
+    minutos: 4,
+    fecha: "oct 2026",
+    fechaISO: "2026-10-06",
+    intro: "Nadie discute el mantenimiento del coche y todo el mundo discute el de la web. La diferencia es que el coche te avisa con ruido.",
+    bloques: [
+      { tipo: "p", texto: "Una web sin mantenimiento no se rompe de golpe: se degrada en silencio. El certificado de seguridad caduca (y el navegador empieza a llamarte «sitio no seguro» delante de tus clientes), el software envejece y aparecen agujeros, los correos del formulario empiezan a caer en spam, algo deja de funcionar y nadie se entera hasta que un cliente avisa — si es que avisa en vez de irse." },
+      { tipo: "h", texto: "Qué es mantenimiento de verdad" },
+      { tipo: "p", texto: "No es «estar por si acaso»: es una lista concreta. Vigilancia de que la web está en pie (y aviso si cae), actualizaciones y parches de seguridad, copias de seguridad probadas (una copia no probada es una copia que no existe), revisión de que los correos llegan, y pequeños cambios de contenido que mantienen la señal viva ante Google. En el taller: eso es el Combo B, 100€/mes, con hosting y todo lo anterior incluido." },
+      { tipo: "h", texto: "¿Y si no quiero pagar mensualidad?" },
+      { tipo: "p", texto: "Opción legítima: llévalo tú a rajatabla — copias, actualizaciones y revisiones mensuales por escrito en tu calendario. Lo que no es opción es el punto medio: ni pagarlo ni hacerlo. Esa es la ruta estándar a «mi web fue hackeada y tiene anuncios en ruso», que sí que sale caro: recuperar una web comprometida cuesta mucho más que años de mantenimiento." },
+      { tipo: "cita", texto: "La diferencia entre el coche y la web: el coche te avisa con ruido cuando falta mantenimiento. La web te avisa con silencio — los clientes que dejan de llegar." },
+      { tipo: "cta", href: "/test", texto: "¿Hace cuánto que nadie mira tu web por dentro? La radiografía te dice su estado real de seguridad y correo en un minuto.", boton: "Ver el estado de mi web ↗" },
+    ],
+  },
+  {
+    slug: "que-chatgpt-recomiende-tu-negocio-la-lista",
+    titulo: "Cómo conseguir que ChatGPT recomiende tu negocio: la lista concreta",
+    categoria: "IA aplicada",
+    minutos: 6,
+    fecha: "oct 2026",
+    fechaISO: "2026-10-13",
+    intro: "La segunda parte de GEO: si la primera explicaba qué está pasando, esta es la lista de la compra, punto por punto.",
+    bloques: [
+      { tipo: "p", texto: "En julio conté en esta bitácora que cada vez más gente no busca en Google: le pregunta a una IA, y la IA recomienda uno o dos negocios. Quedó la pregunta en el aire: ¿cómo se consigue estar entre esos dos? No hay truco — hay lista. Esta es la que aplico en cada web del taller." },
+      { tipo: "h", texto: "La lista, punto por punto" },
+      { tipo: "p", texto: "Uno: que tu web diga en datos estructurados qué eres, dónde estás y qué haces (schema de negocio local, con dirección, horarios y teléfono). Las IA confían en lo que pueden verificar. Dos: identidad consistente — mismo nombre, misma dirección y mismo teléfono en web, ficha de Google, directorios y redes. Tres: contenido que responde preguntas reales con claridad («¿cuánto cuesta una revisión de la vista?» mejor respondida en tu web que en ninguna)." },
+      { tipo: "p", texto: "Cuatro: velocidad y web accesible — los rastreadores de las IA premian lo que pueden leer sin pelearse. Cinco: reseñas y presencia fuera de tu web (la IA lee tu reputación, no solo tu escaparate). Seis, la nueva: un archivo llms.txt en tu dominio — el «léeme» para máquinas — diciendo quién eres y enlazando lo importante. Esta web tiene el suyo; es estándar emergente, no obligación, y cuesta diez minutos." },
+      { tipo: "cita", texto: "Nadie puede prometer que una IA te va a recomendar. Pero todo lo que le facilita entenderte y confiar en ti se puede hacer — y casi nadie de tu zona lo está haciendo todavía." },
+      { tipo: "p", texto: "Aviso de honestidad del taller: esto es un campo nuevo y moverse pronto da ventaja, pero ninguna lista garantiza resultado. Lo que sí garantiza es que, hagas marketing donde lo hagas, estos seis puntos mejoran también tu Google y tu web. Es raro: invertir sin posible pérdida." },
+      { tipo: "cta", href: "/test", texto: "Los puntos uno, dos, cuatro y seis los comprueba la radiografía automáticamente — incluido tu llms.txt.", boton: "Ver mi puntuación GEO ↗" },
+    ],
+  },
+  {
+    slug: "web-por-sectores-restaurante-clinica-tienda",
+    titulo: "Web para tu sector: restaurante, clínica o tienda — lo que cambia en cada una",
+    categoria: "Oficio",
+    minutos: 7,
+    fecha: "nov 2026",
+    fechaISO: "2026-10-20",
+    intro: "Todas las webs serias se parecen en lo técnico, pero cada sector vende de una manera. Lo que una clínica necesita a las 23:47 y lo que necesita un restaurante un sábado no es lo mismo.",
+    bloques: [
+      { tipo: "p", texto: "Hay dos preguntas que me hacen siempre y que deberían ser la misma: «¿haces webs para restaurantes / clínicas / tiendas?» y «¿qué necesita MI web, no una cualquiera?». La primera respuesta es sí — el taller trabaja para negocios locales de Catalunya, con casos públicos de una óptica y de una constructora. La segunda merece escribirse por sectores, porque el esqueleto técnico es común y lo que cambia es el músculo." },
+      { tipo: "h", texto: "Restaurante: el hambre no espera" },
+      { tipo: "p", texto: "Quien busca un restaurante decide en móvil y en minutos: dónde está, qué se come, si hay sitio. Por eso la web de un restaurante vive o muere en tres cosas: la carta legible en el móvil (nada de PDF descargable como menú), la reserva sin descolgar — y ojo, sin comisión por cubierto, que los agregadores se quedan un porcentaje de cada mesa que te traen; si las reservas pasan por tu web, ese margen vuelve a casa — y la ficha de Google alimentando el mapa. Bonito posterior: la gente no comparte webs bonitas, comparte planes." },
+      { tipo: "h", texto: "Clínica: confianza que se construye a solas" },
+      { tipo: "p", texto: "La visita a una clínica empieza a solas, de noche, con una duda que preocupa. La web que convierte ahí es la que responde con calma y concreción: qué se trata, quién te atiende — cara y nombre, no stock —, cuánto vale la primera visita si se publica, y un canal de cita sencillo en el móvil. Las normas de salud y publicidad importan: nada de resultados prometidos, testimonios con responsabilidad. Y la IA, si la hay, da horarios y toma notas; el diagnóstico lo hace el profesional, como debe ser." },
+      { tipo: "h", texto: "Tienda y comercio: el escaparate que no duerme" },
+      { tipo: "p", texto: "Para una tienda el juego es de barrio y de búsqueda: que el escaparate siga vendiendo cuando la persiana baja. Los tres motores: aparecer en «cerca de mí» con ficha y web coordinadas, mostrar el producto real con fotos que competen con una cadena — rotación de novedades fácil, no un catálogo fósil — y la prueba social: reseñas visibles y respuesta rápida. Una óptica de Cardedeu partía de esta misma receta; su caso está publicado con las métricas medidas en producción y enlazadas para comprobarlas." },
+      { tipo: "h", texto: "Lo que NO cambia nunca" },
+      { tipo: "p", texto: "Sea cual sea el oficio: velocidad que no perezca (la paciencia del móvil se mide en segundos), una sola acción clara por página — llamar, reservar, escribir —, datos estructurados que digan a Google y a las IA qué eres y dónde, y la regla del taller: medir antes de defender. Tu sector puede medirse hoy mismo, gratis, con la radiografía." },
+      { tipo: "cita", texto: "La pregunta correcta no es «¿una web para mi sector?». Es «¿qué hace mi cliente en los sesenta segundos antes de elegirme?». La web buena es la que vive dentro de esos sesenta segundos." },
+      { tipo: "cta", href: "/test", texto: "El diagnóstico adapta sus preguntas y ejemplos a tu sector — y si tienes web, la mide ahora mismo.", boton: "Hacer el diagnóstico ↗" },
+      { tipo: "cta", href: "/#contacto", texto: "¿Tu sector no aparece aquí? Se habla igual: cada negocio tiene sus sesenta segundos.", boton: "Contarle mi caso a Gerard →" },
+    ],
+  },
+
+/* ── v3.34: diez piezas más, martes a martes, del 27 oct al 29 dic 2026 ── */
+  {
+    slug: "instagram-no-es-tu-web",
+    titulo: "Instagram no es tu web: por qué necesitas casa propia",
+    categoria: "Negocio",
+    minutos: 4,
+    fecha: "oct 2026",
+    fechaISO: "2026-10-27",
+    intro: "Instagram sirve para que te descubran; malísimo para que te decidan. La diferencia entre vivir de alquiler y tener casa.",
+    bloques: [
+      { tipo: "p", texto: "A Instagram se le tiene cariño merecido: enseña tu trabajo a gente que no te conocía y te pone delante de tu barrio cada semana. El problema empieza cuando la barra libre se confunde con el restaurante. Hay una pregunta incómoda que ordena toda esta pieza: cuando alguien de verdad decide contratarte, ¿dónde aterriza?" },
+      { tipo: "h", texto: "Lo que Instagram hace bien (y lo que no)" },
+      { tipo: "p", texto: "Bien: descubrimiento, alcance, tendencias — es la calle concurrida donde te ven pasar. Mal: la calle no es tuya. El algoritmo decide quién te ve y cambia de reglas sin avisar; no hay un sitio serio para explicar precios y condiciones con calma; y cada venta depende de un mensaje directo contestado a mano, a cualquier hora. Un corte, una caída o una mala racha y tu escaparate desaparece con ellos." },
+      { tipo: "h", texto: "La web es casa propia" },
+      { tipo: "p", texto: "En tu web mandas tú: qué se ve primero, tu teléfono, tus precios, cómo se pide cita. Nadie te baja el alcance porque sí. Y cuando alguien te busca por tu nombre — que es cuando de verdad se decide — encuentra una casa ordenada y no un perfil entre memes y anuncios. La ficha de ayuda: el enlace de la biografía debería llevar a tu casa, no a otra red alquilada." },
+      { tipo: "cita", texto: "Instagram trae miradas; la web las convierte en clientes. Una sin otra cojea." },
+      { tipo: "p", texto: "El reparto sensato: redes para que te descubran cada semana — con constancia, que es lo que el algoritmo premia — y web para que te elijan cuando ya te han descubierto. Si hoy solo tienes la red, no necesitas una web enorme: necesitas una buena. Una página honesta con lo que haces, dónde estás y cómo pedirte presupuesto ya multiplica el efecto de todo lo que publiques." },
+      { tipo: "cta", href: "/por-que-redes", texto: "Si la parte de las redes te interesa, la guía del taller lo cuenta entero: qué premia el algoritmo, qué hace la mayoría y qué hacemos aquí distinto.", boton: "Leer la guía de redes ↗" },
+    ],
+  },
+  {
+    slug: "pedir-resenas-google-sin-verguenza",
+    titulo: "Reseñas de Google: cómo pedirlas sin que dé vergüenza",
+    categoria: "Posicionamiento",
+    minutos: 4,
+    fecha: "nov 2026",
+    fechaISO: "2026-11-03",
+    intro: "La gente confía en desconocidos que cuentan su experiencia. Aprender a pedirlas bien es de las cosas más baratas que suben ventas.",
+    bloques: [
+      { tipo: "p", texto: "Mira lo que haces tú cuando necesitas fontanero: abres el mapa, miras estrellas, lees dos líneas y llamas al que tiene reseñas recientes. Tu clientela hace exactamente lo mismo contigo. Las reseñas son la prueba social que más decide y menos cuesta — y sin embargo casi nadie las pide, porque da vergüenza. Vamos a quitarle la vergüenza: pedirlas bien no es pedir favores, es dar permiso para agradecer." },
+      { tipo: "h", texto: "El momento justo (y el gesto que sí funciona)" },
+      { tipo: "p", texto: "Se pide cuando el trabajo acaba de salir bien y el agradecimiento está caliente — al entregar, no dos semanas después. Y se pide con el enlace a mano: un «te paso el enlace de Google por WhatsApp, así tardas un minuto» convierte diez veces más que un «búscame y ponme estrellas», porque nadie va a buscarte. Mensaje preparado, enlace guardado, y una frase honesta: «si crees que lo hemos hecho bien, nos ayuda un montón». Sin chantaje y sin premios — las reseñas compradas se notan y penalizan." },
+      { tipo: "h", texto: "Y cuando toca una mala" },
+      { tipo: "p", texto: "Tarde o temprano llega. Las reglas: contesta siempre, nunca borres intentarlo todo y jamás discutas en público. Una respuesta amable, concreta y sin pagarle en moneda («sentimos que no quedaras contento; llámanos y lo arreglamos») le dice más a los cien que leerán después que veinte reseñas buenas. Las malas contestadas no restan: construyen." },
+      { tipo: "cita", texto: "Cinco reseñas recientes ganan a cincuenta de 2019. Google — y la gente — miran la fecha antes que la nota." },
+      { tipo: "p", texto: "El ritual que funciona: diez minutos cada lunes. Responder las nuevas, pedir la de la semana al último cliente contento, y listo. En tres meses tienes una ficha que trabaja sola — y te aviso: es de lo primero que mira Google para decidir a quién enseña en el mapa." },
+      { tipo: "cta", href: "/test", texto: "El diagnóstico del taller revisa también tu presencia en Google — ficha, reseñas y lo que falta por ahí.", boton: "Hacer el diagnóstico ↗" },
+    ],
+  },
+  {
+    slug: "publicas-y-no-creces-algoritmo",
+    titulo: "Publicas y no creces: lo que el algoritmo premia de verdad",
+    categoria: "Posicionamiento",
+    minutos: 5,
+    fecha: "nov 2026",
+    fechaISO: "2026-11-10",
+    intro: "Publicas, pones los hashtags, esperas… y nada. No eres tú: es el método. Esto es exactamente lo que mira el portero antes de abrirte la puerta.",
+    bloques: [
+      { tipo: "p", texto: "Hay una escena que se repite en todo barrio: alguien con un buen negocio publica tres fotos una semana, dos la siguiente, ninguna un mes, y concluye que esto de las redes no funciona. Funciona — lo que no funciona es pedirle a la prisa el resultado de la constancia. El algoritmo no es un enemigo: es un portero ocupado que enseña a cada persona lo que demuestra que quiere ver. Se le complace, no se le engaña." },
+      { tipo: "h", texto: "Lo que premia" },
+      { tipo: "p", texto: "La constancia: una buena a la semana, todas las semanas, le gana a siete en un día y un mes de silencio — el portero confía en las casas que abren cada día. El vídeo pensado para el móvil: vertical, corto y con subtítulos, porque muchos miran sin sonido. Los sonidos y formatos de moda con cabeza: alcance prestado. La conversación: contestar comentarios y mensajes le dice que la casa está viva. Y que te vean entero: mejor quince segundos que se acaban que dos minutos que se abandonan." },
+      { tipo: "h", texto: "Lo que castiga" },
+      { tipo: "p", texto: "Las rachas y el silencio. El contenido reciclado de otra red con la marca de agua puesta. Publicar y desaparecer. Y el botón de «impulsar publicación» apretado en plan de pánico de fin de mes: sin una base de contenido constante debajo, el anuncio es dinero regalado al portero — enseña tu local a gente que luego no encuentra nada vivo dentro." },
+      { tipo: "cita", texto: "El algoritmo no premia la mejor pieza: premia la casa que abre cada semana. La mejor pieza llega por acumulación." },
+      { tipo: "p", texto: "El método que usamos en el taller cabe en una frase: una tarde al mes de rodaje en tu local sale convertida en cuatro vídeos con subtítulos, tu logo y tu tono, publicados en calendario — nunca cuando haya hueco. Tú revisas todo antes de que salga. La guía completa cuenta el sistema paso a paso, con lo que no prometemos (virales) y lo que sí (presencia semanal medible, y un perfil de prueba con 141.700 vistas sin pagar anuncios)." },
+      { tipo: "cta", href: "/por-que-redes", texto: "La guía «las redes, sin humo» desarrolla todo esto: el portero, la media y nuestro sistema mes a mes.", boton: "Leer la guía completa ↗" },
+    ],
+  },
+  {
+    slug: "el-candado-de-tu-web",
+    titulo: "El candado junto a tu dirección: qué es y qué pasa si te falta",
+    categoria: "Ingeniería",
+    minutos: 4,
+    fecha: "nov 2026",
+    fechaISO: "2026-11-17",
+    intro: "Ese simbolito decide parte de tu confianza digital. No es decorado, y su ausencia se paga con visitas que se van sin avisar.",
+    bloques: [
+      { tipo: "p", texto: "Junto a la dirección de tu web hay un candado. Significa que lo que tu gente escribe ahí — su nombre, su correo, su pedido — viaja protegido hasta el servidor, y que la dirección es de quien dice ser. Cuando falta, el navegador no se calla: avisa de «sitio no seguro» justo en el momento en que alguien iba a escribirte. Una parte de esas visitas se vuelve, y jamás te cuenta por qué." },
+      { tipo: "h", texto: "Lo que pasa sin él" },
+      { tipo: "p", texto: "Tres cosas concretas. Una: los avisos espantan, sobre todo en webs donde se rellenan formularios. Dos: Google prefiere enseñar webs con candado, así que su ausencia te baja posiciones sin hacer ruido. Tres: los datos de tu clientela viajan legibles por el camino, que es simplemente un descuido con cosas que no son tuyas. El candado no es un extra técnico: es la versión digital de no dejar la persiana abierta con todo dentro." },
+      { tipo: "h", texto: "Lo que el candado no hace" },
+      { tipo: "p", texto: "Honestidad completa: el candado protege el viaje de los datos, no lo demás. No salva una contraseña débil, no desinfecta un ordenador y no convierte una tienda dudosa en fiable — de hecho las webs de estafa también llevan candado. Es necesario, no suficiente. Por eso aquí las webs salen con el candado puesto y además con avisos legales honestos, formularios que piden lo justo y los datos tratados como si fueran nuestros." },
+      { tipo: "cita", texto: "La confianza no se declara: se nota en el momento justo. El candado es de esas cosas que solo se ven cuando faltan." },
+      { tipo: "p", texto: "Si te preguntas por tu web: mira la barra del navegador. ¿Candado? Bien; ahora prueba a rellenar tu propio formulario y fíjate si algo avisa. ¿No hay candado? La reparación es barata y rápida en cualquier hosting serio — y es de esas reparaciones de una tarde que pagan durante años." },
+      { tipo: "cta", href: "/por-que-web", texto: "La guía «la web, sin tecnicismos» cuenta completo esto: segura, rápida, sin fricción — y con el medidor de Google enlazado para comprobar la casa.", boton: "Leer la guía completa ↗" },
+    ],
+  },
+  {
+    slug: "te-miran-sin-sonido-subtitulos",
+    titulo: "Te miran sin sonido: con subtítulos o no te ven",
+    categoria: "Oficio",
+    minutos: 4,
+    fecha: "nov 2026",
+    fechaISO: "2026-11-24",
+    intro: "En el metro, en la sala de espera, en la cama: la mitad de tu público mira el móvil en silencio. Sin subtítulos, tu vídeo es mudo para ellos.",
+    bloques: [
+      { tipo: "p", texto: "Piensa en dónde ves tú los vídeos: esperando, en la cola, junto a alguien que duerme. El altavoz se queda en casa y el sonido casi nunca se enciende. Si tu vídeo necesita audio para entenderse, acabas de renunciar a la mitad de la sala. No es una opinión: es cómo se usa el móvil cuando nadie está mirando." },
+      { tipo: "h", texto: "Los subtítulos no son un extra: son la mitad del mensaje" },
+      { tipo: "p", texto: "Puestos como debe ser, hacen tres trabajos: cuentan tu mensaje en silencio (la base), ayudan a quien oye poco (que también es clientela tuya) y hacen que el vídeo se aguante más tiempo delante de los ojos — leer engancha. Detalles que cambian el resultado: letra grande y con contraste, dos líneas como mucho, a tiempo con la voz y en el tuyo de idioma — en Catalunya, subtitular en catalán cuando hablas en catalán es también una declaración de barrio." },
+      { tipo: "h", texto: "Los tres errores de siempre" },
+      { tipo: "p", texto: "Uno: poner el texto abajo del todo, donde lo tapa la interfaz de Instagram con sus botones — sube la franja al tercio inferior. Dos: subtítulo automático sin repasar; una palabra cambiada («oferta» por «ofensa») y tu mensaje dice lo contrario. Tres: letra pequeña bonita para foto fija. Regla del taller: si no se lee a un brazo de distancia en un móvil viejo, no existe." },
+      { tipo: "cita", texto: "Si solo se entiende con sonido, para media audiencia no existes. Los subtítulos son tu voz cuando el volumen está a cero." },
+      { tipo: "p", texto: "Y la voz: mejor la tuya real, aunque tenga acento y muletillas, que una voz de robot que suena a anuncio de telefonía. La gente compra a la gente; el texto en pantalla la ayuda a escucharte en silencio, no te sustituye. En las piezas que salen de aquí, los subtítulos se maquetan a mano uno a uno — es de esas diferencias que no se notan contadas y muchísimo vistas." },
+      { tipo: "cta", href: "/por-que-redes", texto: "Formato, subtítulos, tendencias con cabeza: el sistema completo está en la guía de redes del taller.", boton: "Leer la guía de redes ↗" },
+    ],
+  },
+  {
+    slug: "correo-gmail-o-tu-dominio",
+    titulo: "@gmail.com o @tunegocio.com: el correo que da confianza",
+    categoria: "Oficio",
+    minutos: 4,
+    fecha: "dic 2026",
+    fechaISO: "2026-12-01",
+    intro: "Nadie te mide por tu correo… hasta que desconfía por tu correo. Un presupuesto serio no llega desde una cuenta de instituto.",
+    bloques: [
+      { tipo: "p", texto: "Imagina dos presupuestos iguales en tu bandeja: uno llega de pere.pintures.2011@gmail.com y otro de hola@pinturespere.cat. Mismo precio, mismo texto. ¿A cuál respondes antes? No es justo y es verdad: el correo es parte de la primera impresión, como el uniforme o la furgoneta rotulada. Y cuesta mucho menos cuidarlo que cualquiera de esas dos cosas." },
+      { tipo: "h", texto: "Lo que dice cada uno" },
+      { tipo: "p", texto: "Un Gmail viejo dice afición, provisionalidad, lo-montaré-cuando-toque. Un correo con tu dominio dice oficio asentado: esta casa tiene nombre propio y piensa quedarse. Hay además un motivo práctico: los fraudes suelen llegar de cuentas gratuitas recién creadas, así que tu clientela desconfía sin saber explicar por qué. Y uno operativo: si tu Gmail lo cerrara Google mañana — pasa, sin aviso — pierdes la libreta de direcciones de tu vida. Con tu dominio, el correo es tuyo." },
+      { tipo: "h", texto: "Cuánto cuesta de verdad (y de quién es)" },
+      { tipo: "p", texto: "Poco: el dominio se renueva una vez al año por menos de lo que cuesta una cena, y el correo profesional suele venir con él o añade un extra pequeño al mes. La regla de oro: que el dominio esté a TU nombre, con tu correo y tus claves — no a nombre de la agencia de turno, que es como poner el local a nombre del decorador. En el taller cada dominio se registra desde el primer día a nombre del negocio; es tu casa, punto." },
+      { tipo: "cita", texto: "El dominio es tu nombre en internet. Registrarlo a tu nombre cuesta una cena al año; recuperarlo si no es tuyo puede costar la reputación." },
+      { tipo: "p", texto: "Pasos concretos si hoy no lo tienes: registra el dominio (el de tu nombre comercial real, .es o .cat si sirves aquí), monta el correo encima, redirige el viejo para no perder a nadie y actualiza firma, ficha de Google e Instagram. Una tarde de papeleo digital, años de primera impresión mejor." },
+      { tipo: "cta", href: "/#contacto", texto: "¿Te toca montarlo y no tienes la tarde? La dejamos hecha contigo en una llamada — dominio a tu nombre, correo funcionando y firma puesta.", boton: "Escribir a Gerard →" },
+    ],
+  },
+  {
+    slug: "el-cliente-fantasma-de-las-23-40",
+    titulo: "El cliente fantasma de las 23:40: la fricción que no ves",
+    categoria: "Negocio",
+    minutos: 4,
+    fecha: "dic 2026",
+    fechaISO: "2026-12-08",
+    intro: "Todas las noches alguien te descubre desde un sofá. Si pedirte algo cuesta trabajo, decide «ya lo haré mañana» — y mañana es nunca.",
+    bloques: [
+      { tipo: "p", texto: "Son las 23:40. Alguien con dolor de muelas, con una boda en junio o con ganas de cambiar de gafas ha encontrado tu web. Está en el sofá, con el pulgar a medio centímetro de decidir a tu favor. Es tu cliente perfecto y no lo verás llegar: o entra fácil, o se evapora sin dejar rastro. A esa persona la hemos bautizado en el taller como el cliente fantasma — y se gana o se pierde por algo que casi ninguna web mide: la fricción." },
+      { tipo: "h", texto: "La fricción es cada paso de más" },
+      { tipo: "p", texto: "Crear una cuenta para pedir cita. Descargar una aplicación. Un formulario de doce campos que pregunta el NIF antes que el nombre. Un teléfono que hay que copiar a mano porque no se puede tocar para llamar. Cada uno de esos pasos parece pequeño en la pantalla del dueño y es un muro a las 23:40: cada paso extra pierde una parte de la gente, y la que se va no protesta — simplemente elige al siguiente de la lista." },
+      { tipo: "h", texto: "Tres clics, no más" },
+      { tipo: "p", texto: "La regla que aplicamos aquí: pedirte algo — cita, presupuesto, pregunta — debería costar menos que calentar leche. En esta misma web son tres clics y terminas en mi WhatsApp con el mensaje medio escrito. Y si escribes fuera de horario, la empleada digital contesta al momento con lo básico (horarios, precios, primera cita) para que el fantasma no se enfríe esperando la mañana. Tú duermes; la web atiende." },
+      { tipo: "cita", texto: "Si pedir cita cuesta trabajo, tu clientela decide «ya lo haré» — y ya suele ser nunca. La mejor web no es la más bonita: es la que no da trabajo." },
+      { tipo: "p", texto: "Prueba la tuya esta noche, literalmente: entra desde tu móvil a las 23:40 y pídete presupuesto como si fueras un desconocido. Cronometra. Si tardas más de un minuto o tienes que pensar, el fantasma también lo nota — y ahí tienes tu lista de reparaciones, gratis y en orden." },
+      { tipo: "cta", href: "/por-que-web", texto: "La guía «la web, sin tecnicismos» dedica un capítulo entero a la fricción — y otro a cómo contestar al momento sin estar despierto.", boton: "Leer la guía completa ↗" },
+    ],
+  },
+  {
+    slug: "fotos-web-las-que-venden",
+    titulo: "Las fotos de tu web: las que venden y las que espantan",
+    categoria: "Oficio",
+    minutos: 4,
+    fecha: "dic 2026",
+    fechaISO: "2026-12-15",
+    intro: "La foto es tu local antes de que nadie entre. No necesitas estudio: necesitas luz, verdad y cinco minutos de criterio.",
+    bloques: [
+      { tipo: "p", texto: "Antes de leer una línea de tu web, tu clientela ya ha visto tres fotos. Con ellas contesta en silencio a la única pregunta que importa: ¿esta casa cuida su oficio? Por eso las fotos no decoran — venden o espantan. Y la buena noticia: la diferencia casi nunca es la cámara, es el criterio." },
+      { tipo: "h", texto: "Las que venden" },
+      { tipo: "p", texto: "Luz natural junto a la ventana, nunca flash de morgue. El trabajo real de esta semana: el corte recién hecho, la reforma a medio pulir, el plato saliendo. Tu gente de verdad con cara y nombre — nadie confía en una clínica de fotos de banco de imágenes sonriendo con bata alquilada. Y el antes/después honesto: dos fotos del mismo sitio, misma luz, sin magia. Es la prueba más barata de que no cuentas cuentos." },
+      { tipo: "h", texto: "Las que espantan (y cuestan clientes)" },
+      { tipo: "p", texto: "La foto de stock de plástico — todo el mundo la ha visto mil veces, y huele a «aquí no hay nadie dentro». La oscura o movida del almacén, que dice descuido aunque el trabajo sea impecable. Y el archivo enorme subido tal cual del móvil: la foto tarda en cargar, la página se arrastra y la visita se va antes de verla siquiera. Última trampa clásica: fotos de hace cinco años. Si la web muestra un escaparate del 2021, la gente asume que el negocio está igual." },
+      { tipo: "cita", texto: "La gente no compra fotos bonitas: compra pruebas de que cuidas lo tuyo. La verdad bien iluminada gana a la mentira retocada." },
+      { tipo: "p", texto: "Mini-plan con el móvil que tienes ahora: una mañana, ventana, fondo ordenado y treinta fotos — trabajo, local, equipo. Elige cinco, recorta lo que sobra y sube solo esas cinco. Repite cada trimestre. Es media mañana cada tres meses y es de lo que más sube la confianza sin tocar una línea de código ni una palabra." },
+      { tipo: "cta", href: "/#contacto", texto: "¿Quieres ojo profesional? En cada web del taller revisamos las fotos contigo — y las preparamos para que carguen rápido sin perder vida.", boton: "Escribir a Gerard →" },
+    ],
+  },
+  {
+    slug: "revision-de-enero-web-a-punto",
+    titulo: "La revisión de enero: ocho cosas para poner la web a punto en una tarde",
+    categoria: "Negocio",
+    minutos: 5,
+    fecha: "dic 2026",
+    fechaISO: "2026-12-22",
+    intro: "La web no envejece: se abandona. Una tarde de enero la pone otra vez a trabajar — esta es la lista exacta, en orden.",
+    bloques: [
+      { tipo: "p", texto: "Enero tiene dos semanas grandes en casi todo negocio: la gente vuelve con propósitos y busca. Es la peor época para tener la web abandonada… y la mejor para dejarla fina, porque la lista de reparación es corta, concreta y la mayoría se hace sin saber de ordenadores. Aquí está, en el orden en que yo la haría." },
+      { tipo: "h", texto: "Primero, lo que tu clientela toca" },
+      { tipo: "p", texto: "Uno: horario y festivos actualizados — nada espanta como un «abierto» que miente. Dos: el teléfono, tocable desde el móvil para llamar con un dedo. Tres: las reseñas pendientes de contestar, respondidas con calma — las navidades dejan siempre un montón. Cuatro: dos o tres fotos nuevas del trabajo de diciembre, que la web huela a esta semana y no a primavera." },
+      { tipo: "h", texto: "Después, lo que Google mide" },
+      { tipo: "p", texto: "Cinco: pasa tu dirección por el medidor público de Google y mira la nota de velocidad — si baja, averigua por qué antes de que te cueste posiciones. Seis: la ficha de Google al día (mismo horario, mismas fotos, mismo teléfono que la web). Siete: enlaces rotos — tócalos todos; un enlace muerto es una puerta que no abre. Ocho: precios y condiciones revisados. Si suben en enero, que la web no grite los antiguos: la peor reseña empieza con «en la web ponía otro precio»." },
+      { tipo: "cita", texto: "Una tarde en enero no renueva la web: la pone de nuevo a trabajar. La diferencia con no hacer nada se nota en el mapa y en el teléfono." },
+      { tipo: "p", texto: "Si sale algo técnico de la lista — la velocidad baja, algún aviso raro de seguridad, la ficha en guerra contigo — eso sí es oficio nuestro. Y si prefieres no tocar nada, el mantenimiento del taller hace exactamente esta revisión cada mes: tú atiendes tu negocio, la web se mantiene abierta, medida y al día." },
+      { tipo: "cta", href: "/test", texto: "El diagnóstico gratuito hace media lista por ti en noventa segundos: velocidad medida, ficha, fugas y seguridad pública — sin registro.", boton: "Empezar por el diagnóstico ↗" },
+    ],
+  },
+  {
+    slug: "la-ia-en-2027-sin-miedo-ni-humo",
+    titulo: "La IA en 2027: lo que cambia para tu negocio, sin miedo ni humo",
+    categoria: "IA aplicada",
+    minutos: 5,
+    fecha: "dic 2026",
+    fechaISO: "2026-12-29",
+    intro: "Se acaba el año y los titulares seguirán gritando. Para tu negocio la IA no es apocalipsis ni magia: es esto, y conviene tenerlo claro.",
+    bloques: [
+      { tipo: "p", texto: "Cerramos año con la misma pregunta en todas las cafeterías: ¿la IA va a cambiar mi negocio? Respuesta corta y honesta: sí, pero no como dicen los titulares. Ni tu peluquería la regentará un robot ni podrás seguir compitiendo con una web de cartón. La IA de 2027 es una herramienta abaratando lo repetido — como lo fueron la impresora o el móvil — y la diferencia la hará quién la use con juicio." },
+      { tipo: "h", texto: "Lo que sí cambia de verdad" },
+      { tipo: "p", texto: "Tres cosas ya medibles. Primera: contestar al momento dejó de ser lujo — una empleada digital atiende horarios, citas y dudas a las 23:40 como a las 10:00, y la clientela se acostumbra pronto a esa inmediatez. Segunda: el contenido asistido — borradores, vídeos, subtítulos — deja tiempo para lo que solo tú haces, siempre que una persona revise antes de publicar. Tercera: cada vez más gente pregunta a las IA directamente («una óptica de confianza cerca»), y las IA recomiendan negocios con web clara, ficha cuidada y reseñas reales." },
+      { tipo: "h", texto: "Lo que no cambia nada" },
+      { tipo: "p", texto: "La confianza cara a cara. Tu oficio hecho bien. La palabra dada y cumplida. Ninguna IA cuida a tu clienta de siempre ni sabe que al señor de arriba le gusta que le llamen por su nombre. La tecnología atiende el primer minuto; tú sigues ganando en todos los demás. Quien venda otra cosa — miedo o milagro — te está vendiendo." },
+      { tipo: "cita", texto: "La IA no viene a quedarse con tu clientela. Puede que lo haga quien la use para atenderla mejor que tú a las 23:40. Eso sí es decisión tuya." },
+      { tipo: "p", texto: "Cómo lo hacemos aquí, por si sirve de patrón: la IA redacta, monta y contesta; una persona revisa, firma y decide — y todo lo generado va etiquetado, porque la confianza no se pide, se demuestra. Si para 2027 quieres eso en tu negocio, hablemos: sin magia, sin miedo y con los números por delante." },
+      { tipo: "cta", href: "/por-que-web", texto: "La guía «la web, sin tecnicismos» tiene un capítulo entero sobre la IA sin humo — qué es, qué no es y qué hace en una web bien hecha.", boton: "Leer la guía ↗" },
+    ],
+  },
+];

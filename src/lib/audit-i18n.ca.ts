@@ -1,0 +1,278 @@
+// v3.23 — Les Mateixes 64 targetes de la radiografia en català.
+// Dades medides intactes ({var}); només canvien les paraules.
+import type { HallazgosPack } from "./audit-i18n";
+
+export const HALLAZGOS_CA: HallazgosPack = {
+  desc_error: {
+    titulo: "El teu web respon amb error {status}",
+    detalle: "L'adreça donada acaba en un HTTP {status}{extra}.",
+    queSignifica: "Per a un client, el teu web està tancat. No és que faci nosa: està tancat. Això costa clients cada dia.",
+  },
+  desc_saltos: {
+    titulo: "La teva adreça fa {n} salts abans de carregar",
+    queSignifica: "Cada salt són dècimes regalades i desconcert per al client. El teu web hauria de respondre directament.",
+  },
+  ttfb_fallo: {
+    titulo: "El servidor triga {ms} ms només a començar a respondre",
+    detalle: "Mesurat des de Barcelona, mòbil. El saludable són menys de 600 ms.",
+    queSignifica: "Abans d'ensenyar res, el teu web ja fa esperar. La gent que espera, se'n va — sobretot amb dades mòbils.",
+  },
+  ttfb_aviso: {
+    titulo: "El teu servidor triga {ms} ms a respondre",
+    detalle: "Acceptable, però millorable. Menys de 600 ms és el recomanable.",
+    queSignifica: "No espanta ningú, però tampoc ajuda: cada dècima compta quan el client està comparant.",
+  },
+  ttfb_ok: {
+    titulo: "Resposta del servidor ràpida ({ms} ms)",
+    queSignifica: "El servidor respon abans que el client parpadegi. Bé.",
+  },
+  noindex: {
+    titulo: "El teu web li diu a Google que NO l'ensenyi",
+    detalle: "L'etiqueta robots diu «{robots}» — gairebé sempre és un oblit de quan es va construir.",
+    queSignifica: "És l'error més greu que pot tenir un web: existeixes, però has demanat no sortir al cercador. Revisió urgent.",
+  },
+  sin_title: {
+    titulo: "La teva pàgina no té títol",
+    queSignifica: "El títol és el teu rètol a Google. Sense ell, Google improvisa — i improvisa malament.",
+  },
+  title_largo: {
+    titulo: "El títol té {n} caràcters (ideal: 15–65)",
+    queSignifica: "Google el tallarà per la meitat i el teu missatge queda coix.",
+  },
+  title_corto: {
+    titulo: "El títol té {n} caràcters (ideal: 15–65)",
+    queSignifica: "Desaprofites espai per dir què fas i on ets.",
+  },
+  title_ok: {
+    titulo: "Títol correcte",
+    queSignifica: "El teu rètol a Google està ben posat.",
+  },
+  sin_desc: {
+    titulo: "Sense descripció per a Google",
+    queSignifica: "És el text gris sota el teu nom al cercador. Sense ella, Google omple amb qualsevol cosa — a voltes amb el pitjor de la pàgina.",
+  },
+  desc_len: {
+    titulo: "La descripció fa {n} caràcters (ideal: 70–170)",
+    queSignifica: "És el teu aparador a Google: convé fer-lo servir sencer i que vengui.",
+  },
+  desc_ok: {
+    titulo: "Descripció correcta",
+    queSignifica: "El text que et presenta a Google està treballat.",
+  },
+  sin_h1: {
+    titulo: "La pàgina no té titular principal (H1)",
+    queSignifica: "Ni Google ni el client que entra saben de què va la pàgina a primera vista. És com un aparador sense rètol.",
+  },
+  multi_h1: {
+    titulo: "Hi ha {n} titulars H1 i n'hi hauria d'haver un",
+    queSignifica: "Amb diversos rètols alhora, Google no sap quin és l'important i dilueix el teu missatge.",
+  },
+  h1_ok: {
+    titulo: "Un titular principal clar",
+    queSignifica: "S'entén de què va la pàgina en un cop d'ull. Així sí.",
+  },
+  lang_ok: {
+    titulo: "Idioma declarat ({lang})",
+    queSignifica: "Google sap en quin idioma parles i a qui ensenyar-te.",
+  },
+  lang_no: {
+    titulo: "Idioma de la pàgina no declarat",
+    queSignifica: "Google pot ensenyar el teu web a qui cerca en un altre idioma. Petit, però fàcil d'arreglar.",
+  },
+  sin_viewport: {
+    titulo: "La pàgina no està preparada per a mòbil (sense viewport)",
+    queSignifica: "La majoria dels teus clients et veurà des del mòbil i la pàgina sortirà diminuta. Error dels que tanquen la porta.",
+  },
+  imgs_alt: {
+    titulo: "Només {alt} de {n} imatges tenen text alternatiu",
+    queSignifica: "Les fotos de la teva feina no t'ajuden a ser trobat si ningú li diu a Google què ensenyen. I persones amb lector de pantalla es queden fora.",
+  },
+  pocas_palabras: {
+    titulo: "Molt poc text a la portada (~{n} paraules útils)",
+    queSignifica: "Amb tan poc a llegir, Google no té material per saber quan recomanar-te. Menys fotos boniques, més dir el que fas.",
+  },
+  robots_ok: {
+    titulo: "robots.txt present",
+    queSignifica: "Els cercadors tenen instruccions clares per llegir-te.",
+  },
+  robots_bloquea: {
+    titulo: "El teu robots.txt bloqueja TOT el web als cercadors",
+    queSignifica: "El mateix error greu que el noindex: el teu web li prohibeix a Google llegir-lo. Revisió urgent.",
+  },
+  sin_robots: {
+    titulo: "No hi ha robots.txt",
+    queSignifica: "Els cercadors hi entren igualment, però sense mapa de la casa. Fàcil d'arreglar i queda professional.",
+  },
+  sitemap_ok: {
+    titulo: "sitemap.xml present",
+    queSignifica: "Google coneix totes les teves pàgines i no se'n deixa cap.",
+  },
+  sin_sitemap: {
+    titulo: "No hi ha sitemap.xml",
+    queSignifica: "Google t'acaba trobant igualment, però més tard i podent deixar-se pàgines. Deu minuts d'arreglo.",
+  },
+  sin_favicon: {
+    titulo: "Sense icona (favicon)",
+    detalle: "Ni /favicon.ico ni <link rel=\"icon\"> al codi.",
+    queSignifica: "A la pestanya del navegador i als resultats de Google surts sense la teva marca. Detall que transmet deixadesa.",
+  },
+  git_exp: {
+    titulo: "El codi intern del teu web és públic (.git exposat)",
+    detalle: "{url} respon obert",
+    queSignifica: "Qualsevol pot descarregar-se el codi complet del teu web — amb contrasenyes incloses si algú les hi va deixar. És un error real de seguretat, no un ensurt.",
+  },
+  wpjson: {
+    titulo: "WordPress exposa la seva API pública (/wp-json/)",
+    queSignifica: "És el comportament estàndard de WordPress, no un hack — però regala informació (usuaris, contingut) que facilita atacs dirigits. Es pot limitar.",
+  },
+  negocio_ok: {
+    titulo: "Dades estructurades de negoci ({tipos})",
+    queSignifica: "Google i les IA saben què ets, on ets i què fas, sense interpretar a ull. Això és el que fa que una IA et pugui recomanar.",
+  },
+  negocio_aviso: {
+    titulo: "Tens dades estructurades, però no de negoci ({tipos})",
+    queSignifica: "Li dius a les màquines coses del teu web, però no l'essencial: què ets, on ets, quan obrres. Això és el que una IA necessita per recomanar-te.",
+  },
+  negocio_cero: {
+    titulo: "Zero dades estructurades: les màquines t'han d'endevinar",
+    queSignifica: "Ni Google ni ChatGPT saben amb certesa què ets ni on ets. Cada dia més gent pregunta a una IA on comprar — i a tu no et pot anomenar amb seguretat.",
+  },
+  llms_ok: {
+    titulo: "Tens llms.txt (el «llegeix-me» per a les IA)",
+    queSignifica: "Vas per davant del 95% dels webs: els assistents amb IA tenen instruccions directes per entendre't.",
+  },
+  sin_llms: {
+    titulo: "Sense llms.txt",
+    queSignifica: "Els assistents amb IA no tenen el teu «llegeix-me»: és un estàndard nou i gratuït que els diu qui ets i què és important del teu web. Pocs el tenen encara; és avantatge fàcil.",
+  },
+  faq_ok: {
+    titulo: "Preguntes freqüents marcades per a cercadors i IA",
+    queSignifica: "Les teves respostes poden sortir citades directament a Google i en respostes d'IA.",
+  },
+  hreflang_ok: {
+    titulo: "Idiomes ben etiquetats (hreflang)",
+    queSignifica: "Google sap quina versió del teu web ensenyar a cada client. El català, el castellà i l'anglès no es trepitgen entre ells.",
+  },
+  tel_ok: {
+    titulo: "Telèfon clicable",
+    queSignifica: "Un client amb el mòbil et truca amb un toc. Així es fa.",
+  },
+  tel_no: {
+    titulo: "El telèfon no es pot tocar per trucar",
+    queSignifica: "Des del mòbil, el client ha de memoritzar el teu número i teclejar-lo. En aquest gest cau una part de les trucades. Arrreglo de cinc minuts que no costa res.",
+  },
+  sin_vias: {
+    titulo: "No hi ha manera d'escriure't: ni formulari, ni WhatsApp, ni correu clicable",
+    queSignifica: "El client que no vol trucar no hi té porta. Cada interessat tímid és un client perdut en silenci.",
+  },
+  vias_wa: {
+    titulo: "Vies de contacte (WhatsApp inclòs)",
+    queSignifica: "Hi ha porta per als que truquen i per als que escriuen.",
+  },
+  vias_contacto: {
+    titulo: "Vies de contacte",
+    queSignifica: "Hi ha porta per als que truquen i per als que escriuen.",
+  },
+  sin_wa: {
+    titulo: "Sense WhatsApp directe",
+    queSignifica: "A Catalunya el WhatsApp és el canal natural del negoci local: el client escriu sense compromís, i tu respons quan pots. Un enllaç no costa res.",
+  },
+  propone_ok: {
+    titulo: "El web proposa alguna cosa (cita, pressupost, ressenyes…)",
+    queSignifica: "No només informa: empeny al pas següent. Això és el que converteix visites en clients.",
+  },
+  no_propone: {
+    titulo: "El web no proposa cap pas següent",
+    queSignifica: "Informa, però mai no demana res: ni cita, ni pressupost, ni trucada. Un web que no proposa res és com un dependent que et mira i no et parla.",
+  },
+  direccion_ok: {
+    titulo: "Adreça visible",
+    queSignifica: "El client sap on ets — i Google també, cosa que ajuda a sortir al mapa.",
+  },
+  sin_horario: {
+    titulo: "Sense horari visible a la portada",
+    queSignifica: "«Estaran oberts ara?» és una de les preguntes més cercades en un negoci local. Si no està a la vista, el client ho pregunta a la competència.",
+  },
+  sin_legal: {
+    titulo: "Sense avís legal/privacitat visible",
+    queSignifica: "A més d'obligació legal si reculls dades, és senyal de confiança. La seva absència fa mala pinta al client atent.",
+  },
+  sin_https: {
+    titulo: "El teu web no fa servir HTTPS",
+    queSignifica: "El navegador el marca com a «no segur» davant dels teus clients, i Google l'enterra. Avui això no és opcional.",
+  },
+  cab_fallo: {
+    titulo: "Capçaleres de seguretat incompletes (falten: {lista})",
+    queSignifica: "El teu web funciona, però viatja sense cinturó: són ajustos de servidor gratis que dificulten atacs habituals. El normal en webs sense manteniment; ho arregla un tècnic en una hora.",
+  },
+  cab_menor: {
+    titulo: "Falten detalls menors de seguretat ({lista})",
+    queSignifica: "Res d'urgent; són els últims retocs d'un web ben protegit.",
+  },
+  cab_ok: {
+    titulo: "Capçaleres de seguretat completes",
+    queSignifica: "El servidor viatja amb cinturó i airbag. Exemplar.",
+  },
+  server_anuncia: {
+    titulo: "El teu servidor anuncia la seva tecnologia ({tec})",
+    queSignifica: "És com posar el model de l'alarma a la porta: no obre res per si sol, però facilita la feina a qui cerca esquerdes.",
+  },
+  version_anuncia: {
+    titulo: "El web anuncia la seva versió («{version}»)",
+    queSignifica: "Si aquesta versió té un forat conegut, acabes de dir-li a tothom. La solució real és mantenir el programari al dia — i no anunciar-ho.",
+  },
+  cert_caducado: {
+    titulo: "El certificat de seguretat està CADUCAT!",
+    detalle: "Va caducar el {caduca} ({emisor})",
+    queSignifica: "Els navegadors estan ensenyant una alarma de seguretat gegant als teus clients ARA MATEIX. Pràcticament ningú no hi entra: és porta tancada amb cartell de perill.",
+  },
+  cert_pronto: {
+    titulo: "El certificat caduca en {dias} dies ({caduca})",
+    queSignifica: "Si no es renova, en tres setmanes el teu web ensenyarà una alarma de seguretat a tothom qui hi entri. Sona a alarma perquè ho és.",
+  },
+  cert_ok: {
+    titulo: "Certificat en regla fins al {caduca}",
+    queSignifica: "El cadenat del navegador funciona i no toca preocupar-se.",
+  },
+  sin_mx: {
+    titulo: "El domini no declara servidor de correu (MX)",
+    queSignifica: "On arriben els correus dels formularis? Si fas servir Gmail/Hotmail per al negoci, assegura't que els missatges del web no es perden pel camí.",
+  },
+  sin_spf: {
+    titulo: "Sense registre SPF",
+    queSignifica: "Qualsevol pot enviar correus fent-se passar pel teu domini, i els teus propis correus acaben més fàcilment a l'spam. Arrreglo de 10 minuts al DNS.",
+  },
+  sin_dmarc: {
+    titulo: "Sense DMARC",
+    queSignifica: "Sense DMARC, si algú suplanta el teu correu per estafar un client teu, ningú no ho frena. I els teus pressupostos cauen més a l'spam. És la revisió de correu més oblidada de la pime.",
+  },
+  correo_ok: {
+    titulo: "Correu ben blindat (MX + SPF + DMARC)",
+    queSignifica: "Els teus correus arriben i ningú no es fa passar per tu. Enhorabona, això és rar de veure.",
+  },
+  psi_fallo: {
+    titulo: "Google mesura la teva velocitat en {perf}/100 (mòbil)",
+    queSignifica: "Per a Google, el teu web és lent de debò: el contingut principal triga {lcp} a aparèixer. En mòbil amb dades, molta gent no espera tant.",
+  },
+  psi_aviso: {
+    titulo: "Google mesura la teva velocitat en {perf}/100 (mòbil)",
+    queSignifica: "No és un desastre, però estàs deixant punts (i clients impacients) damunt la taula. Els webs ràpids venen més: és del poc mesurat mil cops a internet.",
+  },
+  psi_ok: {
+    titulo: "Velocitat exemplar: {perf}/100 segons Google",
+    queSignifica: "El teu web carrega com ha de carregar. És un actiu comercial, no un detall tècnic.",
+  },
+  psi_seo: {
+    titulo: "Google puntúa el teu SEO tècnic en {seo}/100",
+    queSignifica: "Segons la pròpia eina de Google hi ha deures tècnics sense fer. Just el que la radiografia detalla a dalt.",
+  },
+  psi_cuota: {
+    titulo: "Avui no hem pogut mesurar amb el mesurador oficial de Google",
+    detalle: "La quota diària gratuïta de PageSpeed està esgotada en aquest moment. La resta de l'informe fa servir mesuraments propis.",
+    queSignifica: "No és culpa teva: és la limitació del servei gratuït de Google. Torna-ho a provar en unes hores i també tindràs la seva puntuació oficial.",
+  },
+  kb_pesada: {
+    titulo: "La portada pesa {kb} KB només de codi",
+    queSignifica: "Molt codi per a una pàgina: sol venir de constructors que ho carreguen tot encara que només s'ensenyin dues frases. Es nota en mòbil.",
+  },
+};

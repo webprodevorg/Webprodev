@@ -1,0 +1,13 @@
+# dependencias y builds
+node_modules/
+.next/
+out/
+# entorno (las claves viven en Vercel, nunca en el repo)
+.env
+.env.local
+.env*.local
+# cachés y SO
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.vercel

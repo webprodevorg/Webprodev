@@ -1,0 +1,847 @@
+// ══ La batería de la radiografía ═════════════════════════════════════════
+// Análisis determinista y exhaustivo de una web pública:
+//   descarga → cabeceras → DNS/correo → TLS → SEO/GEO markup → sondas
+//   pasivas → Google PageSpeed → captura → puntuación por categorías.
+// Todo lo que aquí se afirma viene MEDIDO; lo que no se puede medir, se
+// declara "no verificable". Cero humo también en el diagnóstico.
+import { promises as dnsPromises } from "dns";
+import tls from "tls";
+import { tr, type Lang } from "./i18n";
+import { txtHallazgo } from "./audit-i18n";
+
+export type Sev = "ok" | "aviso" | "fallo";
+export type CatKey =
+  | "velocidad"
+  | "visibilidad"
+  | "presenciaIA"
+  | "conversion"
+  | "seguridad"
+  | "correo";
+
+export const CAT_LABEL: Record<CatKey, string> = {
+  velocidad: "Velocidad",
+  visibilidad: "Cómo te ve Google",
+  presenciaIA: "Cómo te ven las IA",
+  conversion: "Fugas de clientes",
+  seguridad: "Seguridad y confianza",
+  correo: "Correo y spam",
+};
+
+export type Hallazgo = {
+  cat: CatKey;
+  sev: Sev;
+  titulo: string;
+  detalle: string;
+  /** Traducción a idioma de negocio: qué significa para el cliente */
+  queSignifica: string;
+};
+
+export type Paso = {
+  id: string;
+  label: string;
+  estado: "run" | "ok" | "aviso" | "fallo";
+  detalle?: string;
+};
+
+export type PsiRes = {
+  perf: number; seo: number; a11y: number; bp: number;
+  fcp?: string; lcp?: string; tbt?: string; cls?: string; si?: string;
+  captura?: string; // dataURL del screenshot final de Lighthouse
+};
+
+export type Informe = {
+  url: string;
+  finalUrl: string;
+  dominio: string;
+  fecha: string;
+  durMs: number;
+  scores: Record<CatKey | "global", number>;
+  hallazgos: Hallazgo[];
+  psi: PsiRes | null;
+  metricas: {
+    ttfbMs: number;
+    pesoKb: number;
+    recursosAprox: number;
+    palabras: number;
+    generator?: string;
+  };
+  tls: { emisor: string; caduca: string; dias: number } | null;
+  correo: { mx: string[]; spf: boolean; dmarc: boolean };
+  captura: string | null;
+  ia: {
+    resumen: string;
+    secciones: { cat: CatKey; texto: string }[];
+    plan: string[];
+    /** Párrafo que une test + radiografía (solo si llega contexto del test) */
+    conjunto?: string;
+  } | null;
+};
+
+/** Contexto del test para el resumen conjunto (lo manda el diagnóstico). */
+export type ContextoTest = {
+  nombre: string;
+  notaTest: number;
+  perfil: string; // id del perfil
+  plata: string; // «mi web tiene fugas»
+  marcas: string[];
+  lang: Lang; // v3.22: idioma de la redacción (pasos, relato, IA)
+};
+
+/* ─────────────────────────── utilidades base ─────────────────────────── */
+
+export function normalizaUrl(input: string): URL | null {
+  let s = input.trim();
+  if (!s || s.length > 200) return null;
+  if (!/^https?:\/\//i.test(s)) s = `https://${s}`;
+  let u: URL;
+  try { u = new URL(s); } catch { return null; }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+  if (!u.hostname.includes(".") && u.hostname !== "localhost") return null;
+  return u;
+}
+
+/** SSRF básico: el host debe resolver a IP pública. */
+async function esHostPublico(host: string): Promise<boolean> {
+  const priv = (ip: string) =>
+    /^10\./.test(ip) || /^127\./.test(ip) || /^169\.254\./.test(ip) ||
+    /^192\.168\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ||
+    ip === "0.0.0.0" || ip === "::1" || /^f[cd]/i.test(ip) || /^fe80/i.test(ip);
+  try {
+    const v4 = await dnsPromises.lookup(host, { all: true });
+    if (v4.length === 0) return false;
+    return v4.every((a) => !priv(a.address));
+  } catch { return false; }
+}
+
+const UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1 (compatible; RadiografiaWebProDev/1.0; +https://webprodev.eu/analiza)";
+
+export type Descarga = {
+  finalUrl: string;
+  status: number;
+  headers: Record<string, string>;
+  html: string;
+  ttfbMs: number;
+  bytes: number;
+  redir: string[];
+};
+
+/** Descarga siguiendo redirecciones a mano (cada salto vuelve a pasar el filtro SSRF). */
+export async function descargar(urlInicial: URL): Promise<Descarga> {
+  const t0 = Date.now();
+  const redir: string[] = [];
+  let actual = urlInicial.toString();
+  let res: Response | null = null;
+
+  for (let salto = 0; salto <= 4; salto++) {
+    const u = new URL(actual);
+    if (!(await esHostPublico(u.hostname))) throw new Error("HOST_PRIVADO");
+    res = await fetch(actual, {
+      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+      cache: "no-store",
+    });
+    const ttfb = Date.now() - t0;
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const loc = res.headers.get("location");
+      if (!loc) break;
+      redir.push(`${res.status} → ${loc}`);
+      actual = new URL(loc, actual).toString();
+      continue;
+    }
+    const buf = await res.arrayBuffer();
+    const bytes = buf.byteLength;
+    const html = new TextDecoder("utf-8").decode(buf.slice(0, 700_000));
+    const headers: Record<string, string> = {};
+    res.headers.forEach((v, k) => (headers[k.toLowerCase()] = v));
+    return { finalUrl: actual, status: res.status, headers, html, ttfbMs: ttfb, bytes, redir };
+  }
+  throw new Error("DEMASIADAS_REDIRECCIONES");
+}
+
+/* ─────────────────────────── extracción HTML ─────────────────────────── */
+
+type Seo = ReturnType<typeof extraeSeo>;
+
+function pickMeta(html: string, re: RegExp): string | null {
+  const m = html.match(re);
+  return m ? (m[1] ?? m[2] ?? "").trim() : null;
+}
+
+/** matchAll compatible con target es5 del tsconfig. */
+function matchAllGlobal(html: string, re: RegExp): RegExpExecArray[] {
+  const flags = re.flags.includes("g") ? re.flags : re.flags + "g";
+  const r = new RegExp(re.source, flags);
+  const out: RegExpExecArray[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = r.exec(html)) !== null) {
+    out.push(m);
+    if (m[0] === "") r.lastIndex++;
+  }
+  return out;
+}
+
+export function extraeSeo(html: string) {
+  const title = pickMeta(html, /<title[^>]*>([\s\S]{0,300}?)<\/title>/i);
+  const desc = pickMeta(html, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']{0,400})["']/i)
+    ?? pickMeta(html, /<meta[^>]+content=["']([^"']{0,400})["'][^>]+name=["']description["']/i);
+  const lang = pickMeta(html, /<html[^>]+lang=["']([^"']{1,10})["']/i);
+  const viewport = /<meta[^>]+name=["']viewport["']/i.test(html);
+  const canonical = pickMeta(html, /<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)
+    ?? pickMeta(html, /<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i);
+  const robotsMeta = pickMeta(html, /<meta[^>]+name=["']robots["'][^>]+content=["']([^"']{0,120})["']/i);
+  const generator = pickMeta(html, /<meta[^>]+name=["']generator["'][^>]+content=["']([^"']{0,120})["']/i);
+  const h1s = matchAllGlobal(html, /<h1[^>]*>([\s\S]{0,400}?)<\/h1>/gi).map((m) =>
+    m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+  );
+  const og = (prop: string) =>
+    pickMeta(html, new RegExp(`<meta[^>]+property=["']og:${prop}["'][^>]+content=["']([^"']{0,300})["']`, "i"));
+  const hreflang = /<link[^>]+hreflang=/i.test(html);
+  const iconoLink = /<link[^>]+rel=["'](?:shortcut )?icon/i.test(html);
+
+  // JSON-LD → tipos declarados
+  const ldTypes: string[] = [];
+  for (const m of matchAllGlobal(html, /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]{0,20000}?)<\/script>/gi)) {
+    try {
+      const walk = (o: any) => {
+        if (!o || typeof o !== "object") return;
+        const t = o["@type"];
+        if (t) (Array.isArray(t) ? t : [t]).forEach((x: string) => ldTypes.push(String(x)));
+        for (const v of Object.values(o)) {
+          if (Array.isArray(v)) v.forEach(walk);
+          else if (v && typeof v === "object") walk(v);
+        }
+      };
+      walk(JSON.parse(m[1]));
+    } catch { /* json-ld roto también es un hallazgo */ }
+  }
+
+  const imgs = (html.match(/<img\b/gi) ?? []).length;
+  const imgsAlt = (html.match(/<img\b[^>]*\balt=["'][^"']+["']/gi) ?? []).length;
+  const telLink = /href=["']tel:/i.test(html);
+  const mailLink = /href=["']mailto:/i.test(html);
+  const waLink = /wa\.me|api\.whatsapp\.com/i.test(html);
+  const forms = (html.match(/<form\b/gi) ?? []).length;
+  const scripts = (html.match(/<script\b/gi) ?? []).length;
+  const estilos = (html.match(/<link[^>]+rel=["']stylesheet/gi) ?? []).length;
+  const recursos = (html.match(/\b(?:src|href)=["']https?:\/\//gi) ?? []).length;
+  const textoVisible = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+  const palabras = textoVisible.split(/\s+/).filter((w) => w.length > 2).length;
+  const rePalabras = (re: RegExp) => re.test(html) || re.test(textoVisible);
+
+  return {
+    title, desc, lang, viewport, canonical, robotsMeta, generator,
+    h1s, ldTypes: [...new Set(ldTypes)], hreflang, iconoLink,
+    og: { title: og("title"), desc: og("description"), image: og("image") },
+    imgs, imgsAlt, telLink, mailLink, waLink, forms, scripts, estilos, recursos, palabras,
+    menciona: {
+      cita: rePalabras(/\b(pide\s+cita|pedir\s+cita|reserva|reserveu|cita\s+previa|demana)\b/i),
+      presupuesto: rePalabras(/presupuesto|pressupost|quote|precio cerrado/i),
+      contacta: rePalabras(/cont[áa]ct|contacte|llama|truca|escr[íi]b/i),
+      horario: rePalabras(/horario|horari|opening|abierto|obert/i),
+      resenas: rePalabras(/reseñas|testimonios|opiniones|ressenyes|reviews/i),
+      direccion: /\d{5}\s*[,\s]|Calle|Carrer|C\/|Avinguda|Avda\.|Plaça/i.test(html),
+      privacidad: rePalabras(/privacidad|privacitat|aviso\s+legal|cookie/i),
+    },
+  };
+}
+
+/* ─────────────────────────── sondas pasivas ──────────────────────────── */
+
+async function sonda(url: string, esperaMs = 8000): Promise<{ status: number; cuerpo: string } | null> {
+  try {
+    const r = await fetch(url, {
+      headers: { "User-Agent": UA },
+      signal: AbortSignal.timeout(esperaMs),
+      redirect: "follow",
+    });
+    const t = await r.text();
+    return { status: r.status, cuerpo: t.slice(0, 20_000) };
+  } catch { return null; }
+}
+
+/* ─────────────────────────── TLS y DNS ────────────────────────────────── */
+
+function infoTls(host: string): Promise<{ emisor: string; caduca: string; dias: number } | null> {
+  return new Promise((resolve) => {
+    try {
+      const sock = tls.connect(
+        { host, port: 443, servername: host, rejectUnauthorized: false, timeout: 8000 },
+        () => {
+          const cert = sock.getPeerCertificate();
+          sock.end();
+          if (!cert || !cert.valid_to) return resolve(null);
+          const dias = Math.floor((Date.parse(cert.valid_to) - Date.now()) / 86400000);
+          resolve({
+            emisor: String(cert.issuer?.O ?? cert.issuer?.CN ?? "desconocido"),
+            caduca: new Date(cert.valid_to).toLocaleDateString("es-ES"),
+            dias,
+          });
+        },
+      );
+      sock.on("error", () => resolve(null));
+      sock.on("timeout", () => { sock.destroy(); resolve(null); });
+    } catch { resolve(null); }
+  });
+}
+
+async function infoCorreo(host: string): Promise<{ mx: string[]; spf: boolean; dmarc: boolean }> {
+  const out = { mx: [] as string[], spf: false, dmarc: false };
+  try {
+    const mx = await dnsPromises.resolveMx(host);
+    out.mx = mx.sort((a, b) => a.priority - b.priority).slice(0, 3).map((r) => r.exchange);
+  } catch { /* sin MX */ }
+  try {
+    const txt = await dnsPromises.resolveTxt(host);
+    out.spf = txt.some((r) => r.join("").toLowerCase().startsWith("v=spf1"));
+  } catch { /* sin TXT */ }
+  try {
+    const txt = await dnsPromises.resolveTxt(`_dmarc.${host}`);
+    out.dmarc = txt.some((r) => r.join("").toUpperCase().startsWith("V=DMARC1"));
+  } catch { /* sin DMARC */ }
+  return out;
+}
+
+/* ─────────────────────────── Google PageSpeed ─────────────────────────── */
+
+async function medirPsi(url: string): Promise<PsiRes | null> {
+  try {
+    const api =
+      `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}` +
+      `&strategy=mobile&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO`;
+    const r = await fetch(api, { signal: AbortSignal.timeout(28_000) });
+    if (!r.ok) return null; // 429 = cuota diaria pública agotada: se declara, no se finge
+    const j = await r.json();
+    const lr = j?.lighthouseResult;
+    if (!lr) return null;
+    const cat = (k: string) => Math.round((lr.categories?.[k]?.score ?? 0) * 100);
+    const aud = (k: string) => lr.audits?.[k]?.displayValue as string | undefined;
+    let captura: string | undefined;
+    try { captura = lr.audits?.["final-screenshot"]?.details?.data; } catch { /* sin captura */ }
+    return {
+      perf: cat("performance"), seo: cat("seo"), a11y: cat("accessibility"), bp: cat("best-practices"),
+      fcp: aud("first-contentful-paint"), lcp: aud("largest-contentful-paint"),
+      tbt: aud("total-blocking-time"), cls: aud("cumulative-layout-shift"), si: aud("speed-index"),
+      captura,
+    };
+  } catch { return null; }
+}
+
+/* ─────────────────────────── puntuación ──────────────────────────────── */
+
+const PESO: Record<Sev, number> = { fallo: 26, aviso: 9, ok: 0 };
+
+function puntua(h: Hallazgo[]): Record<CatKey | "global", number> {
+  const porCat = (c: CatKey) =>
+    Math.max(0, 100 - h.filter((x) => x.cat === c).reduce((s, x) => s + PESO[x.sev], 0));
+  const parciales: Record<CatKey, number> = {
+    velocidad: puntuaCat(porCat, "velocidad"),
+    visibilidad: puntuaCat(porCat, "visibilidad"),
+    presenciaIA: puntuaCat(porCat, "presenciaIA"),
+    conversion: puntuaCat(porCat, "conversion"),
+    seguridad: puntuaCat(porCat, "seguridad"),
+    correo: puntuaCat(porCat, "correo"),
+  };
+  function puntuaCat(f: (c: CatKey) => number, c: CatKey) { return f(c); }
+  const global = Math.round(
+    parciales.velocidad * 0.25 + parciales.visibilidad * 0.2 + parciales.presenciaIA * 0.15 +
+    parciales.conversion * 0.2 + parciales.seguridad * 0.12 + parciales.correo * 0.08,
+  );
+  return { ...parciales, global };
+}
+
+/* ─────────────────────────── la batería completa ─────────────────────── */
+
+type OnPaso = (p: Paso) => void | Promise<void>;
+
+export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"): Promise<Informe> {
+  const t0 = Date.now();
+  const hallazgos: Hallazgo[] = [];
+  const dominio = u0.hostname.replace(/^www\./, "");
+  // v3.22: los pasos en vivo en el idioma del visitante.
+  // v3.23 (Gerard: «traduce TODA la web»): los ~64 hallazgos también — cada
+  // tarjeta lleva clave k y, si hace falta, datos v; el texto traducido sale
+  // de audit-i18n.*. El ES inline sigue siendo la fuente y el fallback.
+  const T6 = (es: string, ca: string, en: string, it: string, de: string, fr: string) =>
+    tr(lang, es, ca, en, it, de, fr);
+  type HallazgoIn = Hallazgo & { k?: string; v?: Record<string, string | number> };
+  const H = (h: HallazgoIn) => {
+    const { k, v, ...base } = h;
+    if (k && lang !== "es") {
+      const t = txtHallazgo(k, lang as Exclude<Lang, "es">);
+      if (t) {
+        const fmt = (x: string) => x.replace(/\{(\w+)\}/g, (_, g: string) => String(v?.[g] ?? `{${g}}`));
+        hallazgos.push({
+          ...base,
+          titulo: fmt(t.titulo),
+          detalle: t.detalle !== undefined ? fmt(t.detalle) : base.detalle,
+          queSignifica: t.queSignifica !== undefined ? fmt(t.queSignifica) : base.queSignifica,
+        });
+        return;
+      }
+    }
+    hallazgos.push(base);
+  };
+
+  // ── 1. Descarga ──
+  await onPaso({ id: "descarga", label: T6(
+    "Descargando tu web como lo haría un cliente",
+    "Descarregant el teu web com ho faria un client",
+    "Downloading your website the way a customer would",
+    "Scarico il tuo sito come farebbe un cliente",
+    "Lade deine Website so herunter, wie es ein Kunde täte",
+    "Téléchargement de ton site comme le ferait un client"), estado: "run" });
+  const d = await descargar(u0);
+
+  // ── 2. Salud de la descarga / velocidad base ──
+  const LBL_DESCARGA = T6("Descargando tu web", "Descarregant el teu web", "Downloading your website", "Scarico il tuo sito", "Deine Website wird geladen", "Téléchargement de ton site");
+  if (d.status >= 400) {
+    H({ k: "desc_error", v: { status: d.status, extra: d.redir.length ? T6(
+        ` tras ${d.redir.length} redirecciones`, ` després de ${d.redir.length} redireccions`,
+        ` after ${d.redir.length} redirects`, ` dopo ${d.redir.length} reindirizzamenti`,
+        ` nach ${d.redir.length} Weiterleitungen`, ` après ${d.redir.length} redirections`) : "" }, cat: "velocidad", sev: "fallo", titulo: `Tu web responde con error ${d.status}`,
+      detalle: `La dirección dada acaba en un HTTP ${d.status}${d.redir.length ? ` tras ${d.redir.length} redirecciones` : ""}.`,
+      queSignifica: "Para un cliente, tu web está cerrada. No apesta: está cerrada. Esto cuesta clientes cada día." });
+    await onPaso({ id: "descarga", label: LBL_DESCARGA, estado: "fallo", detalle: `HTTP ${d.status}` });
+  } else {
+    await onPaso({ id: "descarga", label: LBL_DESCARGA, estado: "ok", detalle: `${Math.round(d.bytes / 1024)} KB · ${d.ttfbMs} ms` });
+  }
+  if (d.redir.length > 1) {
+    H({ k: "desc_saltos", v: { n: d.redir.length }, cat: "velocidad", sev: "aviso", titulo: `Tu dirección da ${d.redir.length} saltos antes de cargar`,
+      detalle: d.redir.join(" · "),
+      queSignifica: "Cada salto son décimas regaladas y desconcierto para el cliente. Tu web debería responder directamente." });
+  }
+  if (d.ttfbMs > 1000) {
+    H({ k: "ttfb_fallo", v: { ms: d.ttfbMs }, cat: "velocidad", sev: "fallo", titulo: `El servidor tarda ${d.ttfbMs} ms solo en empezar a responder`,
+      detalle: "Medido desde Barcelona, móvil. Lo sano es menos de 600 ms.",
+      queSignifica: "Antes de enseñar nada, tu web ya hace esperar. La gente que espera, se va — sobre todo con datos móviles." });
+  } else if (d.ttfbMs > 600) {
+    H({ k: "ttfb_aviso", v: { ms: d.ttfbMs }, cat: "velocidad", sev: "aviso", titulo: `Tu servidor tarda ${d.ttfbMs} ms en responder`,
+      detalle: "Aceptable, pero mejorable. Menos de 600 ms es lo recomendable.",
+      queSignifica: "No espanta a nadie, pero tampoco ayuda: cada décima cuenta cuando el cliente está comparando." });
+  } else {
+    H({ k: "ttfb_ok", v: { ms: d.ttfbMs }, cat: "velocidad", sev: "ok", titulo: `Respuesta del servidor rápida (${d.ttfbMs} ms)`, detalle: "", queSignifica: "El servidor responde antes de que el cliente parpadee. Bien." });
+  }
+
+  await onPaso({ id: "markup", label: T6(
+    "Leyendo lo que ve Google: títulos, textos y estructura",
+    "Llegint el que veu Google: títols, textos i estructura",
+    "Reading what Google sees: titles, copy and structure",
+    "Leggo ciò che vede Google: titoli, testi e struttura",
+    "Ich lese, was Google sieht: Titel, Texte und Struktur",
+    "Lecture de ce que Google voit : titres, textes et structure"), estado: "run" });
+  const s = extraeSeo(d.html);
+
+  // ── 3. SEO esencial ──
+  if (s.robotsMeta && /noindex/i.test(s.robotsMeta)) {
+    H({ k: "noindex", v: { robots: s.robotsMeta }, cat: "visibilidad", sev: "fallo", titulo: "Tu web le dice a Google que NO la enseñe",
+      detalle: `La etiqueta robots dice «${s.robotsMeta}» — casi siempre es un olvido de cuando se construyó.`,
+      queSignifica: "Es el fallo más grave que puede tener una web: tú existes, pero has pedido no salir en el buscador. Revisión urgente." });
+  }
+  if (!s.title) {
+    H({ k: "sin_title", cat: "visibilidad", sev: "fallo", titulo: "Tu página no tiene título", detalle: "",
+      queSignifica: "El título es tu letrero en Google. Sin él, Google improvisa — y improvisa mal." });
+  } else if (s.title.length < 15 || s.title.length > 65) {
+    H({ k: s.title.length > 65 ? "title_largo" : "title_corto", v: { n: s.title.length }, cat: "visibilidad", sev: "aviso", titulo: `El título tiene ${s.title.length} caracteres (ideal: 15–65)`,
+      detalle: `«${s.title.slice(0, 80)}»`,
+      queSignifica: s.title.length > 65 ? "Google lo cortará por la mitad y tu mensaje queda cojo." : "Desaprovechas espacio para decir qué haces y dónde estás." });
+  } else {
+    H({ k: "title_ok", cat: "visibilidad", sev: "ok", titulo: "Título correcto", detalle: `«${s.title.slice(0, 80)}»`, queSignifica: "Tu letrero en Google está bien puesto." });
+  }
+  if (!s.desc) {
+    H({ k: "sin_desc", cat: "visibilidad", sev: "fallo", titulo: "Sin descripción para Google", detalle: "",
+      queSignifica: "Es el texto gris bajo tu nombre en el buscador. Sin ella, Google rellena con cualquier cosa — a veces con lo peor de la página." });
+  } else if (s.desc.length < 70 || s.desc.length > 170) {
+    H({ k: "desc_len", v: { n: s.desc.length }, cat: "visibilidad", sev: "aviso", titulo: `La descripción mide ${s.desc.length} caracteres (ideal: 70–170)`, detalle: `«${s.desc.slice(0, 120)}…»`,
+      queSignifica: "Es tu escaparate en Google: conviene usarlo entero y que venda." });
+  } else {
+    H({ k: "desc_ok", cat: "visibilidad", sev: "ok", titulo: "Descripción correcta", detalle: "", queSignifica: "El texto que te presenta en Google está trabajado." });
+  }
+  if (s.h1s.length === 0) {
+    H({ k: "sin_h1", cat: "visibilidad", sev: "fallo", titulo: "La página no tiene titular principal (H1)", detalle: "",
+      queSignifica: "Ni Google ni el cliente que entra saben de qué va la página a primera vista. Es como un escaparate sin rótulo." });
+  } else if (s.h1s.length > 1) {
+    H({ k: "multi_h1", v: { n: s.h1s.length }, cat: "visibilidad", sev: "aviso", titulo: `Hay ${s.h1s.length} titulares H1 y debería haber uno`,
+      detalle: s.h1s.slice(0, 3).map((h) => `«${h.slice(0, 60)}»`).join(" · "),
+      queSignifica: "Con varios rótulos a la vez, Google no sabe cuál es el importante y diluye tu mensaje." });
+  } else {
+    H({ k: "h1_ok", cat: "visibilidad", sev: "ok", titulo: "Un titular principal claro", detalle: `«${s.h1s[0].slice(0, 80)}»`, queSignifica: "Se entiende de qué va la página en un vistazo. Así sí." });
+  }
+  if (s.lang) H({ k: "lang_ok", v: { lang: s.lang }, cat: "visibilidad", sev: "ok", titulo: `Idioma declarado (${s.lang})`, detalle: "", queSignifica: "Google sabe en qué idioma hablas y a quién enseñarte." });
+  else H({ k: "lang_no", cat: "visibilidad", sev: "aviso", titulo: "Idioma de la página no declarado", detalle: "", queSignifica: "Google puede enseñar tu web a quien busca en otro idioma. Pequeño, pero fácil de arreglar." });
+  if (!s.viewport) H({ k: "sin_viewport", cat: "visibilidad", sev: "fallo", titulo: "La página no está preparada para móvil (sin viewport)", detalle: "",
+    queSignifica: "La mayoría de tus clientes te verá desde el móvil y la página saldrá diminuta. Fallo de los que cierran la puerta." });
+  if (s.imgs >= 6 && s.imgsAlt / s.imgs < 0.7) {
+    H({ k: "imgs_alt", v: { alt: s.imgsAlt, n: s.imgs }, cat: "visibilidad", sev: "aviso", titulo: `Solo ${s.imgsAlt} de ${s.imgs} imágenes tienen texto alternativo`,
+      detalle: "", queSignifica: "Las fotos de tu trabajo no te ayudan a ser encontrado si nadie le dice a Google qué enseñan. Y personas con lector de pantalla se quedan fuera." });
+  }
+  if (s.palabras < 150) {
+    H({ k: "pocas_palabras", v: { n: s.palabras }, cat: "visibilidad", sev: "aviso", titulo: `Muy poco texto en la portada (~${s.palabras} palabras útiles)`,
+      detalle: "", queSignifica: "Con tan poco que leer, Google no tiene material para saber cuándo recomendarte. Menos fotos bonitas, más decir lo que haces." });
+  }
+
+  await onPaso({ id: "markup", label: T6("Lo que ve Google", "El que veu Google", "What Google sees", "Ciò che vede Google", "Was Google sieht", "Ce que Google voit"), estado: "ok", detalle: `${s.ldTypes.length} ${T6("tipos de datos estructurados", "tipus de dades estructurades", "structured data types", "tipi di dati strutturati", "strukturierte Datentypen", "types de données structurées")} · ${s.palabras} ${T6("palabras", "paraules", "words", "parole", "Wörter", "mots")}` });
+
+  // ── 4. Sondas públicas ──
+  await onPaso({ id: "sondas", label: T6(
+    "Comprobando los archivos públicos: robots, sitemap, llms.txt…",
+    "Comprovant els fitxers públics: robots, sitemap, llms.txt…",
+    "Checking the public files: robots, sitemap, llms.txt…",
+    "Controllo i file pubblici: robots, sitemap, llms.txt…",
+    "Prüfe die öffentlichen Dateien: robots, sitemap, llms.txt…",
+    "Vérification des fichiers publics : robots, sitemap, llms.txt…"), estado: "run" });
+  const origen = new URL(d.finalUrl).origin;
+  const [robots, sitemap, llms, favicon, git, wpjson] = await Promise.all([
+    sonda(`${origen}/robots.txt`), sonda(`${origen}/sitemap.xml`), sonda(`${origen}/llms.txt`),
+    sonda(`${origen}/favicon.ico`), sonda(`${origen}/.git/HEAD`),
+    s.generator && /wordpress/i.test(s.generator) ? sonda(`${origen}/wp-json/`) : Promise.resolve(null),
+  ]);
+
+  if (robots?.status === 200 && /user-agent/i.test(robots.cuerpo)) {
+    H({ k: "robots_ok", cat: "visibilidad", sev: "ok", titulo: "robots.txt presente", detalle: "", queSignifica: "Los buscadores tienen instrucciones claras para leerte." });
+    if (/disallow:\s*\/\s*$/im.test(robots.cuerpo)) {
+      H({ k: "robots_bloquea", cat: "visibilidad", sev: "fallo", titulo: "Tu robots.txt bloquea TODA la web a buscadores", detalle: "Disallow: /",
+        queSignifica: "Mismo fallo grave que el noindex: tu web le prohíbe a Google leerla. Revisión urgente." });
+    }
+  } else {
+    H({ k: "sin_robots", cat: "visibilidad", sev: "aviso", titulo: "No hay robots.txt", detalle: "", queSignifica: "Los buscadores entran igualmente, pero sin mapa de la casa. Fácil de arreglar y queda profesional." });
+  }
+  if (sitemap?.status === 200 && /<(urlset|sitemapindex)/i.test(sitemap.cuerpo)) {
+    H({ k: "sitemap_ok", cat: "visibilidad", sev: "ok", titulo: "sitemap.xml presente", detalle: "", queSignifica: "Google conoce todas tus páginas y no se deja ninguna." });
+  } else {
+    H({ k: "sin_sitemap", cat: "visibilidad", sev: "aviso", titulo: "No hay sitemap.xml", detalle: "", queSignifica: "Google acaba encontrándote igual, pero tardando más y pudiendo dejarse páginas. Diez minutos de arreglo." });
+  }
+  if ((!favicon || favicon.status !== 200) && !s.iconoLink) {
+    H({ k: "sin_favicon", cat: "seguridad", sev: "aviso", titulo: "Sin icono (favicon)", detalle: "Ni /favicon.ico ni <link rel=\"icon\"> en el código.", queSignifica: "En la pestaña del navegador y en los resultados de Google sales sin tu marca. Detalle que transmite descuido." });
+  }
+  if (git?.status === 200 && /^ref:/i.test(git.cuerpo.trim())) {
+    H({ k: "git_exp", v: { url: `${origen}/.git/HEAD` }, cat: "seguridad", sev: "fallo", titulo: "El código interno de tu web es público (.git expuesto)", detalle: `${origen}/.git/HEAD responde abierto`,
+      queSignifica: "Cualquiera puede descargarse el código completo de tu web — con contraseñas incluidas si alguien las dejó dentro. Es un fallo real de seguridad, no un susto." });
+  }
+  if (wpjson?.status === 200 && /"namespaces"/.test(wpjson.cuerpo)) {
+    H({ k: "wpjson", cat: "seguridad", sev: "aviso", titulo: "WordPress expone su API pública (/wp-json/)", detalle: "",
+      queSignifica: "Es el comportamiento estándar de WordPress, no un hack — pero regala información (usuarios, contenido) que facilita ataques dirigidos. Se puede limitar." });
+  }
+
+  // ── 5. GEO / legible para IA ──
+  const tiposBajo = s.ldTypes.map((t) => t.toLowerCase());
+  // LocalBusiness y sus subtipos habituales en pyme (Optician, Florist, Restaurant…)
+  const tieneNegocio = tiposBajo.some((t) =>
+    /localbusiness|organization|corporation|brand|store$|shop$|restaurant|foodestablishment|^bakery$|barorpub|cafeorcoffeeshop|dentist|physician|pharmacy|medicalbusiness|veterinarycare|optician|florist|electrician|plumber|locksmith|hvacbusiness|roofcontractor|generalcontractor|housepainter|movingcompany|legalservice|financialservice|accountingservice|realestateagent|insuranceagency|travelagency|employmentagency|daycare|petservice|exercisegym|healthclub|sportsactivitylocation|hairsalon|beautysalon|barbershop|dayspa|nailsalon|tattooparlor|autorepair|cardealer|lodgingbusiness|^hotel$|professionalservice|service$/.test(t),
+  );
+  if (tieneNegocio) {
+    H({ k: "negocio_ok", v: { tipos: s.ldTypes.slice(0, 4).join(", ") }, cat: "presenciaIA", sev: "ok", titulo: `Datos estructurados de negocio (${s.ldTypes.slice(0, 4).join(", ")})`, detalle: "",
+      queSignifica: "Google y las IA saben qué eres, dónde estás y qué haces, sin interpretar a ojo. Esto es lo que hace que una IA te pueda recomendar." });
+  } else if (s.ldTypes.length > 0) {
+    H({ k: "negocio_aviso", v: { tipos: s.ldTypes.slice(0, 3).join(", ") }, cat: "presenciaIA", sev: "aviso", titulo: `Tienes datos estructurados, pero no de negocio (${s.ldTypes.slice(0, 3).join(", ")})`, detalle: "",
+      queSignifica: "Le dices a las máquinas cosas de tu web, pero no lo esencial: qué eres, dónde estás, cuándo abres. Eso es lo que una IA necesita para recomendarte." });
+  } else {
+    H({ k: "negocio_cero", cat: "presenciaIA", sev: "fallo", titulo: "Cero datos estructurados: las máquinas tienen que adivinarte", detalle: "",
+      queSignifica: "Ni Google ni ChatGPT saben a ciencia cierta qué eres ni dónde estás. Cada día más gente pregunta a una IA dónde comprar — y a ti no puede nombrarte con seguridad." });
+  }
+  if (llms?.status === 200 && llms.cuerpo.trim().length > 50) {
+    H({ k: "llms_ok", cat: "presenciaIA", sev: "ok", titulo: "Tienes llms.txt (el «léeme» para las IA)", detalle: "", queSignifica: "Vas por delante del 95% de las webs: los asistentes con IA tienen instrucciones directas para entenderte." });
+  } else {
+    H({ k: "sin_llms", cat: "presenciaIA", sev: "aviso", titulo: "Sin llms.txt", detalle: "", queSignifica: "Los asistentes con IA no tienen tu «léeme»: es un estándar nuevo y gratuito que les dice quién eres y qué es importante de tu web. Pocos lo tienen aún; es ventaja fácil." });
+  }
+  if (tiposBajo.includes("faqpage")) {
+    H({ k: "faq_ok", cat: "presenciaIA", sev: "ok", titulo: "Preguntas frecuentes marcadas para buscadores e IA", detalle: "", queSignifica: "Tus respuestas pueden salir citadas directamente en Google y en respuestas de IA." });
+  }
+  if (s.hreflang) H({ k: "hreflang_ok", cat: "presenciaIA", sev: "ok", titulo: "Idiomas bien etiquetados (hreflang)", detalle: "", queSignifica: "Google sabe qué versión de tu web enseñar a cada cliente. El catalán, el castellano y el inglés no se pisan entre ellos." });
+
+  await onPaso({ id: "sondas", label: T6("Archivos públicos y presencia IA", "Fitxers públics i presència IA", "Public files and AI presence", "File pubblici e presenza IA", "Öffentliche Dateien und KI-Präsenz", "Fichiers publics et présence IA"), estado: "ok", detalle: llms?.status === 200 ? "llms.txt ✓" : T6("sin llms.txt", "sense llms.txt", "no llms.txt", "senza llms.txt", "ohne llms.txt", "sans llms.txt") });
+
+  // ── 6. Fugas de clientes (conversión) ──
+  await onPaso({ id: "fugas", label: T6(
+    "Buscando fugas de clientes: contacto, llamadas, formularios",
+    "Cercant fugues de clients: contacte, trucades, formularis",
+    "Looking for customer leaks: contact, calls, forms",
+    "Cerco fughe di clienti: contatti, chiamate, moduli",
+    "Suche nach Kundenlecks: Kontakt, Anrufe, Formulare",
+    "Recherche de fuites de clients : contact, appels, formulaires"), estado: "run" });
+  if (s.telLink) H({ k: "tel_ok", cat: "conversion", sev: "ok", titulo: "Teléfono clicable", detalle: "", queSignifica: "Un cliente con el móvil te llama con un toque. Así se hace." });
+  else H({ k: "tel_no", cat: "conversion", sev: "fallo", titulo: "El teléfono no se puede tocar para llamar", detalle: "",
+    queSignifica: "Desde el móvil, el cliente debe memorizar tu número y teclearlo. En ese gesto se cae una parte de las llamadas. Arreglo de cinco minutos que no cuesta nada." });
+  if (!s.forms && !s.waLink && !s.mailLink) {
+    H({ k: "sin_vias", cat: "conversion", sev: "fallo", titulo: "No hay forma de escribirte: ni formulario, ni WhatsApp, ni email clicable", detalle: "",
+      queSignifica: "El cliente que no quiere llamar no tiene puerta. Cada interesado tímido es un cliente perdido en silencio." });
+  } else {
+    H({ k: s.waLink ? "vias_wa" : "vias_contacto", cat: "conversion", sev: "ok", titulo: `Vías de contacto${s.waLink ? " (WhatsApp incluido)" : ""}`, detalle: "", queSignifica: "Hay puerta para los que llaman y para los que escriben." });
+    if (!s.waLink) H({ k: "sin_wa", cat: "conversion", sev: "aviso", titulo: "Sin WhatsApp directo", detalle: "",
+      queSignifica: "En España el WhatsApp es el canal natural del negocio local: el cliente escribe sin compromiso, y tú respondes cuando puedes. Un enlace no cuesta nada." });
+  }
+  if (s.menciona.cita || s.menciona.resenas || s.menciona.presupuesto) {
+    H({ k: "propone_ok", cat: "conversion", sev: "ok", titulo: "La web propone algo (cita, presupuesto, reseñas…)", detalle: "", queSignifica: "No solo informa: empuja al siguiente paso. Esto es lo que convierte visitas en clientes." });
+  } else if (!s.menciona.contacta) {
+    H({ k: "no_propone", cat: "conversion", sev: "fallo", titulo: "La web no propone ningún siguiente paso", detalle: "",
+      queSignifica: "Informa, pero nunca pide nada: ni cita, ni presupuesto, ni llamada. Una web que no propone nada es como un dependiente que te mira y no te habla." });
+  }
+  if (s.menciona.direccion) H({ k: "direccion_ok", cat: "conversion", sev: "ok", titulo: "Dirección visible", detalle: "", queSignifica: "El cliente sabe dónde estás — y Google también, que ayuda a salir en el mapa." });
+  if (!s.menciona.horario) H({ k: "sin_horario", cat: "conversion", sev: "aviso", titulo: "Sin horario visible en la portada", detalle: "",
+    queSignifica: "«¿Estarán abiertos ahora?» es una de las preguntas más buscadas en un negocio local. Si no está a la vista, el cliente se lo pregunta a tu competencia." });
+  if (!s.menciona.privacidad) H({ k: "sin_legal", cat: "seguridad", sev: "aviso", titulo: "Sin aviso legal/privacidad visible", detalle: "",
+    queSignifica: "Además de obligación legal si recoges datos, es señal de confianza. Su ausencia da mala espina al cliente atento." });
+
+  await onPaso({ id: "fugas", label: T6("Fugas de clientes", "Fugues de clients", "Customer leaks", "Fughe di clienti", "Kundenlecks", "Fuites de clients"), estado: "ok" });
+
+  // ── 7. Seguridad: HTTPS + cabeceras + TLS ──
+  await onPaso({ id: "seguridad", label: T6(
+    "Seguridad visible: candado, cabeceras y certificado",
+    "Seguretat visible: cadenat, capçaleres i certificat",
+    "Visible security: padlock, headers and certificate",
+    "Sicurezza visibile: lucchetto, header e certificato",
+    "Sichtbare Sicherheit: Schloss, Header und Zertifikat",
+    "Sécurité visible : cadenas, en-têtes et certificat"), estado: "run" });
+  const esHttps = new URL(d.finalUrl).protocol === "https:";
+  if (!esHttps) {
+    H({ k: "sin_https", cat: "seguridad", sev: "fallo", titulo: "Tu web no usa HTTPS", detalle: "",
+      queSignifica: "El navegador la marca como «no segura» delante de tus clientes, y Google la entierra. Hoy esto no es opcional." });
+  }
+  const cab = d.headers;
+  const faltan: string[] = [];
+  if (!cab["strict-transport-security"]) faltan.push("HSTS");
+  if (!cab["content-security-policy"]) faltan.push("CSP");
+  if (!cab["x-content-type-options"]) faltan.push("X-Content-Type-Options");
+  if (!cab["x-frame-options"] && !/frame-ancestors/i.test(cab["content-security-policy"] ?? "")) faltan.push("protección anti-iframe");
+  if (!cab["referrer-policy"]) faltan.push("Referrer-Policy");
+  if (faltan.length >= 3) {
+    H({ k: "cab_fallo", v: { lista: faltan.join(", ") }, cat: "seguridad", sev: "aviso", titulo: `Cabeceras de seguridad incompletas (faltan: ${faltan.join(", ")})`, detalle: "",
+      queSignifica: "Tu web funciona, pero viaja sin cinturón: son ajustes de servidor gratis que dificultan ataques habituales. Lo normal en webs sin mantenimiento; lo arregla un técnico en una hora." });
+  } else if (faltan.length > 0) {
+    H({ k: "cab_menor", v: { lista: faltan.join(", ") }, cat: "seguridad", sev: "aviso", titulo: `Faltan detalles menores de seguridad (${faltan.join(", ")})`, detalle: "", queSignifica: "Nada urgente; son los últimos remates de una web bien protegida." });
+  } else {
+    H({ k: "cab_ok", cat: "seguridad", sev: "ok", titulo: "Cabeceras de seguridad completas", detalle: "", queSignifica: "El servidor viaja con cinturón y airbag. Ejemplar." });
+  }
+  if (cab["server"] && /[\d]+\.[\d]+/.test(cab["server"]) || cab["x-powered-by"]) {
+    H({ k: "server_anuncia", v: { tec: cab["server"] ?? cab["x-powered-by"] }, cat: "seguridad", sev: "aviso", titulo: `Tu servidor anuncia su tecnología (${cab["server"] ?? cab["x-powered-by"]})`, detalle: "",
+      queSignifica: "Es como poner el modelo de la alarma en la puerta: no abre nada por sí solo, pero facilita el trabajo a quien busca grietas." });
+  }
+  if (s.generator && /[\d]+\.[\d]+/.test(s.generator)) {
+    H({ k: "version_anuncia", v: { version: s.generator }, cat: "seguridad", sev: "aviso", titulo: `La web anuncia su versión («${s.generator}»)`, detalle: "",
+      queSignifica: "Si esa versión tiene un agujero conocido, acabas de decírselo a todo el mundo. La solución real es mantener el software al día — y no anunciarlo." });
+  }
+
+  const cert = esHttps ? await infoTls(dominio) : null;
+  if (cert) {
+    if (cert.dias < 0) H({ k: "cert_caducado", v: { caduca: cert.caduca, emisor: cert.emisor }, cat: "seguridad", sev: "fallo", titulo: "¡El certificado de seguridad está CADUCADO!", detalle: `Caducó el ${cert.caduca} (${cert.emisor})`,
+      queSignifica: "Los navegadores están enseñando una alarma de seguridad gigante a tus clientes AHORA MISMO. Prácticamente nadie entra: es puerta cerrada con cartel de peligro." });
+    else if (cert.dias < 21) H({ k: "cert_pronto", v: { dias: cert.dias, caduca: cert.caduca }, cat: "seguridad", sev: "aviso", titulo: `El certificado caduca en ${cert.dias} días (${cert.caduca})`, detalle: "",
+      queSignifica: "Si no se renueva, en tres semanas tu web enseñará una alarma de seguridad a todo el que entre. Suena a alarma porque lo es." });
+    else H({ k: "cert_ok", v: { caduca: cert.caduca }, cat: "seguridad", sev: "ok", titulo: `Certificado en regla hasta ${cert.caduca}`, detalle: cert.emisor, queSignifica: "El candado del navegador funciona y no toca preocuparse." });
+  }
+  await onPaso({ id: "seguridad", label: T6("Seguridad visible", "Seguretat visible", "Visible security", "Sicurezza visibile", "Sichtbare Sicherheit", "Sécurité visible"), estado: "ok" });
+
+  // ── 8. Correo ──
+  await onPaso({ id: "correo", label: T6(
+    "Tu correo: ¿llegan tus emails o acaban en spam?",
+    "El teu correu: arriben els teus correus o acaben al spam?",
+    "Your email: do your messages arrive or end up in spam?",
+    "La tua posta: le tue email arrivano o finiscono nello spam?",
+    "Deine E-Mail: kommen deine Mails an oder landen sie im Spam?",
+    "Ton e-mail : tes messages arrivent-ils ou finissent-ils en spam ?"), estado: "run" });
+  const correo = await infoCorreo(dominio);
+  if (correo.mx.length === 0) H({ k: "sin_mx", cat: "correo", sev: "aviso", titulo: "El dominio no declara servidor de correo (MX)", detalle: "",
+    queSignifica: "¿Dónde llegan los correos de los formularios? Si usas Gmail/Hotmail para el negocio, asegúrate de que los mensajes de la web no se pierden por el camino." });
+  if (correo.mx.length > 0 && !correo.spf) H({ k: "sin_spf", cat: "correo", sev: "aviso", titulo: "Sin registro SPF", detalle: "",
+    queSignifica: "Cualquiera puede enviar correos haciéndose pasar por tu dominio, y tus propios correos acaban más fácil en spam. Arreglo de 10 minutos en el DNS." });
+  if (correo.mx.length > 0 && !correo.dmarc) H({ k: "sin_dmarc", cat: "correo", sev: "aviso", titulo: "Sin DMARC", detalle: "",
+    queSignifica: "Sin DMARC, si alguien suplanta tu correo para estafar a un cliente tuyo, nadie lo frena. Y tus presupuestos caen más en spam. Es la revisión de correo más olvidada de la pyme." });
+  if (correo.mx.length > 0 && correo.spf && correo.dmarc) H({ k: "correo_ok", cat: "correo", sev: "ok", titulo: "Correo bien blindado (MX + SPF + DMARC)", detalle: correo.mx[0], queSignifica: "Tus correos llegan y nadie se hace pasar por ti. Enhorabuena, esto es raro de ver." });
+  await onPaso({ id: "correo", label: T6("Correo y spam", "Correu i spam", "Email and spam", "Posta e spam", "E-Mail und Spam", "E-mail et spam"), estado: "ok", detalle: correo.spf && correo.dmarc ? "SPF+DMARC ✓" : T6("con carencias", "amb mancances", "with gaps", "con lacune", "mit Lücken", "avec des lacunes") });
+
+  // ── 9. PageSpeed (Google, sin clave: si la cuota diaria está agotada, se declara) ──
+  await onPaso({ id: "psi", label: T6(
+    "Midiendo con la herramienta oficial de Google (PageSpeed)…",
+    "Mesurant amb l'eina oficial de Google (PageSpeed)…",
+    "Measuring with Google's official tool (PageSpeed)…",
+    "Misuro con lo strumento ufficiale di Google (PageSpeed)…",
+    "Messe mit Googles offiziellem Werkzeug (PageSpeed)…",
+    "Mesure avec l'outil officiel de Google (PageSpeed)…"), estado: "run" });
+  const psi = await medirPsi(d.finalUrl);
+  let captura: string | null = psi?.captura ?? null;
+  if (psi) {
+    await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed Insights)", "Mesura de Google (PageSpeed Insights)", "Google measurement (PageSpeed Insights)", "Misurazione di Google (PageSpeed Insights)", "Google-Messung (PageSpeed Insights)", "Mesure Google (PageSpeed Insights)"), estado: psi.perf >= 90 ? "ok" : psi.perf >= 50 ? "aviso" : "fallo", detalle: `${T6("rendimiento", "rendiment", "performance", "prestazioni", "Leistung", "performance")} ${psi.perf}/100 · ${T6("móvil", "mòbil", "mobile", "mobile", "Mobilgerät", "mobile")}` });
+    if (psi.perf < 50) H({ k: "psi_fallo", v: { perf: psi.perf, lcp: psi.lcp ?? T6("demasiado", "massa", "too long", "troppo", "zu lange", "trop longtemps") }, cat: "velocidad", sev: "fallo", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
+      queSignifica: `Para Google, tu web es lenta de verdad: el contenido principal tarda ${psi.lcp ?? "demasiado"} en aparecer. En móvil con datos, mucha gente no espera tanto.` });
+    else if (psi.perf < 80) H({ k: "psi_aviso", v: { perf: psi.perf }, cat: "velocidad", sev: "aviso", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
+      queSignifica: "No es un desastre, pero estás dejando puntos (y clientes impacientes) encima de la mesa. Las webs rápidas venden más: es de lo poco medido mil veces en internet." });
+    else H({ k: "psi_ok", v: { perf: psi.perf }, cat: "velocidad", sev: "ok", titulo: `Velocidad ejemplar: ${psi.perf}/100 según Google`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
+      queSignifica: "Tu web carga como debe. Es un activo comercial, no un detalle técnico." });
+    if (psi.seo < 90) H({ k: "psi_seo", v: { seo: psi.seo }, cat: "visibilidad", sev: "aviso", titulo: `Google puntúa tu SEO técnico en ${psi.seo}/100`, detalle: "",
+      queSignifica: "Según la propia herramienta de Google hay deberes técnicos sin hacer. Justo lo que la radiografía detalla arriba." });
+  } else {
+    await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed)", "Mesura de Google (PageSpeed)", "Google measurement (PageSpeed)", "Misurazione di Google (PageSpeed)", "Google-Messung (PageSpeed)", "Mesure Google (PageSpeed)"), estado: "aviso", detalle: T6(
+      "cuota pública de hoy agotada — se declara, no se finge",
+      "quota pública d'avui esgotada — es declara, no s'aparenta",
+      "today's public quota exhausted — declared, not faked",
+      "quota pubblica di oggi esaurita — dichiarato, non simulato",
+      "heutiges öffentliches Kontingent erschöpft — deklariert, nicht vorgetäuscht",
+      "quota public du jour épuisé — déclaré, pas simulé") });
+    H({ k: "psi_cuota", cat: "velocidad", sev: "aviso", titulo: "Hoy no hemos podido medir con el medidor oficial de Google", detalle: "La cuota diaria gratuita de PageSpeed está agotada en este momento. El resto del informe usa mediciones propias.",
+      queSignifica: "No es fallo tuyo: es la limitación del servicio gratuito de Google. Vuelve a probar en unas horas y tendrás también su puntuación oficial." });
+    // Heurística propia cuando PSI no está disponible
+    const kb = d.bytes / 1024;
+    if (kb > 500) H({ k: "kb_pesada", v: { kb: Math.round(kb) }, cat: "velocidad", sev: "aviso", titulo: `La portada pesa ${Math.round(kb)} KB solo de código`, detalle: "",
+      queSignifica: "Mucho código para una página: suele venir de constructores que cargan todo aunque solo se enseñen dos frases. Se nota en móvil." });
+  }
+
+  // ── 10. Puntuación ──
+  const scores = puntua(hallazgos);
+  // Si PSI puntuó, la categoría velocidad se calibra con la nota de Google (media)
+  if (psi) scores.velocidad = Math.round((scores.velocidad + psi.perf) / 2);
+  // El global se recalcula tras la calibración de velocidad
+  scores.global = Math.round(
+    scores.velocidad * 0.25 + scores.visibilidad * 0.2 + scores.presenciaIA * 0.15 +
+    scores.conversion * 0.2 + scores.seguridad * 0.12 + scores.correo * 0.08,
+  );
+
+  const ordenSev: Record<Sev, number> = { fallo: 0, aviso: 1, ok: 2 };
+  hallazgos.sort((a, b) => ordenSev[a.sev] - ordenSev[b.sev]);
+
+  return {
+    url: u0.toString(),
+    finalUrl: d.finalUrl,
+    dominio,
+    fecha: new Date().toISOString(),
+    durMs: Date.now() - t0,
+    scores,
+    hallazgos,
+    psi,
+    metricas: {
+      ttfbMs: d.ttfbMs,
+      pesoKb: Math.round(d.bytes / 1024),
+      recursosAprox: s.recursos,
+      palabras: s.palabras,
+      generator: s.generator ?? undefined,
+    },
+    tls: cert,
+    correo,
+    captura,
+    ia: null,
+  };
+}
+
+/* ─────────────────────── relato determinista (plan B sin IA) ─────────── */
+
+export function relatoDeterminista(inf: Informe, ctx?: ContextoTest | null, lang: Lang = "es"): NonNullable<Informe["ia"]> {
+  const nFallos = inf.hallazgos.filter((h) => h.sev === "fallo").length;
+  const nAvisos = inf.hallazgos.filter((h) => h.sev === "aviso").length;
+  const nota = inf.scores.global;
+  const T6 = (es: string, ca: string, en: string, it: string, de: string, fr: string) =>
+    tr(lang, es, ca, en, it, de, fr);
+  const tono =
+    nota >= 85 ? T6(
+      "Tu web está en buena forma: de las que no se ven todos los días.",
+      "El teu web està en bona forma: dels que no es veuen cada dia.",
+      "Your website is in great shape — the kind you don't see every day.",
+      "Il tuo sito è in ottima forma: di quelli che non si vedono tutti i giorni.",
+      "Deine Website ist in großartiger Form — so etwas sieht man nicht jeden Tag.",
+      "Ton site est en très bonne forme — le genre qu'on ne voit pas tous les jours.")
+    : nota >= 65 ? T6(
+      "Tu web tiene base, pero se está dejando clientes por detalles concretos.",
+      "El teu web té base, però està deixant escapar clients per detalls concrets.",
+      "Your website has a foundation, but it's losing customers over specific details.",
+      "Il tuo sito ha una base, ma sta perdendo clienti per dettagli concreti.",
+      "Deine Website hat Substanz, verliert aber an konkreten Details Kunden.",
+      "Ton site a des bases, mais il perd des clients sur des détails précis.")
+    : nota >= 40 ? T6(
+      "Tu web está frenando al negocio: hay fallos que cuestan clientes cada semana.",
+      "El teu web està frenant el negoci: hi ha errors que costen clients cada setmana.",
+      "Your website is holding the business back: there are flaws costing you customers every week.",
+      "Il tuo sito sta frenando l'attività: ci sono errori che ti costano clienti ogni settimana.",
+      "Deine Website bremst den Betrieb: es gibt Fehler, die dich jede Woche Kunden kosten.",
+      "Ton site freine ton commerce : des défauts te coûtent des clients chaque semaine.")
+    : T6(
+      "Tu web necesita atención urgente: a día de hoy está cerrando puertas en vez de abrirlas.",
+      "El teu web necessita atenció urgent: avui dia està tancant portes en lloc d'obrir-les.",
+      "Your website needs urgent attention: today it is closing doors instead of opening them.",
+      "Il tuo sito ha bisogno di attenzione urgente: oggi sta chiudendo porte invece di aprirle.",
+      "Deine Website braucht dringend Aufmerksamkeit: heute schließt sie Türen, statt sie zu öffnen.",
+      "Ton site a besoin d'une attention urgente : aujourd'hui, il ferme des portes au lieu d'en ouvrir.");
+
+  const resumen = `${tono} ${T6(
+    `Hemos medido tu web: fallos importantes → ${nFallos} · puntos a mejorar → ${nAvisos}. Abajo los tienes todos explicados en plata, ordenados por lo que más te conviene arreglar primero.`,
+    `Hem mesurat el teu web: errors importants → ${nFallos} · punts a millorar → ${nAvisos}. A sota els tens tots explicats en plata, ordenats pel que més et convé arreglar primer.`,
+    `We measured your website: important flaws → ${nFallos} · points to improve → ${nAvisos}. Below you have them all explained in plain language, ordered by what's worth fixing first.`,
+    `Abbiamo misurato il tuo sito: errori importanti → ${nFallos} · punti da migliorare → ${nAvisos}. Qui sotto li trovi tutti spiegati in parole semplici, ordinati per ciò che conviene sistemare prima.`,
+    `Wir haben deine Website gemessen: wichtige Fehler → ${nFallos} · Verbesserungspunkte → ${nAvisos}. Unten findest du alle in klaren Worten erklärt, geordnet danach, was sich zuerst zu beheben lohnt.`,
+    `Nous avons mesuré ton site : défauts importants → ${nFallos} · points à améliorer → ${nAvisos}. Ci-dessous, tout est expliqué en langage clair, dans l'ordre de ce qu'il vaut mieux corriger d'abord.`)}`;
+
+  const secciones = (Object.keys(CAT_LABEL) as CatKey[]).map((cat) => {
+    const hs = inf.hallazgos.filter((h) => h.cat === cat);
+    const peor = hs.find((h) => h.sev === "fallo") ?? hs.find((h) => h.sev === "aviso");
+    const bien = hs.filter((h) => h.sev === "ok").length;
+    const pend = hs.filter((h) => h.sev !== "ok").length;
+    return {
+      cat,
+      texto: peor
+        ? T6(
+          `Pendientes: ${pend}${bien ? ` · bien: ${bien}` : ""}. Lo prioritario: ${peor.titulo}. ${peor.queSignifica}`,
+          `Pendents: ${pend}${bien ? ` · bé: ${bien}` : ""}. El prioritari: ${peor.titulo}. ${peor.queSignifica}`,
+          `Pending: ${pend}${bien ? ` · doing well: ${bien}` : ""}. The priority: ${peor.titulo}. ${peor.queSignifica}`,
+          `In sospeso: ${pend}${bien ? ` · a posto: ${bien}` : ""}. La priorità: ${peor.titulo}. ${peor.queSignifica}`,
+          `Offen: ${pend}${bien ? ` · in Ordnung: ${bien}` : ""}. Priorität: ${peor.titulo}. ${peor.queSignifica}`,
+          `En attente : ${pend}${bien ? ` · en règle : ${bien}` : ""}. La priorité : ${peor.titulo}. ${peor.queSignifica}`)
+        : T6(
+          `Todo en orden: las verificaciones de esta parte están superadas y no hay nada que corregir. Esto ya es un activo para el negocio.`,
+          `Tot en ordre: les verificacions d'aquesta part estan superades i no hi ha res a corregir. Això ja és un actiu per al negoci.`,
+          `All in order: the checks in this area pass and there is nothing to fix. This is already an asset for the business.`,
+          `Tutto in ordine: le verifiche di questa parte sono superate e non c'è nulla da correggere. È già un vantaggio per l'attività.`,
+          `Alles in Ordnung: die Prüfungen in diesem Bereich sind bestanden und es gibt nichts zu korrigieren. Das ist bereits ein Plus für den Betrieb.`,
+          `Tout est en règle : les vérifications de cette partie passent et il n'y a rien à corriger. C'est déjà un atout pour le commerce.`),
+    };
+  });
+
+  const plan = inf.hallazgos
+    .filter((h) => h.sev !== "ok")
+    .slice(0, 3)
+    .map((h, i) => `${i + 1}. ${h.titulo} — ${h.queSignifica}`);
+  if (plan.length === 0) plan.push(T6(
+    "No hay nada urgente: mantén la web al día y cuida el contenido. El siguiente nivel es traer más visitas, no arreglar nada.",
+    "No hi ha res d'urgent: mantén el web al dia i cuida-ne el contingut. El següent nivell és portar-hi més visites, no arreglar res.",
+    "Nothing urgent: keep the site up to date and care for the content. The next level is bringing more visits, not fixing anything.",
+    "Niente di urgente: tieni il sito aggiornato e cura i contenuti. Il prossimo livello è portare più visite, non sistemare nulla.",
+    "Nichts Dringendes: halte die Website aktuell und pflege die Inhalte. Die nächste Stufe ist, mehr Besucher zu holen — nichts zu reparieren.",
+    "Rien d'urgent : garde le site à jour et soigne le contenu. Le niveau suivant, c'est d'attirer plus de visites, pas de réparer quoi que ce soit."));
+
+  let conjunto: string | undefined;
+  if (ctx) {
+    conjunto =
+      T6(
+        `${ctx.nombre}, dos miradas sobre lo mismo: en el test has respondido como alguien que «${ctx.plata}» (${ctx.notaTest}/100), y los datos medidos de ${inf.dominio} marcan ${inf.scores.global}/100. `,
+        `${ctx.nombre}, dues mirades sobre el mateix: al test has respost com algú que «${ctx.plata}» (${ctx.notaTest}/100), i les dades mesurades de ${inf.dominio} marquen ${inf.scores.global}/100. `,
+        `${ctx.nombre}, two views of the same thing: in the test you answered like someone who «${ctx.plata}» (${ctx.notaTest}/100), and the measured data from ${inf.dominio} reads ${inf.scores.global}/100. `,
+        `${ctx.nombre}, due sguardi sulla stessa cosa: nel test hai risposto come chi «${ctx.plata}» (${ctx.notaTest}/100), e i dati misurati di ${inf.dominio} segnano ${inf.scores.global}/100. `,
+        `${ctx.nombre}, zwei Blicke auf dasselbe: im Test hast du geantwortet wie jemand, der «${ctx.plata}» (${ctx.notaTest}/100), und die gemessenen Daten von ${inf.dominio} zeigen ${inf.scores.global}/100. `,
+        `${ctx.nombre}, deux regards sur la même chose : au test, tu as répondu comme quelqu'un qui «${ctx.plata}» (${ctx.notaTest}/100), et les données mesurées de ${inf.dominio} affichent ${inf.scores.global}/100. `) +
+      (inf.scores.global < 60 && ctx.notaTest < 60
+        ? T6(
+          "Test y medición cuentan la misma historia: la web hoy está frenando al negocio. Arreglarlo no es estética: es dejar de perder clientes que ya te estaban buscando.",
+          "Test i mesura expliquen la mateixa història: el web avui està frenant el negoci. Arreglar-ho no és estètica: és deixar de perdre clients que ja t'estaven cercant.",
+          "Test and measurement tell the same story: the website is holding the business back today. Fixing it isn't about looks — it's about no longer losing customers who were already looking for you.",
+          "Test e misurazioni raccontano la stessa storia: il sito oggi frena l'attività. Sistemarlo non è estetica: è smettere di perdere clienti che già ti stavano cercando.",
+          "Test und Messung erzählen dieselbe Geschichte: die Website bremst den Betrieb heute. Das zu beheben ist keine Ästhetik — es heißt, keine Kunden mehr zu verlieren, die dich schon gesucht haben.",
+          "Test et mesures racontent la même histoire : le site freine le commerce aujourd'hui. Y remédier n'est pas une question d'esthétique : c'est cesser de perdre des clients qui te cherchaient déjà.")
+        : inf.scores.global >= 80 && ctx.notaTest >= 70
+          ? T6(
+            "Las dos cosas se confirman mutuamente: la base está bien y se nota en tus respuestas. Lo que queda es afinar detalles y empezar a jugar la liga de arriba (GEO, sistemas que trabajen solos).",
+            "Les dues coses es confirmen mútuament: la base està bé i es nota en les teves respostes. El que queda és afinar detalls i començar a jugar la lliga de dalt (GEO, sistemes que treballin sols).",
+            "The two confirm each other: the foundation is solid and it shows in your answers. What's left is fine-tuning details and starting to play in the top league (GEO, systems that work on their own).",
+            "Le due cose si confermano a vicenda: la base è buona e si vede dalle tue risposte. Ciò che resta è rifinire i dettagli e iniziare a giocare nella lega superiore (GEO, sistemi che lavorano da soli).",
+            "Beides bestätigt sich gegenseitig: die Basis stimmt und man merkt es an deinen Antworten. Was bleibt, ist Feinschliff und der Einstieg in die obere Liga (GEO, Systeme, die allein arbeiten).",
+            "Les deux se confirment mutuellement : la base est bonne et ça se voit dans tes réponses. Ce qui reste, c'est d'affiner les détails et de commencer à jouer dans la cour des grands (GEO, systèmes qui travaillent seuls).")
+          : T6(
+            "Hay una diferencia interesante: lo que sientes y lo que los datos dicen no son lo mismo. Eso es justo lo útil de medir — decide con números, no con la sensación que deja una web vista mil veces.",
+            "Hi ha una diferència interessant: el que sents i el que diuen les dades no són el mateix. Això és just el que té d'útil mesurar — decideix amb xifres, no amb la sensació que deixa un web vist mil cops.",
+            "There's an interesting gap: what you feel and what the data says are not the same. That's exactly the point of measuring — decide with numbers, not with the impression left by a website seen a thousand times.",
+            "C'è una differenza interessante: ciò che senti e ciò che dicono i dati non sono la stessa cosa. È proprio questa l'utilità di misurare — decidi con i numeri, non con la sensazione che lascia un sito visto mille volte.",
+            "Da gibt es einen interessanten Unterschied: was du fühlst und was die Daten sagen, ist nicht dasselbe. Genau das ist der Nutzen des Messens — entscheide mit Zahlen, nicht mit dem Eindruck einer tausendmal gesehenen Website.",
+            "Il y a un écart intéressant : ce que tu ressens et ce que disent les données ne sont pas la même chose. C'est exactement l'intérêt de mesurer — décide avec des chiffres, pas avec l'impression que laisse un site vu mille fois."));
+  }
+
+  return { resumen, secciones, plan, ...(conjunto ? { conjunto } : {}) };
+}

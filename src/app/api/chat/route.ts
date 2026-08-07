@@ -1,0 +1,171 @@
+// ══ /api/chat — Aurora del taller: RÁPIDA y corta al punto ══════════════
+// Proxy SSE a NVIDIA NIM. Cambios v3.7 (pedido de Gerard, 3/08/2026):
+//   · Aurora debe responder RÁPIDO → reasoning bajo, max_tokens acotado,
+//     system prompt propio del taller (hechos reales, cero invención).
+//   · El sistema lo firma el SERVIDOR: el cliente solo manda su mensaje,
+//     nadie puede "reeducar" a Aurora desde la consola.
+//   · Sobre gustos: Aurora no hace teatro. Si no lo sabe, deriva a Gerard.
+//
+// Variables en Vercel (Project → Settings → Env):
+//   NVIDIA_API_KEY    · clave de build.nvidia.com        (REQUERIDA)
+//   NVIDIA_MODEL      · override del modelo rápido       (opcional)
+//   NVIDIA_REASONING  · "none" | "low" | "high"          (defecto: none)
+import { NextRequest } from "next/server";
+import { NIM_BASE_URL, NIM_MODEL_FAST } from "@/lib/nim";
+import { LANGS, type Lang } from "@/lib/i18n";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
+const MAX_PAYLOAD = 12_000;
+const MAX_MSG_CHARS = 1_500;
+const MAX_HISTORY = 9;
+
+const RL_LIMIT = 20;
+const RL_WINDOW = 10 * 60 * 1000;
+const rlBucket = new Map<string, { n: number; reset: number }>();
+
+function rateLimit(req: NextRequest): { ok: boolean; retryAfter: number } {
+  const ip = (
+    req.headers.get("x-forwarded-for")?.split(",")[0] ??
+    req.headers.get("x-real-ip") ??
+    "anon"
+  ).trim();
+  const now = Date.now();
+  const e = rlBucket.get(ip);
+  if (rlBucket.size > 10_000) rlBucket.clear();
+  if (e && now < e.reset) {
+    if (e.n >= RL_LIMIT) return { ok: false, retryAfter: Math.ceil((e.reset - now) / 1000) };
+    e.n += 1;
+    return { ok: true, retryAfter: 0 };
+  }
+  rlBucket.set(ip, { n: 1, reset: now + RL_WINDOW });
+  return { ok: true, retryAfter: 0 };
+}
+
+/* ── El sistema de Aurora: hechos del taller, nada más ── */
+const SISTEMA = `Eres Aurora, la asistente de la web de WebProDev. Respondes RÁPIDO y CORTO: máximo 3-4 frases salvo que te pidan detalle. Castellano o catalán según te escriban.
+
+HECHOS (usa solo esto; si algo no está aquí, dilo y deriva a Gerard por WhatsApp +34 674 97 97 52):
+- WebProDev es un estudio web independiente de Gerard, con sede en Barcelona. Trabaja para toda Catalunya.
+- Hace webs a medida para negocios y autónomos: sin plantillas. Precios públicos y cerrados: landing desde 600€, web con funciones (reservas, blog, chatbot) 1.200€, proyecto con IA a medida desde 2.500€. Pago 50/50.
+- Combo B: web viva, 400€ de arranque + 100€/mes desde el mes 2 (hosting, seguridad, soporte WhatsApp, 2 cambios pequeños/mes). El primer mes de mantenimiento es GRATIS: el cliente paga 400€ y no ve otra factura hasta el mes 2.
+- Combos C (web + vídeos para redes, sin setup aparte): C1 300€/mes (primer mes a 150€, 50% dto.; desde el mes 2, precio real), C2 400€/mes (3 vídeos), C4 250€/mes (solo 2 vídeos, sin web). Combo D: prueba suelta de 90€. El Combo A se cobra por hitos (50% al empezar, 50% al entregar); en el Combo D con web, el mes de prueba cuenta desde la entrega real, no desde la firma.
+- El código y el diseño son siempre del cliente. Sin permanencia: rescate 2-3 mensualidades y todo entregado en 7 días laborables.
+- Aurora (una IA como tú) también se instala en webs de clientes: contesta 24/7 con los datos reales del negocio, propone citas y habla castellano, catalán e inglés.
+- Herramientas gratis de la propia web: /test (el diagnóstico: test + radiografía medida de la web en una pasada), /presupuesto (horquilla con los precios públicos).
+- Casos reales y verificables en /#obra y /casos: una óptica de Cardedeu con la web medida en el medidor público de Google (95/100, medición enlazada, 6 ago 2026); Arnamar (constructora de Girona). Los vídeos de la web son piezas de muestra del taller, ilustradas con IA — dilo así si preguntan.
+- Gerard coge máximo 2 proyectos nuevos al mes. Responde en menos de 24 h.
+
+REGLAS: No prometas resultados ni fechas concretas. No inventes precios ni descuentos. Si piden hablar con una persona o cerrar algo: pásales el WhatsApp. Si te preguntan qué eres: eres la Aurora de WebProDev, una demo de lo que se instala en webs de clientes.`;
+
+/* v3.22: la web habla 6 idiomas y Aurora también. Los HECHOS se mantienen en
+   español (fuente única de verdad del taller: precios, combos, reglas); el
+   idioma de RESPUESTA lo marca el visitante, firmado por el servidor. */
+const RESPONDE_EN: Record<Lang, string> = {
+  es: "Responde SIEMPRE en castellano, sea cual sea el idioma del usuario (los hechos de arriba están en castellano y es tu idioma de trabajo).",
+  ca: "Respon SEMPRE en català, sigui quin sigui l'idioma de l'usuari. Els fets de dalt estan en castellà: és la font de veritat; raona sobre ells i redacta en català natural (sense calcs del castellà).",
+  en: "Always reply in English, whatever language the user writes in. The facts above are in Spanish: they are the source of truth — reason over them and write natural English (no word-for-word calques).",
+  it: "Rispondi SEMPRE in italiano, qualunque sia la lingua dell'utente. I fatti qui sopra sono in spagnolo: sono la fonte di verità — ragiona su di essi e scrivi un italiano naturale (senza calchi letterali).",
+  de: "Antworte IMMER auf Deutsch, egal in welcher Sprache der Nutzer schreibt. Die Fakten oben stehen auf Spanisch: sie sind die Wahrheitsquelle — denke darüber nach und schreibe natürliches Deutsch (keine wörtlichen Übertragungen).",
+  fr: "Réponds TOUJOURS en français, quelle que soit la langue de l'utilisateur. Les faits ci-dessus sont en espagnol : c'est la source de vérité — raisonne dessus et rédige un français naturel (sans calques littéraux).",
+};
+
+function sistemaPara(lang: Lang): string {
+  return `${SISTEMA}\n\nIDIOMA: ${RESPONDE_EN[lang]}`;
+}
+
+function sanitizeMessages(input: unknown[]): { role: string; content: string }[] {
+  const clean = input
+    .filter(
+      (m): m is { role: string; content: string } =>
+        !!m &&
+        typeof m === "object" &&
+        ((m as any).role === "user" || (m as any).role === "assistant") &&
+        typeof (m as any).content === "string" &&
+        (m as any).content.trim().length > 0,
+    )
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MSG_CHARS) }));
+  return clean.slice(-MAX_HISTORY);
+}
+
+export async function POST(req: NextRequest) {
+  const rl = rateLimit(req);
+  if (!rl.ok) {
+    return new Response("Demasiadas peticiones. Prueba en unos minutos.", {
+      status: 429,
+      headers: { "Retry-After": String(rl.retryAfter), "Cache-Control": "no-store" },
+    });
+  }
+
+  let rawMessages: unknown;
+  let langRaw: unknown;
+  try {
+    const body = await req.json();
+    rawMessages = body?.messages;
+    langRaw = body?.lang;
+  } catch {
+    return new Response("JSON inválido", { status: 400 });
+  }
+  const lang: Lang = typeof langRaw === "string" && (LANGS as readonly string[]).includes(langRaw)
+    ? (langRaw as Lang)
+    : "es";
+  if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
+    return new Response("messages requerido", { status: 400 });
+  }
+  if (JSON.stringify(rawMessages).length > MAX_PAYLOAD) {
+    return new Response("payload demasiado grande", { status: 413 });
+  }
+  const historial = sanitizeMessages(rawMessages);
+  if (historial.length === 0) {
+    return new Response("messages vacío tras saneado", { status: 400 });
+  }
+
+  const apiKey = process.env.NVIDIA_API_KEY ?? process.env.AI_API_KEY;
+  if (!apiKey) {
+    return new Response("Aurora no está configurada (falta NVIDIA_API_KEY)", { status: 500 });
+  }
+
+  const reasoning = (process.env.NVIDIA_REASONING ?? "none").toLowerCase();
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(`${NIM_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "text/event-stream",
+      },
+      signal: AbortSignal.timeout(25_000),
+      body: JSON.stringify({
+        model: NIM_MODEL_FAST,
+        // El sistema lo firma el servidor; el cliente solo aporta la conversación.
+        messages: [{ role: "system", content: sistemaPara(lang) }, ...historial],
+        // Perfil RÁPIDO: sin cadena de razonamiento, respuesta corta y directa.
+        reasoning_effort: reasoning,
+        max_tokens: 600,
+        temperature: 0.5,
+        top_p: 0.95,
+        stream: true,
+      }),
+    });
+  } catch {
+    return new Response("NVIDIA NIM inalcanzable o timeout", { status: 502 });
+  }
+  if (!upstream.ok || !upstream.body) {
+    const detail = await upstream.text().catch(() => "");
+    console.error(`[aurora] NIM ${upstream.status}: ${detail.slice(0, 400)}`);
+    return new Response(`NIM error ${upstream.status}`, { status: 502 });
+  }
+
+  return new Response(upstream.body, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

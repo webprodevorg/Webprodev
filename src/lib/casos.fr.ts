@@ -1,0 +1,58 @@
+// v3.22 — Les MÊMES cas en français (traduction 1:1 de casos.ts).
+// Même doctrine : seulement le vérifiable.
+import type { Caso } from "./casos";
+
+export const CASOS_FR: Caso[] = [
+  {
+    slug: "optica-cardedeu",
+    name: "L'opticien de Cardedeu",
+    sector: "Magasin d'optique",
+    lugar: "Cardedeu (Vallès Oriental)",
+    año: "2025",
+    resultado: "Mesuré sur le site publié : deux notes maximales de la jauge de Google",
+    problema:
+      "Ils vivaient du bouche à oreille : le site était une carte de visite morte qui ne faisait entrer personne.",
+    solucion:
+      "Un site vraiment immersif, avec un assistant en quatre langues et pensé pour être trouvé dans le coin : qui cherche un opticien à Cardedeu ou dans le Vallès Oriental les trouve eux, pas le premier de Google Maps.",
+    stat: { n: "100×2", label: "bien fait à l’intérieur et facile à trouver, selon la jauge publique de Google — mesure liée, vérifie-la" },
+    chips: ["Site immersif", "pensé pour être trouvé dans le coin", "Bouche à oreille → moteur de recherche"],
+    cover: "/img/optica-cardedeu-cover.jpg",
+    detail: "/img/optica-cardedeu-detail.avif",
+    video: {
+      src: "/video/caso-optica-cardedeu.mp4",
+      poster: "/img/caso-optica-cardedeu-poster.jpg",
+      nota: "pièce de démonstration de l'atelier : le site d'un opticien en mouvement, illustré par IA",
+    },
+    psi: {
+      score: 95,
+      // lab metrics retiradas: eran del informe del 5 ago; la medición del 6 ago
+      // llegó con las 4 categorías. Cuando se vuelva a medir, se reponen con fecha.
+      fecha: "6 août 2026",
+      verifyUrl: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fquatre40optics.com",
+      cats: [
+        { label: "facile à utiliser pour tous", score: 86 },
+        { label: "bien fait à l’intérieur", score: 100 },
+        { label: "facile à trouver sur Google", score: 100 },
+      ],
+    },
+  },
+  {
+    slug: "arnamar",
+    name: "Arnamar",
+    sector: "Rénovation & architecture d'intérieur",
+    lugar: "Girona",
+    año: "2025",
+    resultado: "Le client voit sa rénovation avant de la payer",
+    problema:
+      "Personne ne paie une rénovation à l'aveugle : sans la voir, le doute fige la décision et le devis meurt dans un tiroir.",
+    solucion:
+      "IA générative qui dessine la rénovation sur la photo de ta propre maison. L'« avant » devient « après », et l'indécision devient signature.",
+    stat: { n: "photo → signature", label: "le client voit sa rénovation dessinée sur la photo de sa maison avant de décider" },
+    chips: ["IA générative", "Visualisation de rénovations", "Moins de devis morts"],
+    cover: "/img/arnamar-cover.jpg",
+    detail: "/img/arnamar-detail.avif",
+    antes: "/img/arnamar-antes.avif",
+    despues: "/img/arnamar-despues.avif",
+    antesNota: "leur site précédent ↔ l'actuel, avec Imagina AI dans le menu : la brochure immobile a appris à dessiner des rénovations",
+  },
+];
