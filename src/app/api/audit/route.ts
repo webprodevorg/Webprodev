@@ -229,11 +229,13 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
   const t0 = Date.now();
   const queda = () => Math.max(30_000, 265_000 - (Date.now() - t0));
   try {
-    // Hasta 2 rondas de tool calling: la IA examina y llama herramientas; paramos
-    // cuando responde contenido, cuando agota rondas o cuando no hay llamadas.
+    // v3.39 (Gerard): en el diagnóstico la IA PIENSA — también para decidir
+    // qué herramientas pedir (en el chat no: allí manda la velocidad). Paramos
+    // cuando responde contenido, agota rondas o deja de llamar herramientas.
     // Si una ronda falla o se pasa de tiempo, se sigue a la síntesis con la
     // evidencia ya medida (la batería ya trae todo lo esencial).
-    for (let ronda = 0; ronda < 2; ronda++) {
+    const RONDAS = Math.min(4, Math.max(1, Number(process.env.NVIDIA_AUDIT_RONDAS ?? 2) || 2));
+    for (let ronda = 0; ronda < RONDAS; ronda++) {
       let r: Awaited<ReturnType<typeof nimChat>>;
       try {
         r = await nimChat({
@@ -241,10 +243,13 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
           messages: mensajes,
           temperature: 0.3,
           top_p: 0.95,
-          max_tokens: 3000,
-          enableThinking: false,
+          max_tokens: Number(process.env.NVIDIA_AUDIT_TOOL_TOKENS ?? 4096),
+          // Thinking acotado para decidir herramientas (Gerard escáner OSINT:
+          // fetch + búsqueda web con cabeza, no a ciegas). "0" lo apaga.
+          enableThinking: (process.env.NVIDIA_AUDIT_TOOL_THINKING ?? "1") !== "0",
+          reasoningBudget: Number(process.env.NVIDIA_AUDIT_TOOL_REASONING ?? 2048),
           tools: TOOLS,
-          timeoutMs: Math.min(45_000, queda()),
+          timeoutMs: Math.min(Number(process.env.NVIDIA_AUDIT_TOOL_TIMEOUT_MS ?? 20_000), queda()),
         });
       } catch (e) {
         console.warn(
@@ -257,12 +262,22 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
         content: r.content || null,
         ...(r.toolCalls.length ? { tool_calls: r.toolCalls } : {}),
       });
+      console.info(
+        `[audit] ronda ${ronda + 1}/${RONDAS}: ${r.toolCalls.length} herramienta(s)` +
+        (r.toolCalls.length ? ` → ${r.toolCalls.map((tc) => tc.function.name).join(", ")}` : " · ya redacta"),
+      );
       if (r.toolCalls.length === 0) break; // ya habla: no hay más lecturas que dar
-      // Ejecuta las herramientas pedidas (máx. 2 por ronda; presupuesto de factura)
-      for (const tc of r.toolCalls.slice(0, 2)) {
-        let args: { ruta?: string } = {};
-        try { args = JSON.parse(tc.function.arguments); } catch { /* args rotos */ }
-        const salida = await ejecutarHerramienta(tc.function.name, args, origen);
+      // Ejecuta las herramientas pedidas EN PARALELO (máx. 2 por ronda;
+      // presupuesto de factura). Antes iban en serie: regalábamos latencia.
+      const salidas = await Promise.all(
+        r.toolCalls.slice(0, 2).map(async (tc) => {
+          let args: { ruta?: string; consulta?: string } = {};
+          try { args = JSON.parse(tc.function.arguments); } catch { /* args rotos */ }
+          const salida = await ejecutarHerramienta(tc.function.name, args, origen);
+          return { tc, salida };
+        }),
+      );
+      for (const { tc, salida } of salidas) {
         mensajes.push({ role: "tool", tool_call_id: tc.id, content: salida });
       }
     }

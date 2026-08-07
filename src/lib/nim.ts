@@ -68,11 +68,12 @@ export async function nimChat(opts: {
   };
   if (opts.enableThinking !== undefined) {
     body.chat_template_kwargs = { enable_thinking: opts.enableThinking };
+    // v3.39: reasoning_budget es parámetro TOP-LEVEL del API (snippet oficial
+    // de build.nvidia.com). Dentro de chat_template_kwargs NIM lo IGNORABA en
+    // silencio — bug heredado de v3.36: la radiografía pensaba, sí, pero sin
+    // el techo de presupuesto que pedía Gerard. Corregido el 7-ago-2026.
     if (opts.enableThinking && opts.reasoningBudget) {
-      body.chat_template_kwargs = {
-        ...(body.chat_template_kwargs as object),
-        reasoning_budget: opts.reasoningBudget,
-      };
+      body.reasoning_budget = opts.reasoningBudget;
     }
   }
   if (opts.tools?.length) {
