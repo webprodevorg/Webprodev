@@ -48,6 +48,14 @@ function Carrete({ src, poster, rotulo, nota }: { src: string; poster: string; r
   useEffect(() => {
     const v = vref.current;
     if (!v) return;
+    /* v3.42: robots/medidores (no-intro) no descargan ni el póster — el
+       PageSpeed marcaba 3 MB de mp4 por los preload="metadata". */
+    if (document.documentElement.classList.contains("no-intro")) return;
+    let ioPoster: IntersectionObserver | null = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { v.poster = poster; ioPoster?.disconnect(); } },
+      { rootMargin: "500px 0px" },
+    );
+    ioPoster.observe(v);
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) v.play().catch(() => {});
@@ -56,16 +64,18 @@ function Carrete({ src, poster, rotulo, nota }: { src: string; poster: string; r
       { threshold: 0.35 },
     );
     io.observe(v);
-    return () => io.disconnect();
-  }, []);
+    return () => { io.disconnect(); ioPoster?.disconnect(); };
+  }, [poster]);
 
   return (
     <figure className="group relative overflow-hidden rounded-xl border border-nink/18 bg-white/5">
       <div className="aspect-video">
-        <video ref={vref} muted={!suena} loop playsInline preload="metadata"
-          poster={poster} src={src}
+        <video ref={vref} muted={!suena} loop playsInline preload="none"
+          src={src}
           className="h-full w-full object-cover"
-        />
+        >
+          <track kind="captions" src={src.replace("/video/", "/video/captions/").replace(".mp4", ".vtt")} srcLang="es" label="Descripción (es)" />
+        </video>
       </div>
       {/* el botoncito del sonido: sutil, siempre al alcance */}
       <button type="button"

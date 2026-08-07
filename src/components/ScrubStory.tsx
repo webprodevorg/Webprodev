@@ -174,6 +174,12 @@ export default function ScrubStory({
             if (hechos >= total) {
               if (vivo) setModo(fallos / total > 0.15 ? "video" : "seq");
               if (fallos / total <= 0.15 && vivo) pinta();
+              /* v3.42: el mp4 de repuesto solo se descarga si DE VERDAD
+                 hace falta (antes se cargaba siempre «por si acaso»). */
+              if (fallos / total > 0.15) {
+                const vid = vidRef.current;
+                if (vid) { vid.preload = "auto"; vid.load(); }
+              }
             }
             lanza();
           };
@@ -181,9 +187,6 @@ export default function ScrubStory({
         }
       };
       lanza();
-      /* el <video> queda como red de seguridad: también se prepara */
-      const vid = vidRef.current;
-      if (vid) { vid.preload = "auto"; vid.load(); }
     };
 
     if (frames) {
@@ -276,7 +279,9 @@ export default function ScrubStory({
             preload="none"
             className="absolute inset-0 h-full w-full object-cover"
             aria-label={rotulo}
-          />
+          >
+            <track kind="captions" src={src.replace("/video/", "/video/captions/").replace(".mp4", ".vtt")} srcLang="es" label="Descripción (es)" />
+          </video>
         )}
 
         {/* veladura superior para el rótulo fijo */}

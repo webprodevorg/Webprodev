@@ -61,7 +61,9 @@ function PiezaCard({ p, lang }: { p: Pieza; lang: Lang }) {
           playsInline
           preload="none"
           aria-label={`${pick6(lang, p.titulo)} ${tr(lang, "(pieza ilustrada con IA)", "(peça il·lustrada amb IA)", "(piece illustrated with AI)", "(pezzo illustrato con IA)", "(mit KI illustriertes Stück)", "(pièce illustrée par IA)")}`}
-        />
+        >
+          <track kind="captions" src={p.src.replace("/video/", "/video/captions/").replace(".mp4", ".vtt")} srcLang="es" label="Descripción (es)" />
+        </video>
         <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
           {pick6(lang, p.formato)}
         </span>

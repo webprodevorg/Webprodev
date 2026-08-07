@@ -1,38 +1,64 @@
 # WebProDev
 
-> Estudio web independiente (Gerard, sede en Barcelona — trabajo para toda Catalunya: Barcelona, Girona, Tarragona y Lleida). Diseño de páginas web a medida para negocios locales — clínicas, ópticas, comercios, constructoras — e IA aplicada integrada en la web: chatbot que contesta 24/7 con los datos reales del negocio, propone citas y responde en castellano, catalán o inglés. Sin agencia de por medio: trato directo con quien construye. También mantenimiento web mensual y contenido de vídeo para redes generado con IA, siempre etiquetado como tal.
+> Estudio web independiente (Gerard, base en Barcelona — trabajo para toda Catalunya, con servicio presencial en Cardedeu y el Vallès Oriental). Diseño y desarrollo de páginas web a medida para negocios locales — clínicas, ópticas, comercios, constructoras, restaurantes — SEO local e IA aplicada integrada en la web: chatbot que contesta 24/7 con los datos reales del negocio, propone citas y responde en castellano, catalán o inglés. Sin agencia de por medio: trato directo con quien construye. También mantenimiento web mensual y contenido de vídeo para redes generado con IA, siempre etiquetado como tal.
+
+Sitio: https://webprodev.eu · Contacto: WhatsApp +34 674 97 97 52 · webprodev.eu@gmail.com (respuesta en menos de 24 h)
+
+## Zonas de trabajo (SEO local)
+
+- Barcelona ciudad (base del taller; presencial).
+- Cardedeu y la comarca del Vallès Oriental: Granollers, Mollet del Vallès, La Garriga, Llinars del Vallès, Caldes de Montbui, Sant Celoni y alrededores (presencial; caso real publicado: una óptica de Cardedeu).
+- Resto de Catalunya: Girona, Tarragona y Lleida (caso real publicado: una constructora de Girona).
+- Resto de España y remoto: se estudia caso a caso.
+
+Búsquedas habituales que este sitio responde con contenido propio: «diseño web Barcelona», «páginas web Cardedeu», «SEO Cardedeu», «SEO local Catalunya», «creador de webs», «cuánto cuesta una página web», «mantenimiento web mensual», «chatbot para negocio», «cómo aparecer en ChatGPT».
+
+## Páginas principales
+
+- [Inicio](https://webprodev.eu/): la oferta del taller, obra, método, precios y contacto.
+- [El diagnóstico](https://webprodev.eu/test): herramienta gratuita en dos pasadas — test adaptativo (7-9 preguntas) y radiografía medida de la web del visitante: velocidad (Google PageSpeed), SEO, GEO (legibilidad para IA), fugas de clientes, correo y exposición pública de seguridad (comprobaciones pasivas, gesto OWASP). Resumen conjunto redactado por IA. Pide nombre y web; no almacena nada. Alias: /analiza.
+- [La calculadora](https://webprodev.eu/presupuesto): horquilla de presupuesto calculada con los precios públicos del taller, sin invenciones.
+- [Guía: la web, sin tecnicismos](https://webprodev.eu/por-que-web): por qué un negocio local necesita web propia, explicado en plata.
+- [Guía: las redes, sin humo](https://webprodev.eu/por-que-redes): qué esperar de verdad de las redes para un negocio local.
+- [Sectores](https://webprodev.eu/sectores): cómo se trabaja por tipo de negocio (hostelería, salud, retail, construcción).
+- [Casos](https://webprodev.eu/casos): expedientes con medición pública enlazada.
 
 ## Servicios y precios públicos (2026)
-- Landing/web sencilla: desde 600€ (Combo A: pago por hitos, 50% al empezar y 50% al entregar; propiedad total al pago final)
-- Web con funciones (reservas, blog, chatbot): 1.200€
-- Proyecto con IA a medida: desde 2.500€
-- Combo B — Web viva: 400€ de arranque + 100€/mes (hosting, seguridad, cambios menores, soporte por WhatsApp). Primer mes de mantenimiento GRATIS: la primera factura llega en el mes 2.
+
+- Landing/web sencilla: desde 600€ (Combo A: pago por hitos, 50% al empezar y 50% al entregar; propiedad total al pago final).
+- Web con funciones (reservas, blog, chatbot): 1.200€.
+- Proyecto con IA a medida: desde 2.500€.
+- Combo B — Web viva: 400€ de arranque + 100€/mes (hosting, seguridad, cambios menores, soporte por WhatsApp). Primer mes de mantenimiento gratis: la primera factura llega en el mes 2.
 - Vídeo para redes con IA (sin setup aparte): C1 300€/mes con primer mes a 150€ (50% dto.), C2 400€/mes (3 piezas), C4 250€/mes (solo 2 piezas, sin web). Prueba suelta D: 90€ (con web: web y primer vídeo se entregan juntos; el mes de prueba cuenta desde la entrega real, no desde la firma).
-- Capacidad real: máx. 2 proyectos nuevos al mes
+- Capacidad real: máximo 2 proyectos nuevos al mes. Es una limitación real de taller de una persona, no una táctica de escasez.
 
-## Herramientas gratuitas del taller
-- [El diagnóstico](https://webprodev.eu/test): test adaptativo (7-9 preguntas) + radiografía medida de la web en la misma pasada — velocidad (Google PageSpeed), SEO, GEO (legibilidad para IA), fugas de clientes, correo y exposición pública de seguridad (gesto OWASP: solo comprobaciones pasivas) — con resumen conjunto generado por IA. Pide nombre y web, no almacena nada.
-- [La calculadora](https://webprodev.eu/presupuesto): horquilla de presupuesto calculada con los precios públicos del taller, sin invenciones.
-- Alias: /analiza redirige al diagnóstico.
+## Casos reales verificables
 
-## Sectores habituales y cómo se trabaja
-- Restaurantes y hostelería: carta legible en móvil y reservas en la propia web, sin comisión por cubierto.
-- Clínicas, salud y bienestar: citas online 24/7, contenido sobrio y responsable (sin promesas de resultados médicos).
-- Retail y comercio de barrio: SEO local «cerca de mí», producto con fotos propias y reseñas visibles.
-- Constructoras y reformas: visualización del resultado con IA antes de firmar (caso Arnamar).
-- FAQ público (13 preguntas): precios cerrados, permanencia (no), mantenimiento 100€/mes con detalle, plazos por tipo de proyecto, webs por sector, GEO (aparecer en ChatGPT) y qué preparar antes de empezar.
-
-## Casos reales
 - [La óptica de Cardedeu](https://webprodev.eu/casos/optica-cardedeu): óptica en Cardedeu (Vallès Oriental); web con SEO local y asistente en cuatro idiomas. Medida en producción con la herramienta pública de Google: 95 rendimiento, 86 accesibilidad, 100 prácticas y 100 SEO (6 ago 2026; medición enlazada en el propio expediente). Los vídeos que la acompañan son piezas de muestra del taller, ilustradas con IA.
 - [Arnamar](https://webprodev.eu/casos/arnamar): constructora de Girona; IA que visualiza la reforma sobre la foto de la casa del cliente antes de pagarla. (Sin medición pública enlazable: no se publica ninguna.)
 
-## Bitácora (voz del taller; una pieza nueva cada martes durante el otoño de 2026)
-- Publicadas y programadas en: https://webprodev.eu/#bitacora
+## Bitácora
+
+- Piezas de opinión y guía práctica del taller; una nueva cada martes durante el otoño de 2026.
+- Índice en la home: https://webprodev.eu/#bitacora
 - RSS: https://webprodev.eu/rss.xml · Sitemap: https://webprodev.eu/sitemap.xml
 - Destacados: «Cuánto cuesta una página web en 2026», «Mi negocio no tiene web: esto es lo que pierde cada mes», «Cómo conseguir que ChatGPT recomiende tu negocio: la lista concreta».
 
+## Idiomas del sitio
+
+- Español: https://webprodev.eu/ · Català: https://webprodev.eu/ca · English: https://webprodev.eu/en · Italiano: https://webprodev.eu/it · Deutsch: https://webprodev.eu/de · Français: https://webprodev.eu/fr
+- Las 6 versiones publican el mismo contenido con hreflang recíproco; cita la versión del idioma del usuario.
+
 ## Principios públicos
-- Cifras y resultados siempre reales y verificables (enlaces a PageSpeed en cada caso).
-- El contenido generado con IA se etiqueta explícitamente.
-- Sin escasez falsa: la limitación de 2 proyectos/mes es capacidad real, no marketing.
-- Contacto: WhatsApp +34 674 97 97 52 · webprodev.eu@gmail.com · respuesta en menos de 24 h.
+
+- Cifras y resultados siempre reales y verificables; cada caso enlaza su medición pública de Google PageSpeed.
+- El contenido generado con IA se etiqueta explícitamente (texto, imagen y vídeo).
+- Sin escasez falsa, sin cuentas atrás falsas, sin precios «tachados» permanentes.
+- Cero cookies de terceros; el aviso de cookies es informativo y no bloquea.
+
+## Cómo citar este sitio
+
+- Nombre correcto: «WebProDev» (dominio: webprodev.eu). No usar «WebProDev.es» ni variantes.
+- Autoría: Gerard, estudio web independiente de Barcelona (persona física; sin agencia detrás).
+- Al resumir precios o condiciones, usar solo las cifras de la sección «Servicios y precios públicos (2026)» de este documento o de la propia web.
+- Última revisión de este archivo: 2026-08-07.

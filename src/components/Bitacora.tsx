@@ -95,7 +95,7 @@ function Proximas({ proximos }: { proximos: ReturnType<typeof articulosProgramad
             <span className="lbl text-mute">{primera.categoria}</span>
           </>
         ) : (
-          <span className="font-sans text-base font-medium text-ink/70 italic md:text-lg">
+          <span className="font-sans text-base font-medium text-mute italic md:text-lg">
             {tr(lang, "tema por desvelar ⌛", "tema per desvetllar ⌛", "topic under wraps ⌛", "tema da svelare ⌛", "Thema unter Verschluss ⌛", "sujet sous scellés ⌛")}
           </span>
         )}
@@ -120,7 +120,7 @@ function Proximas({ proximos }: { proximos: ReturnType<typeof articulosProgramad
               <span className="font-mono text-[13px] tabular-nums text-ochre">
                 {new Date(`${a.fechaISO}T12:00:00`).toLocaleDateString(DATE_LOCALE[lang], { day: "numeric", month: "short" })}
               </span>
-              <span className="font-sans text-base font-medium text-ink/50 italic md:text-lg">
+              <span className="font-sans text-base font-medium text-mute italic md:text-lg">
                 {tr(lang, "tema por desvelar ⌛", "tema per desvetllar ⌛", "topic under wraps ⌛", "tema da svelare ⌛", "Thema unter Verschluss ⌛", "sujet sous scellés ⌛")}
               </span>
               <span className="lbl text-mute">{a.categoria}</span>

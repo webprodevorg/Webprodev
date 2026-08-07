@@ -52,8 +52,8 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
     cur === lang ? (
       <span key={lang} aria-current="page" className="opacity-95 underline underline-offset-4">{LANG_LABEL[lang]}</span>
     ) : (
-      <Link key={lang} href={withLang(lang, base)} hrefLang={lang} aria-label={LANG_NAME[lang]}
-        className={`opacity-55 underline-offset-4 transition-all hover:opacity-100 hover:underline ${dark ? "hover:text-brassl" : ""}`}>
+      <Link key={lang} href={withLang(lang, base)} hrefLang={lang} aria-label={`${LANG_NAME[lang]} (${LANG_LABEL[lang]})`}
+        className={`opacity-75 underline-offset-4 transition-all hover:opacity-100 hover:underline ${dark ? "hover:text-brassl" : ""}`}>
         {LANG_LABEL[lang]}
       </Link>
     );
@@ -133,7 +133,7 @@ export default function Nav({ base = "" }: { base?: string }) {
         className="fixed left-0 top-0 z-[100] w-full text-[#1A1713] invert mix-blend-difference"
       >
         <nav className="flex items-center justify-between px-6 py-5 md:px-12" aria-label="Principal">
-          <Link href={`${home}#taller`} className="flex items-center gap-2.5 font-sans text-sm font-bold tracking-tight">
+          <Link href={`${home}#taller`} aria-label="WebProDev — inicio" className="flex items-center gap-2.5 font-sans text-sm font-bold tracking-tight">
             <WMark className="h-[15px] w-[15px]" />
             <span className="hidden sm:inline">WebProDev</span>
           </Link>

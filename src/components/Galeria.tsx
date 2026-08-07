@@ -32,6 +32,19 @@ const TAG = {
 function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
   const lang = useLang();
   const vref = useRef<HTMLVideoElement>(null);
+  /* v3.42: el póster no va en el SSR — lo ponen las personas al acercarse;
+     robots/medidores (no-intro) no descargan ni un byte. */
+  useEffect(() => {
+    const v = vref.current;
+    if (!v || !p.video || !p.src) return;
+    if (document.documentElement.classList.contains("no-intro")) return;
+    const ioPoster = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { v.poster = p.src!; ioPoster.disconnect(); } },
+      { rootMargin: "500px 0px" },
+    );
+    ioPoster.observe(v);
+    return () => ioPoster.disconnect();
+  }, [p.video, p.src]);
   const ASPECT = { v: "aspect-[3/4]", c: "aspect-square", h: "aspect-[16/10]", n: "" }[p.aspect];
   const pie = pick6(lang, p.pie);
   const tag = pick6(lang, TAG[p.tag]);
@@ -47,12 +60,16 @@ function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAbrir(); } }}
         className={`group relative cursor-zoom-in overflow-hidden rounded-xl border border-white/18 ${ASPECT} bg-white/5 outline-none focus-visible:ring-2 focus-visible:ring-ochre`}
       >
-        <video ref={vref} muted loop playsInline preload="metadata"
-          poster={p.src || undefined} src={p.video}
+        <video ref={vref} muted loop playsInline preload="none"
+          src={p.video}
           className="pointer-events-none h-full w-full object-cover"
           onMouseEnter={(e) => { if (matchMedia("(hover: hover)").matches) e.currentTarget.play().catch(() => {}); }}
           onMouseLeave={(e) => { if (matchMedia("(hover: hover)").matches) { e.currentTarget.pause(); } }}
-        />
+        >
+          {p.video.startsWith("/video/") ? (
+            <track kind="captions" src={`${p.video.replace("/video/", "/video/captions/").replace(".mp4", ".vtt")}`} srcLang="es" label="Descripción (es)" />
+          ) : null}
+        </video>
         <span
           className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full border border-white/35 bg-black/60 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wide text-white/90 backdrop-blur transition-transform duration-300 group-hover:scale-105 group-hover:border-white/50">
           ⤢ {tr(lang, "ampliar", "ampliar", "enlarge", "ingrandisci", "vergrößern", "agrandir")}

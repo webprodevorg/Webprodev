@@ -48,7 +48,9 @@ export default function InstaPost() {
             playsInline
             preload="none"
             aria-label={tr(lang, "Demo de vídeo generado con IA", "Demo de vídeo generat amb IA", "Demo of an AI-generated video", "Demo di un video generato con IA", "Demo eines KI-generierten Videos", "Démo d'une vidéo générée par IA")}
-          />
+          >
+            <track kind="captions" src="/video/captions/demo-ugc.vtt" srcLang="es" label="Descripción (es)" />
+          </video>
           {/* etiqueta IA — obligatoria en esta casa */}
           <span className="absolute right-2.5 top-2.5 z-10 rounded-full bg-black/60 px-2.5 py-1 font-sans text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm">
             {tr(lang, "✦ Contenido generado con IA", "✦ Contingut generat amb IA", "✦ AI-generated content", "✦ Contenuto generato con IA", "✦ KI-generierter Inhalt", "✦ Contenu généré par IA")}

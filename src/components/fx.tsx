@@ -179,8 +179,9 @@ export function Preloader() {
       if (document.documentElement.classList.contains("no-intro")) { setPhase("gone"); return; }
       if (sessionStorage.getItem("wpd_intro")) { setPhase("gone"); return; }
     } catch { /* sin storage */ }
-    /* duración total ≈ 5,6 s (4,4 hold + 1,2 disolución) */
-    const t = setTimeout(() => setPhase("reveal"), 4400);
+    /* v3.42: ≈ 3 s en total (2,1 hold + 0,9 disolución) — la firma se
+       queda; la espera de 5,6 s la pagaba el LCP móvil en el PageSpeed. */
+    const t = setTimeout(() => setPhase("reveal"), 2100);
     return () => clearTimeout(t);
   }, []);
 
@@ -189,7 +190,7 @@ export function Preloader() {
     const id = setTimeout(() => {
       setPhase("gone");
       try { sessionStorage.setItem("wpd_intro", "1"); } catch { /* ok */ }
-    }, 1200);
+    }, 900);
     return () => clearTimeout(id);
   }, [phase]);
 
@@ -206,7 +207,7 @@ export function Preloader() {
           ? { opacity: 0, scale: 1.028, filter: "blur(26px)" }
           : { opacity: 1, scale: 1, filter: "blur(0px)" }
       }
-      transition={{ duration: 1.1, ease: EASE }}
+      transition={{ duration: 0.9, ease: EASE }}
     >
       {/* fila base (Immersive Garden): marca letterspaced + hairline larga */}
       <div className="absolute inset-0 flex items-center">
@@ -226,7 +227,7 @@ export function Preloader() {
             <motion.span
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: 2.1, ease: EASE, delay: 0.65 }}
+              transition={{ duration: 1.3, ease: EASE, delay: 0.45 }}
               className="absolute inset-0 origin-left bg-ink/35"
             />
             <span className="absolute inset-0 bg-ink/10" />
@@ -239,7 +240,7 @@ export function Preloader() {
       <motion.p
         initial={{ opacity: 0, y: 12, scale: 1.02, filter: "blur(16px)" }}
         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-        transition={{ duration: 2.2, ease: EASE, delay: 1.5 }}
+        transition={{ duration: 1.15, ease: EASE, delay: 0.8 }}
         className="absolute left-[9%] top-[54.5%] max-w-[78%] text-left font-serif italic text-xl leading-snug text-ink/75 md:left-[12%] md:max-w-[46%] md:text-[1.65rem]"
       >
         {PREL_FRASES[lang]}

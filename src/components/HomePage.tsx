@@ -41,6 +41,8 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
     areaServed: [
       { "@type": "AdministrativeArea", name: "Catalunya, España" },
       { "@type": "City", name: "Barcelona" },
+      { "@type": "City", name: "Cardedeu" },
+      { "@type": "AdministrativeArea", name: "Vallès Oriental" },
       { "@type": "AdministrativeArea", name: "Provincia de Girona" },
       { "@type": "AdministrativeArea", name: "Provincia de Tarragona" },
       { "@type": "AdministrativeArea", name: "Provincia de Lleida" },

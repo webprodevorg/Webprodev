@@ -6,7 +6,7 @@ import "../globals.css";
 
 const TITLE = "Diseño web Barcelona y Catalunya · Webs a medida e IA para negocios — WebProDev";
 const DESC =
-  "Estudio web independiente en Barcelona. Páginas web a medida para autónomos y pymes de Catalunya: diseño web, chatbot con IA que atiende 24/7, mantenimiento 100€/mes (primer mes gratis en Combo B) y vídeo para redes con IA. Precios cerrados antes de empezar. Sin plantillas, sin humo.";
+  "Estudio web independiente en Barcelona, con servicio presencial en Cardedeu y el Vallès Oriental. Páginas web a medida para autónomos y pymes de Catalunya: diseño web, SEO local, chatbot con IA que atiende 24/7, mantenimiento 100€/mes (primer mes gratis en Combo B) y vídeo para redes con IA. Precios cerrados antes de empezar. Sin plantillas, sin humo.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://webprodev.eu"),
@@ -15,6 +15,14 @@ export const metadata: Metadata = {
   keywords: [
     "diseño web Barcelona",
     "páginas web Catalunya",
+    "SEO Cardedeu",
+    "diseño web Cardedeu",
+    "páginas web Cardedeu",
+    "diseño web Vallès Oriental",
+    "creador de webs",
+    "creador de páginas web en Cataluña",
+    "SEO local Catalunya",
+    "página web para negocio precio",
     "diseño web autónomos",
     "cuánto cuesta una página web",
     "cuánto cuesta una página web en Barcelona",
