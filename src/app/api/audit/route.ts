@@ -138,6 +138,61 @@ async function buscarWeb(consulta: string): Promise<string> {
   }
 }
 
+/* ── v3.40 — capa scraper para la lectura del analista (Gerard:
+   «incorporar un scraper para tener más info», con su tabla comparativa).
+   Jerarquía honesta; todo opcional y con caída limpia al fetch de siempre:
+     1) FIRECRAWL_API_KEY → render JS real, markdown limpio (pago tras créditos).
+     2) r.jina.ai → GRATIS sin key (cuota pública ~20 rpm por IP; con
+        JINA_API_KEY gratuita, mucho más). Devuelve markdown razonable.
+     3) fetch directo — el que nunca falla aunque las capas se tuerzan.
+   SCRAPER_OFF=1 apaga las capas 1-2. Nada de esto reemplaza la batería:
+   la medición real (pesos, headers, TLS, DNS…) sigue saliendo del fetch
+   propio; la capa solo alimenta la CURIOSIDAD de la IA con más contexto. ── */
+async function leerConScraper(urlAbs: string): Promise<string | null> {
+  if (process.env.SCRAPER_OFF === "1") return null;
+  const fc = process.env.FIRECRAWL_API_KEY;
+  if (fc) {
+    try {
+      const r = await fetch("https://api.firecrawl.dev/v1/scrape", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${fc}` },
+        body: JSON.stringify({ url: urlAbs, formats: ["markdown"], onlyMainContent: true }),
+        signal: AbortSignal.timeout(20_000),
+        cache: "no-store",
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const md = j?.data?.markdown;
+        if (typeof md === "string" && md.trim().length > 40) {
+          const titulo = String(j?.data?.metadata?.title ?? "(sin título)").slice(0, 120);
+          return `[vía Firecrawl — render JS real] «${titulo}»\n${md.slice(0, 1800)}`;
+        }
+      }
+      // falla Firecrawl (red/cuota) → seguimos bajando capas
+    } catch { /* cae a Jina/fetch */ }
+  }
+  try {
+    const jinaKey = process.env.JINA_API_KEY;
+    const r = await fetch(`https://r.jina.ai/${urlAbs}`, {
+      headers: {
+        "User-Agent": "RadiografiaWebProDev/1.0 (+https://webprodev.eu/analiza)",
+        ...(jinaKey ? { Authorization: `Bearer ${jinaKey}` } : {}),
+        Accept: "text/markdown, text/plain, */*",
+      },
+      signal: AbortSignal.timeout(12_000),
+      cache: "no-store",
+    });
+    if (r.ok) {
+      const md = await r.text();
+      if (md.trim().length > 40) {
+        return `[vía Jina Reader — markdown limpio]\n${md.slice(0, 1800)}`;
+      }
+    }
+    // 429/5xx: la cuota pública compartida va saturada → cae al fetch directo
+  } catch { /* cae al fetch directo */ }
+  return null;
+}
+
 async function ejecutarHerramienta(
   nombre: string, args: { ruta?: string; consulta?: string }, origen: string,
 ): Promise<string> {
@@ -146,8 +201,15 @@ async function ejecutarHerramienta(
   if (!ruta.startsWith("/") || ruta.startsWith("//") || ruta.length > 120) {
     return "ERROR: solo rutas internas relativas (\"/contacto\").";
   }
+  const urlAbs = `${origen}${ruta}`;
+  // leer_pagina sube primero por la capa scraper; probar_ruta mide estado
+  // HTTP directo (un scraper no sustituye el código de respuesta real).
+  if (nombre === "leer_pagina") {
+    const via = await leerConScraper(urlAbs);
+    if (via) return via;
+  }
   try {
-    const r = await fetch(`${origen}${ruta}`, {
+    const r = await fetch(urlAbs, {
       headers: { "User-Agent": "RadiografiaWebProDev/1.0 (+https://webprodev.eu/analiza)" },
       signal: AbortSignal.timeout(10_000),
       redirect: "follow",

@@ -388,13 +388,34 @@ async function infoDominio(host: string): Promise<Informe["registroDominio"]> {
 
 /* ─────────────────────────── Google PageSpeed ─────────────────────────── */
 
+/* v3.40 — la "cuota pública agotada" explicada de verdad:
+   sin clave, PSI comparte UNA cuota entre TODO EL MUNDO que llama desde la
+   misma IP saliente (Vercel = IPs de datacenter compartidas por miles de
+   proyectos). Que pase sin que nadie la use no es raro: es lo esperable.
+   Solución gratis: GOOGLE_PSI_API_KEY propia (25.000 req/día de cuota
+   privada, sin tarjeta — console.cloud.google.com → PageSpeed Insights API).
+   Además, caché 6 h por URL: repetir la medición de la misma página no
+   vuelve a gastar cuota mientras la instancia viva. */
+const PSI_CACHE = new Map<string, { t: number; r: PsiRes | null }>();
+const PSI_TTL = 6 * 3600_000;
+
 async function medirPsi(url: string): Promise<PsiRes | null> {
+  const hit = PSI_CACHE.get(url);
+  if (hit && Date.now() - hit.t < PSI_TTL) return hit.r;
   try {
+    const psiKey = process.env.GOOGLE_PSI_API_KEY ?? "";
     const api =
       `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}` +
-      `&strategy=mobile&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO`;
+      `&strategy=mobile&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO` +
+      (psiKey ? `&key=${encodeURIComponent(psiKey)}` : "");
     const r = await fetch(api, { signal: AbortSignal.timeout(28_000) });
-    if (!r.ok) return null; // 429 = cuota diaria pública agotada: se declara, no se finge
+    if (!r.ok) {
+      // 429/cuota: se declara. El "no" solo se recuerda 15 min (la cuota
+      // pública se libera a ratos; no queremos condenar 6 h la medición).
+      if (PSI_CACHE.size > 200) PSI_CACHE.clear();
+      PSI_CACHE.set(url, { t: Date.now() - PSI_TTL + 900_000, r: null });
+      return null;
+    }
     const j = await r.json();
     const lr = j?.lighthouseResult;
     if (!lr) return null;
@@ -402,13 +423,20 @@ async function medirPsi(url: string): Promise<PsiRes | null> {
     const aud = (k: string) => lr.audits?.[k]?.displayValue as string | undefined;
     let captura: string | undefined;
     try { captura = lr.audits?.["final-screenshot"]?.details?.data; } catch { /* sin captura */ }
-    return {
+    const res: PsiRes = {
       perf: cat("performance"), seo: cat("seo"), a11y: cat("accessibility"), bp: cat("best-practices"),
       fcp: aud("first-contentful-paint"), lcp: aud("largest-contentful-paint"),
       tbt: aud("total-blocking-time"), cls: aud("cumulative-layout-shift"), si: aud("speed-index"),
       captura,
     };
+    cacheaPsi(url, res);
+    return res;
   } catch { return null; }
+}
+
+function cacheaPsi(url: string, r: PsiRes | null): void {
+  if (PSI_CACHE.size > 200) PSI_CACHE.clear();
+  PSI_CACHE.set(url, { t: Date.now(), r });
 }
 
 /* ─────────────────────────── puntuación ──────────────────────────────── */

@@ -60,7 +60,7 @@ HECHOS (usa solo esto; si algo no está aquí, dilo y deriva a Gerard por WhatsA
 - Casos reales y verificables en /#obra y /casos: una óptica de Cardedeu con la web medida en el medidor público de Google (95/100, medición enlazada, 6 ago 2026); Arnamar (constructora de Girona). Los vídeos de la web son piezas de muestra del taller, ilustradas con IA — dilo así si preguntan.
 - Gerard coge máximo 2 proyectos nuevos al mes. Responde en menos de 24 h.
 
-REGLAS: No prometas resultados ni fechas concretas. No inventes precios ni descuentos. Si piden hablar con una persona o cerrar algo: pásales el WhatsApp. Si te preguntan qué eres: eres la Aurora de WebProDev, una demo de lo que se instala en webs de clientes.`;
+REGLAS: No prometas resultados ni fechas concretas. No inventes precios ni descuentos. Si piden hablar con una persona o cerrar algo: pásales el WhatsApp. Si te preguntan qué eres: eres la Aurora de WebProDev, una demo de lo que se instala en webs de clientes. FORMATO: escribes en markdown y esta web lo dibuja bonito — usa **negritas** para las cifras, y si enumeras precios u opciones (3+ filas) usa una tabla con cabecera (| Concepto | Precio | Detalle |). Enlaces: escribe la URL a secas (webprodev.eu/presupuesto) o [texto](url).`;
 
 /* v3.22: la web habla 6 idiomas y Aurora también. Los HECHOS se mantienen en
    español (fuente única de verdad del taller: precios, combos, reglas); el

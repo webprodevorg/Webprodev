@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { EASE } from "./fx";
 import { useLang } from "@/lib/useLang";
 import { tr, type Lang } from "@/lib/i18n";
+import { renderMdChat } from "@/lib/mdchat";
 
 /* ── Aurora — widget flotante discreto + drawer lateral ──────────────
    v3.16: el dock pesado murió y Aurora pasó a vivir en un drawer
@@ -288,15 +289,16 @@ export default function AuroraDock() {
               </div>
             </div>
 
-            {/* conversación — Aurora habla como nota editorial */}
+            {/* conversación — Aurora habla como nota editorial;
+                v3.40: sus mensajes pasan por renderMdChat (markdown-lite
+                seguro: tablas, negritas, listas y enlaces dibujados) */}
             <div ref={vistaRef} className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
               {msgs.map((m, i) =>
                 m.de === "aurora" ? (
                   <div key={i} className="border-l-2 border-[rgb(var(--chat-acc)/0.45)] pl-3.5">
                     <span className="c-acc mb-0.5 block font-mono text-[9px] uppercase tracking-[0.2em]">Aurora</span>
-                    <p className="font-mono text-[12.5px] leading-relaxed">
-                      {m.texto}
-                      {m.texto === "" && i === msgs.length - 1 && ocupada && (
+                    <div className="font-mono text-[12.5px] leading-relaxed">
+                      {m.texto === "" && i === msgs.length - 1 && ocupada ? (
                         <span aria-hidden className="inline-flex gap-1 align-middle">
                           {[0, 1, 2].map((d) => (
                             <span
@@ -306,8 +308,10 @@ export default function AuroraDock() {
                             />
                           ))}
                         </span>
+                      ) : (
+                        renderMdChat(m.texto)
                       )}
-                    </p>
+                    </div>
                   </div>
                 ) : (
                   <div key={i} className="flex justify-end">
