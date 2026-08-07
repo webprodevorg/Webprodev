@@ -3,6 +3,25 @@
 import type { HallazgosPack } from "./audit-i18n";
 
 export const HALLAZGOS_FR: HallazgosPack = {
+  dom_caduca_roja: {
+    titulo: "Ton domaine expire dans {dias} jours",
+    detalle: "Selon le registre public, le domaine cesse d'être à toi le {fecha} s'il n'est pas renouvelé.",
+    queSignifica: "C'est la panne qui ne prévient jamais : si le domaine expire, site et e-mail s'éteignent du jour au lendemain. Le renouveler prend cinq minutes — encore faut-il le savoir.",
+  },
+  dom_caduca_aviso: {
+    titulo: "Ton domaine expire bientôt : {fecha}",
+    queSignifica: "À renouveler dans les prochains mois — qu'un oubli ne te surprenne pas. Un domaine expiré coupe site et e-mail d'un coup.",
+  },
+  dom_joven: {
+    titulo: "Domaine très jeune : {meses} mois d'existence",
+    detalle: "Enregistré le {fecha}, selon le registre public.",
+    queSignifica: "Pas une faute, juste de la jeunesse : Google prend confiance avec les mois. En attendant, la fiche Google Business et les avis comptent double.",
+  },
+  dom_ok: {
+    titulo: "Domaine avec du vécu : enregistré depuis {fecha}",
+    detalle: "Via {registrador} · expire {caducidad}.",
+    queSignifica: "Un domaine avec des années ajoute une confiance silencieuse — auprès de Google et de qui regarde la barre d'adresse.",
+  },
   desc_error: {
     titulo: "Ton site répond avec l'erreur {status}",
     detalle: "L'adresse donnée aboutit à un HTTP {status}{extra}.",

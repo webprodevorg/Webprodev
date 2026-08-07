@@ -3,6 +3,25 @@
 import type { HallazgosPack } from "./audit-i18n";
 
 export const HALLAZGOS_EN: HallazgosPack = {
+  dom_caduca_roja: {
+    titulo: "Your domain expires in {dias} days",
+    detalle: "According to the public record, the domain stops being yours on {fecha} unless it is renewed.",
+    queSignifica: "It's the breakdown that never warns you: if the domain lapses, the website and the email go dark overnight. Renewing takes five minutes — but you have to know.",
+  },
+  dom_caduca_aviso: {
+    titulo: "Your domain expires soon: {fecha}",
+    queSignifica: "Time to renew it in the coming months — don't let a lapse catch you. An expired domain takes the website and email down in one blow.",
+  },
+  dom_joven: {
+    titulo: "Very young domain: {meses} months old",
+    detalle: "Registered on {fecha}, according to the public record.",
+    queSignifica: "Not a fault, just youth: Google builds trust over months. Meanwhile, the Google Business profile and reviews count double.",
+  },
+  dom_ok: {
+    titulo: "Domain with a track record: registered since {fecha}",
+    detalle: "Via {registrador} · expires {caducidad}.",
+    queSignifica: "A domain with years behind it adds quiet trust — with Google and with anyone reading the address bar.",
+  },
   desc_error: {
     titulo: "Your website answers with error {status}",
     detalle: "The given address ends in an HTTP {status}{extra}.",

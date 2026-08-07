@@ -8,9 +8,11 @@ export const NIM_BASE_URL = (
   process.env.NVIDIA_BASE_URL ?? "https://integrate.api.nvidia.com/v1"
 ).replace(/\/$/, "");
 
-/** Chat rápido (Aurora): el mistral-small-4 que ya funcionaba en v3. */
+/** Chat (Aurora): v3.36 pasa al Nemotron 3 Ultra de NVIDIA, a petición de
+   Gerard (el mistral-small-4-119b-2603 fue retirado del catálogo NIM → 502).
+   Mismo modelo que la radiografía, pero SIN thinking: el chat debe ser rápido. */
 export const NIM_MODEL_FAST =
-  process.env.NVIDIA_MODEL ?? "mistralai/mistral-small-4-119b-2603";
+  process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3-ultra-550b-a55b";
 
 /** Análisis exhaustivo (radiografía): el modelo que indicó Gerard. */
 export const NIM_MODEL_ULTRA =

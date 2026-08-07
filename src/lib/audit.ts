@@ -66,6 +66,15 @@ export type Informe = {
     generator?: string;
   };
   tls: { emisor: string; caduca: string; dias: number } | null;
+  /** v3.36: quién es el dominio, según el registro público (RDAP/WHOIS).
+      Solo se publica si el registro responde; si no, null y se declara. */
+  registroDominio: {
+    registrado?: string;
+    caduca?: string;
+    diasParaCaducidad?: number;
+    edadMeses?: number;
+    registrador?: string;
+  } | null;
   correo: { mx: string[]; spf: boolean; dmarc: boolean };
   captura: string | null;
   ia: {
@@ -306,6 +315,77 @@ async function infoCorreo(host: string): Promise<{ mx: string[]; spf: boolean; d
   return out;
 }
 
+/* ─────────────────────────── RDAP / WHOIS público ────────────────────── */
+
+/* WHOIS moderno vía RDAP (HTTP+JSON público, sin clave). El agregador cómodo
+   (rdap.org) falla con bastantes TLDs —p.ej. da 404 con .eu—, así que se usa
+   el bootstrap OFICIAL de la IANA: mapa TLD → servidores RDAP del registro.
+   Si nada responde, null y el informe lo declara sin inventar. */
+
+let rdapBoot: { ts: number; mapa: Map<string, string[]> } | null = null;
+
+async function servidoresRdap(tld: string): Promise<string[]> {
+  const DIA = 24 * 3600_000;
+  if (!rdapBoot || Date.now() - rdapBoot.ts > DIA) {
+    const r = await fetch("https://data.iana.org/rdap/dns.json", {
+      headers: { Accept: "application/json", "User-Agent": "RadiografiaWebProDev/1.0 (+https://webprodev.eu/analiza)" },
+      signal: AbortSignal.timeout(7_000),
+      cache: "no-store",
+    });
+    if (!r.ok) return rdapBoot?.mapa.get(tld) ?? [];
+    const j = await r.json();
+    const mapa = new Map<string, string[]>();
+    for (const [tlds, urls] of (j?.services ?? []) as [string[], string[]][]) {
+      const https = (urls ?? []).filter((u) => typeof u === "string" && u.startsWith("https://"));
+      for (const t of tlds ?? []) mapa.set(String(t).toLowerCase(), https);
+    }
+    rdapBoot = { ts: Date.now(), mapa };
+  }
+  return rdapBoot.mapa.get(tld) ?? [];
+}
+
+async function infoDominio(host: string): Promise<Informe["registroDominio"]> {
+  try {
+    const tld = host.split(".").pop()!.toLowerCase();
+    const bases = await servidoresRdap(tld);
+    for (const base of bases.slice(0, 2)) {
+      try {
+        const r = await fetch(`${base.replace(/\/$/, "")}/domain/${encodeURIComponent(host)}`, {
+          headers: { Accept: "application/rdap+json, application/json", "User-Agent": "RadiografiaWebProDev/1.0 (+https://webprodev.eu/analiza)" },
+          signal: AbortSignal.timeout(9_000),
+          redirect: "follow",
+          cache: "no-store",
+        });
+        if (!r.ok) continue;
+        const j = await r.json();
+        const out: NonNullable<Informe["registroDominio"]> = {};
+        const ev = (accion: string): string | undefined => {
+          const e = (j?.events as any[])?.find((x) => x?.eventAction === accion)?.eventDate;
+          if (!e) return undefined;
+          const f = new Date(e);
+          return isNaN(f.getTime()) ? undefined : f.toISOString().slice(0, 10);
+        };
+        const registrado = ev("registration");
+        const caduca = ev("expiration");
+        if (registrado) {
+          out.registrado = registrado;
+          out.edadMeses = Math.max(0, Math.round((Date.now() - new Date(registrado).getTime()) / (30.44 * 86_400_000)));
+        }
+        if (caduca) {
+          out.caduca = caduca;
+          out.diasParaCaducidad = Math.round((new Date(caduca).getTime() - Date.now()) / 86_400_000);
+        }
+        const registrador = (j?.entities as any[])
+          ?.find((e) => (e?.roles ?? []).includes("registrar"))
+          ?.vcardArray?.[1]?.find((f: any[]) => f?.[0] === "fn")?.[3];
+        if (typeof registrador === "string" && registrador.trim()) out.registrador = registrador.trim().slice(0, 80);
+        if (out.registrado || out.caduca) return out;
+      } catch { /* siguiente servidor del bootstrap */ }
+    }
+    return null;
+  } catch { return null; }
+}
+
 /* ─────────────────────────── Google PageSpeed ─────────────────────────── */
 
 async function medirPsi(url: string): Promise<PsiRes | null> {
@@ -425,6 +505,63 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       queSignifica: "No espanta a nadie, pero tampoco ayuda: cada décima cuenta cuando el cliente está comparando." });
   } else {
     H({ k: "ttfb_ok", v: { ms: d.ttfbMs }, cat: "velocidad", sev: "ok", titulo: `Respuesta del servidor rápida (${d.ttfbMs} ms)`, detalle: "", queSignifica: "El servidor responde antes de que el cliente parpadee. Bien." });
+  }
+
+  // ── 2b. Registro público del dominio (WHOIS/RDAP) — v3.36 ──
+  await onPaso({ id: "dominio", label: T6(
+    "Consultando el registro público del dominio (WHOIS)…",
+    "Consultant el registre públic del domini (WHOIS)…",
+    "Checking the domain's public record (WHOIS)…",
+    "Controllo il registro pubblico del dominio (WHOIS)…",
+    "Prüfe den öffentlichen Domain-Eintrag (WHOIS)…",
+    "Consultation du registre public du domaine (WHOIS)…"), estado: "run" });
+  const dominioInfo = await infoDominio(dominio);
+  if (dominioInfo) {
+    await onPaso({ id: "dominio", label: T6(
+      "Registro público del dominio", "Registre públic del domini", "Domain public record",
+      "Registro pubblico del dominio", "Öffentlicher Domain-Eintrag", "Registre public du domaine"),
+      estado: dominioInfo.diasParaCaducidad !== undefined && dominioInfo.diasParaCaducidad <= 30 ? "fallo"
+        : dominioInfo.diasParaCaducidad !== undefined && dominioInfo.diasParaCaducidad <= 90 ? "aviso" : "ok",
+      detalle: [
+        dominioInfo.registrado ? T6(`alta ${dominioInfo.registrado}`, `alta ${dominioInfo.registrado}`, `registered ${dominioInfo.registrado}`, `registrato ${dominioInfo.registrado}`, `registriert ${dominioInfo.registrado}`, `enregistré ${dominioInfo.registrado}`) : "",
+        dominioInfo.caduca ? T6(`caduca ${dominioInfo.caduca}`, `caduca ${dominioInfo.caduca}`, `expires ${dominioInfo.caduca}`, `scade ${dominioInfo.caduca}`, `läuft ab ${dominioInfo.caduca}`, `expire ${dominioInfo.caduca}`) : "",
+      ].filter(Boolean).join(" · ") });
+    if (dominioInfo.diasParaCaducidad !== undefined && dominioInfo.diasParaCaducidad <= 30) {
+      H({ k: "dom_caduca_roja", v: { fecha: dominioInfo.caduca!, dias: dominioInfo.diasParaCaducidad }, cat: "seguridad", sev: "fallo",
+        titulo: `Tu dominio caduca en ${dominioInfo.diasParaCaducidad} días`,
+        detalle: `Según el registro público, ${dominio} deja de ser tuyo el ${dominioInfo.caduca} si no se renueva.`,
+        queSignifica: "Es la avería que no avisa: si el dominio caduca, la web y el correo se apagan de un día para otro. Se renueva en cinco minutos — pero hay que saberlo." });
+    } else if (dominioInfo.diasParaCaducidad !== undefined && dominioInfo.diasParaCaducidad <= 90) {
+      H({ k: "dom_caduca_aviso", v: { fecha: dominioInfo.caduca!, dias: dominioInfo.diasParaCaducidad }, cat: "seguridad", sev: "aviso",
+        titulo: `Tu dominio caduca pronto: el ${dominioInfo.caduca}`,
+        detalle: "",
+        queSignifica: "Toca renovarlo en los próximos meses — que no lo pille un despiste. Un dominio caducado deja web y correo fuera de juego de golpe." });
+    }
+    if (dominioInfo.edadMeses !== undefined && dominioInfo.edadMeses < 6) {
+      H({ k: "dom_joven", v: { meses: dominioInfo.edadMeses, fecha: dominioInfo.registrado! }, cat: "visibilidad", sev: "aviso",
+        titulo: `Dominio muy joven: ${dominioInfo.edadMeses} meses de vida`,
+        detalle: `Registrado el ${dominioInfo.registrado}, según el registro público.`,
+        queSignifica: "No es un fallo, es juventud: Google coge confianza con los meses. Mientras tanto, la ficha de Google Business y las reseñas pesan el doble." });
+    } else if (dominioInfo.registrado) {
+      H({ k: "dom_ok", v: {
+          fecha: dominioInfo.registrado,
+          registrador: dominioInfo.registrador ?? T6("registrador no público", "registrador no públic", "registrar not public", "registrar non pubblico", "Registrar nicht öffentlich", "bureau d'enregistrement non public"),
+          caducidad: dominioInfo.caduca ?? "—" }, cat: "visibilidad", sev: "ok",
+        titulo: `Dominio con historial: registrado desde ${dominioInfo.registrado}`,
+        detalle: `Vía ${dominioInfo.registrador ?? "registro público"} · caduca ${dominioInfo.caduca ?? "—"}.`,
+        queSignifica: "Un dominio con años suma confianza silenciosa — con Google y con quien mira la barra de direcciones." });
+    }
+  } else {
+    await onPaso({ id: "dominio", label: T6(
+      "Registro público del dominio", "Registre públic del domini", "Domain public record",
+      "Registro pubblico del dominio", "Öffentlicher Domain-Eintrag", "Registre public du domaine"),
+      estado: "aviso", detalle: T6(
+        "registro RDAP no disponible hoy — declarado, no inventado",
+        "registre RDAP no disponible avui — declarat, no inventat",
+        "RDAP record unavailable today — declared, not invented",
+        "registro RDAP non disponibile oggi — dichiarato, non inventato",
+        "RDAP-Eintrag heute nicht verfügbar — deklariert, nicht erfunden",
+        "registre RDAP indisponible aujourd'hui — déclaré, pas inventé") });
   }
 
   await onPaso({ id: "markup", label: T6(
@@ -720,6 +857,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     },
     tls: cert,
     correo,
+    registroDominio: dominioInfo,
     captura,
     ia: null,
   };

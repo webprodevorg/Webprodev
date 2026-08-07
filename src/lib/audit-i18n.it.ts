@@ -3,6 +3,25 @@
 import type { HallazgosPack } from "./audit-i18n";
 
 export const HALLAZGOS_IT: HallazgosPack = {
+  dom_caduca_roja: {
+    titulo: "Il tuo dominio scade tra {dias} giorni",
+    detalle: "Secondo il registro pubblico, il dominio smette di essere tuo il {fecha} se non viene rinnovato.",
+    queSignifica: "È il guasto che non avvisa: se il dominio scade, sito ed e-mail si spengono da un giorno all'altro. Il rinnovo richiede cinque minuti — ma bisogna saperlo.",
+  },
+  dom_caduca_aviso: {
+    titulo: "Il tuo dominio scade presto: {fecha}",
+    queSignifica: "Da rinnovare nei prossimi mesi — che non ti colga una distrazione. Un dominio scaduto spegne sito ed e-mail di colpo.",
+  },
+  dom_joven: {
+    titulo: "Dominio molto giovane: {meses} mesi di vita",
+    detalle: "Registrato il {fecha}, secondo il registro pubblico.",
+    queSignifica: "Non è una colpa, è gioventù: Google prende fiducia con i mesi. Nel frattempo, la scheda Google Business e le recensioni pesano il doppio.",
+  },
+  dom_ok: {
+    titulo: "Dominio con curriculum: registrato dal {fecha}",
+    detalle: "Tramite {registrador} · scade {caducidad}.",
+    queSignifica: "Un dominio con anni aggiunge fiducia silenziosa — con Google e con chi guarda la barra degli indirizzi.",
+  },
   desc_error: {
     titulo: "Il tuo sito risponde con errore {status}",
     detalle: "L'indirizzo dato finisce in un HTTP {status}{extra}.",

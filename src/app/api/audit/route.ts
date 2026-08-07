@@ -177,6 +177,7 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
     psi: inf.psi ? { rendimiento: inf.psi.perf, seo: inf.psi.seo, accesibilidad: inf.psi.a11y, practicas: inf.psi.bp, lcp: inf.psi.lcp, tbt: inf.psi.tbt, cls: inf.psi.cls } : "Google PageSpeed no disponible hoy (cuota agotada): declarado al usuario",
     tls: inf.tls,
     correo: inf.correo,
+    registro_dominio: inf.registroDominio ?? "registro público (RDAP) no disponible hoy — declarado, no inventado",
   };
 
   const SISTEMA = `Eres una auditora web senior que trabaja para un estudio honesto. Tu lector NO es técnico: es el dueño de una óptica, una clínica, un restaurante o una constructora. Tu misión: explicarle el estado de su web para que DECIDA, sin asustarle ni venderle humo.
@@ -253,9 +254,13 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
       ],
       temperature: 1,
       top_p: 0.95,
-      max_tokens: 16384,
+      // v3.36: overrides por entorno (Gerard: «más thinking y más output»).
+      // Ojo al equilibrio: más presupuesto = más latencia; si se pasa de 50 s,
+      // el relato determinista cubre la bajada. Los defectos son los del
+      // snippet oficial de build.nvidia.com.
+      max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 16384),
       enableThinking: true,
-      reasoningBudget: 16384,
+      reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 16384),
       timeoutMs: 50_000,
     });
 

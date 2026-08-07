@@ -9,13 +9,14 @@
 // Variables en Vercel (Project → Settings → Env):
 //   NVIDIA_API_KEY    · clave de build.nvidia.com        (REQUERIDA)
 //   NVIDIA_MODEL      · override del modelo rápido       (opcional)
-//   NVIDIA_REASONING  · "none" | "low" | "high"          (defecto: none)
+//   NVIDIA_MODEL      · override del modelo             (opcional)
+//   NVIDIA_CHAT_THINKING · "1" activa el razonamiento visible (defecto: apagado, rápido)
 import { NextRequest } from "next/server";
 import { NIM_BASE_URL, NIM_MODEL_FAST } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const MAX_PAYLOAD = 12_000;
 const MAX_MSG_CHARS = 1_500;
@@ -126,7 +127,10 @@ export async function POST(req: NextRequest) {
     return new Response("Aurora no está configurada (falta NVIDIA_API_KEY)", { status: 500 });
   }
 
-  const reasoning = (process.env.NVIDIA_REASONING ?? "none").toLowerCase();
+  // v3.36: Nemotron 3 Ultra se gobierna con chat_template_kwargs (como en el
+  // snippet oficial de build.nvidia.com). El chat nace SIN thinking —Gerard
+  // pidió Aurora RÁPIDA—; NVIDIA_CHAT_THINKING=1 lo activa si quiere probarlo.
+  const thinking = (process.env.NVIDIA_CHAT_THINKING ?? "0") === "1";
 
   let upstream: Response;
   try {
@@ -137,15 +141,15 @@ export async function POST(req: NextRequest) {
         Authorization: `Bearer ${apiKey}`,
         Accept: "text/event-stream",
       },
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(45_000),
       body: JSON.stringify({
         model: NIM_MODEL_FAST,
         // El sistema lo firma el servidor; el cliente solo aporta la conversación.
         messages: [{ role: "system", content: sistemaPara(lang) }, ...historial],
-        // Perfil RÁPIDO: sin cadena de razonamiento, respuesta corta y directa.
-        reasoning_effort: reasoning,
+        // Perfil RÁPIDO: thinking apagado (ver nota arriba), respuesta corta.
+        chat_template_kwargs: { enable_thinking: thinking },
         max_tokens: 600,
-        temperature: 0.5,
+        temperature: 1,
         top_p: 0.95,
         stream: true,
       }),
@@ -155,7 +159,7 @@ export async function POST(req: NextRequest) {
   }
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
-    console.error(`[aurora] NIM ${upstream.status}: ${detail.slice(0, 400)}`);
+    console.error(`[aurora] NIM ${upstream.status} (modelo ${NIM_MODEL_FAST}): ${detail.slice(0, 400)}`);
     return new Response(`NIM error ${upstream.status}`, { status: 502 });
   }
 

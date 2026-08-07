@@ -3,6 +3,25 @@
 import type { HallazgosPack } from "./audit-i18n";
 
 export const HALLAZGOS_DE: HallazgosPack = {
+  dom_caduca_roja: {
+    titulo: "Deine Domain läuft in {dias} Tagen ab",
+    detalle: "Laut öffentlichem Register gehört dir die Domain ab {fecha} nicht mehr, wenn sie nicht verlängert wird.",
+    queSignifica: "Die Panne, die nie warnt: Läuft die Domain ab, gehen Website und E-Mail über Nacht aus. Verlängern dauert fünf Minuten — aber man muss es wissen.",
+  },
+  dom_caduca_aviso: {
+    titulo: "Deine Domain läuft bald ab: {fecha}",
+    queSignifica: "In den nächsten Monaten verlängern — dass dich kein Versehen erwischt. Eine abgelaufene Domain legt Website und E-Mail auf einen Schlag lahm.",
+  },
+  dom_joven: {
+    titulo: "Sehr junge Domain: {meses} Monate alt",
+    detalle: "Registriert am {fecha}, laut öffentlichem Register.",
+    queSignifica: "Kein Fehler, nur Jugend: Google fasst mit Monaten Vertrauen. Bis dahin zählen das Unternehmensprofil und Bewertungen doppelt.",
+  },
+  dom_ok: {
+    titulo: "Domain mit Geschichte: registriert seit {fecha}",
+    detalle: "Über {registrador} · läuft ab {caducidad}.",
+    queSignifica: "Eine Domain mit Jahren schafft stilles Vertrauen — bei Google und bei jedem, der auf die Adresszeile schaut.",
+  },
   desc_error: {
     titulo: "Deine Website antwortet mit Fehler {status}",
     detalle: "Die angegebene Adresse endet in einem HTTP {status}{extra}.",

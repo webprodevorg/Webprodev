@@ -3,6 +3,25 @@
 import type { HallazgosPack } from "./audit-i18n";
 
 export const HALLAZGOS_CA: HallazgosPack = {
+  dom_caduca_roja: {
+    titulo: "El teu domini caduca en {dias} dies",
+    detalle: "Segons el registre públic, el domini deixa de ser teu el {fecha} si no es renova.",
+    queSignifica: "És l'averia que no avisa: si el domini caduca, el web i el correu s'apaguen d'un dia per l'altre. Es renova en cinc minuts — però cal saber-ho.",
+  },
+  dom_caduca_aviso: {
+    titulo: "El teu domini caduca aviat: el {fecha}",
+    queSignifica: "Toca renovar-lo en els pròxims mesos — que no l'agafi un descuit. Un domini caducat deixa web i correu fora de joc de cop.",
+  },
+  dom_joven: {
+    titulo: "Domini molt jove: {meses} mesos de vida",
+    detalle: "Registrat el {fecha}, segons el registre públic.",
+    queSignifica: "No és una fallada, és joventut: Google agafa confiança amb els mesos. Mentrestant, la fitxa de Google Business i les ressenyes pesen el doble.",
+  },
+  dom_ok: {
+    titulo: "Domini amb historial: registrat des del {fecha}",
+    detalle: "Via {registrador} · caduca {caducidad}.",
+    queSignifica: "Un domini amb anys suma confiança silenciosa — amb Google i amb qui mira la barra d'adreces.",
+  },
   desc_error: {
     titulo: "El teu web respon amb error {status}",
     detalle: "L'adreça donada acaba en un HTTP {status}{extra}.",
