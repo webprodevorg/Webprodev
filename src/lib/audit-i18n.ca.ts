@@ -355,6 +355,20 @@ export const HALLAZGOS_CA: HallazgosPack = {
     detalle: "Mesurat ara mateix: {origen} no respon — el navegador espera i acaba en error. El web existeix i sí que carrega bé des de {destino}; des d'aquesta adreça s'ha fet tota aquesta radiografia.",
     queSignifica: "Qui escrigui la forma curta — o segueixi un enllaç antic desat així — creurà que el teu web està tancat i se n'anirà sense avisar. S'arregla al servidor i al domini: totes les variants (amb i sense www, per http i per https) han d'acabar sempre a la teva adreça oficial.",
   },
+  sociales_lista: {
+    titulo: "Les teves icones socials porten a perfils teus ({redes})",
+    detalle: "Vistos a la portada: {lista}.",
+    queSignifica: "Qui toca la icona aterra al TEU compte, no a la porta de la xarxa. Aquesta és la meitat del camí; l'altra meitat és tenir el compte viu.",
+  },
+  externa_rota: {
+    titulo: "{n} enllaços del teu web assenyalen webs que ja no responen",
+    detalle: "Mesurat des de la portada (HTTP «no existeix», o sense resposta confirmada amb reintent): {lista}.{nota}",
+    queSignifica: "L'enllaç l'has posat tu i avui xoca amb una paret que és en un altre web: qui el toca dubta del conjunt. Revisar les sortides un cop l'any és manteniment barat.",
+  },
+  externos_ok: {
+    titulo: "Els enllaços cap a altres webs responen ({n})",
+    queSignifica: "Cada sortida del teu web porta a una pàgina viva. Sembla el mínim; no és tan comú.",
+  },
   variantes_ok: {
     titulo: "Una sola adreça oficial",
     detalle: "Amb i sense www, en http i en https: tot aterra a {final}.",

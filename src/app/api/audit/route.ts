@@ -362,6 +362,9 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
         (ctx
           ? `La persona que ha pedido el informe se llama ${ctx.nombre}. Antes ha hecho el test del taller y le ha salido «${ctx.plata}» (${ctx.notaTest}/100)` +
             (ctx.marcas.length ? `, con estos dolores confesados: ${ctx.marcas.join("; ")}` : "") +
+            // v3.59: sus respuestas libres, literales. Son su caso contado por
+            // él/ella: escúchalas y tenlas presentes — no son medición.
+            (ctx.propiasPalabras && ctx.propiasPalabras.length ? `. Y esto lo ha escrito con sus propias palabras cuando ninguna opción del test le encajaba — escúchalo, es confesión directa, no un dato medido: ${ctx.propiasPalabras.map((p) => `«${p}»`).join(" · ")}` : "") +
             `.\n\n`
           : "") +
         `Audita y redacta el informe de esta evidencia medida HOY (todo lo que afirmes debe salir de aquí):\n\n` +
@@ -540,6 +543,10 @@ export async function POST(req: NextRequest) {
         plata: String(c.plata ?? "").slice(0, 80),
         marcas: Array.isArray(c.marcas) ? c.marcas.slice(0, 8).map((m: unknown) => String(m).slice(0, 60)) : [],
         lang,
+        // v3.59: respuestas libres del test — cita del cliente, no medida
+        propiasPalabras: Array.isArray(c.propiasPalabras)
+          ? c.propiasPalabras.slice(0, 4).map((x: unknown) => String(x).slice(0, 140)).filter((s: string) => s.trim().length >= 2)
+          : [],
       };
     }
   } catch {

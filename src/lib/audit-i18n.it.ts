@@ -355,6 +355,20 @@ export const HALLAZGOS_IT: HallazgosPack = {
     detalle: "Misurato proprio ora: {origen} non risponde — il browser aspetta e finisce in errore. Il sito esiste e carica bene da {destino}; tutta questa radiografia è stata fatta da quell'indirizzo.",
     queSignifica: "Chi digita la forma breve — o segue un vecchio link salvato così — penserà che il tuo sito sia chiuso e se ne andrà senza avvisare. Si sistema nel server e nel dominio: tutte le varianti (con e senza www, via http e via https) devono sempre portare al tuo indirizzo ufficiale.",
   },
+  sociales_lista: {
+    titulo: "Le tue icone social portano a profili tuoi ({redes})",
+    detalle: "Visti in home: {lista}.",
+    queSignifica: "Chi tocca l'icona atterra sul TUO account, non sulla porta del social. È metà del cammino; l'altra metà è tenere l'account vivo.",
+  },
+  externa_rota: {
+    titulo: "{n} link del tuo sito puntano a siti che non rispondono più",
+    detalle: "Misurato dalla home (HTTP «non esiste», o nessuna risposta confermata con un secondo tentativo): {lista}.{nota}",
+    queSignifica: "Il link l'hai messo tu e oggi urta un muro che sta in un altro sito: chi lo tocca dubita dell'insieme. Controllare le uscite una volta l'anno è manutenzione economica.",
+  },
+  externos_ok: {
+    titulo: "I link verso altri siti rispondono tutti ({n})",
+    queSignifica: "Ogni uscita dal tuo sito porta a una pagina viva. Sembra il minimo; non è così comune.",
+  },
   variantes_ok: {
     titulo: "Un solo indirizzo ufficiale",
     detalle: "Con e senza www, in http e https: tutto atterra su {final}.",

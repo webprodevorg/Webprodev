@@ -366,11 +366,16 @@ export type EstadoTest = {
   marcas: string[]; // dolores detectados
   puntos: number[]; // alineado con `ruta`
   sectorMarca: string;
+  /** v3.59 (Gerard): respuestas libres «otra cosa, te lo cuento». Puntúan 1
+      (ni bien ni mal: no sabemos) y sus palabras viajan al WhatsApp final y
+      al contexto de Aurora — como cita del cliente, nunca como medida. */
+  libre: { q: string; texto: string }[];
 };
 
 export const ESTADO_INICIAL: EstadoTest = {
   nombre: "", webUrl: "", conWeb: false,
   ruta: [], marcas: [], puntos: [], sectorMarca: "negocio local",
+  libre: [],
 };
 
 const RAMA_CON_WEB = ["movil", "telefono", "carga", "actualiza", "contactos", "fuera_horario", "google_te"];

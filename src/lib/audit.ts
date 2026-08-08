@@ -145,6 +145,9 @@ export type ContextoTest = {
   plata: string; // «mi web tiene fugas»
   marcas: string[];
   lang: Lang; // v3.22: idioma de la redacción (pasos, relato, IA)
+  /** v3.59: respuestas libres del test, en palabras del propio cliente.
+      Son CONFESIÓN, no medición — van al contexto de la IA como cita. */
+  propiasPalabras?: string[];
 };
 
 /* ─────────────────────────── utilidades base ─────────────────────────── */
@@ -668,6 +671,74 @@ export function detectaSociales(html: string): { genericos: string[]; conPerfil:
     } else conPerfil++;
   }
   return { genericos, conPerfil };
+}
+
+/** v3.59 (Gerard): espejo de salidas — las redes CON perfil propio y todos
+    los enlaces que salen de la portada hacia otros dominios. Las utilidades
+    de compartir (api.whatsapp.com, wa.me, fuentes) no son destinos: fuera.
+    Lo genérico (icono → portada de la red) ya lo mide detectaSociales. */
+const HOST_UTILIDAD = /(^|\.)(api\.whatsapp\.com|web\.whatsapp\.com|wa\.me|fonts\.googleapis\.com|fonts\.gstatic\.com)$/i;
+
+export function extraeSalidas(html: string, dominioPropio: string): { perfiles: { red: string; url: string }[]; externos: string[] } {
+  const base = dominioPropio.toLowerCase();
+  const perfiles: { red: string; url: string }[] = [];
+  const vistosP = new Set<string>();
+  const externos: string[] = [];
+  const vistosE = new Set<string>();
+  for (const m of matchAllGlobal(html, /href=["']([^"']{4,300})["']/gi)) {
+    const h = m[1];
+    if (!/^https?:\/\//i.test(h)) continue;
+    let u: URL;
+    try { u = new URL(h); } catch { continue; }
+    const host = u.hostname.toLowerCase();
+    if (host === base || host.endsWith("." + base)) continue; // propio (y subdominios)
+    if (HOST_UTILIDAD.test(host)) continue;
+    const red = RED_SOC.find(([re]) => re.test(host));
+    if (red) {
+      const path = u.pathname.replace(/\/+$/, "");
+      if (path === "" || /^\/(sharer|share|intent|home\.php)/i.test(path)) continue; // genérico: ya medido
+      const primer = "/" + (path.split("/").filter(Boolean)[0] ?? "");
+      const clave = `${red[1]}|${host}${primer}`;
+      if (!vistosP.has(clave)) { vistosP.add(clave); perfiles.push({ red: red[1], url: `${host}${primer}` }); }
+      continue;
+    }
+    const clave = `${host}${u.pathname}`;
+    if (vistosE.has(clave)) continue;
+    vistosE.add(clave);
+    externos.push(u.toString());
+  }
+  return { perfiles: perfiles.slice(0, 6), externos: externos.slice(0, 10) };
+}
+
+/** Sondeo de las salidas externas (NO sociales: las redes bloquean bots y
+    acusarlas sería juzgar sin certeza — doctrina v3.54). Roto = HTTP
+    404/410/451, o fallo de red CONFIRMADO con un reintento. Y 401/403/429/
+    999 = «protegido»: la web existe pero no se deja medir — se declara en
+    número, no cuenta ni bien ni mal. */
+async function sondeaExternos(urls: string[]): Promise<{ ok: number; protegidos: number; rotos: string[] }> {
+  const res = { ok: 0, protegidos: 0, rotos: [] as string[] };
+  await Promise.all(urls.map(async (url) => {
+    const intento = async (): Promise<"ok" | "roto" | "protegido" | "red"> => {
+      const u = new URL(url);
+      if (!(await esHostPublico(u.hostname))) return "protegido";
+      try {
+        const r = await fetch(url, {
+          headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" },
+          redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(7_000),
+        });
+        await r.body?.cancel();
+        if (r.status === 404 || r.status === 410 || r.status === 451) return "roto";
+        if ([401, 402, 403, 405, 406, 409, 429, 999].includes(r.status)) return "protegido";
+        return r.status < 600 ? "ok" : "protegido";
+      } catch { return "red"; }
+    };
+    let r1 = await intento();
+    if (r1 === "red") { await new Promise((s) => setTimeout(s, 600)); r1 = await intento(); } // la red se confirma dos veces
+    if (r1 === "ok") res.ok++;
+    else if (r1 === "protegido") res.protegidos++;
+    else res.rotos.push(url);
+  }));
+  return res;
 }
 
 async function sondeaVariantes(dominio: string): Promise<string[]> {
@@ -1580,6 +1651,42 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       queSignifica: `El cliente que toca el icono quiere encontrarte — y aterriza en la puerta de ${red} sin saber por dónde seguir. Es un clásico de las plantillas: el enlace quedó de adorno.` });
   }
 
+  /* v3.59 (Gerard): espejo completo de salidas. Las redes CON perfil quedan
+     a la vista (hoy nadie las celebraba en tarjeta propia) y cada enlace
+     externo no-social se sondea con certeza — roto solo si el HTTP lo dice
+     o la red falla dos veces; los anti-bots se declaran y no cuentan. */
+  const salidas = extraeSalidas(d.html, dominio);
+  if (salidas.perfiles.length > 0) {
+    const redes = salidas.perfiles.map((p) => p.red).slice(0, 3).join(", ");
+    const lista = salidas.perfiles.slice(0, 3).map((p) => p.url).join(" · ");
+    H({ k: "sociales_lista", v: { n: salidas.perfiles.length, redes, lista }, cat: "conversion", sev: "ok",
+      titulo: `Tus iconos sociales llevan a perfiles tuyos (${redes})`,
+      detalle: `Vistos en la portada: ${lista}.`,
+      queSignifica: "Quien toca el icono aterriza en TU cuenta, no en la puerta de la red. Esa es la mitad del camino; la otra mitad es tener la cuenta viva." });
+  }
+  if (salidas.externos.length > 0) {
+    const sondeo = await sondeaExternos(salidas.externos);
+    const notaProtegidos = sondeo.protegidos > 0 ? " " + T6(
+      `(anti-bots: ${sondeo.protegidos} sin medir — declarado, no cuenta ni bien ni mal)`,
+      `(anti-bots: ${sondeo.protegidos} sense mesurar — declarat, no compta ni bé ni mal)`,
+      `(bot-blocks: ${sondeo.protegidos} unmeasured — declared, counts neither way)`,
+      `(anti-bot: ${sondeo.protegidos} non misurati — dichiarato, non conta né bene né male)`,
+      `(Bot-Sperren: ${sondeo.protegidos} ungemessen — deklariert, zählt weder positiv noch negativ)`,
+      `(blocages anti-robots : ${sondeo.protegidos} non mesurés — déclaré, ne compte ni en bien ni en mal)`) : "";
+    if (sondeo.rotos.length > 0) {
+      const lista = sondeo.rotos.slice(0, 3).map((u) => { try { const x = new URL(u); return (x.hostname + x.pathname).slice(0, 60); } catch { return u.slice(0, 60); } }).join(", ");
+      H({ k: "externa_rota", v: { n: sondeo.rotos.length, lista, nota: notaProtegidos }, cat: "conversion", sev: "aviso",
+        titulo: `${sondeo.rotos.length === 1 ? "Un enlace" : `${sondeo.rotos.length} enlaces`} de tu web ${sondeo.rotos.length === 1 ? "señala" : "señalan"} a una web que ya no responde`,
+        detalle: `Medido desde la portada (HTTP «no existe», o sin respuesta confirmada con reintento): ${lista}.${notaProtegidos}`,
+        queSignifica: "El enlace lo pusiste tú y hoy choca con una pared que está en otra web: quien lo toca duda del conjunto. Revisar las salidas una vez al año es mantenimiento barato." });
+    } else if (sondeo.ok > 0) {
+      H({ k: "externos_ok", v: { n: sondeo.ok }, cat: "conversion", sev: "ok",
+        titulo: `${sondeo.ok === 1 ? "El enlace" : `Los ${sondeo.ok} enlaces`} hacia otras webs ${sondeo.ok === 1 ? "responde" : "responden"}`,
+        detalle: notaProtegidos.trim(),
+        queSignifica: "Cada salida de tu web lleva a una página viva. Parece lo mínimo; no es tan común." });
+    }
+  }
+
   /* v3.54: botones que llevan al vacío. Solo se declara con el HTTP 404/410
      medido al seguir el enlace del PROPIO dominio — jamás por sospecha. */
   if (sub.rotas.length > 0) {
@@ -1817,7 +1924,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     de: T6("las IA no te conocen y no pueden recomendarte con seguridad", "les IA no et coneixen i no et poden recomanar amb seguretat", "AI assistants don't know you and can't recommend you with confidence", "le IA non ti conoscono e non possono consigliarti con sicurezza", "KIs kennen dich nicht und können dich nicht sicher empfehlen", "les IA ne te connaissent pas et ne peuvent pas te recommander en confiance"),
     a: T6("datos de negocio estructurados y cimientos GEO para que ChatGPT y compañía sepan quién eres", "dades de negoci estructurades i fonaments GEO perquè ChatGPT i companyia sàpiguen qui ets", "structured business data and GEO foundations so ChatGPT & co. know who you are", "dati strutturati dell'attività e fondamenta GEO perché ChatGPT e compagnia sappiano chi sei", "strukturierte Unternehmensdaten und GEO-Grundlagen, damit ChatGPT & Co. wissen, wer du bist", "données structurées de l'entreprise et bases GEO pour que ChatGPT et cie sachent qui tu es"),
   });
-  if (hubo("og_sin_foto", "og_parcial", "social_generico", "interna_404", "variantes_fallo", "rescate_variante")) servicios.push({
+  if (hubo("og_sin_foto", "og_parcial", "social_generico", "interna_404", "externa_rota", "variantes_fallo", "rescate_variante")) servicios.push({
     de: T6("detalles que deslucen una web por lo demás montada: tarjeta al compartir, enlaces, direcciones",
       "detalls que deslluïxen un web per la resta muntat: targeta en compartir, enllaços, adreces",
       "details that dull an otherwise built site: share card, links, addresses",
@@ -2001,7 +2108,18 @@ export function relatoDeterminista(inf: Informe, ctx?: ContextoTest | null, lang
             "There's an interesting gap: what you feel and what the data says are not the same. That's exactly the point of measuring — decide with numbers, not with the impression left by a website seen a thousand times.",
             "C'è una differenza interessante: ciò che senti e ciò che dicono i dati non sono la stessa cosa. È proprio questa l'utilità di misurare — decidi con i numeri, non con la sensazione che lascia un sito visto mille volte.",
             "Da gibt es einen interessanten Unterschied: was du fühlst und was die Daten sagen, ist nicht dasselbe. Genau das ist der Nutzen des Messens — entscheide mit Zahlen, nicht mit dem Eindruck einer tausendmal gesehenen Website.",
-            "Il y a un écart intéressant : ce que tu ressens et ce que disent les données ne sont pas la même chose. C'est exactement l'intérêt de mesurer — décide avec des chiffres, pas avec l'impression que laisse un site vu mille fois."));
+            "Il y a un écart intéressant : ce que tu ressens et ce que disent les données ne sont pas la même chose. C'est exactement l'intérêt de mesurer — décide avec des chiffres, pas avec l'impression que laisse un site vu mille fois.")) +
+      /* v3.59: sus respuestas libres, citadas literalmente — el plan B de la
+         IA también escucha lo que el cliente contó con sus palabras. */
+      (ctx.propiasPalabras && ctx.propiasPalabras.length
+        ? " " + T6(
+          `Y esto lo has escrito tú, con tus palabras: ${ctx.propiasPalabras.slice(0, 2).map((p) => `«${p.slice(0, 110)}»`).join(" · ")}. Cuenta en el plan, claro que cuenta.`,
+          `I això ho has escrit tu, amb les teves paraules: ${ctx.propiasPalabras.slice(0, 2).map((p) => `«${p.slice(0, 110)}»`).join(" · ")}. Compta en el pla, és clar que compta.`,
+          `And you wrote this down in your own words: ${ctx.propiasPalabras.slice(0, 2).map((p) => `«${p.slice(0, 110)}»`).join(" · ")}. It matters to the plan, of course it matters.`,
+          `E questo l'hai scritto tu, con parole tue: ${ctx.propiasPalabras.slice(0, 2).map((p) => `«${p.slice(0, 110)}»`).join(" · ")}. Conta nel piano, eccome se conta.`,
+          `Und das hast du mit deinen eigenen Worten geschrieben: ${ctx.propiasPalabras.slice(0, 2).map((p) => `«${p.slice(0, 110)}»`).join(" · ")}. Das zählt im Plan, und wie es zählt.`,
+          `Et ça, tu l'as écrit avec tes mots : ${ctx.propiasPalabras.slice(0, 2).map((p) => `«${p.slice(0, 110)}»`).join(" · ")}. Ça compte dans le plan, évidemment que ça compte.`)
+        : "");
   }
 
   return { resumen, secciones, plan, ...(conjunto ? { conjunto } : {}) };

@@ -355,6 +355,20 @@ export const HALLAZGOS_EN: HallazgosPack = {
     detalle: "Measured just now: {origen} doesn't answer — the browser waits and ends in an error. The website exists and loads fine from {destino}; this entire scan was done from that address.",
     queSignifica: "Anyone typing the short form — or following an old link saved that way — will think your site is closed and leave without a word. It's fixed at the server and the domain: every variant (with and without www, over http and https) must always land on your official address.",
   },
+  sociales_lista: {
+    titulo: "Your social icons lead to your own profiles ({redes})",
+    detalle: "Seen on the homepage: {lista}.",
+    queSignifica: "Anyone tapping the icon lands on YOUR account, not the network's front page. That's half the battle; the other half is keeping the account alive.",
+  },
+  externa_rota: {
+    titulo: "{n} links on your website point to sites that no longer answer",
+    detalle: "Measured from the homepage (HTTP «not found», or no answer confirmed with a retry): {lista}.{nota}",
+    queSignifica: "You placed that link and today it hits a wall sitting on someone else's website: whoever taps it doubts the whole thing. Reviewing your outbound links once a year is cheap maintenance.",
+  },
+  externos_ok: {
+    titulo: "The links to other websites all answer ({n})",
+    queSignifica: "Every exit from your website leads to a live page. Sounds basic; it isn't that common.",
+  },
   variantes_ok: {
     titulo: "One single official address",
     detalle: "With and without www, over http and https: everything lands at {final}.",

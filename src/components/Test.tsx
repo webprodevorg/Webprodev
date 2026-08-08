@@ -60,7 +60,14 @@ function interpola(cuerpo: string, est: EstadoTest, perfil: Perfil, lang: Lang):
 }
 
 function waUrl(cuerpo: string, est: EstadoTest, perfil: Perfil, lang: Lang): string {
-  return `https://wa.me/34674979752?text=${encodeURIComponent(interpola(cuerpo, est, perfil, lang))}`;
+  const base = interpola(cuerpo, est, perfil, lang);
+  /* v3.59: las respuestas libres viajan al WhatsApp tal cual las escribió
+     el cliente — son su caso contado por él, lo más valioso del mensaje. */
+  const extra = est.libre.slice(0, 2).map((l) => `«${l.texto.slice(0, 90)}»`).join(" ");
+  const conPalabras = extra
+    ? `${base}\n\n${tr(lang, "En mis palabras:", "Amb les meves paraules:", "In my own words:", "Con parole mie:", "In meinen eigenen Worten:", "Avec mes mots :")} ${extra}`
+    : base;
+  return `https://wa.me/34674979752?text=${encodeURIComponent(conPalabras)}`;
 }
 
 /* v3.58 (Gerard): el campo rechazaba la URL entera pegada desde el
@@ -97,6 +104,10 @@ export default function Test() {
   // datos
   const [nombre, setNombre] = useState("");
   const [webInput, setWebInput] = useState("");
+
+  // v3.59: respuesta libre «otra cosa» — qué pregunta la tiene abierta y el texto
+  const [libreDe, setLibreDe] = useState<string | null>(null);
+  const [textoLibre, setTextoLibre] = useState("");
 
   // radiografía
   const [pasos, setPasos] = useState<Paso[]>([]);
@@ -148,6 +159,8 @@ export default function Test() {
             plata: plata[res.perfil.id] ?? res.perfil.id,
             marcas: estFinal.marcas,
             lang, // v3.21: Aurora redacta el resumen en el idioma del visitante
+            // v3.59: sus palabras exactas, como cita — nunca como medida
+            propiasPalabras: estFinal.libre.slice(0, 4).map((l) => l.texto.slice(0, 140)),
           },
         }),
       });
@@ -188,13 +201,14 @@ export default function Test() {
     }
   }
 
-  function responder(op: Opcion) {
+  function responder(op: Opcion, libreTexto?: string) {
     const nuevo: EstadoTest = {
       ...est,
       ruta: [...est.ruta, actual],
       puntos: [...est.puntos, op.puntos],
       marcas: op.marca && !est.marcas.includes(op.marca) ? [...est.marcas, op.marca] : est.marcas,
       sectorMarca: actual === "sector" && op.marca ? op.marca : est.sectorMarca,
+      libre: libreTexto ? [...est.libre, { q: actual, texto: libreTexto.slice(0, 160) }] : est.libre,
     };
     setHistorial((h) => [...h, [est, actual]]);
     setAvance((v) => v + 1);
@@ -212,6 +226,16 @@ export default function Test() {
       setActual(sig);
       setYaVistas((s) => new Set(s).add(actual).add(sig));
     }, 240);
+  }
+
+  /* v3.59: respuesta libre — puntúa 1 (ni bien ni mal: no lo sabemos aún) y
+     las palabras viajan con el estado → WhatsApp final y contexto Aurora. */
+  function confirmaLibre() {
+    const t = textoLibre.trim();
+    if (t.length < 2) return;
+    setLibreDe(null);
+    setTextoLibre("");
+    responder({ texto: t, puntos: 1 }, t);
   }
 
   function atras() {
@@ -347,6 +371,46 @@ export default function Test() {
                   </span>
                 </motion.button>
               ))}
+              {/* v3.59: «otra cosa, te lo cuento» — el cliente escribe su caso
+                  con sus palabras cuando ninguna opción le encaja (Gerard). */}
+              {libreDe !== actual ? (
+                <motion.button
+                  key="otra"
+                  initial={yaVistas.has(actual) ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 + q.opciones.length * 0.06, duration: 0.45, ease: EASE }}
+                  onClick={() => { setLibreDe(actual); setTextoLibre(""); }}
+                  className="group flex w-full items-center justify-between gap-4 border border-dashed border-ink/24 px-6 py-4 text-left transition-colors duration-300 hover:border-ink hover:bg-ink"
+                >
+                  <span className="font-mono text-[13.5px] leading-relaxed text-ink transition-colors duration-300 group-hover:text-paper">
+                    {tr(lang, "Otra cosa: te lo cuento con mis palabras", "Una altra cosa: t'ho explico amb les meves paraules", "Something else: in my own words", "Altro: te lo dico con parole mie", "Etwas anderes: mit meinen eigenen Worten", "Autre chose : je te le dis avec mes mots")}
+                  </span>
+                  <span className="lbl shrink-0 text-ochre transition-colors duration-300 group-hover:text-brassl">✎</span>
+                </motion.button>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  className="border border-ochre/60 bg-ochre/5 px-6 py-4"
+                >
+                  <textarea
+                    value={textoLibre}
+                    onChange={(e) => setTextoLibre(e.target.value.slice(0, 160))}
+                    autoFocus rows={2}
+                    placeholder={tr(lang, "Escríbelo aquí, tal cual te salga…", "Escriu-ho aquí, tal com et surti…", "Write it here, however it comes out…", "Scrivilo qui, come ti viene…", "Schreib es hier, so wie es dir kommt…", "Écris-le ici, comme ça te vient…")}
+                    className="w-full resize-none bg-transparent font-mono text-[13.5px] leading-relaxed text-ink placeholder:text-mute/60 focus:outline-none"
+                  />
+                  <div className="mt-3 flex flex-wrap items-center gap-5">
+                    <button onClick={confirmaLibre} disabled={textoLibre.trim().length < 2} className="lbl border border-ink bg-ink px-4 py-2 text-paper transition-opacity hover:opacity-85 disabled:opacity-40">
+                      {tr(lang, "seguir →", "seguir →", "next →", "avanti →", "weiter →", "suivant →")}
+                    </button>
+                    <button onClick={() => setLibreDe(null)} className="lbl text-mute transition-colors hover:text-ink">
+                      {tr(lang, "← mejor una opción de la lista", "← millor una opció de la llista", "← better one of the listed options", "← meglio un'opzione della lista", "← lieber eine Option der Liste", "← plutôt une option de la liste")}
+                    </button>
+                  </div>
+                </motion.div>
+              )}
             </div>
 
             <button onClick={atras} className="lbl mt-8 text-mute transition-colors hover:text-ink">

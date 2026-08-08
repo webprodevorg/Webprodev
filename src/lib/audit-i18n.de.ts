@@ -355,6 +355,20 @@ export const HALLAZGOS_DE: HallazgosPack = {
     detalle: "Gerade gemessen: {origen} antwortet nicht — der Browser wartet und endet mit einem Fehler. Die Website existiert und lädt einwandfrei von {destino}; von dieser Adresse aus wurde die gesamte Analyse gemacht.",
     queSignifica: "Wer die kurze Form eintippt — oder einem alten, so gespeicherten Link folgt — denkt, deine Website ist geschlossen, und geht wortlos. Gelöst wird das am Server und an der Domain: alle Varianten (mit und ohne www, über http und https) müssen immer auf deiner offiziellen Adresse landen.",
   },
+  sociales_lista: {
+    titulo: "Deine Social-Icons führen zu eigenen Profilen ({redes})",
+    detalle: "Auf der Startseite gesehen: {lista}.",
+    queSignifica: "Wer das Icon tippt, landet auf DEINEM Konto, nicht auf der Startseite des Netzwerks. Das ist die halbe Miete; die andere Hälfte ist ein lebendes Konto.",
+  },
+  externa_rota: {
+    titulo: "{n} Links auf deiner Website zeigen auf Websites, die nicht mehr antworten",
+    detalle: "Von der Startseite gemessen (HTTP «nicht gefunden» oder keine Antwort, mit Wiederholung bestätigt): {lista}.{nota}",
+    queSignifica: "Den Link hast du gesetzt und heute stößt er an eine Wand auf einer fremden Website: Wer ihn tippt, zweifelt am Ganzen. Ausgehende Links einmal im Jahr prüfen ist billige Wartung.",
+  },
+  externos_ok: {
+    titulo: "Die Links zu anderen Websites antworten alle ({n})",
+    queSignifica: "Jeder Ausgang deiner Website führt auf eine lebendige Seite. Klingt selbstverständlich; ist es nicht so oft.",
+  },
   variantes_ok: {
     titulo: "Eine einzige offizielle Adresse",
     detalle: "Mit und ohne www, über http und https: alles landet auf {final}.",
