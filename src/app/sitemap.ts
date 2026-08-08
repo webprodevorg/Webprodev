@@ -69,6 +69,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fila("/por-que-redes", POR_IDIOMA("(es)/por-que-redes/page.tsx", "por-que-redes/page.tsx"), "monthly", 0.8),
     // Comparativa de precios reales (v3.50): contenido editorial con fuentes
     ...fila("/comparativa", POR_IDIOMA("(es)/comparativa/page.tsx", "comparativa/page.tsx"), "monthly", 0.8),
+    // Página pilar local (v3.56): la batalla «diseño web Cardedeu»
+    ...fila("/diseno-web-cardedeu", POR_IDIOMA("(es)/diseno-web-cardedeu/page.tsx", "diseno-web-cardedeu/page.tsx"), "monthly", 0.9),
     // Landings sectoriales (v3.20): ópticas primero
     ...fila("/sectores/opticas", POR_IDIOMA("(es)/sectores/opticas/page.tsx", "sectores/opticas/page.tsx"), "monthly", 0.8),
     // Documentos legales: transparencia también indexable
