@@ -16,7 +16,7 @@ export default function LegalNotice() {
         numero="doc. 01"
         titulo={<>Legal <em className="not-italic">notice</em>.</>}
         bajada="Who is behind this website, what you can expect from it and under which rules it plays. Written in plain English, because the small print is design too."
-        actualizado="4 August 2026"
+        actualizado="8 August 2026"
         sections={[
           {
             id: "titular",
@@ -28,10 +28,11 @@ export default function LegalNotice() {
                   Services and Electronic Commerce (LSSI-CE), these are the owner's details:
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
-                  <li><strong>Owner:</strong> Gerard [Surname] — a private individual. WebProDev is
+                  <li><strong>Owner:</strong> Gerard Morales — a private individual. WebProDev is
                   the workshop's name, not a company.</li>
-                  <li><strong>Tax ID (DNI/NIF):</strong> [pending]</li>
-                  <li><strong>Address:</strong> Barcelona, Catalonia, Spain [pending]</li>
+                  <li><strong>Tax ID (DNI/NIF):</strong> 26062474R (Spanish national ID number)</li>
+                  <li><strong>Address:</strong> Cardedeu (08440), Barcelona, Catalonia, Spain.
+                  Workshop with no physical storefront: the exact address is not published for privacy.</li>
                   <li><strong>Contact:</strong> webprodev.eu@gmail.com · WhatsApp +34 674 97 97 52</li>
                   <li><strong>Activity:</strong> web design and development, maintenance and
                   artificial intelligence solutions for freelancers and small businesses.</li>

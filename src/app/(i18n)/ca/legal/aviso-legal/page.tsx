@@ -16,7 +16,7 @@ export default function AvisLegal() {
         numero="doc. 01"
         titulo={<>Avís <em className="not-italic">legal</em>.</>}
         bajada="Qui hi ha darrere d'aquesta web, què hi pots esperar i sota quines regles juga. Escrit en català clar, perquè la lletra petita també és disseny."
-        actualizado="4 d'agost de 2026"
+        actualizado="8 d'agost de 2026"
         sections={[
           {
             id: "titular",
@@ -28,10 +28,11 @@ export default function AvisLegal() {
                   Informació i del Comerç Electrònic (LSSI-CE), aquestes són les dades del titular:
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
-                  <li><strong>Titular:</strong> Gerard [Cognoms] — persona física. WebProDev és el
+                  <li><strong>Titular:</strong> Gerard Morales — persona física. WebProDev és el
                   nom del taller, no una societat.</li>
-                  <li><strong>DNI/NIF:</strong> [pendent]</li>
-                  <li><strong>Domicili:</strong> Barcelona, Catalunya, Espanya [pendent]</li>
+                  <li><strong>DNI/NIF:</strong> 26062474R</li>
+                  <li><strong>Domicili:</strong> Cardedeu (08440), Barcelona, Catalunya, Espanya.
+                  Taller sense botiga física oberta al públic: l'adreça exacta no es publica per privacitat.</li>
                   <li><strong>Contacte:</strong> webprodev.eu@gmail.com · WhatsApp +34 674 97 97 52</li>
                   <li><strong>Activitat:</strong> disseny i desenvolupament web, manteniment i solucions
                   d'intel·ligència artificial per a autònoms i pimes.</li>

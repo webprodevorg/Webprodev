@@ -21,7 +21,13 @@ function lm(rel: string): Date {
 
 /** Las 6 URLs de una ruta, alternando idiomas; lastModified real de cada fuente. */
 function fila(path: string, relSrc: Record<Lang, string>, changeFrequency: "monthly" | "yearly", priority: number): MetadataRoute.Sitemap {
-  const languages = hreflangMap(path);
+  // v3.52: hreflangMap() devuelve rutas RELATIVAS ("/ca/...") — perfectas para el
+  // <head> (Next las absolutiza con metadataBase) pero INVÁLIDAS en el sitemap:
+  // la spec exige URLs absolutas y Google rechazaba el sitemap entero
+  // ("No se ha podido obtener" desde enero 2026). Aquí se absolutizan a mano.
+  const languages = Object.fromEntries(
+    Object.entries(hreflangMap(path)).map(([k, v]) => [k, v.startsWith("http") ? v : `https://webprodev.eu${v}`]),
+  );
   return LANGS.map((l) => ({
     url: `https://webprodev.eu${withLang(l, path)}`,
     lastModified: lm(relSrc[l]),
@@ -34,7 +40,9 @@ function fila(path: string, relSrc: Record<Lang, string>, changeFrequency: "mont
 /** Igual pero con fecha explícita (bitácora: el martes de autopublicación). */
 function filaArticulo(slug: string, fechaISO: string): MetadataRoute.Sitemap {
   const path = `/bitacora/${slug}`;
-  const languages = hreflangMap(path);
+  const languages = Object.fromEntries(
+    Object.entries(hreflangMap(path)).map(([k, v]) => [k, v.startsWith("http") ? v : `https://webprodev.eu${v}`]),
+  );
   return LANGS.map((l) => ({
     url: `https://webprodev.eu${withLang(l, path)}`,
     lastModified: `${fechaISO}T09:00:00+02:00`,
