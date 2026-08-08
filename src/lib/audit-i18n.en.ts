@@ -79,8 +79,13 @@ export const HALLAZGOS_EN: HallazgosPack = {
     queSignifica: "The text that introduces you on Google is well worked.",
   },
   sin_h1: {
-    titulo: "The page has no main headline (H1)",
+    titulo: "The page has no main headline (neither declared nor a clear candidate)",
     queSignifica: "Neither Google nor the customer walking in knows what the page is about at first sight. Like a shop window with no sign.",
+  },
+  h1_suave: {
+    titulo: "The homepage headline isn't declared as an H1",
+    detalle: "There's no H1 tag in the code; the visible headline looks like «{cand}».",
+    queSignifica: "There IS a sign for the eyes, but for Google and screen readers it doesn't exist: eyes see it, machines don't. Fixed by marking it properly — a matter of minutes.",
   },
   multi_h1: {
     titulo: "There are {n} H1 headlines and there should be one",
@@ -178,11 +183,27 @@ export const HALLAZGOS_EN: HallazgosPack = {
   },
   tel_no: {
     titulo: "The phone number can't be tapped to call",
+    detalle: "Checked the homepage and {n} inner pages; it appears in none.",
     queSignifica: "From a mobile, the customer has to memorise your number and type it in. Part of your calls die in that gesture. A five-minute fix that costs nothing.",
+  },
+  tel_sub: {
+    titulo: "A clickable phone exists — just not on the homepage",
+    detalle: "It's at: {paginas}. On the homepage it can't be tapped to call.",
+    queSignifica: "Better hidden than missing — but the customer landing on your home who wants to call has to go hunting. Every page hop costs calls; the phone should be tappable everywhere.",
   },
   sin_vias: {
     titulo: "No way to write to you: no form, no WhatsApp, no clickable email",
+    detalle: "Checked the homepage and {n} inner pages; none opens a door.",
     queSignifica: "The customer who doesn't want to call has no door. Every shy prospect is a customer lost in silence.",
+  },
+  vias_sub: {
+    titulo: "Writing to you means leaving the homepage",
+    detalle: "No form, WhatsApp or clickable email on the homepage; there is at: {paginas}.",
+    queSignifica: "The door exists, but you have to know the way. A customer landing on the home who won't call should have a way in plain sight right there.",
+  },
+  chat_si: {
+    titulo: "You also serve customers via chat ({motores})",
+    queSignifica: "The night-time, hurried or call-shy visitor gets an instant conversation. And if the chat hands you the contact, that's one more channel working on its own.",
   },
   vias_wa: {
     titulo: "Contact channels (WhatsApp included)",
@@ -270,15 +291,15 @@ export const HALLAZGOS_EN: HallazgosPack = {
     queSignifica: "Your emails arrive and nobody can impersonate you. Congratulations — this is rare to see.",
   },
   psi_fallo: {
-    titulo: "Google measures your speed at {perf}/100 (mobile)",
+    titulo: "Google measures your speed at {perf}/100 (mobile){extraDesk}",
     queSignifica: "For Google, your website is genuinely slow: the main content takes {lcp} to appear. On mobile data, many people won't wait that long.",
   },
   psi_aviso: {
-    titulo: "Google measures your speed at {perf}/100 (mobile)",
+    titulo: "Google measures your speed at {perf}/100 (mobile){extraDesk}",
     queSignifica: "Not a disaster, but you're leaving points (and impatient customers) on the table. Fast websites sell more: it's one of the most-measured facts on the internet.",
   },
   psi_ok: {
-    titulo: "Exemplary speed: {perf}/100 according to Google",
+    titulo: "Exemplary speed: {perf}/100 according to Google{extraDesk}",
     queSignifica: "Your website loads the way it should. It's a commercial asset, not a technical detail.",
   },
   psi_seo: {

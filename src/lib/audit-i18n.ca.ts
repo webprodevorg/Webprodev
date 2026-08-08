@@ -79,8 +79,13 @@ export const HALLAZGOS_CA: HallazgosPack = {
     queSignifica: "El text que et presenta a Google està treballat.",
   },
   sin_h1: {
-    titulo: "La pàgina no té titular principal (H1)",
+    titulo: "La pàgina no té titular principal (ni declarat ni un candidat clar)",
     queSignifica: "Ni Google ni el client que entra saben de què va la pàgina a primera vista. És com un aparador sense rètol.",
+  },
+  h1_suave: {
+    titulo: "El titular de la portada no està declarat com a H1",
+    detalle: "No hi ha cap etiqueta H1 al codi; el titular visible sembla «{cand}».",
+    queSignifica: "A la vista hi ha rètol, però per a Google i els lectors de pantalla no existeix: el veuen els ulls, no les màquines. S'arregla marcant-lo de debò — qüestió de minuts.",
   },
   multi_h1: {
     titulo: "Hi ha {n} titulars H1 i n'hi hauria d'haver un",
@@ -178,11 +183,27 @@ export const HALLAZGOS_CA: HallazgosPack = {
   },
   tel_no: {
     titulo: "El telèfon no es pot tocar per trucar",
+    detalle: "Mirat a la portada i a {n} pàgines internes; no apareix en cap.",
     queSignifica: "Des del mòbil, el client ha de memoritzar el teu número i teclejar-lo. En aquest gest cau una part de les trucades. Arrreglo de cinc minuts que no costa res.",
+  },
+  tel_sub: {
+    titulo: "El telèfon clicable existeix, però no a la portada",
+    detalle: "És a: {paginas}. A la portada no es pot tocar per trucar.",
+    queSignifica: "Millor amagat que inexistent — però el client que entra a la home i vol trucar l'ha d'anar a buscar. Cada salt de pàgina costa trucades; el telèfon hi hauria de ser clicable a tot arreu.",
   },
   sin_vias: {
     titulo: "No hi ha manera d'escriure't: ni formulari, ni WhatsApp, ni correu clicable",
+    detalle: "Mirat a la portada i a les {n} pàgines internes; cap no obre porta.",
     queSignifica: "El client que no vol trucar no hi té porta. Cada interessat tímid és un client perdut en silenci.",
+  },
+  vias_sub: {
+    titulo: "Per escriure't cal sortir de la portada",
+    detalle: "A la portada no hi ha formulari, ni WhatsApp, ni email clicable; sí a: {paginas}.",
+    queSignifica: "La porta existeix, però cal conèixer el camí. El client que aterra a la home i no vol trucar havia de tenir una via a la vista allí mateix.",
+  },
+  chat_si: {
+    titulo: "Atens també per xat ({motores})",
+    queSignifica: "El client que entra de nit, amb pressa o sense ganes de trucar té conversa immediata. I si el xat et lliura el contacte, és una via més que treballa sola.",
   },
   vias_wa: {
     titulo: "Vies de contacte (WhatsApp inclòs)",
@@ -270,15 +291,15 @@ export const HALLAZGOS_CA: HallazgosPack = {
     queSignifica: "Els teus correus arriben i ningú no es fa passar per tu. Enhorabona, això és rar de veure.",
   },
   psi_fallo: {
-    titulo: "Google mesura la teva velocitat en {perf}/100 (mòbil)",
+    titulo: "Google mesura la teva velocitat en {perf}/100 (mòbil){extraDesk}",
     queSignifica: "Per a Google, el teu web és lent de debò: el contingut principal triga {lcp} a aparèixer. En mòbil amb dades, molta gent no espera tant.",
   },
   psi_aviso: {
-    titulo: "Google mesura la teva velocitat en {perf}/100 (mòbil)",
+    titulo: "Google mesura la teva velocitat en {perf}/100 (mòbil){extraDesk}",
     queSignifica: "No és un desastre, però estàs deixant punts (i clients impacients) damunt la taula. Els webs ràpids venen més: és del poc mesurat mil cops a internet.",
   },
   psi_ok: {
-    titulo: "Velocitat exemplar: {perf}/100 segons Google",
+    titulo: "Velocitat exemplar: {perf}/100 segons Google{extraDesk}",
     queSignifica: "El teu web carrega com ha de carregar. És un actiu comercial, no un detall tècnic.",
   },
   psi_seo: {

@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { motion } from "motion/react";
 import ScoreRing, { colorNota, textoNota } from "./ScoreRing";
-import { useLang } from "@/lib/useLang";
+import { useLang, useLocalized } from "@/lib/useLang";
 import { tr, type Lang } from "@/lib/i18n";
 
 /* ── La radiografía completa, renderizada ─────────────────────────────
@@ -19,14 +20,29 @@ export type Informe = {
   scores: Record<CatKey | "global", number>;
   hallazgos: Hallazgo[];
   psi: { perf: number; seo: number; a11y: number; bp: number; fcp?: string; lcp?: string; tbt?: string; cls?: string } | null;
+  /** v3.48: la otra cara de Google — ordenador. (Espejo de audit.ts.) */
+  psiDesktop?: { perf: number; seo: number; a11y: number; bp: number; fcp?: string; lcp?: string; tbt?: string; cls?: string } | null;
   metricas: { ttfbMs: number; pesoKb: number; recursosAprox: number; palabras: number; generator?: string };
   tls: { emisor: string; caduca: string; dias: number } | null;
   /** v3.46: cómo está construida la web (stack, JS, formularios, canales) —
-      medido del HTML, nunca supuesto. (Espejo de audit.ts: si se toca, allí también.) */
+      medido del HTML, nunca supuesto. (Espejo de audit.ts: si se toca, allí también.)
+      v3.48: + chatbots y páginas internas miradas. */
   tecnica?: {
     stack: string[]; scripts: number; scriptsExt: number; forms: number; campos: string[];
     jsDependiente: boolean; canales: string[]; comercio: string[]; analitica: string[];
+    chatbots: string[];
+    sub?: {
+      paginas: number; forms: number; campos: string[]; tel: boolean; wa: boolean; mail: boolean;
+      chatbots: string[]; contactoEn: string[];
+    };
   };
+  /** v3.48: segunda mirada visual sobre la captura real (apoyo, no prueba). */
+  vision?: {
+    titularGrande: boolean; titularTexto: string | null; formularioVisible: boolean;
+    chatVisible: boolean; negocio: string | null;
+  } | null;
+  /** v3.48: lo medido → cómo se te soluciona (sin precios). */
+  servicios?: { de: string; a: string }[];
   correo: { mx: string[]; spf: boolean; dmarc: boolean };
   captura: string | null;
   ia: { resumen: string; secciones: { cat: CatKey; texto: string }[]; plan: string[]; conjunto?: string; whatsapp?: string } | null;
@@ -77,12 +93,35 @@ export function resumenSev(inf: Informe): { fallos: number; avisos: number } {
 
 export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: string }) {
   const lang = useLang();
+  const L = useLocalized();
   const CAT = CAT_LABELS[lang];
   const SEV = SEV_TXTS[lang];
   const nota = inf.scores.global;
   const tituloWeb = nombre
     ? tr(lang, `${nombre}, tu web está`, `${nombre}, el teu web està`, `${nombre}, your website is`, `${nombre}, il tuo sito è`, `${nombre}, deine Website ist`, `${nombre}, ton site est`)
     : tr(lang, "Tu web está", "El teu web està", "Your website is", "Il tuo sito è", "Deine Website ist", "Ton site est");
+  /* v3.48: la fila de Google llega por duplicado — móvil Y ordenador. */
+  const metricasRapidas: [string, string][] = [
+    [tr(lang, "Respuesta del servidor", "Resposta del servidor", "Server response", "Risposta del server", "Serverantwort", "Réponse du serveur"), `${inf.metricas.ttfbMs} ms`],
+    [tr(lang, "Peso de la portada", "Pes de la portada", "Homepage weight", "Peso della home", "Gewicht der Startseite", "Poids de l'accueil"), `${inf.metricas.pesoKb} KB`],
+    [tr(lang, "Texto útil en portada", "Text útil a la portada", "Useful copy on the homepage", "Testo utile in home", "Nützlicher Text auf der Startseite", "Texte utile en accueil"), `~${inf.metricas.palabras} ${tr(lang, "palabras", "paraules", "words", "parole", "Wörter", "mots")}`],
+    inf.psi
+      ? [tr(lang, "Google PageSpeed (móvil)", "Google PageSpeed (mòbil)", "Google PageSpeed (mobile)", "Google PageSpeed (mobile)", "Google PageSpeed (Mobilgerät)", "Google PageSpeed (mobile)"), `${inf.psi.perf}/100`]
+      : ["Google PageSpeed", tr(lang, "cuota diaria agotada", "quota diària esgotada", "daily quota exhausted", "quota giornaliera esaurita", "Tageskontingent erschöpft", "quota quotidien épuisé")],
+  ];
+  if (inf.psiDesktop) {
+    metricasRapidas.push([tr(lang, "Google PageSpeed (ordenador)", "Google PageSpeed (ordinador)", "Google PageSpeed (desktop)", "Google PageSpeed (computer)", "Google PageSpeed (Computer)", "Google PageSpeed (ordinateur)"), `${inf.psiDesktop.perf}/100`]);
+  }
+  metricasRapidas.push(
+    inf.tls
+      ? [tr(lang, "Certificado hasta", "Certificat fins", "Certificate valid until", "Certificato fino al", "Zertifikat gültig bis", "Certificat valable jusqu'au"), inf.tls.caduca]
+      : [tr(lang, "Certificado", "Certificat", "Certificate", "Certificato", "Zertifikat", "Certificat"), "HTTPS"],
+    inf.metricas.generator
+      ? [tr(lang, "Construida con", "Construïda amb", "Built with", "Costruito con", "Erstellt mit", "Construit avec"), inf.metricas.generator]
+      : [tr(lang, "Correo", "Correu", "Email", "Posta", "E-Mail", "E-mail"), inf.correo.spf && inf.correo.dmarc
+          ? tr(lang, "bien blindado", "ben blindat", "well shielded", "ben blindata", "gut abgesichert", "bien blindé")
+          : tr(lang, "a revisar", "a revisar", "to review", "da rivedere", "zu prüfen", "à revoir")],
+  );
   return (
     <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
       {/* cabecera + nota global */}
@@ -118,26 +157,23 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
                 "Schermata reale fatta durante l'analisi dallo strumento di Google (così si vede il tuo sito all'apertura su mobile).",
                 "Echter Screenshot aus der Analyse mit Googles Werkzeug (so sieht deine Website beim Öffnen auf dem Handy aus).",
                 "Capture réelle prise pendant l'analyse par l'outil de Google (voilà à quoi ressemble ton site à l'ouverture sur mobile).")}
+              {/* v3.48: la segunda mirada — lo que la visión por IA vio en la
+                  captura (apoyo honesto: se declara falible). */}
+              {inf.vision && (
+                <span className="mt-2 block border-t border-ink/10 pt-2 text-[12px]">
+                  {tr(lang, "Segunda mirada (visión por IA, puede equivocarse): ", "Segona mirada (visió per IA, pot equivocar-se): ", "Second look (AI vision, may err): ", "Secondo sguardo (visione IA, può sbagliare): ", "Zweiter Blick (KI-Vision, kann sich irren): ", "Second regard (vision IA, peut se tromper) : ")}
+                  {inf.vision.titularGrande && inf.vision.titularTexto
+                    ? tr(lang, `se ve un titular grande «${inf.vision.titularTexto}»`, `es veu un titular gran «${inf.vision.titularTexto}»`, `a big headline is visible: “${inf.vision.titularTexto}”`, `si vede un grande titolo «${inf.vision.titularTexto}»`, `eine große Überschrift ist sichtbar: „${inf.vision.titularTexto}“`, `un grand titre est visible «${inf.vision.titularTexto}»`)
+                    : tr(lang, "no se ve un titular grande claro", "no es veu un titular gran clar", "no clear big headline is visible", "non si vede un titolo grande chiaro", "keine klare große Überschrift sichtbar", "aucun grand titre clair visible")}
+                  {inf.vision.formularioVisible ? tr(lang, " · formulario a la vista", " · formulari a la vista", " · form in view", " · modulo a vista", " · Formular sichtbar", " · formulaire visible") : ""}
+                  {inf.vision.chatVisible ? tr(lang, " · chat flotante", " · xat flotant", " · floating chat", " · chat flottante", " · schwebender Chat", " · chat flottant") : ""}.
+                </span>
+              )}
             </figcaption>
           </figure>
         )}
         <dl className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2">
-          {([
-            [tr(lang, "Respuesta del servidor", "Resposta del servidor", "Server response", "Risposta del server", "Serverantwort", "Réponse du serveur"), `${inf.metricas.ttfbMs} ms`],
-            [tr(lang, "Peso de la portada", "Pes de la portada", "Homepage weight", "Peso della home", "Gewicht der Startseite", "Poids de l'accueil"), `${inf.metricas.pesoKb} KB`],
-            [tr(lang, "Texto útil en portada", "Text útil a la portada", "Useful copy on the homepage", "Testo utile in home", "Nützlicher Text auf der Startseite", "Texte utile en accueil"), `~${inf.metricas.palabras} ${tr(lang, "palabras", "paraules", "words", "parole", "Wörter", "mots")}`],
-            inf.psi
-              ? [tr(lang, "Google PageSpeed (móvil)", "Google PageSpeed (mòbil)", "Google PageSpeed (mobile)", "Google PageSpeed (mobile)", "Google PageSpeed (Mobilgerät)", "Google PageSpeed (mobile)"), `${inf.psi.perf}/100`]
-              : ["Google PageSpeed", tr(lang, "cuota diaria agotada", "quota diària esgotada", "daily quota exhausted", "quota giornaliera esaurita", "Tageskontingent erschöpft", "quota quotidien épuisé")],
-            inf.tls
-              ? [tr(lang, "Certificado hasta", "Certificat fins", "Certificate valid until", "Certificato fino al", "Zertifikat gültig bis", "Certificat valable jusqu'au"), inf.tls.caduca]
-              : [tr(lang, "Certificado", "Certificat", "Certificate", "Certificato", "Zertifikat", "Certificat"), "HTTPS"],
-            inf.metricas.generator
-              ? [tr(lang, "Construida con", "Construïda amb", "Built with", "Costruito con", "Erstellt mit", "Construit avec"), inf.metricas.generator]
-              : [tr(lang, "Correo", "Correu", "Email", "Posta", "E-Mail", "E-mail"), inf.correo.spf && inf.correo.dmarc
-                  ? tr(lang, "bien blindado", "ben blindat", "well shielded", "ben blindata", "gut abgesichert", "bien blindé")
-                  : tr(lang, "a revisar", "a revisar", "to review", "da rivedere", "zu prüfen", "à revoir")],
-          ] as [string, string][]).map(([k, v], i) => (
+          {metricasRapidas.map(([k, v], i) => (
             <div key={i} className="border-t border-ink/18 pt-3">
               <dt className="lbl text-mute">{k}</dt>
               <dd className="mt-1 font-sans text-xl font-medium text-ink">{v}</dd>
@@ -181,6 +217,21 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
                 {inf.tecnica.comercio.join(" · ")}
               </span>
             )}
+            {/* v3.48: chatbots e IA a medida — antes invisibles para la radiografía */}
+            {inf.tecnica.chatbots.length > 0 && (
+              <span className="border border-[#3E715C]/40 bg-[#3E715C]/[0.06] px-3.5 py-2 font-mono text-[12.5px] text-[#3E715C]">
+                {tr(lang, "chat/IA", "xat/IA", "chat/AI", "chat/IA", "Chat/KI", "chat/IA")}: {inf.tecnica.chatbots.join(" · ")}
+              </span>
+            )}
+            {/* v3.48: la radiografía ya no mira solo la portada */}
+            {inf.tecnica.sub && inf.tecnica.sub.paginas > 0 && (
+              <span className="border border-ink/18 px-3.5 py-2 font-mono text-[12.5px] text-mute">
+                {tr(lang, "además miradas", "a més mirades", "also checked", "controllate inoltre", "außerdem geprüft", "vérifiées aussi")}{" "}
+                {inf.tecnica.sub.paginas}{" "}
+                {tr(lang, "páginas internas", "pàgines internes", "inner pages", "pagine interne", "Unterseiten", "sous-pages")}
+                {inf.tecnica.sub.contactoEn.length > 0 && ` · ${inf.tecnica.sub.contactoEn.slice(0, 3).join(" ")}`}
+              </span>
+            )}
             {inf.tecnica.analitica.length > 0 && (
               <span className="border border-ink/18 px-3.5 py-2 font-mono text-[12.5px] text-mute">
                 {inf.tecnica.analitica.join(" · ")}
@@ -188,7 +239,23 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
             )}
           </div>
           <p className="mt-5 max-w-2xl font-mono text-[12.5px] leading-relaxed text-mute">
-            {inf.tecnica.forms === 0
+            {inf.tecnica.forms === 0 && (inf.tecnica.sub?.forms ?? 0) > 0
+              ? tr(lang,
+                `Matiz honesto: en la portada no hay formulario, pero sí en ${inf.tecnica.sub!.contactoEn.join(" ") || "las páginas internas"} — la puerta existe, aunque el cliente tenga que conocer el camino.`,
+                `Matís honest: a la portada no hi ha formulari, però sí a ${inf.tecnica.sub!.contactoEn.join(" ") || "les pàgines internes"} — la porta existeix, encara que el client hagi de conèixer el camí.`,
+                `Honest nuance: there's no form on the homepage, but there is one on ${inf.tecnica.sub!.contactoEn.join(" ") || "inner pages"} — the door exists, even if the customer has to know the way.`,
+                `Nota onesta: in home non c'è un modulo, ma c'è in ${inf.tecnica.sub!.contactoEn.join(" ") || "le pagine interne"} — la porta esiste, anche se il cliente deve conoscere la strada.`,
+                `Ehrliche Nuance: auf der Startseite gibt es kein Formular, aber auf ${inf.tecnica.sub!.contactoEn.join(" ") || "Unterseiten"} — die Tür existiert, auch wenn Kunden den Weg kennen müssen.`,
+                `Nuance honnête : pas de formulaire en accueil, mais il y en a un sur ${inf.tecnica.sub!.contactoEn.join(" ") || "les sous-pages"} — la porte existe, même si le client doit connaître le chemin.`)
+            : inf.tecnica.forms === 0 && (inf.tecnica.sub?.paginas ?? 0) > 0
+              ? tr(lang,
+                `Ojo: ni en la portada ni en las ${inf.tecnica.sub!.paginas} páginas internas miradas hay formulario — para un cliente que quiere pedir cita o presupuesto, eso es una puerta menos.`,
+                `Ull: ni a la portada ni a les ${inf.tecnica.sub!.paginas} pàgines internes mirades no hi ha formulari — per a un client que vol demanar cita o pressupost, això és una porta menys.`,
+                `Heads-up: neither the homepage nor the ${inf.tecnica.sub!.paginas} inner pages checked have a form — for a customer wanting to book or ask for a quote, that's one door fewer.`,
+                `Occhio: né in home né nelle ${inf.tecnica.sub!.paginas} pagine interne controllate c'è un modulo — per un cliente che vuole prenotare o chiedere un preventivo è una porta in meno.`,
+                `Achtung: weder auf der Startseite noch auf den ${inf.tecnica.sub!.paginas} geprüften Unterseiten gibt es ein Formular — für Kunden, die einen Termin oder ein Angebot wollen, eine Tür weniger.`,
+                `Attention : ni l'accueil ni les ${inf.tecnica.sub!.paginas} sous-pages vérifiées n'ont de formulaire — pour un client qui veut réserver ou demander un devis, c'est une porte de moins.`)
+            : inf.tecnica.forms === 0
               ? tr(lang,
                 "Ojo: no hay ningún formulario en la portada — para un cliente que quiere pedir cita o presupuesto, eso es una puerta menos.",
                 "Ull: no hi ha cap formulari a la portada — per a un client que vol demanar cita o pressupost, això és una porta menys.",
@@ -281,6 +348,56 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
             ))}
           </ol>
         </div>
+      )}
+
+      {/* v3.48 (Gerard): el informe no acaba en las averías — dice qué se
+          le puede solucionar (sin precios) y cierra con los dos caminos
+          reales: la calculadora para números, el WhatsApp para hablarlo.
+          La lista sale determinista de lo medido, no la inventa la IA. */}
+      {inf.servicios && inf.servicios.length > 0 && (
+        <section className="mt-16">
+          <p className="lbl text-ochre">{tr(lang, "sin humo y sin precios aquí", "sense fum i sense preus aquí", "no smoke, no prices here", "niente fumo e niente prezzi qui", "kein Rauch, keine Preise hier", "pas de fumée, pas de prix ici")}</p>
+          <h3 className="mt-4 font-sans text-2xl font-medium md:text-3xl">
+            {tr(lang, "Qué podemos hacer por esta web,", "Què podem fer per aquest web,", "What we can do for this website,", "Cosa possiamo fare per questo sito,", "Was wir für diese Website tun können,", "Ce que nous pouvons faire pour ce site,")}{" "}
+            <em className="font-serif italic">{tr(lang, "punto por punto.", "punt per punt.", "point by point.", "punto per punto.", "Punkt für Punkt.", "point par point.")}</em>
+          </h3>
+          <div className="mt-8 border-t border-ink/18">
+            {inf.servicios.map((s, i) => (
+              <div key={i} className="grid grid-cols-12 gap-x-4 gap-y-1.5 border-b border-ink/18 py-5">
+                <p className="col-span-12 font-mono text-[13px] leading-relaxed text-mute md:col-span-5">
+                  <span style={{ color: SEV_COLOR.fallo }}>✗</span> {s.de}
+                </p>
+                <p className="col-span-12 font-mono text-[13px] leading-relaxed text-ink md:col-span-7">
+                  <span className="text-ochre">→</span> {s.a}
+                </p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href={L("/presupuesto")}
+              className="inline-flex items-center justify-center gap-2 border border-ochre bg-ochre px-6 py-3.5 font-mono text-[13px] tracking-wide text-paper transition-opacity hover:opacity-90"
+            >
+              {tr(lang, "cuánto costaría: la calculadora ↗", "quant costaria: la calculadora ↗", "what it would cost: the calculator ↗", "quanto costerebbe: la calcolatrice ↗", "was es kosten würde: der Rechner ↗", "combien ça coûterait : la calculette ↗")}
+            </Link>
+            <a
+              href={`https://wa.me/34674979752?text=${encodeURIComponent(
+                inf.ia?.whatsapp ??
+                tr(lang,
+                  `Hola Gerard, acabo de pasar el diagnóstico de webprodev.eu con ${inf.dominio} y quiero mirar qué me solucionas. ¿Hablamos?`,
+                  `Hola Gerard, acabo de passar el diagnòstic de webprodev.eu amb ${inf.dominio} i vull mirar què em soluciones. Parlem?`,
+                  `Hi Gerard, I just ran the webprodev.eu scan on ${inf.dominio} and I'd like to see what you can fix for me. Shall we talk?`,
+                  `Ciao Gerard, ho appena fatto la diagnosi di webprodev.eu su ${inf.dominio} e vorrei vedere cosa mi puoi sistemare. Parliamone?`,
+                  `Hallo Gerard, ich habe gerade den webprodev.eu-Scan für ${inf.dominio} gemacht und möchte wissen, was du mir reparieren kannst. Reden wir?`,
+                  `Bonjour Gerard, je viens de passer le diagnostic webprodev.eu sur ${inf.dominio} et je veux voir ce que tu peux me réparer. On en parle ?`))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 border border-ink/25 px-6 py-3.5 font-mono text-[13px] tracking-wide text-ink transition-colors hover:border-ink"
+            >
+              {tr(lang, "o hablarlo por WhatsApp ↗", "o parlar-ne per WhatsApp ↗", "or talk it over on WhatsApp ↗", "o parlarne su WhatsApp ↗", "oder auf WhatsApp besprechen ↗", "ou en parler sur WhatsApp ↗")}
+            </a>
+          </div>
+        </section>
       )}
 
       <p className="mt-8 max-w-2xl font-mono text-[12.5px] leading-relaxed text-mute">

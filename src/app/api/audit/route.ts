@@ -12,6 +12,7 @@ import {
   ejecutarBateria, normalizaUrl, relatoDeterminista,
   type ContextoTest, type Informe, type Paso,
 } from "@/lib/audit";
+import { analizaCaptura } from "@/lib/vision";
 import { NIM_MODEL_ULTRA, nimChat, nimKey, type NimTool } from "@/lib/nim";
 import { LANGS, tr, type Lang } from "@/lib/i18n";
 
@@ -243,7 +244,17 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
       categoria: h.cat, gravedad: h.sev, titulo: h.titulo, detalle: h.detalle,
     })),
     metricas: inf.metricas,
-    psi: inf.psi ? { rendimiento: inf.psi.perf, seo: inf.psi.seo, accesibilidad: inf.psi.a11y, practicas: inf.psi.bp, lcp: inf.psi.lcp, tbt: inf.psi.tbt, cls: inf.psi.cls } : "Google PageSpeed no disponible hoy (cuota agotada): declarado al usuario",
+    psi: (() => {
+      // v3.48 (Gerard): las dos caras — el mismo sitio no se porta igual en
+      // móvil que en ordenador y antes solo contaba una.
+      const fmt = (p: Informe["psi"]) =>
+        p ? { rendimiento: p.perf, seo: p.seo, accesibilidad: p.a11y, practicas: p.bp, lcp: p.lcp, tbt: p.tbt, cls: p.cls } : null;
+      if (!inf.psi && !inf.psiDesktop) return "Google PageSpeed no disponible hoy (cuota agotada): declarado al usuario";
+      return {
+        movil: fmt(inf.psi) ?? "no disponible hoy",
+        ordenador: fmt(inf.psiDesktop) ?? "no disponible hoy",
+      };
+    })(),
     tls: inf.tls,
     correo: inf.correo,
     registro_dominio: inf.registroDominio ?? "registro público (RDAP) no disponible hoy — declarado, no inventado",
@@ -252,10 +263,28 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
       depende_de_js_para_pintarse: inf.tecnica.jsDependiente,
       scripts: `${inf.tecnica.scripts} en total, ${inf.tecnica.scriptsExt} externos`,
       formularios: inf.tecnica.forms ? `${inf.tecnica.forms} (campos: ${inf.tecnica.campos.join(", ") || "sin tipos claros"})` : "ninguno visible en la portada",
+      chatbots_o_asistentes: inf.tecnica.chatbots.length ? inf.tecnica.chatbots : "ninguno detectado (ni de terceros ni a medida)",
       canales_de_contacto_y_presencia: inf.tecnica.canales.length ? inf.tecnica.canales : "ninguno detectado",
       venta_o_reserva: inf.tecnica.comercio.length ? inf.tecnica.comercio : "ninguna detectada",
       analitica: inf.tecnica.analitica.length ? inf.tecnica.analitica : "ninguna detectada",
     } : "no medible hoy — declarado, no inventado",
+    mas_alla_de_la_portada: inf.tecnica?.sub && inf.tecnica.sub.paginas > 0 ? {
+      nota: "la radiografía miró las páginas internas reales del dominio antes de afirmar nada sobre contacto",
+      paginas_internas_miradas: inf.tecnica.sub.paginas,
+      formularios_en_subpaginas: inf.tecnica.sub.forms,
+      puertas_de_contacto_encontradas_en: inf.tecnica.sub.contactoEn.length ? inf.tecnica.sub.contactoEn : "ninguna fuera de la portada",
+      telefono_clicable_fuera_de_portada: inf.tecnica.sub.tel,
+      whatsapp_fuera_de_portada: inf.tecnica.sub.wa,
+      email_fuera_de_portada: inf.tecnica.sub.mail,
+    } : "solo la portada quedó al alcance hoy — declarado",
+    captura_visual: inf.vision ? {
+      nota: "apoyo visual de una IA de visión sobre la captura REAL de la web (cómo queda, no solo el código). Puede equivocarse: úsala como pista y dilo con 'en la captura parece…'. Si contradice el código medido, gana el código.",
+      titular_grande_visible: inf.vision.titularGrande,
+      texto_del_titular: inf.vision.titularTexto,
+      formulario_visible: inf.vision.formularioVisible,
+      chat_flotante_visible: inf.vision.chatVisible,
+      que_negocio_parece: inf.vision.negocio,
+    } : "captura no disponible hoy — declarado",
   };
 
   const SISTEMA = `Eres una auditora web senior que trabaja para un estudio honesto. Tu lector NO es técnico: es el dueño de una óptica, una clínica, un restaurante o una constructora. Tu misión: explicarle el estado de su web para que DECIDA, sin asustarle ni venderle humo.
@@ -266,6 +295,10 @@ REGLAS DURAS:
 - No prometas resultados ("si arreglas esto venderás más"). Di lo que el fallo cuesta hoy, no lo que el arreglo garantizaría.
 - CÓMO LEES LO QUE DICE EL CLIENTE (v3.46): lo que marcó en el formulario es SU PERCEPCIÓN, no la verdad — el típico «mi web va bien» de quien la mira en fibra desde su despacho. Nunca la repitas como hecho: contrástala siempre con lo medido («él cree que funciona bien, pero a quien llega con un móvil y 4G le tarda 6 segundos»). Ni loro (repetir lo que cree) ni colleja (ridiculizarle): contexto humano + dato.
 - TU MISIÓN (v3.46): no es enumerar funciones ni soltar fallos sueltos — es ENTENDER cómo funciona su web y su negocio, y cerrar con qué se le soluciona. Usa "como_esta_construida": si la web depende de JS para pintarse (depende_de_js_para_pintarse: true), explícale que si el JS falla o tarda, el cliente ve una hoja en blanco y que eso junto a una mala nota de velocidad se cobra clientes; si tiene tienda/reservas/WhatsApp/Google Maps en canales o comercio, tenlos muy en cuenta en el plan (son canales que YA funcionan); si no hay formularios ni canales claros, esa puede ser la avería más grande: ni una puerta de entrada para el cliente.
+- LAS DOS CARAS DE LA VELOCIDAD (v3.48): "psi" ahora trae "movil" y "ordenador". Si difieren mucho, explícalo en plata (p.ej. «en el ordenador de tu despacho va fina; en el móvil del cliente, con datos, es donde se cae»). Nunca mezcles ambas notas en una sola cifra.
+- LO QUE SE VE, ADEMÁS DE LO QUE SE MIDE (v3.48): "captura_visual" es una segunda mirada de una IA de visión sobre la captura REAL — sirve para casos como el titular que SE VE grande aunque no esté declarado como H1 («en la captura se ve un rótulo grande tal cual, pero en el código no está marcado como titular: para Google no existe»). Puede equivocarse: si contradice el código medido, gana el código y dilo así.
+- MÁS ALLÁ DE LA PORTADA (v3.48): "mas_alla_de_la_portada" cuenta qué se encontró en las páginas internas. Si el teléfono o el formulario viven solo en /contacto, reconócelo (no es «no tienes») y a la vez di lo que cuesta: el cliente no debería tener que ir a buscarlo.
+- CIERRA EN SOLUCIÓN (v3.48): el informe no acaba en la lista de averías. Di claramente qué se le puede arreglar y cómo (web rápida a medida, estructura/SEO local, datos estructurados para las IA, chat o IA a medida, correo y blindaje básico) SIN hablar de precios — para números está la calculadora, y para hablarlo, el WhatsApp. El último paso del "plan" debe invitar a uno de esos dos, en palabras naturales.
 - ESTRUCTURA (síguela a rajatabla, es lo que la gente puede leer de un vistazo):
   · "resumen": 4 frases en este orden — estado general medido · la avería que más le cuesta hoy · lo que aguanta bien · por dónde empezar.
   · cada sección: EMPIEZA con el dato medido (el número o el hallazgo), CIERRA con lo que significa para su negocio en plata.
@@ -494,6 +527,38 @@ export async function POST(req: NextRequest) {
       };
       try {
         const informe = await ejecutarBateria(u, async (p: Paso) => enviar({ t: "paso", paso: p }), lang);
+        /* v3.48 (Gerard): la segunda mirada — la CAPTURA real, no solo el
+           código. Una IA de visión mira cómo queda la web (el titular que
+           se ve sin estar declarado, el formulario a la vista, el chat
+           flotante). Apoyo, no prueba; si no hay captura, se declara. */
+        enviar({ t: "paso", paso: { id: "vistazo", label: tr(lang,
+          "Mirando también la captura real (cómo queda, no solo el código)…",
+          "Mirant també la captura real (com queda, no només el codi)…",
+          "Also looking at the real screenshot (how it looks, not just the code)…",
+          "Guardo anche la schermata reale (come appare, non solo il codice)…",
+          "Schau auch auf den echten Screenshot (wie es aussieht, nicht nur der Code)…",
+          "Regard aussi la capture réelle (le rendu, pas seulement le code)…"), estado: "run" } });
+        const vision = await analizaCaptura(informe.finalUrl);
+        informe.vision = vision;
+        enviar({ t: "paso", paso: { id: "vistazo", label: tr(lang,
+          "Vistazo a la captura real", "Vistada a la captura real",
+          "Real screenshot glance", "Sguardo alla schermata reale",
+          "Blick auf den echten Screenshot", "Coup d'œil à la capture réelle"),
+          estado: vision ? "ok" : "aviso",
+          detalle: vision
+            ? (vision.titularTexto
+                ? tr(lang, `titular visto: «${vision.titularTexto}»`, `titular vist: «${vision.titularTexto}»`,
+                    `headline seen: “${vision.titularTexto}”`, `titolo visto: «${vision.titularTexto}»`,
+                    `Überschrift gesehen: „${vision.titularTexto}“`, `titre vu : «${vision.titularTexto}»`)
+                : tr(lang, "captura analizada", "captura analitzada", "screenshot analysed", "schermata analizzata", "Screenshot analysiert", "capture analysée")) +
+              (vision.negocio ? ` · ${vision.negocio}` : "")
+            : tr(lang,
+              "hoy no se pudo hacer la captura — el código medido ya lo cuenta casi todo",
+              "avui no s'ha pogut fer la captura — el codi mesurat ja ho explica gairebé tot",
+              "the screenshot couldn't be taken today — the measured code already tells almost everything",
+              "oggi la schermata non è riuscita — il codice misurato racconta già quasi tutto",
+              "der Screenshot war heute nicht möglich — der gemessene Code erzählt fast alles",
+              "la capture n'a pas pu être faite aujourd'hui — le code mesuré raconte déjà presque tout") } });
         enviar({ t: "ia", estado: "run", detalle: tr(lang,
           "Aurora redacta tu informe en idioma de negocio…",
           "L'Aurora redacta el teu informe en idioma de negoci…",

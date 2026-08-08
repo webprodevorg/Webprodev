@@ -1,7 +1,9 @@
 // ══ La batería de la radiografía ═════════════════════════════════════════
 // Análisis determinista y exhaustivo de una web pública:
 //   descarga → cabeceras → DNS/correo → TLS → SEO/GEO markup → sondas
-//   pasivas → Google PageSpeed → captura → puntuación por categorías.
+//   pasivas → PÁGINAS INTERNAS (sitemap + enlaces, v3.48) → Google
+//   PageSpeed MÓVIL + ORDENADOR (v3.48) → puntuación por categorías.
+// La captura con visión por IA (v3.48) vive en lib/vision.ts y la ruta.
 // Todo lo que aquí se afirma viene MEDIDO; lo que no se puede medir, se
 // declara "no verificable". Cero humo también en el diagnóstico.
 import { promises as dnsPromises } from "dns";
@@ -49,6 +51,18 @@ export type PsiRes = {
   captura?: string; // dataURL del screenshot final de Lighthouse
 };
 
+/** v3.48 (Gerard): lo que la visión por IA vio en la CAPTURA real — no en
+    el código. Caso pedido: el titular que se ve enorme pero no está
+    declarado como H1. Es APOYO visual: puede equivocarse, y así se declara
+    en el prompt. Se rellena en la ruta (captura Firecrawl + NIM visión). */
+export type Vision = {
+  titularGrande: boolean;
+  titularTexto: string | null;
+  formularioVisible: boolean;
+  chatVisible: boolean;
+  negocio: string | null;
+};
+
 export type Informe = {
   url: string;
   finalUrl: string;
@@ -58,6 +72,15 @@ export type Informe = {
   scores: Record<CatKey | "global", number>;
   hallazgos: Hallazgo[];
   psi: PsiRes | null;
+  /** v3.48 (Gerard): Google mide las DOS caras — la misma web no se porta
+      igual en móvil que en ordenador, y el informe solo contaba una. */
+  psiDesktop: PsiRes | null;
+  /** v3.48: segunda mirada visual sobre la captura real (apoyo, no prueba). */
+  vision?: Vision | null;
+  /** v3.48 (Gerard): el informe cerraba sin decir qué podemos hacer por
+      ESA web en concreto. Lista determinista: lo medido hoy → cómo se te
+      soluciona (sin precios; los números se piden en la calculadora). */
+  servicios: { de: string; a: string }[];
   metricas: {
     ttfbMs: number;
     pesoKb: number;
@@ -207,9 +230,30 @@ export function extraeSeo(html: string) {
     ?? pickMeta(html, /<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i);
   const robotsMeta = pickMeta(html, /<meta[^>]+name=["']robots["'][^>]+content=["']([^"']{0,120})["']/i);
   const generator = pickMeta(html, /<meta[^>]+name=["']generator["'][^>]+content=["']([^"']{0,120})["']/i);
-  const h1s = matchAllGlobal(html, /<h1[^>]*>([\s\S]{0,400}?)<\/h1>/gi).map((m) =>
-    m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
-  );
+  /* v3.48: límite 400→3000 + lectura con cabeza — las animaciones letra a
+     letra anidan spans con clases kilométricas (tailwind), y el </h1> real
+     quedaba fuera de alcance (casos reales medidos: la óptica ~500 chars,
+     la propia webprodev.eu 1.484 chars hasta el cierre). Además, si el H1
+     lleva texto accesible (sr-only / visually-hidden), esa es la versión
+     canónica oficial — si no, el texto animado sale duplicado («Hola, Hola»). */
+  const limpiaH1 = (inner: string): string => {
+    const sr: string[] = [];
+    for (const m of matchAllGlobal(inner, /<(?:span|p|div|em|strong|b|i)[^>]+class=["'][^"']*(?:sr-only|visually-?hidden)[^"']*["'][^>]*>([\s\S]{0,300}?)<\/(?:span|p|div|em|strong|b|i)>/gi)) {
+      const t = m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      if (t) sr.push(t);
+    }
+    if (sr.length) return sr.join(" ");
+    return inner.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  };
+  const h1s = matchAllGlobal(html, /<h1[^>]*>([\s\S]{0,3000}?)<\/h1>/gi).map((m) =>
+    limpiaH1(m[1]),
+  ).filter((t) => t.length > 0);
+  /* v3.48 (Gerard, caso óptica): si no hay H1 declarado pero SÍ un titular
+     visible (H2/og:title), no es «no hay rótulo» sino «rótulo no marcado». */
+  const h2s = matchAllGlobal(html, /<h2[^>]*>([\s\S]{0,300}?)<\/h2>/gi)
+    .map((m) => m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim())
+    .filter((t) => t.length > 2)
+    .slice(0, 6);
   const og = (prop: string) =>
     pickMeta(html, new RegExp(`<meta[^>]+property=["']og:${prop}["'][^>]+content=["']([^"']{0,300})["']`, "i"));
   const hreflang = /<link[^>]+hreflang=/i.test(html);
@@ -250,7 +294,7 @@ export function extraeSeo(html: string) {
 
   return {
     title, desc, lang, viewport, canonical, robotsMeta, generator,
-    h1s, ldTypes: [...new Set(ldTypes)], hreflang, iconoLink,
+    h1s, h2s, ldTypes: [...new Set(ldTypes)], hreflang, iconoLink,
     og: { title: og("title"), desc: og("description"), image: og("image") },
     imgs, imgsAlt, telLink, mailLink, waLink, forms, scripts, estilos, recursos, palabras,
     menciona: {
@@ -279,7 +323,66 @@ export type Tecnica = {
   canales: string[];    // WhatsApp, teléfono, email, Google Maps, reservas…
   comercio: string[];   // WooCommerce, Shopify, Stripe…
   analitica: string[];  // GA/Tag Manager, Meta Pixel…
+  /** v3.48 (Gerard): chatbots, asistentes e IA — Intercom, Tidio… o
+      «a medida» cuando hay señal pero el motor no se identifica. */
+  chatbots: string[];
+  /** v3.48 (Gerard): la radiografía ya no mira solo la portada — el
+      teléfono, el formulario o el chat suelen vivir en /contacto. */
+  sub?: SubCrawl;
 };
+
+/** Lo encontrado mirando las páginas internas (sitemap + enlaces propios). */
+export type SubCrawl = {
+  paginas: number;      // páginas internas que respondieron
+  forms: number;
+  campos: string[];
+  tel: boolean;
+  wa: boolean;
+  mail: boolean;
+  chatbots: string[];
+  /** rutas con alguna puerta de contacto (form, tel, wa, mail) */
+  contactoEn: string[];
+};
+
+/* Firmas de chat/asistente conocidas. Si ninguna casa pero hay señal de
+   asistente en el código, se declara «a medida o motor no identificado» —
+   nunca se adivina el fabricante. Caso real de Gerard: Arnamar lleva una
+   IA a medida y la radiografía no la veía. */
+const CHAT_FIRMAS: [RegExp, string][] = [
+  [/\bintercom\b|widget\.intercom/i, "Intercom"],
+  [/tawk\.to/i, "Tawk.to"],
+  [/crisp\.chat/i, "Crisp"],
+  [/\btidio/i, "Tidio"],
+  [/zopim|zendesk|zdassets/i, "Zendesk"],
+  [/conversations-visitor|hubspot.*messages|messages\.hubspot/i, "HubSpot"],
+  [/livechatinc/i, "LiveChat"],
+  [/drift\.com|driftt/i, "Drift"],
+  [/landbot/i, "Landbot"],
+  [/botpress/i, "Botpress"],
+  [/voiceflow/i, "Voiceflow"],
+  [/jivosite|jivochat/i, "JivoChat"],
+  [/smartsupp/i, "Smartsupp"],
+  [/\bolark\b/i, "Olark"],
+  [/chatwoot/i, "Chatwoot"],
+  [/manychat/i, "ManyChat"],
+  [/userlike/i, "Userlike"],
+  [/freshchat|freshworks.*messaging/i, "Freshchat"],
+  [/kommunicate/i, "Kommunicate"],
+  [/\bchatra\b/i, "Chatra"],
+  [/chatbase/i, "Chatbase"],
+  [/cal\.com|calendly\.com/i, "agenda con chat (Cal.com/Calendly)"],
+];
+const CHAT_GENERICO =
+  /\/api\/(chat|assistant|asistente|ia)\b|data-chatbot|asistente\s+(virtual|inteligente)|chat\s+con\s+(ia|inteligencia)|whatsapp[-_]widget|chat[-_]widget/i;
+
+export function detectaChatbots(html: string): string[] {
+  const out: string[] = [];
+  for (const [re, nombre] of CHAT_FIRMAS) if (re.test(html)) out.push(nombre);
+  if (out.length === 0 && CHAT_GENERICO.test(html)) {
+    out.push("asistente/IA (a medida o motor no identificado)");
+  }
+  return out;
+}
 
 export function extraeTecnica(html: string): Tecnica {
   const stack: string[] = [];
@@ -340,7 +443,7 @@ export function extraeTecnica(html: string): Tecnica {
     textoVisible.length < 500 &&
     (scriptsExt >= 2 || /__NEXT_DATA__|__NUXT__|data-reactroot|ng-version|data-sveltekit/i.test(html));
 
-  return { stack, scripts, scriptsExt, forms, campos, jsDependiente, canales, comercio, analitica };
+  return { stack, scripts, scriptsExt, forms, campos, jsDependiente, canales, comercio, analitica, chatbots: detectaChatbots(html) };
 }
 
 /* ─────────────────────────── sondas pasivas ──────────────────────────── */
@@ -355,6 +458,90 @@ async function sonda(url: string, esperaMs = 8000): Promise<{ status: number; cu
     const t = await r.text();
     return { status: r.status, cuerpo: t.slice(0, 20_000) };
   } catch { return null; }
+}
+
+/* ── más allá de la portada (v3.48, Gerard) ────────────────────────────
+   «El teléfono no se puede tocar» resultó ser falso en webs que lo tienen
+   en /contacto; «no hay formulario» era falso en webs con formulario en
+   una subpágina. La radiografía ahora mira las páginas internas reales
+   (sitemap + enlaces propios) antes de AFIRMAR nada sobre contacto. */
+
+/** Candidatas internas: sitemap.xml (cuerpo ya descargado) + enlaces del
+    HTML de portada, priorizando rutas de contacto/reserva/servicios. */
+function urlsInternas(html: string, sitemapXml: string | null, origen: string, tope = 8): string[] {
+  let host: string;
+  try { host = new URL(origen).hostname.replace(/^www\./, ""); } catch { return []; }
+  const visto = new Set<string>();
+  const bolsa: { u: string; p: number }[] = [];
+  const empuja = (crudo: string) => {
+    let u: URL;
+    try { u = new URL(crudo.trim(), origen); } catch { return; }
+    if (u.protocol !== "http:" && u.protocol !== "https:") return;
+    if (u.hostname.replace(/^www\./, "") !== host) return;
+    const path = u.pathname.replace(/\/+$/, "") || "/";
+    if (path === "/") return;
+    if (/\.(pdf|jpe?g|png|webp|avif|gif|svg|css|js|mjs|xml|txt|ico|zip|mp4|webm|woff2?|json)$/i.test(path)) return;
+    if (/wp-content|\/feed\b|\/tag\/|\/author\/|\/page\/\d|\/cdn-cgi\//i.test(path)) return;
+    const clave = `${u.origin}${path}`;
+    if (visto.has(clave)) return;
+    visto.add(clave);
+    const peso =
+      /contact|contacte|kontakt|contatti|contato|pristup/i.test(path) ? 4 :
+      /reserva|booking|cita|citaprevia|pedir|agenda|book|appoint|quote|budget|presupuest|pressupost|devis|preventiv/i.test(path) ? 3 :
+      /servic|serveis|servizi|leistungen|prestation|product|tienda|shop|botiga|catalog|tarif|preis|price/i.test(path) ? 2 :
+      /about|quien|qui-som|nosotros|nosaltres|uber-uns|chi-siamo|a-propos|equipo|equip|team|legal|privac|avis/i.test(path) ? 1 : 0;
+    bolsa.push({ u: `${u.origin}${path}`, p: peso });
+  };
+  if (sitemapXml) {
+    for (const m of matchAllGlobal(sitemapXml, /<loc>([^<]{4,220})<\/loc>/gi)) empuja(m[1]);
+  }
+  for (const m of matchAllGlobal(html, /href=["']([^"'#<>]{1,200})["']/gi)) empuja(m[1]);
+  return bolsa
+    .sort((a, b) => b.p - a.p || a.u.length - b.u.length)
+    .slice(0, tope)
+    .map((x) => x.u);
+}
+
+/** Descarga y resume las páginas internas: formularios, tel/wa/mail, chatbots. */
+async function rastrearInternas(d: Descarga, sitemapBody: string | null): Promise<SubCrawl> {
+  const origen = new URL(d.finalUrl).origin;
+  const urls = urlsInternas(d.html, sitemapBody, origen, 8);
+  const vacia: SubCrawl = { paginas: 0, forms: 0, campos: [], tel: false, wa: false, mail: false, chatbots: [], contactoEn: [] };
+  if (urls.length === 0) return vacia;
+
+  const res = await Promise.allSettled(
+    urls.map(async (u) => {
+      const r = await fetch(u, {
+        headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" },
+        signal: AbortSignal.timeout(9_000),
+        redirect: "follow",
+        cache: "no-store",
+      });
+      if (!r.ok) throw new Error(`HTTP_${r.status}`);
+      const html = (await r.text()).slice(0, 450_000);
+      return { u, html };
+    }),
+  );
+
+  const out = { ...vacia, chatbots: [] as string[], campos: [] as string[], contactoEn: [] as string[] };
+  for (const r of res) {
+    if (r.status !== "fulfilled") continue;
+    const { u, html } = r.value;
+    const tt = extraeTecnica(html);
+    out.paginas += 1;
+    out.forms += tt.forms;
+    out.campos = [...new Set([...out.campos, ...tt.campos])].sort().slice(0, 8);
+    const tel = /href=["']tel:/i.test(html);
+    const wa = /wa\.me|api\.whatsapp\.com|whatsapp:\/\//i.test(html);
+    const mail = /href=["']mailto:/i.test(html);
+    out.tel ||= tel; out.wa ||= wa; out.mail ||= mail;
+    out.chatbots = [...new Set([...out.chatbots, ...tt.chatbots])].slice(0, 6);
+    if (tel || wa || mail || tt.forms > 0) {
+      try { out.contactoEn.push(new URL(u).pathname.replace(/\/+$/, "") || "/"); } catch { /* raro */ }
+    }
+  }
+  out.contactoEn = [...new Set(out.contactoEn)].slice(0, 4);
+  return out;
 }
 
 /* ─────────────────────────── TLS y DNS ────────────────────────────────── */
@@ -493,38 +680,51 @@ export type PsiFallo = "cuota" | "clave_rechazada" | "red" | null;
 let psiUltimoFallo: PsiFallo = null;
 let psiConClave = false;
 
-async function medirPsi(url: string): Promise<PsiRes | null> {
-  const hit = PSI_CACHE.get(url);
+/* v3.48 (Gerard): las DOS estrategias —móvil y ordenador— porque la misma
+   web no se porta igual en cada una y el informe solo contaba la del móvil.
+   Y un reintento corto ante 429: con clave propia algunos 429 son ráfagas
+   del límite por minuto, no la cuota del día. La estrategia viaja en la
+   clave de caché para no mezclar mediciones. */
+async function medirPsi(url: string, estrategia: "mobile" | "desktop"): Promise<PsiRes | null> {
+  const claveCache = `${estrategia}:${url}`;
+  const hit = PSI_CACHE.get(claveCache);
   if (hit && Date.now() - hit.t < PSI_TTL) return hit.r;
   try {
     const psiKey = process.env.GOOGLE_PSI_API_KEY ?? "";
     psiConClave = !!psiKey;
     const api =
       `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}` +
-      `&strategy=mobile&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO` +
+      `&strategy=${estrategia}&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO` +
       (psiKey ? `&key=${encodeURIComponent(psiKey)}` : "");
-    const r = await fetch(api, { signal: AbortSignal.timeout(28_000) });
-    if (!r.ok) {
+    let r: Response | null = null;
+    for (let intento = 1; intento <= 2; intento++) {
+      r = await fetch(api, { signal: AbortSignal.timeout(28_000) });
+      // 429 → un solo reintento a los 2,5 s (ráfaga por minuto, no cuota diaria)
+      if (r.status !== 429 || intento === 2) break;
+      console.info(`[psi] HTTP 429 (${estrategia}) — reintento a los 2,5 s por si es ráfaga del minuto`);
+      await new Promise((res) => setTimeout(res, 2500));
+    }
+    if (!r!.ok) {
       /* Motivo real del fallo (v3.46.1):
          - 400/403 CON clave  → Google la rechaza (restricciones de la clave)
-         - 429                → cuota (pública o propia)
+         - 429                → cuota (pública o propia, minuto o día)
          - cualquier otro     → problema de red/servicio de Google.
          El "no" solo se recuerda 2 min (v3.46): si acabas de tocar la clave
          en Google Cloud o Vercel, el cambio se nota casi al instante. */
       let motivo: PsiFallo = "cuota";
       try {
-        const cuerpo = await r.text();
-        if (psiKey && (r.status === 400 || r.status === 403)) motivo = "clave_rechazada";
-        else if (r.status !== 429) motivo = "red";
-        console.info(`[psi] HTTP ${r.status} ${psiKey ? "con clave propia" : "sin clave"} → ${motivo} · ${cuerpo.slice(0, 140)}`);
+        const cuerpo = await r!.text();
+        if (psiKey && (r!.status === 400 || r!.status === 403)) motivo = "clave_rechazada";
+        else if (r!.status !== 429) motivo = "red";
+        console.info(`[psi] HTTP ${r!.status} (${estrategia}) ${psiKey ? "con clave propia" : "sin clave"} → ${motivo} · ${cuerpo.slice(0, 140)}`);
       } catch { /* motivo por defecto */ }
       psiUltimoFallo = motivo;
       if (PSI_CACHE.size > 200) PSI_CACHE.clear();
-      PSI_CACHE.set(url, { t: Date.now() - PSI_TTL + 120_000, r: null });
+      PSI_CACHE.set(claveCache, { t: Date.now() - PSI_TTL + 120_000, r: null });
       return null;
     }
     psiUltimoFallo = null;
-    const j = await r.json();
+    const j = await r!.json();
     const lr = j?.lighthouseResult;
     if (!lr) return null;
     const cat = (k: string) => Math.round((lr.categories?.[k]?.score ?? 0) * 100);
@@ -537,14 +737,14 @@ async function medirPsi(url: string): Promise<PsiRes | null> {
       tbt: aud("total-blocking-time"), cls: aud("cumulative-layout-shift"), si: aud("speed-index"),
       captura,
     };
-    cacheaPsi(url, res);
+    cacheaPsi(claveCache, res);
     return res;
   } catch { return null; }
 }
 
-function cacheaPsi(url: string, r: PsiRes | null): void {
+function cacheaPsi(claveCache: string, r: PsiRes | null): void {
   if (PSI_CACHE.size > 200) PSI_CACHE.clear();
-  PSI_CACHE.set(url, { t: Date.now(), r });
+  PSI_CACHE.set(claveCache, { t: Date.now(), r });
 }
 
 /* ─────────────────────────── puntuación ──────────────────────────────── */
@@ -585,8 +785,12 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
   const T6 = (es: string, ca: string, en: string, it: string, de: string, fr: string) =>
     tr(lang, es, ca, en, it, de, fr);
   type HallazgoIn = Hallazgo & { k?: string; v?: Record<string, string | number> };
+  /* v3.48: las claves usadas se recuerdan — la lista «qué podemos hacer por
+     esta web» se construye de forma determinista a partir de ellas. */
+  const clavesUsadas = new Set<string>();
   const H = (h: HallazgoIn) => {
     const { k, v, ...base } = h;
+    if (k) clavesUsadas.add(k);
     if (k && lang !== "es") {
       const t = txtHallazgo(k, lang as Exclude<Lang, "es">);
       if (t) {
@@ -737,8 +941,20 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     H({ k: "desc_ok", cat: "visibilidad", sev: "ok", titulo: "Descripción correcta", detalle: "", queSignifica: "El texto que te presenta en Google está trabajado." });
   }
   if (s.h1s.length === 0) {
-    H({ k: "sin_h1", cat: "visibilidad", sev: "fallo", titulo: "La página no tiene titular principal (H1)", detalle: "",
-      queSignifica: "Ni Google ni el cliente que entra saben de qué va la página a primera vista. Es como un escaparate sin rótulo." });
+    /* v3.48 (Gerard, caso real de la óptica): a veces el titular ESTÁ a la
+       vista pero no DECLARADO como H1. «No hay rótulo» y «el rótulo no está
+       marcado» no es lo mismo — el segundo es revisar, no fallo. El candidato
+       sale de lo medido: primer H2, og:title o el <title>. */
+    const cand = (s.h2s[0] || s.og.title || (s.title ?? "").split(/[|·—–-]/)[0]).trim();
+    if (cand.length > 2) {
+      H({ k: "h1_suave", v: { cand: cand.slice(0, 80) }, cat: "visibilidad", sev: "aviso",
+        titulo: "El titular de la portada no está declarado como H1",
+        detalle: `No hay etiqueta H1 en el código; el titular visible parece «${cand.slice(0, 80)}».`,
+        queSignifica: "A la vista hay rótulo, pero para Google y los lectores de pantalla no existe: lo ven los ojos, no las máquinas. Se arregla marcándolo de verdad — es cosa de minutos." });
+    } else {
+      H({ k: "sin_h1", cat: "visibilidad", sev: "fallo", titulo: "La página no tiene titular principal (ni declarado ni un candidato claro)", detalle: "",
+        queSignifica: "Ni Google ni el cliente que entra saben de qué va la página a primera vista. Es como un escaparate sin rótulo." });
+    }
   } else if (s.h1s.length > 1) {
     H({ k: "multi_h1", v: { n: s.h1s.length }, cat: "visibilidad", sev: "aviso", titulo: `Hay ${s.h1s.length} titulares H1 y debería haber uno`,
       detalle: s.h1s.slice(0, 3).map((h) => `«${h.slice(0, 60)}»`).join(" · "),
@@ -834,6 +1050,34 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
 
   await onPaso({ id: "sondas", label: T6("Archivos públicos y presencia IA", "Fitxers públics i presència IA", "Public files and AI presence", "File pubblici e presenza IA", "Öffentliche Dateien und KI-Präsenz", "Fichiers publics et présence IA"), estado: "ok", detalle: llms?.status === 200 ? "llms.txt ✓" : T6("sin llms.txt", "sense llms.txt", "no llms.txt", "senza llms.txt", "ohne llms.txt", "sans llms.txt") });
 
+  // ── 5b. Más allá de la portada (v3.48, Gerard) ──
+  // «El teléfono no se puede tocar» era injusto con webs que lo tienen en
+  // /contacto, y «no hay formulario» injusto con las que lo llevan en una
+  // subpágina. Ahora se miran las páginas internas reales antes de afirmar.
+  await onPaso({ id: "paginas", label: T6(
+    "Mirando más allá de la portada: contacto en las subpáginas",
+    "Mirant més enllà de la portada: contacte a les subpàgines",
+    "Looking beyond the homepage: contact on inner pages",
+    "Guardando oltre la home: contatti nelle sottopagine",
+    "Blick über die Startseite: Kontakt auf Unterseiten",
+    "Regard au-delà de l'accueil : contact sur les sous-pages"), estado: "run" });
+  const sub = await rastrearInternas(d, sitemap?.status === 200 ? sitemap.cuerpo : null);
+  tec.sub = sub;
+  tec.chatbots = [...new Set([...tec.chatbots, ...sub.chatbots])].slice(0, 6);
+  await onPaso({ id: "paginas", label: T6(
+    "Páginas internas", "Pàgines internes", "Inner pages",
+    "Pagine interne", "Unterseiten", "Sous-pages"), estado: "ok", detalle:
+    sub.paginas > 0
+      ? `${sub.paginas} ${T6("miradas", "mirades", "checked", "controllate", "geprüft", "vérifiées")}` +
+        (sub.forms ? ` · ${sub.forms} ${T6("formulario(s)", "formulari(s)", "form(s)", "modulo/i", "Formular(e)", "formulaire(s)")}` : "") +
+        (sub.contactoEn.length ? ` · ${T6("contacto en", "contacte a", "contact at", "contatti in", "Kontakt auf", "contact sur")} ${sub.contactoEn.slice(0, 3).join(" ")}` : "")
+      : T6("ninguna alcanzable — solo se pudo medir la portada",
+           "cap assolible — només s'ha pogut mesurar la portada",
+           "none reachable — only the homepage could be measured",
+           "nessuna raggiungibile — misurata solo la home",
+           "keine erreichbar — nur die Startseite messbar",
+           "aucune accessible — seul l'accueil a pu être mesuré") });
+
   // ── 6. Fugas de clientes (conversión) ──
   await onPaso({ id: "fugas", label: T6(
     "Buscando fugas de clientes: contacto, llamadas, formularios",
@@ -843,11 +1087,27 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     "Suche nach Kundenlecks: Kontakt, Anrufe, Formulare",
     "Recherche de fuites de clients : contact, appels, formulaires"), estado: "run" });
   if (s.telLink) H({ k: "tel_ok", cat: "conversion", sev: "ok", titulo: "Teléfono clicable", detalle: "", queSignifica: "Un cliente con el móvil te llama con un toque. Así se hace." });
-  else H({ k: "tel_no", cat: "conversion", sev: "fallo", titulo: "El teléfono no se puede tocar para llamar", detalle: "",
+  else if (sub.tel) {
+    // v3.48: el teléfono clicable EXISTE, pero no en la portada — honesto
+    // reconocerlo, y honesto también decir que esconderlo cuesta llamadas.
+    H({ k: "tel_sub", v: { paginas: sub.contactoEn.join(" ") || T6("una subpágina", "una subpàgina", "an inner page", "una sottopagina", "einer Unterseite", "une sous-page") }, cat: "conversion", sev: "aviso",
+      titulo: "El teléfono clicable existe, pero no en la portada",
+      detalle: `Está en: ${sub.contactoEn.join(" ")}. En la portada no se puede tocar para llamar.`,
+      queSignifica: "Mejor escondido que inexistente — pero el cliente que entra a la home y quiere llamar tiene que ir a buscarlo. Cada salto de página se cobra llamadas; el teléfono debería estar clicable en todas." });
+  } else H({ k: "tel_no", v: { n: sub.paginas }, cat: "conversion", sev: "fallo", titulo: "El teléfono no se puede tocar para llamar",
+    detalle: `Mirado en la portada y en ${sub.paginas} páginas internas; no aparece en ninguna.`,
     queSignifica: "Desde el móvil, el cliente debe memorizar tu número y teclearlo. En ese gesto se cae una parte de las llamadas. Arreglo de cinco minutos que no cuesta nada." });
   if (!s.forms && !s.waLink && !s.mailLink) {
-    H({ k: "sin_vias", cat: "conversion", sev: "fallo", titulo: "No hay forma de escribirte: ni formulario, ni WhatsApp, ni email clicable", detalle: "",
-      queSignifica: "El cliente que no quiere llamar no tiene puerta. Cada interesado tímido es un cliente perdido en silencio." });
+    if (sub.forms > 0 || sub.wa || sub.mail) {
+      H({ k: "vias_sub", v: { paginas: sub.contactoEn.join(" ") }, cat: "conversion", sev: "aviso",
+        titulo: "Para escribirte hay que salir de la portada",
+        detalle: `En la portada no hay formulario, ni WhatsApp, ni email clicable; sí en: ${sub.contactoEn.join(" ")}.`,
+        queSignifica: "La puerta existe, pero hay que conocer el camino. El cliente que aterriza en la home y no quiere llamar tenía que tener una vía a la vista ahí mismo — un enlace a contacto con nombre claro ya suma." });
+    } else {
+      H({ k: "sin_vias", v: { n: sub.paginas }, cat: "conversion", sev: "fallo", titulo: "No hay forma de escribirte: ni formulario, ni WhatsApp, ni email clicable",
+        detalle: `Mirado en la portada y en ${sub.paginas} páginas internas; ninguna abre puerta.`,
+        queSignifica: "El cliente que no quiere llamar no tiene puerta. Cada interesado tímido es un cliente perdido en silencio." });
+    }
   } else {
     H({ k: s.waLink ? "vias_wa" : "vias_contacto", cat: "conversion", sev: "ok", titulo: `Vías de contacto${s.waLink ? " (WhatsApp incluido)" : ""}`, detalle: "", queSignifica: "Hay puerta para los que llaman y para los que escriben." });
     if (!s.waLink) H({ k: "sin_wa", cat: "conversion", sev: "aviso", titulo: "Sin WhatsApp directo", detalle: "",
@@ -864,6 +1124,16 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     queSignifica: "«¿Estarán abiertos ahora?» es una de las preguntas más buscadas en un negocio local. Si no está a la vista, el cliente se lo pregunta a tu competencia." });
   if (!s.menciona.privacidad) H({ k: "sin_legal", cat: "seguridad", sev: "aviso", titulo: "Sin aviso legal/privacidad visible", detalle: "",
     queSignifica: "Además de obligación legal si recoges datos, es señal de confianza. Su ausencia da mala espina al cliente atento." });
+
+  /* v3.48 (Gerard): chatbots e IA — antes la radiografía no veía ni los de
+     terceros (Intercom, Tidio…) ni los sistemas A MEDIDA (caso real: la IA
+     propia de Arnamar). Cuando hay señal sin motor conocido, se dice así. */
+  if (tec.chatbots.length > 0) {
+    H({ k: "chat_si", v: { motores: tec.chatbots.join(", ") }, cat: "conversion", sev: "ok",
+      titulo: `Atiendes también por chat (${tec.chatbots.join(", ")})`,
+      detalle: "",
+      queSignifica: "El cliente que entra de noche, con prisa o sin ganas de llamar tiene conversación inmediata. Si además el chat entrega el contacto al dueño, es una vía más que trabaja sola." });
+  }
 
   await onPaso({ id: "fugas", label: T6("Fugas de clientes", "Fugues de clients", "Customer leaks", "Fughe di clienti", "Kundenlecks", "Fuites de clients"), estado: "ok" });
 
@@ -940,20 +1210,37 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     "Misuro con lo strumento ufficiale di Google (PageSpeed)…",
     "Messe mit Googles offiziellem Werkzeug (PageSpeed)…",
     "Mesure avec l'outil officiel de Google (PageSpeed)…"), estado: "run" });
-  const psi = await medirPsi(d.finalUrl);
-  let captura: string | null = psi?.captura ?? null;
+  // v3.48 (Gerard): las DOS estrategias en paralelo — móvil y ordenador.
+  const [psi, psiD] = await Promise.all([
+    medirPsi(d.finalUrl, "mobile"),
+    medirPsi(d.finalUrl, "desktop"),
+  ]);
+  const captura: string | null = psi?.captura ?? psiD?.captura ?? null;
+  const extraDesk = (p: PsiRes | null) =>
+    p ? T6(` · ordenador ${p.perf}/100`, ` · ordinador ${p.perf}/100`, ` · desktop ${p.perf}/100`,
+      ` · computer ${p.perf}/100`, ` · Computer ${p.perf}/100`, ` · ordinateur ${p.perf}/100`) : "";
   if (psi) {
     await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed Insights)", "Mesura de Google (PageSpeed Insights)", "Google measurement (PageSpeed Insights)", "Misurazione di Google (PageSpeed Insights)", "Google-Messung (PageSpeed Insights)", "Mesure Google (PageSpeed Insights)"), estado: psi.perf >= 90 ? "ok" : psi.perf >= 50 ? "aviso" : "fallo", detalle:
-      `${T6("rendimiento", "rendiment", "performance", "prestazioni", "Leistung", "performance")} ${psi.perf}/100 · ${T6("móvil", "mòbil", "mobile", "mobile", "Mobilgerät", "mobile")}` +
+      `${T6("móvil", "mòbil", "mobile", "mobile", "Mobilgerät", "mobile")} ${psi.perf}/100` +
+      extraDesk(psiD) +
       (psiConClave ? ` · ${T6("clave propia", "clau pròpia", "own key", "chiave propria", "eigener Schlüssel", "clé propre")} ✓` : "") });
-    if (psi.perf < 50) H({ k: "psi_fallo", v: { perf: psi.perf, lcp: psi.lcp ?? T6("demasiado", "massa", "too long", "troppo", "zu lange", "trop longtemps") }, cat: "velocidad", sev: "fallo", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
+    if (psi.perf < 50) H({ k: "psi_fallo", v: { perf: psi.perf, extraDesk: extraDesk(psiD), lcp: psi.lcp ?? T6("demasiado", "massa", "too long", "troppo", "zu lange", "trop longtemps") }, cat: "velocidad", sev: "fallo", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)${extraDesk(psiD)}`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
       queSignifica: `Para Google, tu web es lenta de verdad: el contenido principal tarda ${psi.lcp ?? "demasiado"} en aparecer. En móvil con datos, mucha gente no espera tanto.` });
-    else if (psi.perf < 80) H({ k: "psi_aviso", v: { perf: psi.perf }, cat: "velocidad", sev: "aviso", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
+    else if (psi.perf < 80) H({ k: "psi_aviso", v: { perf: psi.perf, extraDesk: extraDesk(psiD) }, cat: "velocidad", sev: "aviso", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)${extraDesk(psiD)}`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
       queSignifica: "No es un desastre, pero estás dejando puntos (y clientes impacientes) encima de la mesa. Las webs rápidas venden más: es de lo poco medido mil veces en internet." });
-    else H({ k: "psi_ok", v: { perf: psi.perf }, cat: "velocidad", sev: "ok", titulo: `Velocidad ejemplar: ${psi.perf}/100 según Google`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
+    else H({ k: "psi_ok", v: { perf: psi.perf, extraDesk: extraDesk(psiD) }, cat: "velocidad", sev: "ok", titulo: `Velocidad ejemplar: ${psi.perf}/100 según Google${extraDesk(psiD)}`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
       queSignifica: "Tu web carga como debe. Es un activo comercial, no un detalle técnico." });
     if (psi.seo < 90) H({ k: "psi_seo", v: { seo: psi.seo }, cat: "visibilidad", sev: "aviso", titulo: `Google puntúa tu SEO técnico en ${psi.seo}/100`, detalle: "",
       queSignifica: "Según la propia herramienta de Google hay deberes técnicos sin hacer. Justo lo que la radiografía detalla arriba." });
+  } else if (psiD) {
+    // Medición parcial: solo respondió la simulación de ordenador. Se dice así.
+    await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed Insights)", "Mesura de Google (PageSpeed Insights)", "Google measurement (PageSpeed Insights)", "Misurazione di Google (PageSpeed Insights)", "Google-Messung (PageSpeed Insights)", "Mesure Google (PageSpeed Insights)"), estado: psiD.perf >= 50 ? "aviso" : "fallo", detalle: T6(
+      `solo ordenador ${psiD.perf}/100 · la simulación de móvil no ha llegado hoy`,
+      `només ordinador ${psiD.perf}/100 · la simulació de mòbil no ha arribat avui`,
+      `desktop only ${psiD.perf}/100 · the mobile simulation didn't arrive today`,
+      `solo computer ${psiD.perf}/100 · la simulazione mobile non è arrivata oggi`,
+      `nur Computer ${psiD.perf}/100 · die Mobilgerät-Simulation kam heute nicht an`,
+      `ordinateur seul ${psiD.perf}/100 · la simulation mobile n'est pas arrivée aujourd'hui`) });
   } else {
     const detallePsi = psiUltimoFallo === "clave_rechazada" ? T6(
       "Google rechaza la clave propia (en Google Cloud quita la restricción «Sitios web»: el servidor no lleva referer) — declarado",
@@ -1003,6 +1290,50 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
   const ordenSev: Record<Sev, number> = { fallo: 0, aviso: 1, ok: 2 };
   hallazgos.sort((a, b) => ordenSev[a.sev] - ordenSev[b.sev]);
 
+  /* ── Qué podemos hacer por ESTA web (v3.48, Gerard) ─────────────────
+     El informe acababa en la lista de fallos y Gerard tenía razón: falta
+     decir cómo se le soluciona. Lista DETERMINISTA — sale de las claves de
+     hallazgos medidos, nada la inventa la IA, nada habla de precios
+     (para eso está la calculadora, y para hablar, el WhatsApp). */
+  const hubo = (...ks: string[]) => ks.some((k) => clavesUsadas.has(k));
+  const servicios: { de: string; a: string }[] = [];
+  if (hubo("psi_fallo", "psi_aviso", "kb_pesada", "ttfb_fallo", "ttfb_aviso", "desc_saltos")) servicios.push({
+    de: T6("la web tarda más de lo que el cliente espera hoy", "el web triga més del que el client espera avui", "the website is slower than visitors expect today", "il sito è più lento di quanto il cliente si aspetti oggi", "die Website ist heute langsamer, als Besucher erwarten", "le site est plus lent que ce que le client attend aujourd'hui"),
+    a: T6("una web rápida de verdad, a medida, con la mejora medida delante de ti con la herramienta oficial de Google", "un web ràpid de veritat, a mida, amb la millora mesurada davant teu amb l'eina oficial de Google", "a genuinely fast custom website, with the improvement measured in front of you using Google's official tool", "un sito veloce davvero, su misura, con il miglioramento misurato davanti a te con lo strumento ufficiale di Google", "eine wirklich schnelle, maßgefertigte Website, deren Verbesserung mit Googles offiziellem Werkzeug vor dir gemessen wird", "un site vraiment rapide, sur mesure, avec l'amélioration mesurée devant toi avec l'outil officiel de Google"),
+  });
+  if (hubo("noindex", "robots_bloquea", "sin_title", "sin_desc", "sin_h1", "h1_suave", "multi_h1", "pocas_palabras", "imgs_alt", "title_largo", "title_corto", "desc_len", "psi_seo", "sin_robots", "sin_sitemap", "lang_no")) servicios.push({
+    de: T6("Google no acaba de entender qué haces ni dónde estás", "Google no acaba d'entendre què fas ni on ets", "Google doesn't quite understand what you do or where you are", "Google non capisce bene cosa fai né dove sei", "Google versteht nicht ganz, was du tust und wo du bist", "Google ne comprend pas bien ce que tu fais ni où tu es"),
+    a: T6("estructura y textos bien puestos, pensados para que te encuentren en tu zona (SEO local hecho a mano)", "estructura i textos ben posats, pensats perquè et trobin a la teva zona (SEO local fet a mà)", "structure and copy done right, made to get you found in your area (handcrafted local SEO)", "struttura e testi messi bene, pensati per farti trovare nella tua zona (SEO locale fatto a mano)", "Struktur und Texte sauber gemacht, damit man dich in deiner Gegend findet (handgemachtes lokales SEO)", "structure et textes bien faits, pensés pour qu'on te trouve dans ta zone (SEO local fait main)"),
+  });
+  if (hubo("negocio_cero", "negocio_aviso", "sin_llms")) servicios.push({
+    de: T6("las IA no te conocen y no pueden recomendarte con seguridad", "les IA no et coneixen i no et poden recomanar amb seguretat", "AI assistants don't know you and can't recommend you with confidence", "le IA non ti conoscono e non possono consigliarti con sicurezza", "KIs kennen dich nicht und können dich nicht sicher empfehlen", "les IA ne te connaissent pas et ne peuvent pas te recommander en confiance"),
+    a: T6("datos de negocio estructurados y cimientos GEO para que ChatGPT y compañía sepan quién eres", "dades de negoci estructurades i fonaments GEO perquè ChatGPT i companyia sàpiguen qui ets", "structured business data and GEO foundations so ChatGPT & co. know who you are", "dati strutturati dell'attività e fondamenta GEO perché ChatGPT e compagnia sappiano chi sei", "strukturierte Unternehmensdaten und GEO-Grundlagen, damit ChatGPT & Co. wissen, wer du bist", "données structurées de l'entreprise et bases GEO pour que ChatGPT et cie sachent qui tu es"),
+  });
+  if (hubo("tel_no", "tel_sub", "sin_vias", "vias_sub", "sin_wa", "no_propone")) servicios.push({
+    de: T6("al cliente que quiere contactar le falta puerta", "al client que vol contactar li falta porta", "the customer who wants to reach you lacks a door", "al cliente che vuole contattarti manca una porta", "dem Kunden, der Kontakt will, fehlt eine Tür", "le client qui veut te contacter n'a pas de porte"),
+    a: T6("teléfono que llama de un toque, formulario que llega y WhatsApp directo, a la vista en la portada", "telèfon que truca amb un toc, formulari que arriba i WhatsApp directe, a la vista a la portada", "a phone number that calls in one tap, a form that actually arrives and direct WhatsApp — visible on the homepage", "telefono che chiama con un tocco, modulo che arriva e WhatsApp diretto, ben visibili in home", "Telefon mit Ein-Tipp-Anruf, Formular das ankommt und direktes WhatsApp — sichtbar auf der Startseite", "un téléphone qui appelle d'un geste, un formulaire qui arrive et WhatsApp direct, visibles dès l'accueil"),
+  });
+  if (tec.chatbots.length === 0) servicios.push({
+    de: T6("cuando tú no estás, la web no atiende a nadie", "quan tu no hi ets, el web no atén ningú", "when you're not around, the website serves nobody", "quando non ci sei, il sito non assiste nessuno", "wenn du nicht da bist, bedient die Website niemanden", "quand tu n'es pas là, le site ne sert personne"),
+    a: T6("chat o IA a medida (como Aurora, la de esta web): atiende 24/7, informa bien y te entrega el contacto", "xat o IA a mida (com l'Aurora, la d'aquest web): atén 24/7, informa bé i et lliura el contacte", "a custom chat or AI (like Aurora on this very site): serves 24/7, informs properly and hands you the contact", "chat o IA su misura (come Aurora, su questo sito): assiste 24/7, informa bene e ti consegna il contatto", "Chat oder maßgeschneiderte KI (wie Aurora auf dieser Website): hilft 24/7, informiert richtig und liefert dir den Kontakt", "chat ou IA sur mesure (comme Aurora, sur ce site) : sert 24/7, informe bien et te transmet le contact"),
+  });
+  if (tec.jsDependiente) servicios.push({
+    de: T6("la página llega vacía y depende del móvil del cliente para pintarse", "la pàgina arriba buida i depèn del mòbil del client per pintar-se", "the page arrives empty and relies on the visitor's phone to render", "la pagina arriva vuota e dipende dal telefono del cliente per disegnarsi", "die Seite kommt leer an und braucht das Handy des Besuchers zum Rendern", "la page arrive vide et dépend du téléphone du client pour s'afficher"),
+    a: T6("una web que llega entera al instante: más rápida, y legible para Google y para el cliente", "un web que arriba sencer a l'instant: més ràpid, i llegible per a Google i per al client", "a website that arrives whole instantly: faster, and readable for Google and the customer alike", "un sito che arriva intero all'istante: più veloce, leggibile per Google e per il cliente", "eine Website, die sofort vollständig ankommt: schneller und lesbar für Google und Kunden", "un site qui arrive entier instantanément : plus rapide, lisible pour Google et pour le client"),
+  });
+  if (hubo("cab_fallo", "cert_caducado", "cert_pronto", "sin_https", "git_exp", "version_anuncia", "server_anuncia", "wpjson")) servicios.push({
+    de: T6("detalles de seguridad que restan confianza (y alguno es un riesgo real)", "detalls de seguretat que resten confiança (i algun és un risc real)", "security details that erode trust (and one or two are a real risk)", "dettagli di sicurezza che tolgono fiducia (e qualcuno è un rischio vero)", "Sicherheitsdetails, die Vertrauen kosten (und manche ein echtes Risiko sind)", "des détails de sécurité qui minent la confiance (et certains sont un vrai risque)"),
+    a: T6("el blindaje básico bien hecho: certificado, cabeceras y sin anunciar versiones", "el blindatge bàsic ben fet: certificat, capçaleres i sense anunciar versions", "basic shielding done properly: certificate, headers and no version announcements", "la blindatura di base fatta bene: certificato, header e niente versioni annunciate", "die Basis-Abschirmung richtig gemacht: Zertifikat, Header und keine Versionsansagen", "le blindage de base bien fait : certificat, en-têtes et sans annoncer les versions"),
+  });
+  if (hubo("sin_spf", "sin_dmarc", "sin_mx")) servicios.push({
+    de: T6("tus correos pueden caer en spam o cualquiera puede suplantar tu nombre", "els teus correus poden caure al spam o qualsevol pot suplantar el teu nom", "your emails can land in spam, or anyone can impersonate your name", "le tue email possono finire nello spam o chiunque può impersonarti", "deine Mails können im Spam landen oder jeder kann deinen Namen vortäuschen", "tes e-mails peuvent finir en spam ou n'importe qui peut usurper ton nom"),
+    a: T6("correo ordenado (SPF + DMARC): que llegue y que nadie se haga pasar por ti", "correu ordenat (SPF + DMARC): que arribi i que ningú es faci passar per tu", "email set up properly (SPF + DMARC): so it arrives and nobody impersonates you", "posta sistemata (SPF + DMARC): che arrivi e che nessuno si finga te", "E-Mail sauber eingerichtet (SPF + DMARC): damit sie ankommt und niemand dich vortäuscht", "e-mail bien configuré (SPF + DMARC) : qu'il arrive et que personne ne se fasse passer pour toi"),
+  });
+  if (servicios.length === 0) servicios.push({
+    de: T6("todo lo medido hoy está sano", "tot el mesurat avui està sa", "everything measured today is healthy", "tutto ciò che è stato misurato oggi è sano", "alles heute Gemessene ist gesund", "tout ce qui a été mesuré aujourd'hui est sain"),
+    a: T6("mantenerlo así: revisión periódica, copias de seguridad y contenido que traiga clientes", "mantenir-ho així: revisió periòdica, còpies de seguretat i contingut que porti clients", "keeping it that way: periodic reviews, backups and content that brings in customers", "mantenerlo così: revisioni periodiche, backup e contenuti che portano clienti", "so bleiben: regelmäßige Prüfung, Backups und Inhalte, die Kunden bringen", "le garder ainsi : révisions régulières, sauvegardes et contenu qui attire des clients"),
+  });
+
   return {
     url: u0.toString(),
     finalUrl: d.finalUrl,
@@ -1012,6 +1343,9 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     scores,
     hallazgos,
     psi,
+    psiDesktop: psiD,
+    vision: null,
+    servicios,
     metricas: {
       ttfbMs: d.ttfbMs,
       pesoKb: Math.round(d.bytes / 1024),

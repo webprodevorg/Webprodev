@@ -79,8 +79,13 @@ export const HALLAZGOS_DE: HallazgosPack = {
     queSignifica: "Der Text, der dich bei Google vorstellt, ist gearbeitet.",
   },
   sin_h1: {
-    titulo: "Die Seite hat keine Hauptüberschrift (H1)",
+    titulo: "Die Seite hat keine Hauptüberschrift (weder deklariert noch ein klarer Kandidat)",
     queSignifica: "Weder Google noch der hereinkommende Kunde weiß auf den ersten Blick, worum es geht. Wie ein Schaufenster ohne Schild.",
+  },
+  h1_suave: {
+    titulo: "Die Überschrift der Startseite ist nicht als H1 deklariert",
+    detalle: "Im Code gibt es kein H1-Tag; die sichtbare Überschrift sieht aus wie «{cand}».",
+    queSignifica: "Fürs Auge gibt es ein Schild, aber für Google und Screenreader existiert es nicht: Augen sehen es, Maschinen nicht. Wird in Minuten richtig markiert.",
   },
   multi_h1: {
     titulo: "Es gibt {n} H1-Überschriften, und es sollte eine sein",
@@ -178,11 +183,27 @@ export const HALLAZGOS_DE: HallazgosPack = {
   },
   tel_no: {
     titulo: "Die Telefonnummer lässt sich nicht zum Anrufen antippen",
+    detalle: "Startseite und {n} Unterseiten geprüft; auf keiner vorhanden.",
     queSignifica: "Vom Handy aus muss der Kunde deine Nummer auswendig lernen und eintippen. Bei dieser Geste geht ein Teil der Anrufe verloren. Fünf Minuten Arbeit, kostet nichts.",
+  },
+  tel_sub: {
+    titulo: "Eine klickbare Telefonnummer gibt es — nur nicht auf der Startseite",
+    detalle: "Sie liegt auf: {paginas}. Auf der Startseite ist sie nicht antippbar.",
+    queSignifica: "Besser versteckt als gar nicht — aber wer auf der Startseite landet und anrufen will, muss suchen. Jeder Seitenwechsel kostet Anrufe; die Nummer sollte überall antippbar sein.",
   },
   sin_vias: {
     titulo: "Kein Weg, dir zu schreiben: weder Formular noch WhatsApp noch anklickbare E-Mail",
+    detalle: "Startseite und {n} Unterseiten geprüft; keine öffnet eine Tür.",
     queSignifica: "Der Kunde, der nicht anrufen will, hat keine Tür. Jeder schüchterne Interessent ist ein lautlos verlorener Kunde.",
+  },
+  vias_sub: {
+    titulo: "Dir zu schreiben heißt: die Startseite verlassen",
+    detalle: "Kein Formular, WhatsApp oder klickbare E-Mail auf der Startseite; vorhanden auf: {paginas}.",
+    queSignifica: "Die Tür existiert, aber man muss den Weg kennen. Wer auf der Startseite landet und nicht anrufen will, braucht einen Weg direkt im Sichtfeld.",
+  },
+  chat_si: {
+    titulo: "Du betreust auch per Chat ({motores})",
+    queSignifica: "Wer nachts, in Eile oder ohne Lust zum Anrufen kommt, bekommt sofort ein Gespräch. Und wenn der Chat dir den Kontakt liefert, ist das ein Kanal mehr, der allein arbeitet.",
   },
   vias_wa: {
     titulo: "Kontaktwege (WhatsApp inklusive)",
@@ -270,15 +291,15 @@ export const HALLAZGOS_DE: HallazgosPack = {
     queSignifica: "Deine E-Mails kommen an, und niemand gibt sich für dich aus. Glückwunsch — das sieht man selten.",
   },
   psi_fallo: {
-    titulo: "Google misst deine Geschwindigkeit mit {perf}/100 (mobil)",
+    titulo: "Google misst deine Geschwindigkeit mit {perf}/100 (mobil){extraDesk}",
     queSignifica: "Für Google ist deine Website wirklich langsam: Der Hauptinhalt braucht {lcp}, bis er erscheint. Mit mobilen Daten warten viele nicht so lange.",
   },
   psi_aviso: {
-    titulo: "Google misst deine Geschwindigkeit mit {perf}/100 (mobil)",
+    titulo: "Google misst deine Geschwindigkeit mit {perf}/100 (mobil){extraDesk}",
     queSignifica: "Kein Desaster, aber du lässt Punkte (und ungeduldige Kunden) auf dem Tisch liegen. Schnelle Websites verkaufen mehr: eines der am häufigsten gemessenen Fakten im Netz.",
   },
   psi_ok: {
-    titulo: "Vorbildliche Geschwindigkeit: {perf}/100 laut Google",
+    titulo: "Vorbildliche Geschwindigkeit: {perf}/100 laut Google{extraDesk}",
     queSignifica: "Deine Website lädt, wie sie soll. Ein Verkaufsargument, kein technisches Detail.",
   },
   psi_seo: {

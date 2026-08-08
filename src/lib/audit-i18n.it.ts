@@ -79,8 +79,13 @@ export const HALLAZGOS_IT: HallazgosPack = {
     queSignifica: "Il testo che ti presenta su Google è lavorato.",
   },
   sin_h1: {
-    titulo: "La pagina non ha un titolo principale (H1)",
+    titulo: "La pagina non ha un titolo principale (né dichiarato né un candidato chiaro)",
     queSignifica: "Né Google né il cliente che entra sanno di cosa parla la pagina a colpo d'occhio. È come una vetrina senza insegna.",
+  },
+  h1_suave: {
+    titulo: "Il titolo della home non è dichiarato come H1",
+    detalle: "Nel codice non c'è nessun tag H1; il titolo visibile sembra «{cand}».",
+    queSignifica: "A vista l'insegna c'è, ma per Google e gli screen reader non esiste: la vedono gli occhi, non le macchine. Si sistema marcandola davvero — questione di minuti.",
   },
   multi_h1: {
     titulo: "Ci sono {n} titoli H1 e dovrebbe essercene uno",
@@ -178,11 +183,27 @@ export const HALLAZGOS_IT: HallazgosPack = {
   },
   tel_no: {
     titulo: "Il telefono non si può toccare per chiamare",
+    detalle: "Controllati home e {n} pagine interne; non compare in nessuna.",
     queSignifica: "Dal telefono, il cliente deve memorizzare il tuo numero e digitarlo. In quel gesto cade una parte delle chiamate. Sistemazione da cinque minuti che non costa nulla.",
+  },
+  tel_sub: {
+    titulo: "Il telefono cliccabile esiste, ma non in home",
+    detalle: "Si trova in: {paginas}. In home non si può toccare per chiamare.",
+    queSignifica: "Meglio nascosto che assente — ma il cliente che arriva in home e vuole chiamare deve andarlo a cercare. Ogni salto di pagina costa chiamate; il telefono dovrebbe essere cliccabile ovunque.",
   },
   sin_vias: {
     titulo: "Non c'è modo di scriverti: né modulo, né WhatsApp, né email cliccabile",
+    detalle: "Controllati home e {n} pagine interne; nessuna apre una porta.",
     queSignifica: "Il cliente che non vuole chiamare non ha porta. Ogni interessato timido è un cliente perso in silenzio.",
+  },
+  vias_sub: {
+    titulo: "Per scriverti bisogna uscire dalla home",
+    detalle: "In home niente modulo, WhatsApp o email cliccabile; ci sono in: {paginas}.",
+    queSignifica: "La porta esiste, ma bisogna conoscere la strada. Il cliente che atterra in home e non vuole chiamare doveva avere una via a portata di vista proprio lì.",
+  },
+  chat_si: {
+    titulo: "Assisti anche via chat ({motores})",
+    queSignifica: "Il cliente che entra di notte, di fretta o senza voglia di chiamare ha una conversazione immediata. E se la chat ti consegna il contatto, è un canale in più che lavora da solo.",
   },
   vias_wa: {
     titulo: "Canali di contatto (WhatsApp incluso)",
@@ -270,15 +291,15 @@ export const HALLAZGOS_IT: HallazgosPack = {
     queSignifica: "Le tue email arrivano e nessuno può spacciarsi per te. Complimenti, è raro da vedere.",
   },
   psi_fallo: {
-    titulo: "Google misura la tua velocità in {perf}/100 (mobile)",
+    titulo: "Google misura la tua velocità in {perf}/100 (mobile){extraDesk}",
     queSignifica: "Per Google il tuo sito è lento davvero: il contenuto principale impiega {lcp} ad apparire. Su mobile con dati, molta gente non aspetta tanto.",
   },
   psi_aviso: {
-    titulo: "Google misura la tua velocità in {perf}/100 (mobile)",
+    titulo: "Google misura la tua velocità in {perf}/100 (mobile){extraDesk}",
     queSignifica: "Non è un disastro, ma stai lasciando punti (e clienti impazienti) sul tavolo. I siti veloci vendono di più: è una delle poche cose misurate mille volte su internet.",
   },
   psi_ok: {
-    titulo: "Velocità esemplare: {perf}/100 secondo Google",
+    titulo: "Velocità esemplare: {perf}/100 secondo Google{extraDesk}",
     queSignifica: "Il tuo sito carica come deve. È un vantaggio commerciale, non un dettaglio tecnico.",
   },
   psi_seo: {

@@ -79,8 +79,13 @@ export const HALLAZGOS_FR: HallazgosPack = {
     queSignifica: "Le texte qui te présente sur Google est travaillé.",
   },
   sin_h1: {
-    titulo: "La page n'a pas de titre principal (H1)",
+    titulo: "La page n'a pas de titre principal (ni déclaré ni candidat clair)",
     queSignifica: "Ni Google ni le client qui entre ne savent de quoi parle la page au premier regard. C'est comme une vitrine sans enseigne.",
+  },
+  h1_suave: {
+    titulo: "Le titre de l'accueil n'est pas déclaré comme H1",
+    detalle: "Il n'y a pas de balise H1 dans le code ; le titre visible ressemble à «{cand}».",
+    queSignifica: "À l'œil, il y a une enseigne, mais pour Google et les lecteurs d'écran elle n'existe pas : les yeux la voient, pas les machines. Ça se règle en la marquant vraiment — affaire de minutes.",
   },
   multi_h1: {
     titulo: "Il y a {n} titres H1 et il ne devrait y en avoir qu'un",
@@ -178,11 +183,27 @@ export const HALLAZGOS_FR: HallazgosPack = {
   },
   tel_no: {
     titulo: "Le téléphone ne se touche pas pour appeler",
+    detalle: "Accueil et {n} sous-pages vérifiés ; introuvable.",
     queSignifica: "Depuis le mobile, le client doit mémoriser ton numéro et le taper. Dans ce geste, une partie des appels tombe. Cinq minutes de travail, et ça ne coûte rien.",
+  },
+  tel_sub: {
+    titulo: "Un numéro cliquable existe — mais pas sur l'accueil",
+    detalle: "Il est sur : {paginas}. Sur l'accueil, on ne peut pas le toucher pour appeler.",
+    queSignifica: "Mieux caché qu'absent — mais le client qui arrive sur l'accueil et veut appeler doit le chercher. Chaque saut de page coûte des appels ; le numéro devrait être cliquable partout.",
   },
   sin_vias: {
     titulo: "Aucun moyen de t'écrire : ni formulaire, ni WhatsApp, ni e-mail cliquable",
+    detalle: "Accueil et {n} sous-pages vérifiés ; aucune n'ouvre de porte.",
     queSignifica: "Le client qui ne veut pas appeler n'a pas de porte. Chaque intéressé timide est un client perdu en silence.",
+  },
+  vias_sub: {
+    titulo: "Pour t'écrire, il faut quitter l'accueil",
+    detalle: "Ni formulaire, ni WhatsApp, ni e-mail cliquable en accueil ; il y en a sur : {paginas}.",
+    queSignifica: "La porte existe, mais il faut connaître le chemin. Le client qui arrive sur l'accueil et ne veut pas appeler devrait avoir une voie bien en évidence là, tout de suite.",
+  },
+  chat_si: {
+    titulo: "Tu sers aussi par chat ({motores})",
+    queSignifica: "Le client qui arrive la nuit, pressé ou sans envie d'appeler a une conversation immédiate. Et si le chat te transmet le contact, c'est un canal de plus qui travaille seul.",
   },
   vias_wa: {
     titulo: "Canaux de contact (WhatsApp inclus)",
@@ -270,15 +291,15 @@ export const HALLAZGOS_FR: HallazgosPack = {
     queSignifica: "Tes e-mails arrivent et personne ne peut se faire passer pour toi. Bravo, c'est rare à voir.",
   },
   psi_fallo: {
-    titulo: "Google mesure ta vitesse à {perf}/100 (mobile)",
+    titulo: "Google mesure ta vitesse à {perf}/100 (mobile){extraDesk}",
     queSignifica: "Pour Google, ton site est vraiment lent : le contenu principal met {lcp} à apparaître. En données mobiles, beaucoup n'attendent pas si longtemps.",
   },
   psi_aviso: {
-    titulo: "Google mesure ta vitesse à {perf}/100 (mobile)",
+    titulo: "Google mesure ta vitesse à {perf}/100 (mobile){extraDesk}",
     queSignifica: "Pas un désastre, mais tu laisses des points (et des clients impatients) sur la table. Les sites rapides vendent plus : c'est l'un des faits les plus mesurés d'internet.",
   },
   psi_ok: {
-    titulo: "Vitesse exemplaire : {perf}/100 selon Google",
+    titulo: "Vitesse exemplaire : {perf}/100 selon Google{extraDesk}",
     queSignifica: "Ton site charge comme il faut. C'est un atout commercial, pas un détail technique.",
   },
   psi_seo: {
