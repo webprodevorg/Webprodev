@@ -347,6 +347,28 @@ export default function Test() {
             <h2 className="mt-4 font-sans text-3xl font-medium md:text-4xl">
               {tr(lang, "La radiografía,", "La radiografia,", "The X-ray,", "La radiografia,", "Das Röntgenbild,", "La radiographie,")} <em className="font-serif italic">{tr(lang, "delante de ti.", "davant teu.", "right in front of you.", "davanti a te.", "direkt vor dir.", "sous tes yeux.")}</em>
             </h2>
+            {/* v3.46 (Gerard): barra de progreso con la estética de la casa —
+                hairline ámbar como la de la intro + % en mono. Se alimenta de
+                los pasos reales del SSE (8 de batería + la síntesis IA). */}
+            {(() => {
+              const hechos = pasos.filter((p) => p.estado !== "run").length;
+              const enCurso = pasos.some((p) => p.estado === "run") ? 0.5 : 0;
+              const pct = Math.min(97, Math.round(((hechos + enCurso + (iaRun ? 0.6 : 0)) / 9) * 100));
+              return (
+                <div className="mt-6 flex items-center gap-4" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                  <p className="lbl shrink-0 text-mute">
+                    {tr(lang, "midiendo en directo", "mesurant en directe", "measuring live", "misurando in diretta", "Live-Messung", "mesure en direct")}
+                  </p>
+                  <span aria-hidden className="relative h-px flex-1 overflow-hidden bg-ink/10">
+                    <span
+                      className="absolute inset-0 origin-left bg-ochre transition-transform duration-700"
+                      style={{ transform: `scaleX(${pct / 100})`, transitionTimingFunction: "var(--ease)" }}
+                    />
+                  </span>
+                  <span className="w-10 shrink-0 text-right font-mono text-[12.5px] tabular-nums text-mute">{pct}%</span>
+                </div>
+              );
+            })()}
             <div className="mt-8 max-h-[380px] space-y-3 overflow-y-auto border border-ink/24 bg-paper p-6">
               {pasos.map((p) => (
                 <motion.div key={p.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }} className="flex items-baseline gap-3">

@@ -21,6 +21,12 @@ export type Informe = {
   psi: { perf: number; seo: number; a11y: number; bp: number; fcp?: string; lcp?: string; tbt?: string; cls?: string } | null;
   metricas: { ttfbMs: number; pesoKb: number; recursosAprox: number; palabras: number; generator?: string };
   tls: { emisor: string; caduca: string; dias: number } | null;
+  /** v3.46: cómo está construida la web (stack, JS, formularios, canales) —
+      medido del HTML, nunca supuesto. (Espejo de audit.ts: si se toca, allí también.) */
+  tecnica?: {
+    stack: string[]; scripts: number; scriptsExt: number; forms: number; campos: string[];
+    jsDependiente: boolean; canales: string[]; comercio: string[]; analitica: string[];
+  };
   correo: { mx: string[]; spf: boolean; dmarc: boolean };
   captura: string | null;
   ia: { resumen: string; secciones: { cat: CatKey; texto: string }[]; plan: string[]; conjunto?: string; whatsapp?: string } | null;
@@ -139,6 +145,67 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
           ))}
         </dl>
       </div>
+
+      {/* v3.46 (Gerard): la radiografía ahora entiende cómo está hecha la
+          web — stack, dependencia de JS, formularios y canales reales.
+          Todo medido del HTML; si no hay señal, no se muestra. */}
+      {inf.tecnica && (
+        <section className="mt-14 border border-ink/18 bg-paper p-6 md:p-8">
+          <h3 className="font-sans text-2xl font-medium md:text-3xl">
+            {tr(lang, "Cómo está construida tu web,", "Com està construïda el teu web,", "How your website is built,", "Com'è costruito il tuo sito,", "Wie deine Website gebaut ist,", "Comment ton site est construit,")}{" "}
+            <em className="font-serif italic">{tr(lang, "medido, no adivinado.", "mesurat, no endevinat.", "measured, not guessed.", "misurato, non indovinato.", "gemessen, nicht geraten.", "mesuré, pas deviné.")}</em>
+          </h3>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            {inf.tecnica.stack.length > 0 && (
+              <span className="border border-ink/18 px-3.5 py-2 font-mono text-[12.5px] text-ink">
+                {tr(lang, "con", "amb", "built with", "con", "mit", "avec")} {inf.tecnica.stack.join(" + ")}
+              </span>
+            )}
+            <span className={`border px-3.5 py-2 font-mono text-[12.5px] ${inf.tecnica.jsDependiente ? "border-[#8A6A2E]/40 text-[#8A6A2E]" : "border-ink/18 text-ink"}`}>
+              {inf.tecnica.jsDependiente
+                ? tr(lang, "sin JS no se ve nada (la página llega vacía)", "sense JS no es veu res (la pàgina arriba buida)", "nothing shows without JS (the page arrives empty)", "senza JS non si vede nulla (la pagina arriva vuota)", "ohne JS nichts sichtbar (Seite kommt leer an)", "rien ne s'affiche sans JS (la page arrive vide)")
+                : tr(lang, "contenido visible sin JS (lo bueno: llega entera)", "contingut visible sense JS (allò bo: arriba sencera)", "content visible without JS (the good part: it arrives whole)", "contenuto visibile senza JS (il bello: arriva intera)", "Inhalt ohne JS sichtbar (das Gute: sie kommt ganz an)", "contenu visible sans JS (le bon point : elle arrive entière)")}
+            </span>
+            {inf.tecnica.forms > 0 && (
+              <span className="border border-ink/18 px-3.5 py-2 font-mono text-[12.5px] text-ink">
+                {inf.tecnica.forms} {tr(lang, "formulario(s)", "formulari(s)", "form(s)", "modulo/i", "Formular(e)", "formulaire(s)")}{inf.tecnica.campos.length ? ` · ${inf.tecnica.campos.join(", ")}` : ""}
+              </span>
+            )}
+            {inf.tecnica.canales.length > 0 && (
+              <span className="border border-[#3E715C]/40 bg-[#3E715C]/[0.06] px-3.5 py-2 font-mono text-[12.5px] text-[#3E715C]">
+                {tr(lang, "canales", "canals", "channels", "canali", "Kanäle", "canaux")}: {inf.tecnica.canales.join(" · ")}
+              </span>
+            )}
+            {inf.tecnica.comercio.length > 0 && (
+              <span className="border border-ink/18 px-3.5 py-2 font-mono text-[12.5px] text-ink">
+                {inf.tecnica.comercio.join(" · ")}
+              </span>
+            )}
+            {inf.tecnica.analitica.length > 0 && (
+              <span className="border border-ink/18 px-3.5 py-2 font-mono text-[12.5px] text-mute">
+                {inf.tecnica.analitica.join(" · ")}
+              </span>
+            )}
+          </div>
+          <p className="mt-5 max-w-2xl font-mono text-[12.5px] leading-relaxed text-mute">
+            {inf.tecnica.forms === 0
+              ? tr(lang,
+                "Ojo: no hay ningún formulario en la portada — para un cliente que quiere pedir cita o presupuesto, eso es una puerta menos.",
+                "Ull: no hi ha cap formulari a la portada — per a un client que vol demanar cita o pressupost, això és una porta menys.",
+                "Heads-up: no form on the homepage — for a customer wanting to book or ask for a quote, that's one door fewer.",
+                "Occhio: nessun modulo in home — per un cliente che vuole prenotare o chiedere un preventivo, è una porta in meno.",
+                "Achtung: kein Formular auf der Startseite — für Kunden, die einen Termin oder ein Angebot wollen, eine Tür weniger.",
+                "Attention : aucun formulaire en accueil — pour un client qui veut réserver ou demander un devis, c'est une porte de moins.")
+              : tr(lang,
+                "Los canales marcados son los que ya abren puerta al cliente hoy; el informe los tiene en cuenta en el plan.",
+                "Els canals marcats són els que ja obren porta al client avui; l'informe en té compte en el pla.",
+                "The channels flagged above are the ones already opening doors today; the report weighs them in the plan.",
+                "I canali segnalati sono quelli che oggi aprono già la porta al cliente; il rapporto li tiene conto nel piano.",
+                "Die markierten Kanäle öffnen heute schon Türen für Kunden; der Bericht berücksichtigt sie im Plan.",
+                "Les canaux signalés ouvrent déjà des portes aux clients aujourd'hui ; le rapport en tient compte dans le plan.")}
+          </p>
+        </section>
+      )}
 
       {/* categorías */}
       <div className="mt-16">

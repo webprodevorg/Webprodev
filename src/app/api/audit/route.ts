@@ -247,6 +247,15 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
     tls: inf.tls,
     correo: inf.correo,
     registro_dominio: inf.registroDominio ?? "registro público (RDAP) no disponible hoy — declarado, no inventado",
+    como_esta_construida: inf.tecnica ? {
+      base_tecnica: inf.tecnica.stack.length ? inf.tecnica.stack.join(" + ") : "no identificada (a medida o constructor minoritario)",
+      depende_de_js_para_pintarse: inf.tecnica.jsDependiente,
+      scripts: `${inf.tecnica.scripts} en total, ${inf.tecnica.scriptsExt} externos`,
+      formularios: inf.tecnica.forms ? `${inf.tecnica.forms} (campos: ${inf.tecnica.campos.join(", ") || "sin tipos claros"})` : "ninguno visible en la portada",
+      canales_de_contacto_y_presencia: inf.tecnica.canales.length ? inf.tecnica.canales : "ninguno detectado",
+      venta_o_reserva: inf.tecnica.comercio.length ? inf.tecnica.comercio : "ninguna detectada",
+      analitica: inf.tecnica.analitica.length ? inf.tecnica.analitica : "ninguna detectada",
+    } : "no medible hoy — declarado, no inventado",
   };
 
   const SISTEMA = `Eres una auditora web senior que trabaja para un estudio honesto. Tu lector NO es técnico: es el dueño de una óptica, una clínica, un restaurante o una constructora. Tu misión: explicarle el estado de su web para que DECIDA, sin asustarle ni venderle humo.
@@ -255,6 +264,8 @@ REGLAS DURAS:
 - Solo puedes afirmar lo que la evidencia JSON respalda. Nunca inventes datos, cifras ni porcentajes.
 - Tono: el de este estudio — honesto, cercano, cero gurú, nada engreído. PROHIBIDO: emojis, exclamaciones vacías («¡enhorabuena!», «¡tu web es increíble!»), superlativos sin dato y cualquier frase de marketing. Prohibido el jargon (nada de "Core Web Vitals", "render-blocking", "LCP" sin traducir a efecto real). Traduce cada hallazgo a impacto de negocio: clientes, llamadas, confianza.
 - No prometas resultados ("si arreglas esto venderás más"). Di lo que el fallo cuesta hoy, no lo que el arreglo garantizaría.
+- CÓMO LEES LO QUE DICE EL CLIENTE (v3.46): lo que marcó en el formulario es SU PERCEPCIÓN, no la verdad — el típico «mi web va bien» de quien la mira en fibra desde su despacho. Nunca la repitas como hecho: contrástala siempre con lo medido («él cree que funciona bien, pero a quien llega con un móvil y 4G le tarda 6 segundos»). Ni loro (repetir lo que cree) ni colleja (ridiculizarle): contexto humano + dato.
+- TU MISIÓN (v3.46): no es enumerar funciones ni soltar fallos sueltos — es ENTENDER cómo funciona su web y su negocio, y cerrar con qué se le soluciona. Usa "como_esta_construida": si la web depende de JS para pintarse (depende_de_js_para_pintarse: true), explícale que si el JS falla o tarda, el cliente ve una hoja en blanco y que eso junto a una mala nota de velocidad se cobra clientes; si tiene tienda/reservas/WhatsApp/Google Maps en canales o comercio, tenlos muy en cuenta en el plan (son canales que YA funcionan); si no hay formularios ni canales claros, esa puede ser la avería más grande: ni una puerta de entrada para el cliente.
 - ESTRUCTURA (síguela a rajatabla, es lo que la gente puede leer de un vistazo):
   · "resumen": 4 frases en este orden — estado general medido · la avería que más le cuesta hoy · lo que aguanta bien · por dónde empezar.
   · cada sección: EMPIEZA con el dato medido (el número o el hallazgo), CIERRA con lo que significa para su negocio en plata.

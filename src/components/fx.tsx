@@ -85,10 +85,14 @@ export function Fill({ text, className = "" }: { text: string; className?: strin
     // v3.11 a11y: el suelo del efecto era opacity 0.13 (~1.3:1, suspenso).
     // Ahora se interpola COLOR --fill-lo → color heredado, ambos ≥ 4.5:1
     // sobre su fondo (ver globals.css). Se relee si cambia el tema.
+    // v3.46 (informe PSI): la lectura va DENTRO de rAF — computar estilos en
+    // el mismo tick que las mutaciones de hidratación es un reflow forzado.
     const read = () => {
-      const cs = getComputedStyle(el);
-      const lo = cs.getPropertyValue("--fill-lo").trim();
-      if (lo) setCfg({ lo, hi: cs.color });
+      requestAnimationFrame(() => {
+        const cs = getComputedStyle(el);
+        const lo = cs.getPropertyValue("--fill-lo").trim();
+        if (lo) setCfg({ lo, hi: cs.color });
+      });
     };
     read();
     const mo = new MutationObserver(read);
@@ -378,7 +382,14 @@ export function SmoothScroll() {
     const wide = window.matchMedia("(min-width: 768px)").matches;
     if (!fine || reduced || !wide) return;
     let target = window.scrollY, current = target, raf = 0;
-    const maxScroll = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    /* v3.46 (informe PSI): scrollHeight NO se relee en cada evento de rueda
+       (lectura geométrica tras invalidar estilos = reflow forzado). Se
+       cachea y se recalcula solo con resize/load. */
+    const calcMax = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    let max = calcMax();
+    const onResize = () => { max = calcMax(); };
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("load", onResize, { once: true });
     const step = () => {
       /* v3.27 (bug del «ver precios» que Gerard nos enseñó): si entre frames
         la página saltó por su cuenta (un anchor del hero, Home/End, arrastrar
@@ -400,7 +411,7 @@ export function SmoothScroll() {
       if (document.body.style.overflow === "hidden") return;
       e.preventDefault();
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      target = Math.min(maxScroll(), Math.max(0, target + dy));
+      target = Math.min(max, Math.max(0, target + dy));
       kick();
     };
     const onScroll = () => {
@@ -414,6 +425,7 @@ export function SmoothScroll() {
     return () => {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

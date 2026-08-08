@@ -66,6 +66,9 @@ export type Informe = {
     generator?: string;
   };
   tls: { emisor: string; caduca: string; dias: number } | null;
+  /** v3.46: cómo está construida la web (stack, JS, formularios, canales) —
+      medido del HTML, nunca supuesto. */
+  tecnica?: Tecnica;
   /** v3.36: quién es el dominio, según el registro público (RDAP/WHOIS).
       Solo se publica si el registro responde; si no, null y se declara. */
   registroDominio: {
@@ -262,6 +265,84 @@ export function extraeSeo(html: string) {
   };
 }
 
+/* ─────────────────────── radiografía técnica (v3.46) ───────────────────
+   Pedido de Gerard: el diagnóstico no entendía CÓMO está construida la
+   web — JS, formularios, stack, canales reales. Estas señales se leen del
+   HTML medido; nada se supone, todo lo que se afirma sale de aquí.     */
+export type Tecnica = {
+  stack: string[];      // "Next.js", "WordPress", "Shopify"…
+  scripts: number;      // total de <script>
+  scriptsExt: number;   // <script src=…>
+  forms: number;        // nº de <form>
+  campos: string[];     // tipos de <input> únicos (email, tel, date…)
+  jsDependiente: boolean; // poco texto SSR + mucho JS: sin JS no hay web
+  canales: string[];    // WhatsApp, teléfono, email, Google Maps, reservas…
+  comercio: string[];   // WooCommerce, Shopify, Stripe…
+  analitica: string[];  // GA/Tag Manager, Meta Pixel…
+};
+
+export function extraeTecnica(html: string): Tecnica {
+  const stack: string[] = [];
+  if (/__NEXT_DATA__|\/_next\//i.test(html)) stack.push("Next.js");
+  if (/wp-content|wp-includes/i.test(html) || /<meta[^>]+name=["']generator["'][^>]+content=["'][^"']*WordPress/i.test(html)) stack.push("WordPress");
+  if (/cdn\.shopify\.com|Shopify\.theme/i.test(html)) stack.push("Shopify");
+  if (/woocommerce|add-to-cart/i.test(html)) stack.push("WooCommerce");
+  if (/static\.wixstatic\.com/i.test(html) || /data-wix-|X-Wix-Request-Id/i.test(html)) stack.push("Wix");
+  if (/static1\.squarespace\.com|data-sqs-type|squarespace/i.test(html) && /squarespace/i.test(html)) stack.push("Squarespace");
+  if (/data-wf-|webflow\.js/i.test(html)) stack.push("Webflow");
+  if (/framerusercontent\.com|data-framer/i.test(html)) stack.push("Framer");
+  if (/content=["'][^"']*PrestaShop|var prestashop/i.test(html)) stack.push("PrestaShop");
+  if (/id=["']__nuxt|__NUXT__/i.test(html)) stack.push("Nuxt");
+  if (/ng-version=/i.test(html)) stack.push("Angular");
+  if (/data-sveltekit|__sveltekit/i.test(html)) stack.push("SvelteKit");
+  if (/\bdata-reactroot\b/i.test(html)) stack.push("React");
+
+  const scripts = (html.match(/<script\b/gi) ?? []).length;
+  const scriptsExt = (html.match(/<script[^>]+src=/gi) ?? []).length;
+  const forms = (html.match(/<form\b/gi) ?? []).length;
+  const campos = [...new Set(
+    [...html.matchAll(/<input[^>]+type=["']?([a-z]+)/gi)].map((m) => m[1].toLowerCase()),
+  )].sort().slice(0, 8);
+
+  const canales: string[] = [];
+  if (/wa\.me|api\.whatsapp\.com|whatsapp:\/\//i.test(html)) canales.push("WhatsApp");
+  if (/href=["']tel:/i.test(html)) canales.push("teléfono");
+  if (/href=["']mailto:/i.test(html)) canales.push("email");
+  if (/google\.com\/maps|maps\.google|google\.com\/maps\/embed|maps\.app\.goo/i.test(html)) canales.push("Google Maps");
+  if (/calendly\.com/i.test(html)) canales.push("Calendly");
+  if (/booksy/i.test(html)) canales.push("Booksy");
+  if (/simplybook|fresha\.com|treatwell/i.test(html)) canales.push("reservas online");
+  if (/instagram\.com/i.test(html)) canales.push("Instagram");
+  if (/facebook\.com|fb\.com/i.test(html)) canales.push("Facebook");
+  if (/tiktok\.com/i.test(html)) canales.push("TikTok");
+  if (/youtube\.com|youtu\.be/i.test(html)) canales.push("YouTube");
+
+  const comercio: string[] = [];
+  if (/woocommerce|add-to-cart/i.test(html)) comercio.push("carrito (WooCommerce)");
+  if (/cdn\.shopify\.com/i.test(html) && /\/cart\b/i.test(html)) comercio.push("carrito (Shopify)");
+  if (/js\.stripe\.com|stripe\.com\/v3/i.test(html)) comercio.push("Stripe");
+  if (/paypal\.com|paypalobjects/i.test(html)) comercio.push("PayPal");
+  if (/redsys|paycomet|bizum/i.test(html)) comercio.push("pago (Redsys/Paycomet/Bizum)");
+
+  const analitica: string[] = [];
+  if (/googletagmanager\.com|gtag\(|dataLayer/i.test(html)) analitica.push("Google Analytics / Tag Manager");
+  if (/connect\.facebook\.net|fbq\(/i.test(html)) analitica.push("Meta Pixel");
+  if (/hotjar|clarity\.ms/i.test(html)) analitica.push("mapas de calor (Hotjar/Clarity)");
+  if (/plausible\.io|umami/i.test(html)) analitica.push("analítica privada (Plausible/Umami)");
+
+  const textoVisible = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const jsDependiente =
+    textoVisible.length < 500 &&
+    (scriptsExt >= 2 || /__NEXT_DATA__|__NUXT__|data-reactroot|ng-version|data-sveltekit/i.test(html));
+
+  return { stack, scripts, scriptsExt, forms, campos, jsDependiente, canales, comercio, analitica };
+}
+
 /* ─────────────────────────── sondas pasivas ──────────────────────────── */
 
 async function sonda(url: string, esperaMs = 8000): Promise<{ status: number; cuerpo: string } | null> {
@@ -413,10 +494,11 @@ async function medirPsi(url: string): Promise<PsiRes | null> {
       (psiKey ? `&key=${encodeURIComponent(psiKey)}` : "");
     const r = await fetch(api, { signal: AbortSignal.timeout(28_000) });
     if (!r.ok) {
-      // 429/cuota: se declara. El "no" solo se recuerda 15 min (la cuota
-      // pública se libera a ratos; no queremos condenar 6 h la medición).
+      // 429/cuota: se declara. El "no" solo se recuerda 2 min (v3.46: eran
+      // 15 — si acabas de meter GOOGLE_PSI_API_KEY en Vercel y redeploy,
+      // debe notarse casi al instante, no un cuarto de hora después).
       if (PSI_CACHE.size > 200) PSI_CACHE.clear();
-      PSI_CACHE.set(url, { t: Date.now() - PSI_TTL + 900_000, r: null });
+      PSI_CACHE.set(url, { t: Date.now() - PSI_TTL + 120_000, r: null });
       return null;
     }
     const j = await r.json();
@@ -603,6 +685,8 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     "Ich lese, was Google sieht: Titel, Texte und Struktur",
     "Lecture de ce que Google voit : titres, textes et structure"), estado: "run" });
   const s = extraeSeo(d.html);
+  /* v3.46: radiografía técnica de la misma página ya descargada */
+  const tec = extraeTecnica(d.html);
 
   // ── 3. SEO esencial ──
   if (s.robotsMeta && /noindex/i.test(s.robotsMeta)) {
@@ -652,7 +736,11 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       detalle: "", queSignifica: "Con tan poco que leer, Google no tiene material para saber cuándo recomendarte. Menos fotos bonitas, más decir lo que haces." });
   }
 
-  await onPaso({ id: "markup", label: T6("Lo que ve Google", "El que veu Google", "What Google sees", "Ciò che vede Google", "Was Google sieht", "Ce que Google voit"), estado: "ok", detalle: `${s.ldTypes.length} ${T6("tipos de datos estructurados", "tipus de dades estructurades", "structured data types", "tipi di dati strutturati", "strukturierte Datentypen", "types de données structurées")} · ${s.palabras} ${T6("palabras", "paraules", "words", "parole", "Wörter", "mots")}` });
+  await onPaso({ id: "markup", label: T6("Lo que ve Google", "El que veu Google", "What Google sees", "Ciò che vede Google", "Was Google sieht", "Ce que Google voit"), estado: "ok", detalle:
+    `${s.ldTypes.length} ${T6("tipos de datos estructurados", "tipus de dades estructurades", "structured data types", "tipi di dati strutturati", "strukturierte Datentypen", "types de données structurées")} · ${s.palabras} ${T6("palabras", "paraules", "words", "parole", "Wörter", "mots")}` +
+    (tec.stack.length ? ` · ${tec.stack.slice(0, 2).join(" + ")}` : "") +
+    (tec.jsDependiente ? ` · ${T6("depende de JS", "depèn de JS", "JS-dependent", "dipende da JS", "JS-abhängig", "dépend du JS")}` : "") +
+    (tec.forms ? ` · ${tec.forms} ${T6("formulario(s)", "formulari(s)", "form(s)", "modulo/i", "Formular(e)", "formulaire(s)")}` : "") });
 
   // ── 4. Sondas públicas ──
   await onPaso({ id: "sondas", label: T6(
@@ -887,6 +975,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       generator: s.generator ?? undefined,
     },
     tls: cert,
+    tecnica: tec,
     correo,
     registroDominio: dominioInfo,
     captura,
