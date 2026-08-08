@@ -350,6 +350,11 @@ export const HALLAZGOS_IT: HallazgosPack = {
     detalle: "Rispondono senza reindirizzare a uno solo ufficiale: {lista}.",
     queSignifica: "Per Google sei più siti che si dividono il merito — e per il cliente, riflessi della stessa attività. Un sito fatto bene risponde su UN solo indirizzo e gli altri puntano a quello.",
   },
+  rescate_variante: {
+    titulo: "Il tuo sito non si apre quando lo scrivono {origen}",
+    detalle: "Misurato proprio ora: {origen} non risponde — il browser aspetta e finisce in errore. Il sito esiste e carica bene da {destino}; tutta questa radiografia è stata fatta da quell'indirizzo.",
+    queSignifica: "Chi digita la forma breve — o segue un vecchio link salvato così — penserà che il tuo sito sia chiuso e se ne andrà senza avvisare. Si sistema nel server e nel dominio: tutte le varianti (con e senza www, via http e via https) devono sempre portare al tuo indirizzo ufficiale.",
+  },
   variantes_ok: {
     titulo: "Un solo indirizzo ufficiale",
     detalle: "Con e senza www, in http e https: tutto atterra su {final}.",

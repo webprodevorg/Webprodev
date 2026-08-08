@@ -350,6 +350,11 @@ export const HALLAZGOS_CA: HallazgosPack = {
     detalle: "Responen sense redirigir a una sola oficial: {lista}.",
     queSignifica: "Per a Google ets diversos webs repartint-se el mèrit, i per al client, reflexos del mateix negoci. Un web ben posat respon en UNA adreça i les altres hi senyalen.",
   },
+  rescate_variante: {
+    titulo: "El teu web no s'obre quan l'escriuen {origen}",
+    detalle: "Mesurat ara mateix: {origen} no respon — el navegador espera i acaba en error. El web existeix i sí que carrega bé des de {destino}; des d'aquesta adreça s'ha fet tota aquesta radiografia.",
+    queSignifica: "Qui escrigui la forma curta — o segueixi un enllaç antic desat així — creurà que el teu web està tancat i se n'anirà sense avisar. S'arregla al servidor i al domini: totes les variants (amb i sense www, per http i per https) han d'acabar sempre a la teva adreça oficial.",
+  },
   variantes_ok: {
     titulo: "Una sola adreça oficial",
     detalle: "Amb i sense www, en http i en https: tot aterra a {final}.",

@@ -63,9 +63,20 @@ function waUrl(cuerpo: string, est: EstadoTest, perfil: Perfil, lang: Lang): str
   return `https://wa.me/34674979752?text=${encodeURIComponent(interpola(cuerpo, est, perfil, lang))}`;
 }
 
+/* v3.58 (Gerard): el campo rechazaba la URL entera pegada desde el
+   navegador (https://www.tuweb.com/) y la gente copia la dirección, no la
+   teclea a pelo. Ahora se acepta cualquier forma razonable y se limpia a
+   host(+ruta), que es lo que la API necesita. */
+function limpiaWebInput(s: string): string | null {
+  let t = s.trim().toLowerCase();
+  if (!t || /\s/.test(t)) return null;
+  t = t.replace(/^https?:\/\//, ""); // protocolo pegado desde el navegador
+  t = t.replace(/\/+$/, ""); // barras sobrantes al final
+  if (!t) return null;
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+([/?#][^\s]*)?$/.test(t) ? t : null;
+}
 function pareceUrl(s: string): boolean {
-  const limpia = s.trim().toLowerCase();
-  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+([/?#].*)?$/.test(limpia);
+  return limpiaWebInput(s) !== null;
 }
 
 type Fase = "intro" | "datos" | "q" | "radio" | "fin";
@@ -96,17 +107,20 @@ export default function Test() {
   // resultado del test (calculado al terminar preguntas)
   const [resTest, setResTest] = useState<{ perfil: Perfil; nota: number } | null>(null);
 
-  // ?url= pre-rellena la web (enlaces de outreach)
+  // ?url= pre-rellena la web (enlaces de outreach) — v3.58: se limpia igual
+  // que lo escrito a mano, para que una URL completa llegue lista.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("url");
-    if (q) setWebInput(q);
+    if (!q) return;
+    const l = limpiaWebInput(q);
+    if (l) setWebInput(l);
   }, []);
 
   const q = PREGUNTAS[actual];
 
   function iniciarPreguntas(conUrl: boolean) {
-    const url = conUrl ? webInput.trim() : "";
-    const conWeb = conUrl && pareceUrl(url);
+    const url = conUrl ? limpiaWebInput(webInput) : null;
+    const conWeb = conUrl && url !== null;
     setEst({
       ...ESTADO_INICIAL,
       nombre: nombre.trim(),
@@ -278,7 +292,7 @@ export default function Test() {
                 <label htmlFor="diag-web" className="lbl text-ink">{tr(lang, "Tu página web (si tienes)", "La teva pàgina web (si en tens)", "Your website (if you have one)", "Il tuo sito web (se ce l'hai)", "Deine Website (falls vorhanden)", "Ton site web (si tu en as un)")}</label>
                 <input
                   id="diag-web" value={webInput} onChange={(e) => setWebInput(e.target.value)}
-                  placeholder={tr(lang, "tuweb.com — si no tienes, déjalo vacío", "latevaweb.cat — si no en tens, deixa-ho buit", "yoursite.com — if you don't have one, leave it empty", "iltuosito.it — se non ce l'hai, lascialo vuoto", "deineseite.de — falls du keine hast, leer lassen", "tonsite.fr — si tu n'en as pas, laisse vide")}
+                  placeholder={tr(lang, "tuweb.com o pégala entera con https — si no tienes, déjalo vacío", "latevaweb.cat o enganxa-la sencera amb https — si no en tens, deixa-ho buit", "yoursite.com or paste the full https address — leave empty if none", "iltuosito.it o incolla l'indirizzo intero con https — se non ce l'hai, lascia vuoto", "deineseite.de oder ganze Adresse mit https einfügen — leer lassen, falls keine", "tonsite.fr ou colle l'adresse entière avec https — laisse vide si tu n'en as pas")}
                   inputMode="url" autoComplete="url" maxLength={200}
                   className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[15px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none"
                 />

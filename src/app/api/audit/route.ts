@@ -239,6 +239,15 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
 
   const evidencia = {
     url_final: inf.finalUrl,
+    /* v3.58: si la dirección escrita no abría y la web se halló en una
+       variante, consta aquí — es una fuga de visitas medida, no un favor. */
+    rescate_direccion: inf.rescate
+      ? {
+        nota: "la dirección escrita NO abría (medido); la web existe y fue hallada en una variante, desde la que se hizo toda la radiografía",
+        escrita_no_abre: inf.rescate.desde,
+        encontrada_en: inf.rescate.hasta,
+      }
+      : undefined,
     notas_de_categoria: inf.scores,
     hallazgos_ordenados: inf.hallazgos.map((h) => ({
       categoria: h.cat, gravedad: h.sev, titulo: h.titulo, detalle: h.detalle,
@@ -326,6 +335,7 @@ REGLAS DURAS:
 - RENDER ADAPTATIVO (v3.53): si la evidencia incluye "render_js_adaptativo" con datos, la web también se abrió en un navegador remoto real (la misma vista que el cliente). Si algo apareció SOLO ahí (teléfono, formulario), reconoce la puerta PERO marca lo que cuesta que la puerta dependa de que el JS termine de cargar (móvil lento, cobertura floja). Si el render NO encontró nada nuevo, la ausencia está confirmada por dos vías: afírmala con doble seguridad, sin rubor.
 - DATOS REALES DE USUARIOS — CrUX (v3.54): si "datos_usuarios_reales_crux" trae números, son visitas reales medidas por Chrome durante 28 días (percentil 75), no laboratorio: es la medida más dura del informe, trátala así. El INP (tiempo hasta que la web reacciona al tocarla) solo existe ahí; si es malo, dilo con la misma fuerza que un PSI rojo; si está en verde, celébralo doble porque no se compra. Si dice que Chrome aún no tiene visitas suficientes: es juventud o poco tráfico, NO un fallo — decláralo en una frase y sigue.
 - TARJETA AL COMPARTIR Y ENLACES (v3.54): la evidencia puede traer hallazgos sobre og:image (la foto que sale al pasar la web por WhatsApp), iconos sociales que apuntan a la portada de la red en vez de a un perfil, y enlaces internos con 404/410 medido. Tradúcelos siempre a escena de negocio: quién la ve gris al reenviarla, qué cliente choca con una pared.
+- RESCATE DE DIRECCIÓN (v3.58): si la evidencia incluye "rescate_direccion", la dirección escrita NO abría y la web fue hallada en una variante (con/sin www, http/https). No lo celebres como un acierto del análisis ni lo ocultes: es una fuga real de visitas — quien teclee o enlace la forma rota se lleva un error de navegador y cree que la web está cerrada. Cuéntalo con esa escena y con la certeza de que está medido hoy.
 - ESTRUCTURA (síguela a rajatabla, es lo que la gente puede leer de un vistazo):
   · "resumen": 4 frases en este orden — estado general medido · la avería que más le cuesta hoy · lo que aguanta bien · por dónde empezar.
   · cada sección: EMPIEZA con el dato medido (el número o el hallazgo), CIERRA con lo que significa para su negocio en plata.
@@ -616,12 +626,12 @@ export async function POST(req: NextRequest) {
             "Ce site fait trop de sauts de redirection ; quelque chose cloche dans sa configuration.") :
           /fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|certificate|Timeout/i.test(msg)
             ? tr(lang,
-              "No he podido abrir esa web (¿está caída, mal escrita o bloquea bots?). Comprueba que carga en tu navegador y reintenta.",
-              "No he pogut obrir aquest web (està caiguda, mal escrita o bloqueja robots?). Comprova que carregui al teu navegador i torna-ho a provar.",
-              "I couldn't open that website (is it down, misspelled, or blocking bots?). Check it loads in your browser and try again.",
-              "Non sono riuscita ad aprire quel sito (è giù, scritto male o blocca i bot?). Controlla che si carichi nel tuo browser e riprova.",
-              "Ich konnte diese Website nicht öffnen (ist sie down, falsch geschrieben oder blockiert sie Bots?). Prüfe, ob sie in deinem Browser lädt, und versuch es erneut.",
-              "Je n'ai pas pu ouvrir ce site (est-il en panne, mal orthographié ou bloque-t-il les robots ?). Vérifie qu'il se charge dans ton navigateur et réessaie.")
+              "No he podido abrir esa web: la he probado con y sin www y por http y https, y ninguna variante responde. Comprueba que carga en tu navegador (¿está caída, mal escrita o bloquea bots?) y reintenta.",
+              "No he pogut obrir aquest web: l'he provat amb i sense www i per http i https, i cap variant respon. Comprova que carregui al teu navegador (està caiguda, mal escrita o bloqueja robots?) i torna-ho a provar.",
+              "I couldn't open that website: I tried it with and without www, over http and https, and no variant answers. Check it loads in your browser (is it down, misspelled, or blocking bots?) and try again.",
+              "Non sono riuscita ad aprire quel sito: l'ho provato con e senza www, via http e https, e nessuna variante risponde. Controlla che si carichi nel tuo browser (è giù, scritto male o blocca i bot?) e riprova.",
+              "Ich konnte diese Website nicht öffnen: ich habe sie mit und ohne www sowie über http und https probiert, und keine Variante antwortet. Prüfe, ob sie in deinem Browser lädt (ist sie down, falsch geschrieben oder blockiert sie Bots?), und versuch es erneut.",
+              "Je n'ai pas pu ouvrir ce site : je l'ai essayé avec et sans www, en http et en https, et aucune variante ne répond. Vérifie qu'il se charge dans ton navigateur (est-il en panne, mal orthographié ou bloque-t-il les robots ?) et réessaie.")
             : tr(lang,
               `No he podido completar el análisis (${msg.slice(0, 120)}).`,
               `No he pogut completar l'anàlisi (${msg.slice(0, 120)}).`,

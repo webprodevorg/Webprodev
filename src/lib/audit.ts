@@ -92,6 +92,11 @@ export type Informe = {
   psiDesktop: PsiRes | null;
   /** v3.48: segunda mirada visual sobre la captura real (apoyo, no prueba). */
   vision?: Vision | null;
+  /** v3.58 (caso real Gerard: el https de la raíz muerto y www viva): si la
+      dirección tal como se escribió no abría y la web se encontró en una
+      variante (www / http / https), aquí queda constancia del rescate —
+      declarado en el paso y con su propio hallazgo medido. */
+  rescate?: { desde: string; hasta: string; motivo: string } | null;
   /** v3.48 (Gerard): el informe cerraba sin decir qué podemos hacer por
       ESA web en concreto. Lista determinista: lo medido hoy → cómo se te
       soluciona (sin precios; los números se piden en la calculadora). */
@@ -235,6 +240,30 @@ export async function descargar(urlInicial: URL): Promise<Descarga> {
     return { finalUrl: actual, status: res.status, headers, html, ttfbMs: mediana, ttfbMuestras: muestras, bytes, redir };
   }
   throw new Error("DEMASIADAS_REDIRECCIONES");
+}
+
+/** v3.58 (caso real: https://eloraculodelcorazon.com no responde y
+    https://www.eloraculodelcorazon.com vive en CloudFront): si la URL
+    escrita no abre, antes de rendirnos probamos las variantes naturales —
+    la gente escribe las direcciones «a ojo» y cada web vive donde vive.
+    Máximo 3 candidatas, siempre distintas de la original. */
+function variantesRescate(u0: URL): URL[] {
+  const host = u0.hostname;
+  const base = host.replace(/^www\./i, "");
+  const ruta = u0.pathname === "/" ? "/" : u0.pathname + u0.search;
+  const candidatas = [
+    `https://${host.toLowerCase() === base.toLowerCase() ? `www.${base}` : base}${ruta}`,
+    `http://${base}${ruta}`,
+    `http://www.${base}${ruta}`,
+  ];
+  const visto = new Set([u0.toString()]);
+  const out: URL[] = [];
+  for (const c of candidatas) {
+    if (visto.has(c)) continue;
+    visto.add(c);
+    try { out.push(new URL(c)); } catch { /* candidata imposible: fuera */ }
+  }
+  return out;
 }
 
 /* ─────────────────────────── extracción HTML ─────────────────────────── */
@@ -1029,7 +1058,46 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     "Scarico il tuo sito come farebbe un cliente",
     "Lade deine Website so herunter, wie es ein Kunde täte",
     "Téléchargement de ton site comme le ferait un client"), estado: "run" });
-  const d = await descargar(u0);
+
+  /* v3.58: si la dirección tal como se escribió no abre, probamos las
+     variantes naturales antes de rendirnos (caso real medido: el https de
+     la raíz muerto y www viva). El rescate NO es invisible: se declara en
+     el paso y genera su propio hallazgo — esa puerta cerrada le está
+     costando visitas a la web auditada. */
+  let d: Descarga;
+  let rescate: { desde: string; hasta: string; motivo: string } | null = null;
+  try {
+    d = await descargar(u0);
+  } catch (e0) {
+    if (e0 instanceof Error && e0.message === "HOST_PRIVADO") throw e0;
+    const motivo = e0 instanceof Error ? e0.message : "error de red";
+    let ultimo: unknown = e0;
+    d = null as unknown as Descarga;
+    for (const c of variantesRescate(u0)) {
+      try {
+        d = await descargar(c);
+        rescate = { desde: u0.toString(), hasta: c.toString(), motivo: motivo.slice(0, 140) };
+        break;
+      } catch (e1) { ultimo = e1; }
+    }
+    if (!rescate) throw (ultimo instanceof Error ? ultimo : e0);
+  }
+
+  if (rescate) {
+    const origenHumano = rescate.desde.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+    const destinoHumano = new URL(rescate.hasta).hostname;
+    H({ k: "rescate_variante", v: { origen: origenHumano, destino: destinoHumano }, cat: "conversion", sev: "fallo",
+      titulo: `Tu web no abre cuando la escriben ${origenHumano}`,
+      detalle: `Medido ahora mismo: ${origenHumano} no responde — el navegador espera y acaba en error. La web existe y sí carga bien desde ${destinoHumano}; desde esa dirección se ha hecho toda esta radiografía.`,
+      queSignifica: "Quien teclee la forma corta — o siga un enlace antiguo guardado así — creerá que tu web está cerrada y se marchará sin avisar. Se arregla en el servidor y el dominio: todas las variantes (con y sin www, por http y por https) deben acabar siempre en tu dirección oficial." });
+  }
+  const notaRescate = rescate ? T6(
+    ` · hallada en ${new URL(rescate.hasta).hostname}`,
+    ` · trobat a ${new URL(rescate.hasta).hostname}`,
+    ` · found at ${new URL(rescate.hasta).hostname}`,
+    ` · trovato su ${new URL(rescate.hasta).hostname}`,
+    ` · gefunden unter ${new URL(rescate.hasta).hostname}`,
+    ` · trouvé sur ${new URL(rescate.hasta).hostname}`) : "";
 
   // ── 2. Salud de la descarga / velocidad base ──
   const LBL_DESCARGA = T6("Descargando tu web", "Descarregant el teu web", "Downloading your website", "Scarico il tuo sito", "Deine Website wird geladen", "Téléchargement de ton site");
@@ -1040,9 +1108,9 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
         ` nach ${d.redir.length} Weiterleitungen`, ` après ${d.redir.length} redirections`) : "" }, cat: "velocidad", sev: "fallo", titulo: `Tu web responde con error ${d.status}`,
       detalle: `La dirección dada acaba en un HTTP ${d.status}${d.redir.length ? ` tras ${d.redir.length} redirecciones` : ""}.`,
       queSignifica: "Para un cliente, tu web está cerrada. No apesta: está cerrada. Esto cuesta clientes cada día." });
-    await onPaso({ id: "descarga", label: LBL_DESCARGA, estado: "fallo", detalle: `HTTP ${d.status}` });
+    await onPaso({ id: "descarga", label: LBL_DESCARGA, estado: "fallo", detalle: `HTTP ${d.status}${notaRescate}` });
   } else {
-    await onPaso({ id: "descarga", label: LBL_DESCARGA, estado: "ok", detalle: `${Math.round(d.bytes / 1024)} KB · ${d.ttfbMs} ms` });
+    await onPaso({ id: "descarga", label: LBL_DESCARGA, estado: "ok", detalle: `${Math.round(d.bytes / 1024)} KB · ${d.ttfbMs} ms${notaRescate}` });
   }
   if (d.redir.length > 1) {
     H({ k: "desc_saltos", v: { n: d.redir.length }, cat: "velocidad", sev: "aviso", titulo: `Tu dirección da ${d.redir.length} saltos antes de cargar`,
@@ -1749,7 +1817,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     de: T6("las IA no te conocen y no pueden recomendarte con seguridad", "les IA no et coneixen i no et poden recomanar amb seguretat", "AI assistants don't know you and can't recommend you with confidence", "le IA non ti conoscono e non possono consigliarti con sicurezza", "KIs kennen dich nicht und können dich nicht sicher empfehlen", "les IA ne te connaissent pas et ne peuvent pas te recommander en confiance"),
     a: T6("datos de negocio estructurados y cimientos GEO para que ChatGPT y compañía sepan quién eres", "dades de negoci estructurades i fonaments GEO perquè ChatGPT i companyia sàpiguen qui ets", "structured business data and GEO foundations so ChatGPT & co. know who you are", "dati strutturati dell'attività e fondamenta GEO perché ChatGPT e compagnia sappiano chi sei", "strukturierte Unternehmensdaten und GEO-Grundlagen, damit ChatGPT & Co. wissen, wer du bist", "données structurées de l'entreprise et bases GEO pour que ChatGPT et cie sachent qui tu es"),
   });
-  if (hubo("og_sin_foto", "og_parcial", "social_generico", "interna_404", "variantes_fallo")) servicios.push({
+  if (hubo("og_sin_foto", "og_parcial", "social_generico", "interna_404", "variantes_fallo", "rescate_variante")) servicios.push({
     de: T6("detalles que deslucen una web por lo demás montada: tarjeta al compartir, enlaces, direcciones",
       "detalls que deslluïxen un web per la resta muntat: targeta en compartir, enllaços, adreces",
       "details that dull an otherwise built site: share card, links, addresses",
@@ -1796,6 +1864,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     durMs: Date.now() - t0,
     scores,
     hallazgos,
+    rescate,
     psi,
     psiDesktop: psiD,
     vision: null,

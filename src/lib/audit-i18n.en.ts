@@ -350,6 +350,11 @@ export const HALLAZGOS_EN: HallazgosPack = {
     detalle: "They answer without redirecting to a single official one: {lista}.",
     queSignifica: "To Google you're several sites splitting the credit — and to the customer, reflections of the same business. A well-built site answers at ONE address and the others point to it.",
   },
+  rescate_variante: {
+    titulo: "Your website doesn't open when typed as {origen}",
+    detalle: "Measured just now: {origen} doesn't answer — the browser waits and ends in an error. The website exists and loads fine from {destino}; this entire scan was done from that address.",
+    queSignifica: "Anyone typing the short form — or following an old link saved that way — will think your site is closed and leave without a word. It's fixed at the server and the domain: every variant (with and without www, over http and https) must always land on your official address.",
+  },
   variantes_ok: {
     titulo: "One single official address",
     detalle: "With and without www, over http and https: everything lands at {final}.",
