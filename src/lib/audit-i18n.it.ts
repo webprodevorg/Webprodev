@@ -315,4 +315,19 @@ export const HALLAZGOS_IT: HallazgosPack = {
     titulo: "La home pesa {kb} KB di solo codice",
     queSignifica: "Molto codice per una pagina: di solito viene da costruttori che caricano tutto anche se si mostrano solo due frasi. Si sente su mobile.",
   },
+  tel_js: {
+    titulo: "Il telefono cliccabile appare solo quando il browser esegue il JavaScript",
+    detalle: "Nella lettura del codice base non c'era; aprendo la pagina in un vero browser remoto (la stessa vista del tuo cliente), c'è.",
+    queSignifica: "Il cliente lo vedrà, ma solo quando il suo telefono avrà finito di eseguire tutto il codice. Con telefoni lenti o copertura scarsa, vuol dire aspettare — e chi aspetta, chiama un altro. I canali dovrebbero arrivare già pronti nell'HTML.",
+  },
+  vias_js: {
+    titulo: "Per scriverti bisogna aspettare che il JavaScript si carichi",
+    detalle: "Né modulo, né WhatsApp né email nel codice base; appaiono invece nella versione renderizzata (browser remoto, la stessa vista del tuo cliente).",
+    queSignifica: "La porta esiste, ma è lenta ad aprirsi: ogni secondo di esecuzione del JS è gente che se ne va prima di vederla. Ciò che invita a contattare dovrebbe arrivare subito, non dopo l'idratazione.",
+  },
+  js_vacio: {
+    titulo: "Confermato anche con un browser reale: non appare nessun canale di contatto",
+    detalle: "La pagina è stata aperta renderizzata in un browser remoto (come la vede un cliente) e nemmeno così sono apparsi telefono cliccabile, modulo, WhatsApp o email.",
+    queSignifica: "Non è un errore di lettura: la porta non c'è né nel codice base né in ciò che il JS disegna dopo. Va costruita.",
+  },
 };

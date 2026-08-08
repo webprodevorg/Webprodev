@@ -267,6 +267,16 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
       canales_de_contacto_y_presencia: inf.tecnica.canales.length ? inf.tecnica.canales : "ninguno detectado",
       venta_o_reserva: inf.tecnica.comercio.length ? inf.tecnica.comercio : "ninguna detectada",
       analitica: inf.tecnica.analitica.length ? inf.tecnica.analitica : "ninguna detectada",
+      render_js_adaptativo: inf.tecnica.render
+        ? {
+            nota: "además de la lectura estática, la web se abrió en un navegador remoto real (la misma vista que el cliente, Firecrawl). Lo que aparezca aquí salió SOLO con el JavaScript ejecutado.",
+            por_que_salto: inf.tecnica.render.razon === "js" ? "la web llega casi vacía y depende del JS para pintarse" : "ni portada ni páginas internas mostraban ningún canal de contacto",
+            texto_visible_tras_render: `${inf.tecnica.render.texto} caracteres`,
+            lo_que_aparecio_solo_con_js: inf.tecnica.render.rescate.length > 0
+              ? inf.tecnica.render.rescate
+              : "nada nuevo — la ausencia de canales queda confirmada por DOS vías (estática + navegador real)",
+          }
+        : "no hizo falta — la lectura estática ya mostraba contenido y canales; no se gastó el render",
     } : "no medible hoy — declarado, no inventado",
     mas_alla_de_la_portada: inf.tecnica?.sub && inf.tecnica.sub.paginas > 0 ? {
       nota: "la radiografía miró las páginas internas reales del dominio antes de afirmar nada sobre contacto",
@@ -299,6 +309,7 @@ REGLAS DURAS:
 - LO QUE SE VE, ADEMÁS DE LO QUE SE MIDE (v3.48): "captura_visual" es una segunda mirada de una IA de visión sobre la captura REAL — sirve para casos como el titular que SE VE grande aunque no esté declarado como H1 («en la captura se ve un rótulo grande tal cual, pero en el código no está marcado como titular: para Google no existe»). Puede equivocarse: si contradice el código medido, gana el código y dilo así.
 - MÁS ALLÁ DE LA PORTADA (v3.48): "mas_alla_de_la_portada" cuenta qué se encontró en las páginas internas. Si el teléfono o el formulario viven solo en /contacto, reconócelo (no es «no tienes») y a la vez di lo que cuesta: el cliente no debería tener que ir a buscarlo.
 - CIERRA EN SOLUCIÓN (v3.48): el informe no acaba en la lista de averías. Di claramente qué se le puede arreglar y cómo (web rápida a medida, estructura/SEO local, datos estructurados para las IA, chat o IA a medida, correo y blindaje básico) SIN hablar de precios — para números está la calculadora, y para hablarlo, el WhatsApp. El último paso del "plan" debe invitar a uno de esos dos, en palabras naturales.
+- RENDER ADAPTATIVO (v3.53): si la evidencia incluye "render_js_adaptativo" con datos, la web también se abrió en un navegador remoto real (la misma vista que el cliente). Si algo apareció SOLO ahí (teléfono, formulario), reconoce la puerta PERO marca lo que cuesta que la puerta dependa de que el JS termine de cargar (móvil lento, cobertura floja). Si el render NO encontró nada nuevo, la ausencia está confirmada por dos vías: afírmala con doble seguridad, sin rubor.
 - ESTRUCTURA (síguela a rajatabla, es lo que la gente puede leer de un vistazo):
   · "resumen": 4 frases en este orden — estado general medido · la avería que más le cuesta hoy · lo que aguanta bien · por dónde empezar.
   · cada sección: EMPIEZA con el dato medido (el número o el hallazgo), CIERRA con lo que significa para su negocio en plata.

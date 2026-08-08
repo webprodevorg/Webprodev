@@ -315,4 +315,19 @@ export const HALLAZGOS_CA: HallazgosPack = {
     titulo: "La portada pesa {kb} KB només de codi",
     queSignifica: "Molt codi per a una pàgina: sol venir de constructors que ho carreguen tot encara que només s'ensenyin dues frases. Es nota en mòbil.",
   },
+  tel_js: {
+    titulo: "El telèfon clicable només apareix quan el navegador executa el JavaScript",
+    detalle: "En la lectura del codi base no hi era; en obrir la pàgina en un navegador remot real (la mateixa vista que el teu client), sí que hi és.",
+    queSignifica: "El client el veurà, però només quan el seu mòbil acabi d'executar tot el codi. Amb mòbils lents o mala cobertura, això és esperar — i qui espera, truca a un altre. Els canals haurien d'arribar ja posats a l'HTML.",
+  },
+  vias_js: {
+    titulo: "Per escriure't cal esperar que carregui el JavaScript",
+    detalle: "Ni formulari, ni WhatsApp ni email al codi base; sí que apareixen en la versió renderitzada (navegador remot, la mateixa vista que el teu client).",
+    queSignifica: "La porta existeix, però triga a obrir-se: cada segon d'execució del JS és gent que se'n va abans de veure-la. El que convida a contactar hauria d'arribar d'entrada, no després de la hidratació.",
+  },
+  js_vacio: {
+    titulo: "Confirmat també amb navegador real: no apareix cap canal de contacte",
+    detalle: "La pàgina s'ha obert renderitzada en un navegador remot (tal com la veu un client) i ni així han aparegut telèfon clicable, formulari, WhatsApp ni email.",
+    queSignifica: "No és un error de lectura: la porta no hi és ni al codi base ni al que el JS pinta després. S'ha de construir.",
+  },
 };

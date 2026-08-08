@@ -315,4 +315,19 @@ export const HALLAZGOS_DE: HallazgosPack = {
     titulo: "Die Startseite wiegt {kb} KB allein an Code",
     queSignifica: "Viel Code für eine Seite: Kommt meist von Baukästen, die alles laden, obwohl nur zwei Sätze gezeigt werden. Man spürt es auf dem Handy.",
   },
+  tel_js: {
+    titulo: "Das klickbare Telefon erscheint erst, wenn der Browser das JavaScript ausführt",
+    detalle: "In der Lesung des Basis-Codes war es nicht da; beim Öffnen der Seite in einem echten Remote-Browser (derselben Ansicht wie dein Kunde) ist es da.",
+    queSignifica: "Der Kunde sieht es — aber erst, wenn sein Handy den ganzen Code ausgeführt hat. Bei langsamen Handys oder schlechtem Empfang heißt das warten — und wer wartet, ruft einen anderen an. Kanäle sollten fertig im HTML ankommen.",
+  },
+  vias_js: {
+    titulo: "Dir zu schreiben erfordert Warten auf das Laden des JavaScripts",
+    detalle: "Weder Formular noch WhatsApp noch E-Mail im Basis-Code; sie erscheinen erst in der gerenderten Version (Remote-Browser, dieselbe Ansicht wie dein Kunde).",
+    queSignifica: "Die Tür existiert, öffnet aber langsam: Jede Sekunde JS-Ausführung sind Leute, die gehen, bevor sie sie sehen. Was zum Kontakt einlädt, sollte sofort ankommen, nicht nach der Hydration.",
+  },
+  js_vacio: {
+    titulo: "Auch mit echtem Browser bestätigt: Es taucht kein Kontaktkanal auf",
+    detalle: "Die Seite wurde gerendert in einem Remote-Browser geöffnet (so wie ein Kunde sie sieht) und selbst so tauchten weder klickbares Telefon, Formular, WhatsApp noch E-Mail auf.",
+    queSignifica: "Kein Lesefehler: Die Tür ist weder im Basis-Code noch in dem, was das JS danach malt. Sie muss gebaut werden.",
+  },
 };

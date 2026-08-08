@@ -315,4 +315,19 @@ export const HALLAZGOS_EN: HallazgosPack = {
     titulo: "The homepage weighs {kb} KB of code alone",
     queSignifica: "A lot of code for one page: it usually comes from builders that load everything even if only two sentences are shown. You feel it on mobile.",
   },
+  tel_js: {
+    titulo: "The clickable phone number only appears once the browser runs the JavaScript",
+    detalle: "It wasn't in the base code reading; opening the page in a real remote browser (the same view your customer gets), it is there.",
+    queSignifica: "The customer will see it — but only once their phone finishes running all the code. On slow phones or bad coverage, that's waiting — and those who wait call someone else. Channels should arrive ready in the HTML.",
+  },
+  vias_js: {
+    titulo: "Writing to you requires waiting for the JavaScript to load",
+    detalle: "No form, no WhatsApp, no email in the base code; they do appear in the rendered version (remote browser, the same view as your customer).",
+    queSignifica: "The door exists, but it's slow to open: every second of JS execution is people leaving before they see it. Whatever invites contact should arrive up front, not after hydration.",
+  },
+  js_vacio: {
+    titulo: "Confirmed with a real browser too: no contact channel shows up",
+    detalle: "The page was opened rendered in a remote browser (just as a customer sees it) and still no clickable phone, form, WhatsApp or email appeared.",
+    queSignifica: "It's not a reading error: the door is in neither the base code nor what the JS paints afterwards. It has to be built.",
+  },
 };

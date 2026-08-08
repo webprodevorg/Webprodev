@@ -354,7 +354,7 @@ export default function Test() {
             {(() => {
               const hechos = pasos.filter((p) => p.estado !== "run").length;
               const enCurso = pasos.some((p) => p.estado === "run") ? 0.5 : 0;
-              const pct = Math.min(97, Math.round(((hechos + enCurso + (iaRun ? 0.6 : 0)) / 11) * 100));
+              const pct = Math.min(97, Math.round(((hechos + enCurso + (iaRun ? 0.6 : 0)) / 12) * 100));
               return (
                 <div className="mt-6 flex items-center gap-4" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                   <p className="lbl shrink-0 text-mute">

@@ -329,6 +329,12 @@ export type Tecnica = {
   /** v3.48 (Gerard): la radiografía ya no mira solo la portada — el
       teléfono, el formulario o el chat suelen vivir en /contacto. */
   sub?: SubCrawl;
+  /** v3.53 (Gerard + su amigo «ciber»): render adaptativo — solo cuando la
+      estática se quedaba corta (web JS-dependiente o cero canales), la web
+      se abrió en un navegador remoto real (Firecrawl ya integrado: NINGUNA
+      API nueva) y lo pintado se fusionó con lo del código base.
+      rescate: lo que apareció SOLO con el JS ejecutado. */
+  render?: { razon: "js" | "canales"; ms: number; texto: number; rescate: string[] };
 };
 
 /** Lo encontrado mirando las páginas internas (sitemap + enlaces propios). */
@@ -542,6 +548,78 @@ async function rastrearInternas(d: Descarga, sitemapBody: string | null): Promis
   }
   out.contactoEn = [...new Set(out.contactoEn)].slice(0, 4);
   return out;
+}
+
+/* ── Render adaptativo (v3.53, Gerard + su amigo «ciber», corregido) ────
+   El consejo traía razón técnica: la lectura ESTÁTICA no ve lo que el
+   navegador pinta tras el JS (formularios inyectados, teléfonos tardíos).
+   Su plan pedía una «browser rendering API» nueva; corrección del taller:
+   NINGUNA — Firecrawl ya está integrada y devuelve el DOM renderizado.
+   REGLA DE ORO: el render SOLO salta cuando la estática se queda corta
+   (web JS-dependiente, o cero canales de contacto tras portada + internas).
+   Máximo UNA renderización por auditoría: cuota y latencia a raya. Si el
+   render tampoco encuentra nada, se DECLARA doble-confirmado, no se supone. */
+
+type RazonRender = "js" | "canales";
+
+/** ¿Hace falta abrir la página en un navegador remoto de verdad? */
+function decideRender(tecHome: Tecnica, sub: SubCrawl): RazonRender | null {
+  if (tecHome.jsDependiente) return "js";
+  const sinCanalesPortada =
+    tecHome.forms === 0 &&
+    !tecHome.canales.some((c) => c === "WhatsApp" || c === "teléfono" || c === "email");
+  const sinCanalesInternas =
+    sub.paginas === 0 || (sub.forms === 0 && !sub.tel && !sub.wa && !sub.mail);
+  if (sinCanalesPortada && sinCanalesInternas) return "canales";
+  return null;
+}
+
+type RenderInfo = { ms: number; texto: number; tec: Tecnica; tel: boolean; wa: boolean; mail: boolean };
+
+/** Abre la URL en el navegador remoto de Firecrawl y extrae lo pintado.
+    Falla limpio a null: la radiografía NUNCA depende del render. */
+async function renderAdaptativo(finalUrl: string): Promise<RenderInfo | null> {
+  const fc = process.env.FIRECRAWL_API_KEY;
+  if (!fc || process.env.SCRAPER_OFF === "1") return null;
+  try {
+    const t0 = Date.now();
+    const r = await fetch("https://api.firecrawl.dev/v1/scrape", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${fc}` },
+      body: JSON.stringify({
+        url: finalUrl,
+        formats: ["rawHtml"],
+        // 4 s: hidratación + widgets de contacto perezosos. (En v3.48, 3,5 s
+        // bastaba para las intros; +0,5 s de margen para los widgets.)
+        waitFor: 4000,
+      }),
+      signal: AbortSignal.timeout(40_000),
+      cache: "no-store",
+    });
+    if (!r.ok) { console.warn(`[render] firecrawl HTTP ${r.status}`); return null; }
+    const j = await r.json();
+    const raw = j?.data?.rawHtml;
+    if (typeof raw !== "string" || raw.length < 200) return null;
+    const html = raw.slice(0, 900_000);
+    const tec = extraeTecnica(html);
+    const texto = html
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim().length;
+    return {
+      ms: Date.now() - t0,
+      texto,
+      tec,
+      tel: /href=["']tel:/i.test(html),
+      wa: /wa\.me|api\.whatsapp\.com|whatsapp:\/\//i.test(html),
+      mail: /href=["']mailto:/i.test(html),
+    };
+  } catch (e) {
+    console.warn("[render] fallo:", e instanceof Error ? e.message.slice(0, 140) : e);
+    return null;
+  }
 }
 
 /* ─────────────────────────── TLS y DNS ────────────────────────────────── */
@@ -1078,6 +1156,76 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
            "keine erreichbar — nur die Startseite messbar",
            "aucune accessible — seul l'accueil a pu être mesuré") });
 
+  // ── 5c. Render adaptativo (v3.53, Gerard) ──
+  // La estática no ve lo que el navegador pinta con JS. El render salta
+  // SOLO cuando hace falta (web JS-dependiente o cero canales tras mirar
+  // portada + internas): máximo una renderización por auditoría.
+  const razonRender = decideRender(tec, sub);
+  let rescateJs = false;
+  let effTel = s.telLink, effWa = s.waLink, effMail = s.mailLink, effForms = s.forms;
+  let rescateLista: string[] = [];
+  if (razonRender) {
+    await onPaso({ id: "render", label: T6(
+      "La lectura estática no basta: abriendo la web en un navegador remoto de verdad…",
+      "La lectura estàtica no n'hi ha prou: obrint el web en un navegador remot de veritat…",
+      "Static reading isn't enough: opening the site in a real remote browser…",
+      "La lettura statica non basta: apro il sito in un vero browser remoto…",
+      "Statisches Lesen reicht nicht: Website wird in echtem Remote-Browser geöffnet…",
+      "La lecture statique ne suffit pas : ouverture du site dans un vrai navigateur distant…"), estado: "run" });
+    const info = await renderAdaptativo(d.finalUrl);
+    if (info) {
+      rescateJs = (!s.telLink && info.tel) || (!s.waLink && info.wa) || (!s.mailLink && info.mail) || (s.forms === 0 && info.tec.forms > 0);
+      if (!s.telLink && info.tel) rescateLista.push(T6("teléfono clicable", "telèfon clicable", "clickable phone", "telefono cliccabile", "klickbares Telefon", "téléphone cliquable"));
+      if (!s.waLink && info.wa) rescateLista.push("WhatsApp");
+      if (!s.mailLink && info.mail) rescateLista.push(T6("email", "correu", "email", "email", "E-Mail", "e-mail"));
+      if (s.forms === 0 && info.tec.forms > 0) rescateLista.push(T6("formulario", "formulari", "form", "modulo", "Formular", "formulaire"));
+      effTel ||= info.tel; effWa ||= info.wa; effMail ||= info.mail;
+      effForms = Math.max(s.forms, info.tec.forms);
+      tec.forms = Math.max(tec.forms, info.tec.forms);
+      tec.campos = [...new Set([...tec.campos, ...info.tec.campos])].slice(0, 8);
+      tec.stack = [...new Set([...tec.stack, ...info.tec.stack])];
+      tec.canales = [...new Set([...tec.canales, ...info.tec.canales])];
+      tec.chatbots = [...new Set([...tec.chatbots, ...info.tec.chatbots])].slice(0, 6);
+      tec.comercio = [...new Set([...tec.comercio, ...info.tec.comercio])];
+      tec.analitica = [...new Set([...tec.analitica, ...info.tec.analitica])];
+      tec.render = { razon: razonRender, ms: info.ms, texto: info.texto, rescate: rescateLista };
+    }
+    await onPaso({ id: "render", label: T6(
+      "Navegador remoto (render JS real)", "Navegador remot (render JS real)",
+      "Remote browser (real JS render)", "Browser remoto (render JS reale)",
+      "Remote-Browser (echtes JS-Rendering)", "Navigateur distant (rendu JS réel)"),
+      estado: info ? "ok" : "aviso",
+      detalle: info
+        ? (rescateLista.length > 0
+            ? T6(`apareció solo con JS: ${rescateLista.join(" · ")}`, `ha aparegut només amb JS: ${rescateLista.join(" · ")}`,
+                 `appeared only with JS: ${rescateLista.join(" · ")}`, `apparso solo con JS: ${rescateLista.join(" · ")}`,
+                 `nur mit JS erschienen: ${rescateLista.join(" · ")}`, `apparu seulement avec le JS : ${rescateLista.join(" · ")}`)
+            : T6("render hecho: ni así aparecen canales — ausencia confirmada por dos vías",
+                 "render fet: ni així apareixen canals — absència confirmada per dues vies",
+                 "render done: still no channels — absence confirmed two ways",
+                 "render fatto: non appaiono canali comunque — assenza confermata in due modi",
+                 "Render fertig: auch so keine Kanäle — Fehlen doppelt bestätigt",
+                 "rendu fait : pas de canaux quand même — absence confirmée de deux façons"))
+        : T6("el navegador remoto no respondió hoy — queda lo medido en estático, declarado",
+             "el navegador remot no ha respost avui — queda el mesurat en estàtic, declarat",
+             "the remote browser didn't answer today — the static measurements stand, declared",
+             "il browser remoto non ha risposto oggi — resta il misurato statico, dichiarato",
+             "der Remote-Browser antwortete heute nicht — die statischen Messungen gelten, deklariert",
+             "le navigateur distant n'a pas répondu aujourd'hui — le mesuré statique reste, déclaré") });
+  } else {
+    await onPaso({ id: "render", label: T6(
+      "Navegador remoto (render JS real)", "Navegador remot (render JS real)",
+      "Remote browser (real JS render)", "Browser remoto (render JS reale)",
+      "Remote-Browser (echtes JS-Rendering)", "Navigateur distant (rendu JS réel)"),
+      estado: "ok", detalle: T6(
+        "no hizo falta: la lectura estática ya mostraba contenido y canales",
+        "no ha calgut: la lectura estàtica ja mostrava contingut i canals",
+        "not needed: the static reading already showed content and channels",
+        "non necessario: la lettura statica mostrava già contenuti e canali",
+        "nicht nötig: die statische Lesung zeigte bereits Inhalt und Kanäle",
+        "pas nécessaire : la lecture statique montrait déjà contenu et canaux") });
+  }
+
   // ── 6. Fugas de clientes (conversión) ──
   await onPaso({ id: "fugas", label: T6(
     "Buscando fugas de clientes: contacto, llamadas, formularios",
@@ -1087,6 +1235,14 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     "Suche nach Kundenlecks: Kontakt, Anrufe, Formulare",
     "Recherche de fuites de clients : contact, appels, formulaires"), estado: "run" });
   if (s.telLink) H({ k: "tel_ok", cat: "conversion", sev: "ok", titulo: "Teléfono clicable", detalle: "", queSignifica: "Un cliente con el móvil te llama con un toque. Así se hace." });
+  else if (effTel) {
+    /* v3.53: el teléfono EXISTE, pero solo tras ejecutar el JavaScript
+       (lo confirmó el navegador remoto). El cliente lo verá… tarde. */
+    H({ k: "tel_js", cat: "conversion", sev: "aviso",
+      titulo: "El teléfono clicable solo aparece cuando el navegador ejecuta el JavaScript",
+      detalle: "En la lectura del código base no estaba; al abrir la página en un navegador remoto real (la misma vista que tu cliente), sí está.",
+      queSignifica: "El cliente lo verá, pero solo cuando su móvil acabe de ejecutar todo el código. Con móviles lentos o mala cobertura, eso es esperar — y quien espera, llama a otro. Los canales deberían llegar ya puestos en el HTML." });
+  }
   else if (sub.tel) {
     // v3.48: el teléfono clicable EXISTE, pero no en la portada — honesto
     // reconocerlo, y honesto también decir que esconderlo cuesta llamadas.
@@ -1097,7 +1253,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
   } else H({ k: "tel_no", v: { n: sub.paginas }, cat: "conversion", sev: "fallo", titulo: "El teléfono no se puede tocar para llamar",
     detalle: `Mirado en la portada y en ${sub.paginas} páginas internas; no aparece en ninguna.`,
     queSignifica: "Desde el móvil, el cliente debe memorizar tu número y teclearlo. En ese gesto se cae una parte de las llamadas. Arreglo de cinco minutos que no cuesta nada." });
-  if (!s.forms && !s.waLink && !s.mailLink) {
+  if (!effForms && !effWa && !effMail) {
     if (sub.forms > 0 || sub.wa || sub.mail) {
       H({ k: "vias_sub", v: { paginas: sub.contactoEn.join(" ") }, cat: "conversion", sev: "aviso",
         titulo: "Para escribirte hay que salir de la portada",
@@ -1109,9 +1265,24 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
         queSignifica: "El cliente que no quiere llamar no tiene puerta. Cada interesado tímido es un cliente perdido en silencio." });
     }
   } else {
-    H({ k: s.waLink ? "vias_wa" : "vias_contacto", cat: "conversion", sev: "ok", titulo: `Vías de contacto${s.waLink ? " (WhatsApp incluido)" : ""}`, detalle: "", queSignifica: "Hay puerta para los que llaman y para los que escriben." });
-    if (!s.waLink) H({ k: "sin_wa", cat: "conversion", sev: "aviso", titulo: "Sin WhatsApp directo", detalle: "",
+    if (!s.forms && !s.waLink && !s.mailLink) {
+      /* v3.53: las vías existen, pero solo tras la hidratación */
+      H({ k: "vias_js", cat: "conversion", sev: "aviso",
+        titulo: "Para escribirte hay que esperar a que cargue el JavaScript",
+        detalle: "Ni formulario, ni WhatsApp ni email en el código base; sí aparecen en la versión renderizada (navegador remoto, la misma vista que tu cliente).",
+        queSignifica: "La puerta existe, pero tarda en abrir: cada segundo de ejecución del JS es gente que se va antes de verla. Lo que invita a contactar debería llegar de entrada, no tras la hidratación." });
+    }
+    H({ k: effWa ? "vias_wa" : "vias_contacto", cat: "conversion", sev: "ok", titulo: `Vías de contacto${effWa ? " (WhatsApp incluido)" : ""}`, detalle: "", queSignifica: "Hay puerta para los que llaman y para los que escriben." });
+    if (!effWa) H({ k: "sin_wa", cat: "conversion", sev: "aviso", titulo: "Sin WhatsApp directo", detalle: "",
       queSignifica: "En España el WhatsApp es el canal natural del negocio local: el cliente escribe sin compromiso, y tú respondes cuando puedes. Un enlace no cuesta nada." });
+  }
+  /* v3.53: si el navegador remoto confirmó la ausencia, se declara doble-
+     confirmada — nadie podrá decir «igual no lo leíste bien». */
+  if (tec.render && !rescateJs) {
+    H({ k: "js_vacio", cat: "conversion", sev: "aviso",
+      titulo: "Confirmado también con navegador real: no aparece ningún canal de contacto",
+      detalle: "La página se abrió renderizada en un navegador remoto (igual que la ve un cliente) y ni así aparecieron teléfono clicable, formulario, WhatsApp ni email.",
+      queSignifica: "No es un fallo de lectura: la puerta no está ni en el código base ni en lo que el JS pinta después. Hay que construirla." });
   }
   if (s.menciona.cita || s.menciona.resenas || s.menciona.presupuesto) {
     H({ k: "propone_ok", cat: "conversion", sev: "ok", titulo: "La web propone algo (cita, presupuesto, reseñas…)", detalle: "", queSignifica: "No solo informa: empuja al siguiente paso. Esto es lo que convierte visitas en clientes." });
