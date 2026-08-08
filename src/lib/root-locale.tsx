@@ -3,6 +3,7 @@
 // generan los demás a partir de UNA plantilla para que nunca diverjan.
 import type { Metadata, Viewport } from "next";
 import CookieBanner from "@/components/CookieBanner";
+import EntidadJsonLd from "@/components/EntidadJsonLd";
 import { FONT_VARS, JS_INIT } from "@/lib/root-shared";
 import { OG_LOCALE, hreflangMap, type Lang } from "@/lib/i18n";
 import "@/app/globals.css";
@@ -108,6 +109,7 @@ export function LocaleHtml({ lang, children }: { lang: Lang; children: React.Rea
         </a>
         {children}
         <CookieBanner />
+        <EntidadJsonLd />
       </body>
     </html>
   );
