@@ -4,6 +4,7 @@ import Image from "next/image";
 import Nav from "@/components/Nav";
 import { OriginButton } from "@/components/fx";
 import LegalStrip from "@/components/LegalStrip";
+import BloquesView from "@/components/BloquesView";
 import { getBitacora, estaPublicado } from "@/lib/bitacora";
 import { hreflangMap, withLang, tr } from "@/lib/i18n";
 
@@ -80,39 +81,7 @@ export default async function Articulo(props: { params: Promise<{ slug: string }
             </figure>
           )}
 
-          <div className="mt-12 space-y-8">
-            {a.bloques.map((b, i) => {
-              if (b.tipo === "h") {
-                return (
-                  <h2 key={i} className="pt-4 font-sans text-2xl font-medium text-ink md:text-3xl">
-                    {b.texto}
-                  </h2>
-                );
-              }
-              if (b.tipo === "cita") {
-                return (
-                  <blockquote key={i} className="border-l-2 border-ochre py-1 pl-6 font-serif italic text-xl leading-snug text-ink md:text-2xl">
-                    {b.texto}
-                  </blockquote>
-                );
-              }
-              if (b.tipo === "cta") {
-                return (
-                  <aside key={i} className="night-fallback flex flex-col gap-5 p-8 text-nink md:flex-row md:items-center md:justify-between md:p-10">
-                    <p className="max-w-md font-mono text-[13.5px] leading-relaxed text-ash">{b.texto}</p>
-                    <OriginButton href={withLang(LANG, b.href)} variant="night">
-                      {b.boton}
-                    </OriginButton>
-                  </aside>
-                );
-              }
-              return (
-                <p key={i} className="font-mono text-[14px] leading-[1.9] text-ink/80">
-                  {b.texto}
-                </p>
-              );
-            })}
-          </div>
+<BloquesView bloques={a.bloques} />
 
           <div className="mt-20 flex flex-wrap items-center justify-between gap-8 border-t border-ink/18 pt-10">
             <div>

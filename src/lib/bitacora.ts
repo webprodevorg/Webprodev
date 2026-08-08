@@ -17,7 +17,16 @@ import type { Lang } from "./i18n";
 
 export type Bloque =
   | { tipo: "p" | "h" | "cita"; texto: string }
-  | { tipo: "cta"; href: string; texto: string; boton: string };
+  | { tipo: "cta"; href: string; texto: string; boton: string }
+  /* v3.47 (Gerard): la bitácora deja de ser un libro — componentes
+     editoriales variados, con el mismo tono y la estética de la casa.
+     Todo lo que se pinta sigue siendo HTML con texto real (Google lo lee
+     igual; el humano lo absorbe de un vistazo). */
+  | { tipo: "stats"; titulo?: string; items: { n: string; l: string }[]; pie?: string }
+  | { tipo: "barras"; titulo?: string; items: { l: string; v: number; n?: string; mio?: boolean }[]; pie?: string }
+  | { tipo: "callout"; titulo?: string; texto: string }
+  | { tipo: "check"; titulo?: string; items: { ok: boolean; fuerte: string; resto?: string }[] }
+  | { tipo: "pasos"; titulo?: string; items: { fuerte: string; resto?: string }[] };
 
 export type Articulo = {
   slug: string;
@@ -102,10 +111,25 @@ export const BITACORA: Articulo[] = [
     intro: "La mayoría de webs de negocios locales cargan como una carreta. No es mala suerte: es cómo están construidas.",
     bloques: [
       { tipo: "p", texto: "Abre la web de cualquier negocio de tu ciudad con el móvil y cuenta: uno, dos, tres… Si pasas de dos segundos y medio, la mitad de la gente ya no está mirando. Y la mayoría de webs locales tardan cuatro o más. No es maldición, son causas muy concretas — y todas tienen arreglo." },
+      { tipo: "stats", titulo: "la paciencia del que te busca, medida", items: [
+        { n: "2,5 s", l: "el listón de paciencia" },
+        { n: "50 %", l: "se va si tardas más" },
+        { n: "4 s+", l: "lo que tarda la mayoría" },
+        { n: "< 2,5 s", l: "el listón del taller" },
+      ]},
       { tipo: "h", texto: "Las tres causas de siempre" },
-      { tipo: "p", texto: "Primera: hosting compartido barato, donde tu web convive con miles de páginas en el mismo ordenador y sufre los atascos de todos tus vecinos. Segunda: constructores visuales que cargan el mundo entero aunque la página solo enseñe dos frases — megas de código para mostrar un horario. Tercera: fotos sacadas directamente del móvil a la web, pesadas como piedras, sin redimensionar ni comprimir." },
+      { tipo: "check", items: [
+        { ok: false, fuerte: "Hosting compartido barato", resto: "tu web convive con miles de páginas en el mismo ordenador y sufre los atascos de todos tus vecinos." },
+        { ok: false, fuerte: "Constructores visuales", resto: "cargan el mundo entero aunque la página solo enseñe dos frases — megas de código para mostrar un horario." },
+        { ok: false, fuerte: "Fotos tal como salen del móvil", resto: "pesadas como piedras, sin redimensionar ni comprimir." },
+      ]},
       { tipo: "h", texto: "Lo que hago yo en su lugar" },
-      { tipo: "p", texto: "Construyo a mano, solo con lo que la página necesita. La web se pre-renderiza: el servidor no piensa en cada visita, la página ya existe y viaja desde el punto de la red más cercano al visitante. Las imágenes se sirven con el tamaño exacto de cada pantalla. Y el código interactivo se reduce al mínimo necesario para que la experiencia sea viva sin pagarla en segundos." },
+      { tipo: "pasos", items: [
+        { fuerte: "Construir a mano", resto: "solo con lo que la página necesita — nada de arrastrar el constructor entero." },
+        { fuerte: "Pre-renderizar", resto: "el servidor no piensa en cada visita: la página ya existe y viaja desde el punto de la red más cercano al visitante." },
+        { fuerte: "Imágenes al tamaño exacto", resto: "cada pantalla recibe solo lo que puede enseñar." },
+        { fuerte: "Interacción al mínimo necesario", resto: "que la experiencia sea viva sin pagarla en segundos." },
+      ]},
       { tipo: "cita", texto: "La velocidad no es estética. Es respeto por el tiempo del que te busca — y el primer factor por el que Google decide si te enseña o te entierra." },
       { tipo: "cta", href: "/test", texto: "¿Quieres saber cuánto tarda exactamente tu web, medido con el medidor de Google?", boton: "Pasársela la radiografía — gratis ↗" },
     ],
@@ -122,11 +146,20 @@ export const BITACORA: Articulo[] = [
     bloques: [
       { tipo: "p", texto: "Son las 23:47 de un domingo. Alguien tiene un dolor de muelas, unas gafas rotas o una duda sobre tu precio. Tu negocio duerme; tu competencia también. La diferencia es qué pasa con ese mensaje: se enfría hasta el lunes (y a lo mejor se pierde) o recibe respuesta en el momento." },
       { tipo: "h", texto: "Lo que sí hace" },
-      { tipo: "p", texto: "Una centralita con IA bien montada responde con TU información: horarios reales, precios reales, servicios reales. Propone citas dentro de tu agenda. Responde en castellano, catalán o inglés según quién escriba. Y te deja un resumen en WhatsApp para que por la mañana solo tengas que mirar una lista, no pelear con un buzón." },
+      { tipo: "check", items: [
+        { ok: true, fuerte: "Contesta con TU información", resto: "horarios, precios y servicios reales — los que tú has dado, no los genéricos de internet." },
+        { ok: true, fuerte: "Propone citas dentro de tu agenda", resto: "sin tocarte el descanso ni inventarse huecos." },
+        { ok: true, fuerte: "Responde en castellano, catalán o inglés", resto: "según quién escriba — la vecina y el turista, bien atendidos los dos." },
+        { ok: true, fuerte: "Te deja el resumen en WhatsApp", resto: "por la mañana miras una lista, no peleas con un buzón." },
+      ]},
       { tipo: "p", texto: "Las dudas repetidas —sí abrís los sábados, dónde aparco, cuánto cuesta una limpieza— son una parte enorme de los mensajes de cualquier negocio local. Que una máquina las resuelva al momento no es ciencia ficción: es el caso de uso más aburrido y más rentable de la IA actual." },
       { tipo: "h", texto: "Lo que jamás debería hacer" },
-      { tipo: "cita", texto: "Inventar. Un sistema serio contesta con tus datos o deriva a un humano. La IA que se inventa horarios, precios o promesas no es un empleado: es un problema con sueldo." },
-      { tipo: "p", texto: "Por eso las reglas del taller: la IA responde solo lo que tú has confirmado, marca claramente cuándo algo se escapa de su terreno, y te pasa el testigo. Sin teatro de «inteligencia artificial revolucionaria»: una empleada nocturna que hace bien tres cosas y no toca las demás." },
+      { tipo: "callout", titulo: "Inventar.", texto: "Un sistema serio contesta con tus datos o deriva a un humano. La IA que se inventa horarios, precios o promesas no es una empleada: es un problema con sueldo." },
+      { tipo: "pasos", titulo: "las reglas del taller", items: [
+        { fuerte: "Responde solo lo que tú has confirmado", resto: "tu catálogo real, ni uno más ni uno menos." },
+        { fuerte: "Marca cuándo algo se escapa de su terreno", resto: "en vez de disimular o improvisar." },
+        { fuerte: "Te pasa el testigo", resto: "y tú decides. Sin teatro de «inteligencia artificial revolucionaria»: una empleada nocturna que hace bien tres cosas y no toca las demás." },
+      ]},
       { tipo: "cta", href: "/#motor", texto: "En esta misma página puedes hablar con Aurora, la versión del taller. Pregúntale lo que le preguntaría un cliente tuyo.", boton: "Probar a Aurora ↗" },
     ],
   },
@@ -142,10 +175,20 @@ export const BITACORA: Articulo[] = [
     bloques: [
       { tipo: "p", texto: "Durante veinte años, «estar en internet» significaba salir en Google. Eso sigue contando, pero hay un giro silencioso: cada vez más gente no teclea «óptica Torroella» en un buscador — se lo pregunta a un asistente con IA. Y el asistente no enseña diez enlaces: recomienda uno o dos." },
       { tipo: "h", texto: "Qué mira una IA para recomendarte" },
-      { tipo: "p", texto: "No lee tu web como una persona: la digiere como datos. Le sirve que la información esté estructurada y sea inequívoca (qué eres, dónde estás, qué haces, cuándo abres), que tu identidad sea consistente en toda la red, y que haya contenido escrito con claridad — no párrafos de relleno para «posicionar». A eso se le ha dado en llamar GEO: optimizar para que te entiendan las máquinas que aconsejan a las personas." },
-      { tipo: "p", texto: "La buena noticia para un negocio local: aquí el tamaño importa menos que la claridad. Una óptica pequeña con datos limpios y dirección verificable puede ser la recomendación de su comarca antes que una cadena con web confusa." },
+      { tipo: "cita", texto: "No lee tu web como una persona: la digiere como datos. A esto se le ha dado en llamar GEO — optimizar para que te entiendan las máquinas que aconsejan a las personas." },
+      { tipo: "check", items: [
+        { ok: true, fuerte: "Datos inequívocos", resto: "qué eres, dónde estás, qué haces, cuándo abres — estructurados para máquinas, no escondidos en un PDF o una foto." },
+        { ok: true, fuerte: "Identidad consistente", resto: "el mismo negocio con los mismos datos en toda la red, sin contradicciones." },
+        { ok: true, fuerte: "Contenido claro", resto: "escrito para entenderse — nada de párrafos de relleno para «posicionar»." },
+      ]},
+      { tipo: "callout", titulo: "Aquí el tamaño importa menos que la claridad.", texto: "Una óptica pequeña con datos limpios y dirección verificable puede ser la recomendación de su comarca antes que una cadena con web confusa. Es la mejor noticia que ha recibido el negocio local en años." },
       { tipo: "cita", texto: "SEO era que Google te encontrara. GEO es que una IA te entienda, confíe y te nombre. Se hace igual que casi todo en este taller: con orden, datos reales y cero trucos." },
-      { tipo: "p", texto: "Cada web que entrego sale con esa base por defecto: datos estructurados, identidad local clara, velocidad que los rastreadores agradecen. No es un extra de marketing: es que tu negocio sea legible para quien recomienda, sea humano o máquina." },
+      { tipo: "pasos", titulo: "lo que cada web del taller lleva por defecto", items: [
+        { fuerte: "Datos estructurados", resto: "tu ficha técnica legible para Google y para cualquier asistente." },
+        { fuerte: "Identidad local clara", resto: "qué eres y dónde estás, dicho en el lenguaje que las máquinas verifican." },
+        { fuerte: "Velocidad medida", resto: "una web que los rastreadores agradecen y las personas no abandonan." },
+      ]},
+      { tipo: "p", texto: "No es un extra de marketing: es que tu negocio sea legible para quien recomienda, sea humano o máquina." },
       { tipo: "cta", href: "/test", texto: "La radiografía mide también esto: si una IA puede entender qué es tu negocio y recomendarlo.", boton: "Ver mi informe ↗" },
     ],
   },
@@ -161,12 +204,30 @@ export const BITACORA: Articulo[] = [
     intro: "La pregunta más buscada — y la peor contestada — de internet español. Aquí van los números con nombre y apellido.",
     bloques: [
       { tipo: "p", texto: "Pregunta en Google «cuánto cuesta una página web» y encontrarás catorce artículos que dicen «depende» y ninguna cifra. Como yo también cobro por webs, te voy a dar los números dos veces: los del mercado y los míos. Si los míos no te convencen, al menos sales sabiendo qué es caro y qué no." },
-      { tipo: "h", texto: "Lo que cobra el mercado en España (2026)" },
-      { tipo: "p", texto: "Comparando estudios y guías de precios publicadas este año: una landing sencilla, entre 300€ y 800€; una web corporativa de negocio, entre 800€ y 3.500€ según páginas y diseño; una tienda online, desde 1.500€ hacia arriba; proyectos con IA a medida, de 3.000€ a 15.000€. En Barcelona las agencias se mueven en la parte alta de esas horquillas. Y el mantenimiento suele ser otra factura aparte: 30–100€ al mes, cuando existe." },
-      { tipo: "h", texto: "Lo que cobro yo (y puedes verificarlo en esta misma web)" },
-      { tipo: "p", texto: "Landing desde 600€, web con funciones (reservas, blog, chatbot) 1.200€, proyecto con IA a medida desde 2.500€. Mantenimiento con hosting, seguridad y soporte por WhatsApp: 100€/mes. Precio cerrado por escrito antes de empezar, 50% al arrancar y 50% al entregar. Estoy en la parte baja del mercado no por calidad sino por costes: no hay agencia, ni comerciales, ni oficina con futbolín que pagar entre todos." },
+      { tipo: "stats", titulo: "lo que cobra el mercado en España, 2026 — guías de precios públicas", items: [
+        { n: "300–800€", l: "landing sencilla" },
+        { n: "800–3.500€", l: "web corporativa" },
+        { n: "1.500€ +", l: "tienda online" },
+        { n: "3.000–15.000€", l: "IA a medida" },
+      ], pie: "En Barcelona, las agencias se mueven en la parte alta de cada horquilla. Y el mantenimiento suele ser otra factura aparte: 30–100€ al mes, cuando existe." },
+      { tipo: "barras", titulo: "mercado vs taller — mismos servicios, y los precios del taller publicados en esta misma web", items: [
+        { l: "landing · mercado", v: 0.23, n: "300–800€" },
+        { l: "landing · taller", v: 0.17, n: "desde 600€", mio: true },
+        { l: "web con funciones · mercado", v: 1, n: "800–3.500€" },
+        { l: "web con funciones · taller", v: 0.34, n: "1.200€", mio: true },
+        { l: "IA a medida · mercado", v: 0.86, n: "desde 3.000€" },
+        { l: "IA a medida · taller", v: 0.71, n: "desde 2.500€", mio: true },
+        { l: "mantenimiento · mercado", v: 0.1, n: "30–100€/mes" },
+        { l: "mantenimiento · taller", v: 0.1, n: "100€/mes", mio: true },
+      ]},
+      { tipo: "callout", titulo: "Precio cerrado, por escrito, antes de empezar.", texto: "50% al arrancar y 50% al entregar. Estoy en la parte baja del mercado no por calidad sino por costes: no hay agencia, ni comerciales, ni oficina con futbolín que pagar entre todos. Y el mantenimiento incluye hosting, seguridad y soporte por WhatsApp." },
       { tipo: "cita", texto: "Desconfía de quien no publica sus precios: la mayoría de las veces significa que el precio depende de cuánto cree que puedes pagar." },
-      { tipo: "p", texto: "Tres cosas que encarecen cualquier presupuesto y conviene saber antes de pedirlo: muchas páginas distintas (no es lo mismo una que quince), funciones a medida (reservas, tienda, área de cliente) e idiomas. Y una que NO debería encarecerlo: «el SEO». El SEO técnico de base — títulos correctos, velocidad, datos estructurados — debería venir incluido en cualquier web seria, no vendido como extra." },
+      { tipo: "check", titulo: "qué encarece un presupuesto de verdad — y qué no debería", items: [
+        { ok: true, fuerte: "Muchas páginas distintas", resto: "no es lo mismo una que quince." },
+        { ok: true, fuerte: "Funciones a medida", resto: "reservas, tienda, área de cliente." },
+        { ok: true, fuerte: "Idiomas", resto: "cada uno multiplica textos, SEO y mantenimiento." },
+        { ok: false, fuerte: "«El SEO»", resto: "títulos correctos, velocidad y datos estructurados deberían venir incluidos en cualquier web seria — no vendidos como extra." },
+      ]},
       { tipo: "cta", href: "/presupuesto", texto: "He montado una calculadora que trabaja con estos precios congelados: en un minuto te da una horquilla honesta para tu caso.", boton: "Calcular mi horquilla ↗" },
     ],
   },
@@ -181,11 +242,22 @@ export const BITACORA: Articulo[] = [
     bloques: [
       { tipo: "p", texto: "Si tu negocio va bien sin web, te diré algo incómodo: precisamente por eso es difícil ver lo que estás perdiendo. Nadie te llama para decirte «hoy he buscado tu servicio y he terminado en tu competencia». La pérdida es invisible, silenciosa y diaria." },
       { tipo: "h", texto: "Lo que hace un cliente antes de llamarte" },
-      { tipo: "p", texto: "Hoy casi nadie entra por la puerta de frío: primero busca el nombre en Google, mira horarios, fotos y reseñas, compara con dos o tres más y entonces decide. Si en ese camino no hay web — o hay una que da vergüenza — el mensaje que recibe es «este negocio no se cuida», aunque tu trabajo sea impecable. La web actual no es un folleto: es el escaparate donde se toma la decisión." },
+      { tipo: "pasos", items: [
+        { fuerte: "Busca tu nombre en Google", resto: "hoy casi nadie entra por la puerta de frío." },
+        { fuerte: "Mira horarios, fotos y reseñas", resto: "la promesa que haces antes de hablar." },
+        { fuerte: "Te compara con dos o tres más", resto: "siempre hay banquillo." },
+        { fuerte: "Decide", resto: "sin haberte oído ni una palabra todavía." },
+      ]},
+      { tipo: "callout", titulo: "Si en ese camino no hay web — o hay una que da vergüenza", texto: "…el mensaje que recibe es «este negocio no se cuida», aunque tu trabajo sea impecable. La web actual no es un folleto: es el escaparate donde se toma la decisión." },
       { tipo: "h", texto: "«Pero es que el boca a boca…»" },
       { tipo: "p", texto: "El boca a boca sigue funcionando — lo que ha cambiado es lo que hace la gente con la recomendación. Antes llamaban directamente; ahora escriben tu nombre en el buscador. Si ahí no aparece nada sólido, la recomendación de tu mejor cliente compite en igualdad de condiciones con el anuncio de tu competidor. El boca a boca necesita un sitio donde aterrizar." },
       { tipo: "cita", texto: "No tener web no cuesta dinero una vez: cuesta un poquito cada día, sin que llegue ninguna factura que lo haga visible." },
-      { tipo: "p", texto: "¿Cuánto? No hay cifra honesta universal: depende de tu sector y tu ciudad. Lo que sí puedes hacer hoy es medir tu situación real: busca tu servicio + tu pueblo como lo haría un cliente, cuenta en qué posición sales (si sales) y mira tus horarios y teléfono tal como los ve un desconocido. Eso ya es diagnóstico, y es gratis." },
+      { tipo: "p", texto: "¿Cuánto pierdes? No hay cifra honesta universal: depende de tu sector y tu ciudad. Lo que sí puedes medir hoy, gratis, es tu situación real:" },
+      { tipo: "check", titulo: "tu autodiagnóstico en tres movimientos", items: [
+        { ok: true, fuerte: "Busca tu servicio + tu pueblo", resto: "exactamente como lo haría un cliente con prisa." },
+        { ok: true, fuerte: "Cuenta en qué posición sales", resto: "si es que sales." },
+        { ok: true, fuerte: "Mírate como un desconocido", resto: "horarios y teléfono a la vista, o toca buscarlos." },
+      ]},
       { tipo: "cta", href: "/test", texto: "El test del taller hace exactamente esa cuenta contigo en 90 segundos — con web o sin ella.", boton: "Hacer el test ↗" },
     ],
   },
@@ -199,12 +271,22 @@ export const BITACORA: Articulo[] = [
     intro: "Tener web y que no sirva es casi peor que no tenerla: pagas dominio, hosting y decepción. Estos son los fallos que me encuentro una y otra vez.",
     bloques: [
       { tipo: "p", texto: "Una web puede estar «bien hecha» y aun así no traer ni un cliente. Después de auditar webs de negocios locales, los motivos se repiten tanto que se pueden contar con los dedos. Aquí van, del más común al menos." },
-      { tipo: "h", texto: "Los siete motivos" },
-      { tipo: "p", texto: "Uno: no se entiende qué haces en tres segundos. Si al abrir tu web alguien tiene que pensar para saber si le sirves, ya está comparando con el siguiente. Dos: el teléfono no se puede tocar para llamar — suena absurdo y es epidemia. Tres: tarda más de tres segundos en abrir desde un móvil con datos. Cuatro: no hay ni una llamada a la acción clara («pide cita», «pide presupuesto»); la web informa, pero nunca propone nada." },
-      { tipo: "p", texto: "Cinco: textos escritos para la empresa («somos líderes en soluciones») y no para el cliente («te arreglo la caldera hoy»). Seis: Google no sabe dónde estás ni qué eres — sin datos estructurados ni SEO local, eres invisible en tu propia ciudad. Siete: la web lleva muerta años. Un «última noticia: 2019» espanta más que atrae: si no cuidan su web, ¿cuidarán mi pedido?" },
+      { tipo: "check", titulo: "los siete motivos, del más común al menos", items: [
+        { ok: false, fuerte: "No se entiende qué haces en tres segundos", resto: "si al abrir tu web alguien tiene que pensar si le sirves, ya está comparando con el siguiente." },
+        { ok: false, fuerte: "El teléfono no se puede tocar para llamar", resto: "suena absurdo y es epidemia." },
+        { ok: false, fuerte: "Tarda más de tres segundos en abrir", resto: "desde un móvil con datos, que es como entra tu cliente." },
+        { ok: false, fuerte: "No hay ni una llamada a la acción clara", resto: "«pide cita», «pide presupuesto»: la web informa, pero nunca propone nada." },
+        { ok: false, fuerte: "Textos escritos para la empresa", resto: "«somos líderes en soluciones» en lugar de «te arreglo la caldera hoy»." },
+        { ok: false, fuerte: "Google no sabe dónde estás ni qué eres", resto: "sin datos estructurados ni SEO local, eres invisible en tu propia ciudad." },
+        { ok: false, fuerte: "La web lleva muerta años", resto: "un «última noticia: 2019» espanta más que atrae: si no cuidan su web, ¿cuidarán mi pedido?" },
+      ]},
       { tipo: "cita", texto: "Una web que no propone nada es como un dependiente que te mira y no te habla. Está, pero no vende." },
       { tipo: "h", texto: "Cómo saber cuáles te tocan a ti" },
-      { tipo: "p", texto: "Puedes revisarlos a mano con esta lista — es literal: abre tu web desde el móvil y ve marcando. Los dos primeros y el cuarto los ves con los ojos; el tercero y el sexto necesitan medidor. Y si quieres la versión automática, la radiografía del taller mide precisamente estos siete puntos y te los ordena por gravedad." },
+      { tipo: "pasos", items: [
+        { fuerte: "Los que ves con los ojos", resto: "motivos 1, 2 y 4 — abre tu web desde el móvil y sé tu propio cliente, sin piedad." },
+        { fuerte: "Los que piden medidor", resto: "motivos 3 y 6 — aquí sirve la herramienta oficial de Google." },
+        { fuerte: "La versión automática", resto: "la radiografía del taller mide precisamente estos siete puntos… y te los ordena por gravedad." },
+      ]},
       { tipo: "cta", href: "/test", texto: "Gratis y sin registro: pega tu dirección y recibe el informe con los siete puntos medidos.", boton: "Radiografiar mi web ↗" },
     ],
   },
