@@ -33,16 +33,17 @@ export const HALLAZGOS_IT: HallazgosPack = {
   },
   ttfb_fallo: {
     titulo: "Il server impiega {ms} ms solo per iniziare a rispondere",
-    detalle: "Misurato da Barcellona, mobile. Il sano è meno di 600 ms.",
+    detalle: "Mediana di {n} misurazioni da Barcellona ({muestras} ms), mobile. Il sano è meno di 600 ms.",
     queSignifica: "Prima ancora di mostrare qualcosa, il tuo sito fa già aspettare. Chi aspetta, se ne va — soprattutto con i dati mobili.",
   },
   ttfb_aviso: {
     titulo: "Il tuo server impiega {ms} ms a rispondere",
-    detalle: "Accettabile, ma migliorabile. Meno di 600 ms è il raccomandabile.",
+    detalle: "Mediana di {n} misurazioni da Barcellona ({muestras} ms). Accettabile, ma migliorabile: meno di 600 ms è il raccomandabile.",
     queSignifica: "Non spaventa nessuno, ma non aiuta nemmeno: ogni decimo conta quando il cliente sta confrontando.",
   },
   ttfb_ok: {
     titulo: "Risposta del server veloce ({ms} ms)",
+    detalle: "Mediana di {n} misurazioni da Barcellona: {muestras} ms.",
     queSignifica: "Il server risponde prima che il cliente batta ciglio. Bene.",
   },
   noindex: {
@@ -330,4 +331,73 @@ export const HALLAZGOS_IT: HallazgosPack = {
     detalle: "La pagina è stata aperta renderizzata in un browser remoto (come la vede un cliente) e nemmeno così sono apparsi telefono cliccabile, modulo, WhatsApp o email.",
     queSignifica: "Non è un errore di lettura: la porta non c'è né nel codice base né in ciò che il JS disegna dopo. Va costruita.",
   },
+  entrega_ok: {
+    titulo: "Il server consegna il sito compresso ({via})",
+    queSignifica: "Il sito viaggia piegato come deve: stessi contenuti, molti meno megabyte da scaricare. Bene.",
+  },
+  sin_compresion: {
+    titulo: "Il sito viaggia non compresso ({kb} KB in chiaro)",
+    detalle: "Abbiamo chiesto la versione compressa (br/gzip, come fa qualsiasi telefono) e il server ha risposto in chiaro.",
+    queSignifica: "Lo stesso sito potrebbe pesare varie volte meno in viaggio. È un'impostazione del server — non di design — che di solito è gratis e si nota con i dati mobili.",
+  },
+  cache_cero: {
+    titulo: "Nessuna politica di cache dichiarata",
+    detalle: "Il server non invia nessun header Cache-Control sulla home.",
+    queSignifica: "Niente dice al telefono cosa può riutilizzare dalla visita precedente: ogni visita scarica tutto come se fosse la prima. Fix da server — una riga messa bene.",
+  },
+  variantes_fallo: {
+    titulo: "Il tuo sito apre su {n} indirizzi diversi",
+    detalle: "Rispondono senza reindirizzare a uno solo ufficiale: {lista}.",
+    queSignifica: "Per Google sei più siti che si dividono il merito — e per il cliente, riflessi della stessa attività. Un sito fatto bene risponde su UN solo indirizzo e gli altri puntano a quello.",
+  },
+  variantes_ok: {
+    titulo: "Un solo indirizzo ufficiale",
+    detalle: "Con e senza www, in http e https: tutto atterra su {final}.",
+    queSignifica: "Tutta la forza si concentra su un solo indirizzo. Corretto.",
+  },
+  og_sin_foto: {
+    titulo: "Condividendo il tuo sito su WhatsApp esce senza foto",
+    detalle: "Manca il tag og:image: WhatsApp, Telegram e i social non sanno quale immagine mostrare e la lasciano vuota.",
+    queSignifica: "Quando un cliente passa il tuo sito a un altro, il messaggio arriva come un rettangolo grigio senza foto né presentazione. È il tuo biglietto da visita digitale — e oggi viaggia in bianco.",
+  },
+  og_parcial: {
+    titulo: "La tua card di condivisione zoppica: ha la foto ma le manca il testo",
+    detalle: "Manca {falta}: WhatsApp e i social riempiono come possono.",
+    queSignifica: "La card esiste ma dice poco. Un titolo e una frase messi a mano trasformano ogni inoltro in un mini annuncio gratis.",
+  },
+  og_ok: {
+    titulo: "Card di condivisione completa (foto, titolo e frase)",
+    queSignifica: "Quando qualcuno passa il tuo sito su WhatsApp, arriva con foto e presentazione. Ogni inoltro è un mini annuncio gratis.",
+  },
+  social_generico: {
+    titulo: "L'icona di {red} non porta a nessun tuo profilo",
+    detalle: "Il link punta alla pagina principale di {red}, non a un account concreto.",
+    queSignifica: "Il cliente che tocca l'icona vuole trovarti — e atterra sulla soglia di {red} senza sapere come proseguire. Un classico dei template: il link è rimasto di decorazione.",
+  },
+  interna_404: {
+    titulo: "{n} link del tuo stesso sito portano a pagine che non esistono",
+    detalle: "Seguendoli, il server risponde «non esiste» (404/410): {lista}.",
+    queSignifica: "Il cliente che tocca quel bottone sbatte contro un muro — e Google ci passa ogni giorno. In un sito curato nessun bottone porta nel vuoto.",
+  },
+  enlaces_ok: {
+    titulo: "I {n} link interni controllati rispondono",
+    detalle: "{extra}",
+    queSignifica: "Nessun bottone porta nel vuoto. Sembra il minimo; non lo è tanto.",
+  },
+  crux_lento: {
+    titulo: "Gli utenti reali soffrono il tuo sito: {lista}",
+    detalle: "Dati di campo di Chrome (CrUX), 75° percentile di {alcance}, ultimi 28 giorni. Non è simulazione: sono visite reali.",
+    queSignifica: "Qui non c'è dibattito: gente vera, col telefono, aspetta più del sano. L'INP — il tempo finché il sito reagisce al tocco — si può misurare solo così, con utenti reali.",
+  },
+  crux_justo: {
+    titulo: "Utenti reali: {lista} (migliorabile)",
+    detalle: "Dati di campo di Chrome (CrUX), 75° percentile di {alcance}, ultimi 28 giorni.",
+    queSignifica: "Non è drammatico, ma ci sono visite reali che aspettano troppo. Con un sito fatto a mano questi numeri di solito vanno in verde.",
+  },
+  crux_ok: {
+    titulo: "Gli utenti reali si trovano bene: {lista}",
+    detalle: "Dati di campo di Chrome (CrUX), 75° percentile di {alcance}, ultimi 28 giorni. Visita reale, non laboratorio.",
+    queSignifica: "Chrome misura la tua gente da 28 giorni e i numeri sono in verde. Questo non si compra: si costruisce.",
+  },
+
 };

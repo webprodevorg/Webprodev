@@ -33,16 +33,17 @@ export const HALLAZGOS_CA: HallazgosPack = {
   },
   ttfb_fallo: {
     titulo: "El servidor triga {ms} ms només a començar a respondre",
-    detalle: "Mesurat des de Barcelona, mòbil. El saludable són menys de 600 ms.",
+    detalle: "Mediana de {n} mesures des de Barcelona ({muestras} ms), mòbil. El saludable són menys de 600 ms.",
     queSignifica: "Abans d'ensenyar res, el teu web ja fa esperar. La gent que espera, se'n va — sobretot amb dades mòbils.",
   },
   ttfb_aviso: {
     titulo: "El teu servidor triga {ms} ms a respondre",
-    detalle: "Acceptable, però millorable. Menys de 600 ms és el recomanable.",
+    detalle: "Mediana de {n} mesures des de Barcelona ({muestras} ms). Acceptable, però millorable: menys de 600 ms és el recomanable.",
     queSignifica: "No espanta ningú, però tampoc ajuda: cada dècima compta quan el client està comparant.",
   },
   ttfb_ok: {
     titulo: "Resposta del servidor ràpida ({ms} ms)",
+    detalle: "Mediana de {n} mesures des de Barcelona: {muestras} ms.",
     queSignifica: "El servidor respon abans que el client parpadegi. Bé.",
   },
   noindex: {
@@ -330,4 +331,73 @@ export const HALLAZGOS_CA: HallazgosPack = {
     detalle: "La pàgina s'ha obert renderitzada en un navegador remot (tal com la veu un client) i ni així han aparegut telèfon clicable, formulari, WhatsApp ni email.",
     queSignifica: "No és un error de lectura: la porta no hi és ni al codi base ni al que el JS pinta després. S'ha de construir.",
   },
+  entrega_ok: {
+    titulo: "El servidor lliura el web comprimit ({via})",
+    queSignifica: "El web viatja plegat com cal: mateixos continguts, molts menys megues a descarregar. Bé.",
+  },
+  sin_compresion: {
+    titulo: "El web viatja sense comprimir ({kb} KB en brut)",
+    detalle: "Hem demanat la versió comprimida (br/gzip, com fa qualsevol mòbil) i el servidor ha respost en brut.",
+    queSignifica: "El mateix web podria ocupar diverses vegades menys en viatjar. És un ajust del servidor — no de disseny — que sol ser gratis i es nota amb dades mòbils.",
+  },
+  cache_cero: {
+    titulo: "Sense política de memòria cau declarada",
+    detalle: "El servidor no envia cap capçalera Cache-Control a la portada.",
+    queSignifica: "Res no li diu al mòbil què pot reutilitzar de la visita anterior: cada visita ho descarrega tot com si fos la primera vegada. Arreglo de servidor, una línia ben posada.",
+  },
+  variantes_fallo: {
+    titulo: "El teu web obre en {n} adreces diferents",
+    detalle: "Responen sense redirigir a una sola oficial: {lista}.",
+    queSignifica: "Per a Google ets diversos webs repartint-se el mèrit, i per al client, reflexos del mateix negoci. Un web ben posat respon en UNA adreça i les altres hi senyalen.",
+  },
+  variantes_ok: {
+    titulo: "Una sola adreça oficial",
+    detalle: "Amb i sense www, en http i en https: tot aterra a {final}.",
+    queSignifica: "Tota la força es concentra en una sola adreça. Correcte.",
+  },
+  og_sin_foto: {
+    titulo: "En compartir el teu web per WhatsApp surt sense foto",
+    detalle: "No hi ha etiqueta og:image: WhatsApp, Telegram i les xarxes no saben quina imatge ensenyar i la deixen buida.",
+    queSignifica: "Quan un client passa el teu web a un altre, el missatge arriba com un rectangle gris sense foto ni presentació. És la teva targeta de visita digital — i avui viatja en blanc.",
+  },
+  og_parcial: {
+    titulo: "La teva targeta en compartir va coixa: té foto però li falta text",
+    detalle: "Falta {falta}: WhatsApp i les xarxes omplen com poden.",
+    queSignifica: "La targeta existeix però parla poc. Un titular i una frase posats a mà converteixen cada reenviament en un mini anunci gratis.",
+  },
+  og_ok: {
+    titulo: "Targeta en compartir completa (foto, titular i frase)",
+    queSignifica: "Quan algú passa el teu web per WhatsApp, arriba amb foto i presentació. Cada reenviament és un mini anunci gratis.",
+  },
+  social_generico: {
+    titulo: "La icona de {red} no porta a cap perfil teu",
+    detalle: "L'enllaç apunta a la portada de {red}, no a un compte concret.",
+    queSignifica: "El client que toca la icona et vol trobar — i aterra a la porta de {red} sense saber per on seguir. És un clàssic de les plantilles: l'enllaç va quedar de guarniment.",
+  },
+  interna_404: {
+    titulo: "{n} enllaços del teu propi web porten a pàgines que no existeixen",
+    detalle: "En seguir-los, el servidor respon «no existeix» (404/410): {lista}.",
+    queSignifica: "El client que toca aquest botó topa amb una paret — i Google hi passa cada dia. En un web cuidat cap botó porta al buit.",
+  },
+  enlaces_ok: {
+    titulo: "Els {n} enllaços interns provats responen",
+    detalle: "{extra}",
+    queSignifica: "Cap botó porta al buit. Sembla el mínim; no ho és tant.",
+  },
+  crux_lento: {
+    titulo: "Els usuaris reals pateixen el teu web: {lista}",
+    detalle: "Dades de camp de Chrome (CrUX), percentil 75 de {alcance}, últims 28 dies. No és simulació: són visites reals.",
+    queSignifica: "Aquí no hi ha debat: gent de veritat, amb el mòbil, espera més del saludable. L'INP — el temps fins que el web reacciona quan el touches — només es pot mesurar així, amb usuaris reals.",
+  },
+  crux_justo: {
+    titulo: "Usuaris reals: {lista} (millorable)",
+    detalle: "Dades de camp de Chrome (CrUX), percentil 75 de {alcance}, últims 28 dies.",
+    queSignifica: "No és dramàtic, però hi ha visites reals que esperen de més. Amb un web fet a mà aquests números solen quedar en verd.",
+  },
+  crux_ok: {
+    titulo: "Els usuaris reals s'hi troben bé: {lista}",
+    detalle: "Dades de camp de Chrome (CrUX), percentil 75 de {alcance}, últims 28 dies. Visita real, no laboratori.",
+    queSignifica: "Chrome porta 28 dies mesurant la teva gent i els números estan en verd. Això no es compra: es construeix.",
+  },
+
 };

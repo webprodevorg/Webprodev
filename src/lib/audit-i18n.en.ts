@@ -33,16 +33,17 @@ export const HALLAZGOS_EN: HallazgosPack = {
   },
   ttfb_fallo: {
     titulo: "The server takes {ms} ms just to start responding",
-    detalle: "Measured from Barcelona, on mobile. Healthy is under 600 ms.",
+    detalle: "Median of {n} measurements from Barcelona ({muestras} ms), mobile. Healthy is under 600 ms.",
     queSignifica: "Before showing anything, your website already keeps people waiting. People who wait, leave — especially on mobile data.",
   },
   ttfb_aviso: {
     titulo: "Your server takes {ms} ms to respond",
-    detalle: "Acceptable, but improvable. Under 600 ms is recommended.",
+    detalle: "Median of {n} measurements from Barcelona ({muestras} ms). Acceptable, but improvable: under 600 ms is recommended.",
     queSignifica: "It scares no one away, but it doesn't help either: every tenth counts when the customer is comparing.",
   },
   ttfb_ok: {
     titulo: "Fast server response ({ms} ms)",
+    detalle: "Median of {n} measurements from Barcelona: {muestras} ms.",
     queSignifica: "The server answers before the customer blinks. Good.",
   },
   noindex: {
@@ -330,4 +331,73 @@ export const HALLAZGOS_EN: HallazgosPack = {
     detalle: "The page was opened rendered in a remote browser (just as a customer sees it) and still no clickable phone, form, WhatsApp or email appeared.",
     queSignifica: "It's not a reading error: the door is in neither the base code nor what the JS paints afterwards. It has to be built.",
   },
+  entrega_ok: {
+    titulo: "The server delivers the site compressed ({via})",
+    queSignifica: "The website travels folded as it should: same content, far fewer megabytes to download. Good.",
+  },
+  sin_compresion: {
+    titulo: "The site travels uncompressed ({kb} KB raw)",
+    detalle: "We asked for the compressed version (br/gzip, like any phone does) and the server answered raw.",
+    queSignifica: "The same site could be several times smaller on the wire. It's a server setting — not design — that's usually free and noticeable on mobile data.",
+  },
+  cache_cero: {
+    titulo: "No cache policy declared",
+    detalle: "The server sends no Cache-Control header on the homepage.",
+    queSignifica: "Nothing tells the phone what it can reuse from the previous visit: every visit downloads everything as if it were the first. A server fix — one well-placed line.",
+  },
+  variantes_fallo: {
+    titulo: "Your website opens on {n} different addresses",
+    detalle: "They answer without redirecting to a single official one: {lista}.",
+    queSignifica: "To Google you're several sites splitting the credit — and to the customer, reflections of the same business. A well-built site answers at ONE address and the others point to it.",
+  },
+  variantes_ok: {
+    titulo: "One single official address",
+    detalle: "With and without www, over http and https: everything lands at {final}.",
+    queSignifica: "All the strength concentrates in one address. Correct.",
+  },
+  og_sin_foto: {
+    titulo: "Sharing your site on WhatsApp shows no photo",
+    detalle: "There's no og:image tag: WhatsApp, Telegram and social networks don't know which image to show and leave it blank.",
+    queSignifica: "When a customer passes your site to someone else, the message arrives as a grey rectangle with no photo or introduction. It's your digital business card — travelling blank today.",
+  },
+  og_parcial: {
+    titulo: "Your share card limps: it has a photo but lacks text",
+    detalle: "Missing {falta}: WhatsApp and the networks fill in as best they can.",
+    queSignifica: "The card exists but says little. A headline and a line placed by hand turn every forward into a free mini ad.",
+  },
+  og_ok: {
+    titulo: "Complete share card (photo, headline and tagline)",
+    queSignifica: "When someone passes your site on WhatsApp, it arrives with photo and introduction. Every forward is a free mini ad.",
+  },
+  social_generico: {
+    titulo: "The {red} icon doesn't lead to any profile of yours",
+    detalle: "The link points to {red}'s front page, not to a specific account.",
+    queSignifica: "The customer tapping that icon wants to find you — and lands on {red}'s doorstep with no way forward. A template classic: the link was left as decoration.",
+  },
+  interna_404: {
+    titulo: "{n} links on your own site lead to pages that don't exist",
+    detalle: "Following them, the server answers 'doesn't exist' (404/410): {lista}.",
+    queSignifica: "The customer tapping that button hits a wall — and Google walks through daily. On a cared-for website, no button leads into the void.",
+  },
+  enlaces_ok: {
+    titulo: "All {n} inner links checked respond",
+    detalle: "{extra}",
+    queSignifica: "No button leads into the void. Sounds basic; it's not that common.",
+  },
+  crux_lento: {
+    titulo: "Real users suffer your site: {lista}",
+    detalle: "Chrome field data (CrUX), 75th percentile of {alcance}, last 28 days. Not simulation: real visits.",
+    queSignifica: "No debate here: real people, on their phones, wait longer than healthy. The INP — the time until the site reacts when tapped — can only be measured this way, with real users.",
+  },
+  crux_justo: {
+    titulo: "Real users: {lista} (room to improve)",
+    detalle: "Chrome field data (CrUX), 75th percentile of {alcance}, last 28 days.",
+    queSignifica: "Not dramatic, but real visits are waiting longer than they should. With a handmade site these numbers usually go green.",
+  },
+  crux_ok: {
+    titulo: "Real users are having a good time: {lista}",
+    detalle: "Chrome field data (CrUX), 75th percentile of {alcance}, last 28 days. Real visits, not lab.",
+    queSignifica: "Chrome has been measuring your people for 28 days and the numbers are green. This can't be bought: it's built.",
+  },
+
 };

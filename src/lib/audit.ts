@@ -49,7 +49,22 @@ export type PsiRes = {
   perf: number; seo: number; a11y: number; bp: number;
   fcp?: string; lcp?: string; tbt?: string; cls?: string; si?: string;
   captura?: string; // dataURL del screenshot final de Lighthouse
+  /** v3.54: datos de CAMPO de Chrome (CrUX) — usuarios reales, no
+      laboratorio. El INP (tiempo hasta que la web reacciona al tocarla)
+      SOLO existe aquí. null = Chrome aún no tiene suficientes visitas
+      medidas (lo normal en pymes: se declara, no es un fallo). */
+  crux?: Crux;
 };
+
+/** Métrica de campo: percentil 75 de visitas reales (28 días). */
+export type CruxMet = { p75: number; cat: "FAST" | "AVERAGE" | "SLOW" | string };
+export type Crux = {
+  /** pagina = visitas de ESTA url · origen = de todo el dominio (fallback) */
+  alcance: "pagina" | "origen";
+  lcp?: CruxMet;
+  inp?: CruxMet;
+  cls?: CruxMet;
+} | null;
 
 /** v3.48 (Gerard): lo que la visión por IA vio en la CAPTURA real — no en
     el código. Caso pedido: el titular que se ve enorme pero no está
@@ -83,6 +98,8 @@ export type Informe = {
   servicios: { de: string; a: string }[];
   metricas: {
     ttfbMs: number;
+    /** v3.54: mediana de 3 mediciones — las muestras quedan visibles. */
+    ttfbMuestras?: number[];
     pesoKb: number;
     recursosAprox: number;
     palabras: number;
@@ -160,6 +177,8 @@ export type Descarga = {
   headers: Record<string, string>;
   html: string;
   ttfbMs: number;
+  /** v3.54: las hasta-3 muestras reales de TTFB (ttfbMs es su mediana). */
+  ttfbMuestras: number[];
   bytes: number;
   redir: string[];
 };
@@ -193,7 +212,27 @@ export async function descargar(urlInicial: URL): Promise<Descarga> {
     const html = new TextDecoder("utf-8").decode(buf.slice(0, 700_000));
     const headers: Record<string, string> = {};
     res.headers.forEach((v, k) => (headers[k.toLowerCase()] = v));
-    return { finalUrl: actual, status: res.status, headers, html, ttfbMs: ttfb, bytes, redir };
+    /* v3.54: una sola medición de TTFB puede mentir (pico de red). Dos
+       sondas extra SOLO de cabeceras (se cancela el cuerpo al instante)
+       contra la URL final, y el número publicado es la MEDIANA de las
+       muestras reales — todas quedan visibles en el informe. */
+    const muestras = [ttfb];
+    for (let i = 0; i < 2; i++) {
+      try {
+        const t = Date.now();
+        const r2 = await fetch(actual, {
+          headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" },
+          redirect: "follow",
+          signal: AbortSignal.timeout(9000),
+          cache: "no-store",
+        });
+        muestras.push(Date.now() - t);
+        await r2.body?.cancel();
+      } catch { /* si una sonda falla, la mediana se hace con menos muestras — se declara */ }
+    }
+    const ordenadas = [...muestras].sort((a, b) => a - b);
+    const mediana = ordenadas[Math.floor(ordenadas.length / 2)];
+    return { finalUrl: actual, status: res.status, headers, html, ttfbMs: mediana, ttfbMuestras: muestras, bytes, redir };
   }
   throw new Error("DEMASIADAS_REDIRECCIONES");
 }
@@ -348,6 +387,9 @@ export type SubCrawl = {
   chatbots: string[];
   /** rutas con alguna puerta de contacto (form, tel, wa, mail) */
   contactoEn: string[];
+  /** v3.54: rutas del PROPIO dominio que respondieron 404/410 («no
+      existe»). Solo se declara con el status medido, nunca supuesto. */
+  rotas: { path: string; status: number }[];
 };
 
 /* Firmas de chat/asistente conocidas. Si ninguna casa pero hay señal de
@@ -512,7 +554,7 @@ function urlsInternas(html: string, sitemapXml: string | null, origen: string, t
 async function rastrearInternas(d: Descarga, sitemapBody: string | null): Promise<SubCrawl> {
   const origen = new URL(d.finalUrl).origin;
   const urls = urlsInternas(d.html, sitemapBody, origen, 8);
-  const vacia: SubCrawl = { paginas: 0, forms: 0, campos: [], tel: false, wa: false, mail: false, chatbots: [], contactoEn: [] };
+  const vacia: SubCrawl = { paginas: 0, forms: 0, campos: [], tel: false, wa: false, mail: false, chatbots: [], contactoEn: [], rotas: [] };
   if (urls.length === 0) return vacia;
 
   const res = await Promise.allSettled(
@@ -523,16 +565,25 @@ async function rastrearInternas(d: Descarga, sitemapBody: string | null): Promis
         redirect: "follow",
         cache: "no-store",
       });
-      if (!r.ok) throw new Error(`HTTP_${r.status}`);
+      /* v3.54: un 404/410 del PROPIO dominio ya no es ruido — es un
+         hallazgo medido («este botón lleva al vacío»). 500/403/red no
+         cuentan: pueden ser transitorios y no se acusa sin certeza. */
+      if (!r.ok) return { u, status: r.status, html: null as string | null };
       const html = (await r.text()).slice(0, 450_000);
-      return { u, html };
+      return { u, status: r.status, html };
     }),
   );
 
-  const out = { ...vacia, chatbots: [] as string[], campos: [] as string[], contactoEn: [] as string[] };
+  const out = { ...vacia, chatbots: [] as string[], campos: [] as string[], contactoEn: [] as string[], rotas: [] as { path: string; status: number }[] };
   for (const r of res) {
     if (r.status !== "fulfilled") continue;
-    const { u, html } = r.value;
+    const { u, status, html } = r.value;
+    if (html === null) {
+      if (status === 404 || status === 410) {
+        try { out.rotas.push({ path: new URL(u).pathname.replace(/\/+$/, "") || "/", status }); } catch { /* raro */ }
+      }
+      continue;
+    }
     const tt = extraeTecnica(html);
     out.paginas += 1;
     out.forms += tt.forms;
@@ -547,7 +598,71 @@ async function rastrearInternas(d: Descarga, sitemapBody: string | null): Promis
     }
   }
   out.contactoEn = [...new Set(out.contactoEn)].slice(0, 4);
+  out.rotas = out.rotas.slice(0, 5);
   return out;
+}
+
+/* ── Las cuatro caras del dominio (v3.54, Gerard) ────────────────────────
+   http/https × www/no-www: si varias variantes responden 2xx en direcciones
+   FINALES distintas (sin redirigir a una sola oficial), para Google el
+   negocio son varias webs repartiéndose el mérito. Solo se afirma con
+   respuestas 2xx medidas; una variante caída no prueba nada. */
+/* v3.54: iconos sociales que no llevan a ningún perfil. Solo se afirma
+   lo medido: el enlace apunta a la PORTADA de la red (sin cuenta), cosa
+   clásica de plantilla. NUNCA se acusa un perfil de «roto» por sondeo:
+   las redes bloquean bots y sería acusar sin certeza. */
+const RED_SOC: [RegExp, string][] = [
+  [/(^|\.)instagram\.com$/i, "Instagram"],
+  [/(^|\.)facebook\.com$|(^|\.)fb\.com$/i, "Facebook"],
+  [/(^|\.)linkedin\.com$/i, "LinkedIn"],
+  [/(^|\.)tiktok\.com$/i, "TikTok"],
+  [/(^|\.)twitter\.com$|(^|\.)x\.com$/i, "X (Twitter)"],
+  [/(^|\.)youtube\.com$|(^|\.)youtu\.be$/i, "YouTube"],
+  [/(^|\.)pinterest\.[a-z.]+$/i, "Pinterest"],
+];
+
+/** Redes detectadas en el HTML: cuáles apuntan a portada genérica y
+    cuántas a un perfil concreto. Exportada para test directo. */
+export function detectaSociales(html: string): { genericos: string[]; conPerfil: number } {
+  const genericos: string[] = [];
+  let conPerfil = 0;
+  for (const m of matchAllGlobal(html, /href=["']([^"']{4,300})["']/gi)) {
+    const h = m[1];
+    if (!/^https?:\/\//i.test(h)) continue;
+    let u: URL;
+    try { u = new URL(h); } catch { continue; }
+    const red = RED_SOC.find(([re]) => re.test(u.hostname));
+    if (!red) continue;
+    const path = u.pathname.replace(/\/+$/, "");
+    if (path === "" || /^\/(sharer|share|intent|home\.php)/i.test(path)) {
+      if (!genericos.includes(red[1])) genericos.push(red[1]);
+    } else conPerfil++;
+  }
+  return { genericos, conPerfil };
+}
+
+async function sondeaVariantes(dominio: string): Promise<string[]> {
+  const abren = new Set<string>();
+  const variantes = [
+    `https://${dominio}`, `https://www.${dominio}`,
+    `http://${dominio}`, `http://www.${dominio}`,
+  ];
+  await Promise.allSettled(
+    variantes.map(async (v) => {
+      const u = new URL(v);
+      if (!(await esHostPublico(u.hostname))) return;
+      const r = await fetch(v, {
+        headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml" },
+        redirect: "follow",
+        cache: "no-store",
+        signal: AbortSignal.timeout(7_000),
+      });
+      const finalOrigin = new URL(r.url).origin;
+      if (r.status >= 200 && r.status < 300) abren.add(finalOrigin);
+      await r.body?.cancel();
+    }),
+  );
+  return [...abren];
 }
 
 /* ── Render adaptativo (v3.53, Gerard + su amigo «ciber», corregido) ────
@@ -809,11 +924,32 @@ async function medirPsi(url: string, estrategia: "mobile" | "desktop"): Promise<
     const aud = (k: string) => lr.audits?.[k]?.displayValue as string | undefined;
     let captura: string | undefined;
     try { captura = lr.audits?.["final-screenshot"]?.details?.data; } catch { /* sin captura */ }
+    /* v3.54: datos de CAMPO (CrUX) — visitas reales de Chrome, 28 días,
+       percentil 75. El INP (tiempo hasta que la web reacciona al tocarla)
+       SOLO se puede medir así; en laboratorio no existe. Preferimos las
+       visitas de ESTA página; si no hay, las de todo el dominio; si no
+       hay, null y se declara (normal en pymes, no es un fallo). */
+    const cruxParse = (exp: any, alcance: "pagina" | "origen"): Crux => {
+      const m = exp?.metrics;
+      if (!m) return null;
+      const pick = (k: string, escala = 1): CruxMet | undefined => {
+        const x = m[k];
+        if (!x || typeof x.percentile !== "number" || !x.category) return undefined;
+        return { p75: Math.round(x.percentile * escala), cat: String(x.category) };
+      };
+      const lcp = pick("LARGEST_CONTENTFUL_PAINT_MS");
+      const inp = pick("INTERACTION_TO_NEXT_PAINT");
+      const cls = pick("CUMULATIVE_LAYOUT_SHIFT_SCORE", 0.01); // el percentil viene ×100
+      if (!lcp && !inp && !cls) return null;
+      return { alcance, lcp, inp, cls };
+    };
+    const crux = cruxParse(j?.loadingExperience, "pagina") ?? cruxParse(j?.originLoadingExperience, "origen");
     const res: PsiRes = {
       perf: cat("performance"), seo: cat("seo"), a11y: cat("accessibility"), bp: cat("best-practices"),
       fcp: aud("first-contentful-paint"), lcp: aud("largest-contentful-paint"),
       tbt: aud("total-blocking-time"), cls: aud("cumulative-layout-shift"), si: aud("speed-index"),
       captura,
+      crux,
     };
     cacheaPsi(claveCache, res);
     return res;
@@ -914,15 +1050,36 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       queSignifica: "Cada salto son décimas regaladas y desconcierto para el cliente. Tu web debería responder directamente." });
   }
   if (d.ttfbMs > 1000) {
-    H({ k: "ttfb_fallo", v: { ms: d.ttfbMs }, cat: "velocidad", sev: "fallo", titulo: `El servidor tarda ${d.ttfbMs} ms solo en empezar a responder`,
-      detalle: "Medido desde Barcelona, móvil. Lo sano es menos de 600 ms.",
+    H({ k: "ttfb_fallo", v: { ms: d.ttfbMs, n: d.ttfbMuestras.length, muestras: d.ttfbMuestras.join(" · ") }, cat: "velocidad", sev: "fallo", titulo: `El servidor tarda ${d.ttfbMs} ms solo en empezar a responder`,
+      detalle: `Mediana de ${d.ttfbMuestras.length} mediciones desde Barcelona (${d.ttfbMuestras.join(" · ")} ms), móvil. Lo sano es menos de 600 ms.`,
       queSignifica: "Antes de enseñar nada, tu web ya hace esperar. La gente que espera, se va — sobre todo con datos móviles." });
   } else if (d.ttfbMs > 600) {
-    H({ k: "ttfb_aviso", v: { ms: d.ttfbMs }, cat: "velocidad", sev: "aviso", titulo: `Tu servidor tarda ${d.ttfbMs} ms en responder`,
-      detalle: "Aceptable, pero mejorable. Menos de 600 ms es lo recomendable.",
+    H({ k: "ttfb_aviso", v: { ms: d.ttfbMs, n: d.ttfbMuestras.length, muestras: d.ttfbMuestras.join(" · ") }, cat: "velocidad", sev: "aviso", titulo: `Tu servidor tarda ${d.ttfbMs} ms en responder`,
+      detalle: `Mediana de ${d.ttfbMuestras.length} mediciones desde Barcelona (${d.ttfbMuestras.join(" · ")} ms). Aceptable, pero mejorable: menos de 600 ms es lo recomendable.`,
       queSignifica: "No espanta a nadie, pero tampoco ayuda: cada décima cuenta cuando el cliente está comparando." });
   } else {
-    H({ k: "ttfb_ok", v: { ms: d.ttfbMs }, cat: "velocidad", sev: "ok", titulo: `Respuesta del servidor rápida (${d.ttfbMs} ms)`, detalle: "", queSignifica: "El servidor responde antes de que el cliente parpadee. Bien." });
+    H({ k: "ttfb_ok", v: { ms: d.ttfbMs, n: d.ttfbMuestras.length, muestras: d.ttfbMuestras.join(" · ") }, cat: "velocidad", sev: "ok", titulo: `Respuesta del servidor rápida (${d.ttfbMs} ms de mediana)`, detalle: `Mediana de ${d.ttfbMuestras.length} mediciones desde Barcelona: ${d.ttfbMuestras.join(" · ")} ms.`, queSignifica: "El servidor responde antes de que el cliente parpadee. Bien." });
+  }
+
+  /* ── 2c. Entrega del servidor: compresión y caché (v3.54, Gerard) ──
+     Las cabeceras YA están medidas en la descarga — cero peticiones
+     extra. Compresión pedida br/gzip (lo que hace cualquier móvil). */
+  const encEntrega = d.headers["content-encoding"] ?? "";
+  if (/br|gzip|deflate|zstd/i.test(encEntrega)) {
+    H({ k: "entrega_ok", v: { via: encEntrega }, cat: "velocidad", sev: "ok",
+      titulo: `El servidor entrega la web comprimida (${encEntrega})`, detalle: "",
+      queSignifica: "La web viaja plegada como debe: mismos contenidos, muchos menos megas que descargar. Bien." });
+  } else if (d.bytes > 20_000) {
+    H({ k: "sin_compresion", v: { kb: Math.round(d.bytes / 1024) }, cat: "velocidad", sev: "aviso",
+      titulo: `La web viaja sin comprimir (${Math.round(d.bytes / 1024)} KB en crudo)`,
+      detalle: "Pedimos la versión comprimida (br/gzip, como hace cualquier móvil) y el servidor respondió en crudo.",
+      queSignifica: "La misma web podría ocupar varias veces menos al viajar. Es un ajuste del servidor — no de diseño — que suele ser gratis y se nota con datos móviles." });
+  }
+  if (!d.headers["cache-control"]) {
+    H({ k: "cache_cero", cat: "velocidad", sev: "aviso",
+      titulo: "Sin política de caché declarada",
+      detalle: "El servidor no envía ninguna cabecera Cache-Control en la portada.",
+      queSignifica: "Nada le dice al móvil qué puede reutilizar de la visita anterior: cada visita descarga todo como si fuera la primera vez. Arreglo de servidor, una línea bien puesta." });
   }
 
   // ── 2b. Registro público del dominio (WHOIS/RDAP) — v3.36 ──
@@ -980,6 +1137,22 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
         "registro RDAP non disponibile oggi — dichiarato, non inventato",
         "RDAP-Eintrag heute nicht verfügbar — deklariert, nicht erfunden",
         "registre RDAP indisponible aujourd'hui — déclaré, pas inventé") });
+  }
+
+  /* ── 2d. Las cuatro caras del dominio (v3.54, Gerard) ──
+     Si http/https × www/no-www responden 2xx en direcciones FINALES
+     distintas, el negocio se parte en varias webs a ojos de Google. */
+  const abiertas = await sondeaVariantes(dominio).catch(() => [] as string[]);
+  if (abiertas.length > 1) {
+    H({ k: "variantes_fallo", v: { n: abiertas.length, lista: abiertas.join(" + ") }, cat: "visibilidad", sev: "aviso",
+      titulo: `Tu web abre en ${abiertas.length} direcciones distintas`,
+      detalle: `Responden sin redirigir a una sola oficial: ${abiertas.join(" + ")}.`,
+      queSignifica: "Para Google eres varias webs repartiéndose el mérito, y para el cliente, reflejos del mismo negocio. Una web bien puesta responde en UNA dirección y las demás le señalan a ella." });
+  } else if (abiertas.length === 1) {
+    H({ k: "variantes_ok", v: { final: abiertas[0] }, cat: "visibilidad", sev: "ok",
+      titulo: "Una sola dirección oficial",
+      detalle: `Con y sin www, en http y en https: todo aterriza en ${abiertas[0]}.`,
+      queSignifica: "Toda la fuerza se concentra en una sola dirección. Correcto." });
   }
 
   await onPaso({ id: "markup", label: T6(
@@ -1306,6 +1479,62 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       queSignifica: "El cliente que entra de noche, con prisa o sin ganas de llamar tiene conversación inmediata. Si además el chat entrega el contacto al dueño, es una vía más que trabaja sola." });
   }
 
+  /* v3.54: la tarjeta al compartir (Open Graph). s.og se extraía desde
+     siempre pero NO se evaluaba. Es la tarjeta de visita que viaja por
+     WhatsApp cuando un cliente pasa la web a otro. */
+  if (!s.og.image) {
+    H({ k: "og_sin_foto", cat: "conversion", sev: "aviso",
+      titulo: "Al compartir tu web por WhatsApp sale sin foto",
+      detalle: "No hay etiqueta og:image: WhatsApp, Telegram y las redes no saben qué imagen enseñar y la dejan vacía.",
+      queSignifica: "Cuando un cliente pasa tu web a otro, el mensaje llega como un rectángulo gris sin foto ni presentación. Es tu tarjeta de visita digital — y hoy viaja en blanco." });
+  } else if (!s.og.title || !s.og.desc) {
+    const ogFaltan = [
+      !s.og.title ? T6("og:title (el titular)", "og:title (el titular)", "og:title (the headline)", "og:title (il titolo)", "og:title (die Überschrift)", "og:title (le titre)") : "",
+      !s.og.desc ? T6("og:description (la frase de debajo)", "og:description (la frase de sota)", "og:description (the line below)", "og:description (la frase sotto)", "og:description (die Zeile darunter)", "og:description (la phrase en dessous)") : "",
+    ].filter(Boolean).join(" + ");
+    H({ k: "og_parcial", v: { falta: ogFaltan }, cat: "conversion", sev: "aviso",
+      titulo: "Tu tarjeta al compartir va coja: tiene foto pero le falta texto",
+      detalle: `Falta ${ogFaltan}: WhatsApp y las redes rellenan como pueden.`,
+      queSignifica: "La tarjeta existe pero habla poco. Un titular y una frase puestos a mano convierten cada reenvío en un mini anuncio gratis." });
+  } else {
+    H({ k: "og_ok", cat: "conversion", sev: "ok",
+      titulo: "Tarjeta al compartir completa (foto, titular y frase)", detalle: "",
+      queSignifica: "Cuando alguien pasa tu web por WhatsApp, llega con foto y presentación. Cada reenvío es un mini anuncio gratis." });
+  }
+
+  /* v3.54: iconos sociales que no llevan a ningún perfil (función pura,
+     testeable — ver detectaSociales). El número sale del HTML medido. */
+  const { genericos, conPerfil: socialesConPerfil } = detectaSociales(d.html);
+  for (const red of genericos.slice(0, 3)) {
+    H({ k: "social_generico", v: { red }, cat: "conversion", sev: "aviso",
+      titulo: `El icono de ${red} no lleva a ningún perfil tuyo`,
+      detalle: `El enlace apunta a la portada de ${red}, no a una cuenta concreta.`,
+      queSignifica: `El cliente que toca el icono quiere encontrarte — y aterriza en la puerta de ${red} sin saber por dónde seguir. Es un clásico de las plantillas: el enlace quedó de adorno.` });
+  }
+
+  /* v3.54: botones que llevan al vacío. Solo se declara con el HTTP 404/410
+     medido al seguir el enlace del PROPIO dominio — jamás por sospecha. */
+  if (sub.rotas.length > 0) {
+    const listaRotas = sub.rotas.slice(0, 3).map((r) => r.path).join(", ");
+    H({ k: "interna_404", v: { n: sub.rotas.length, lista: listaRotas }, cat: "conversion", sev: "fallo",
+      titulo: `${sub.rotas.length === 1 ? "Un enlace" : `${sub.rotas.length} enlaces`} de tu propia web ${sub.rotas.length === 1 ? "lleva" : "llevan"} a páginas que no existen`,
+      detalle: `Al seguirlos, el servidor responde «no existe» (404/410): ${listaRotas}.`,
+      queSignifica: "El cliente que toca ese botón choca con una pared — y Google pasa por ahí cada día. En una web cuidada ningún botón lleva al vacío." });
+  } else if (sub.paginas >= 2) {
+    const extraSoc = socialesConPerfil > 0
+      ? T6("Además, los perfiles sociales apuntan a cuentas concretas, no a la portada de la red.",
+           "A més, els perfils socials apunten a comptes concrets, no a la portada de la xarxa.",
+           "On top, the social profiles point to actual accounts, not the network's front page.",
+           "Inoltre, i profili social puntano ad account concreti, non alla pagina principale della rete.",
+           "Zudem zeigen die Social-Profile auf konkrete Konten, nicht auf die Startseite des Netzwerks.",
+           "En plus, les profils sociaux pointent vers des comptes précis, pas vers la page d'accueil du réseau.")
+      : "";
+    H({ k: "enlaces_ok", v: { n: sub.paginas, extra: extraSoc }, cat: "conversion", sev: "ok",
+      titulo: `Los ${sub.paginas} enlaces internos comprobados responden`,
+      detalle: extraSoc,
+      queSignifica: "Ningún botón lleva al vacío. Parece lo mínimo; no lo es tanto." });
+  }
+
   await onPaso({ id: "fugas", label: T6("Fugas de clientes", "Fugues de clients", "Customer leaks", "Fughe di clienti", "Kundenlecks", "Fuites de clients"), estado: "ok" });
 
   // ── 7. Seguridad: HTTPS + cabeceras + TLS ──
@@ -1390,10 +1619,16 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
   const extraDesk = (p: PsiRes | null) =>
     p ? T6(` · ordenador ${p.perf}/100`, ` · ordinador ${p.perf}/100`, ` · desktop ${p.perf}/100`,
       ` · computer ${p.perf}/100`, ` · Computer ${p.perf}/100`, ` · ordinateur ${p.perf}/100`) : "";
+  /* v3.54: nota de datos REALES de Chrome (CrUX) en el paso — medidos con
+     visitas de verdad durante 28 días, o declarado si aún no hay. */
+  const notaCrux = (p: PsiRes | null) => !p ? "" : p.crux
+    ? ` · ${T6("datos reales de Chrome ✓", "dades reals de Chrome ✓", "real Chrome user data ✓", "dati reali di Chrome ✓", "echte Chrome-Nutzerdaten ✓", "données réelles Chrome ✓")}`
+    : ` · ${T6("aún sin visitas medidas por Chrome — declarado", "encara sense visites mesurades per Chrome — declarat", "no Chrome-measured visits yet — declared", "ancora nessuna visita misurata da Chrome — dichiarato", "noch keine von Chrome gemessenen Besuche — deklariert", "pas encore de visites mesurées par Chrome — déclaré")}`;
   if (psi) {
     await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed Insights)", "Mesura de Google (PageSpeed Insights)", "Google measurement (PageSpeed Insights)", "Misurazione di Google (PageSpeed Insights)", "Google-Messung (PageSpeed Insights)", "Mesure Google (PageSpeed Insights)"), estado: psi.perf >= 90 ? "ok" : psi.perf >= 50 ? "aviso" : "fallo", detalle:
       `${T6("móvil", "mòbil", "mobile", "mobile", "Mobilgerät", "mobile")} ${psi.perf}/100` +
       extraDesk(psiD) +
+      notaCrux(psi) +
       (psiConClave ? ` · ${T6("clave propia", "clau pròpia", "own key", "chiave propria", "eigener Schlüssel", "clé propre")} ✓` : "") });
     if (psi.perf < 50) H({ k: "psi_fallo", v: { perf: psi.perf, extraDesk: extraDesk(psiD), lcp: psi.lcp ?? T6("demasiado", "massa", "too long", "troppo", "zu lange", "trop longtemps") }, cat: "velocidad", sev: "fallo", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)${extraDesk(psiD)}`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
       queSignifica: `Para Google, tu web es lenta de verdad: el contenido principal tarda ${psi.lcp ?? "demasiado"} en aparecer. En móvil con datos, mucha gente no espera tanto.` });
@@ -1403,6 +1638,40 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       queSignifica: "Tu web carga como debe. Es un activo comercial, no un detalle técnico." });
     if (psi.seo < 90) H({ k: "psi_seo", v: { seo: psi.seo }, cat: "visibilidad", sev: "aviso", titulo: `Google puntúa tu SEO técnico en ${psi.seo}/100`, detalle: "",
       queSignifica: "Según la propia herramienta de Google hay deberes técnicos sin hacer. Justo lo que la radiografía detalla arriba." });
+
+    /* v3.54: usuarios REALES de Chrome (CrUX, 28 días, percentil 75).
+       La verdad más dura del informe: no es simulación, son visitas de
+       verdad. El INP (reacción al tocar la web) solo se puede medir así.
+       Si no hay datos: ya está declarado en el paso; no se inventa tarjeta. */
+    const crux = psi.crux;
+    if (crux) {
+      const alcanceTxt = crux.alcance === "pagina"
+        ? T6("esta página", "aquesta pàgina", "this page", "questa pagina", "diese Seite", "cette page")
+        : T6("todo el dominio", "tot el domini", "the whole domain", "tutto il dominio", "die ganze Domain", "tout le domaine");
+      const listaCrux = [
+        crux.lcp ? `LCP ${(crux.lcp.p75 / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 })} s` : "",
+        crux.inp ? `INP ${crux.inp.p75} ms` : "",
+        crux.cls ? `CLS ${(crux.cls.p75 / 100).toLocaleString("es-ES", { maximumFractionDigits: 2 })}` : "",
+      ].filter(Boolean).join(" · ");
+      const cats = [crux.lcp?.cat, crux.inp?.cat, crux.cls?.cat];
+      const peor = cats.includes("SLOW") ? "SLOW" : cats.includes("AVERAGE") ? "AVERAGE" : "FAST";
+      if (peor === "SLOW") {
+        H({ k: "crux_lento", v: { lista: listaCrux, alcance: alcanceTxt }, cat: "velocidad", sev: "fallo",
+          titulo: `Los usuarios reales sufren tu web: ${listaCrux}`,
+          detalle: `Datos de campo de Chrome (CrUX), percentil 75 de ${alcanceTxt}, últimos 28 días. No es simulación: son visitas reales.`,
+          queSignifica: "Aquí no hay debate: gente de verdad, con su móvil, espera más de lo sano. El INP — el tiempo hasta que la web reacciona cuando la tocas — solo se puede medir así, con usuarios reales." });
+      } else if (peor === "AVERAGE") {
+        H({ k: "crux_justo", v: { lista: listaCrux, alcance: alcanceTxt }, cat: "velocidad", sev: "aviso",
+          titulo: `Usuarios reales: ${listaCrux} (mejorable)`,
+          detalle: `Datos de campo de Chrome (CrUX), percentil 75 de ${alcanceTxt}, últimos 28 días.`,
+          queSignifica: "No es dramático, pero hay visitas reales que esperan de más. Con una web hecha a mano estos números suelen quedar en verde." });
+      } else {
+        H({ k: "crux_ok", v: { lista: listaCrux, alcance: alcanceTxt }, cat: "velocidad", sev: "ok",
+          titulo: `Los usuarios reales la pasan bien: ${listaCrux}`,
+          detalle: `Datos de campo de Chrome (CrUX), percentil 75 de ${alcanceTxt}, últimos 28 días. Visita real, no laboratorio.`,
+          queSignifica: "Chrome lleva 28 días midiendo a tu gente y los números están en verde. Esto no se compra: se construye." });
+      }
+    }
   } else if (psiD) {
     // Medición parcial: solo respondió la simulación de ordenador. Se dice así.
     await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed Insights)", "Mesura de Google (PageSpeed Insights)", "Google measurement (PageSpeed Insights)", "Misurazione di Google (PageSpeed Insights)", "Google-Messung (PageSpeed Insights)", "Mesure Google (PageSpeed Insights)"), estado: psiD.perf >= 50 ? "aviso" : "fallo", detalle: T6(
@@ -1468,7 +1737,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
      (para eso está la calculadora, y para hablar, el WhatsApp). */
   const hubo = (...ks: string[]) => ks.some((k) => clavesUsadas.has(k));
   const servicios: { de: string; a: string }[] = [];
-  if (hubo("psi_fallo", "psi_aviso", "kb_pesada", "ttfb_fallo", "ttfb_aviso", "desc_saltos")) servicios.push({
+  if (hubo("psi_fallo", "psi_aviso", "kb_pesada", "ttfb_fallo", "ttfb_aviso", "desc_saltos", "sin_compresion", "cache_cero", "crux_lento", "crux_justo")) servicios.push({
     de: T6("la web tarda más de lo que el cliente espera hoy", "el web triga més del que el client espera avui", "the website is slower than visitors expect today", "il sito è più lento di quanto il cliente si aspetti oggi", "die Website ist heute langsamer, als Besucher erwarten", "le site est plus lent que ce que le client attend aujourd'hui"),
     a: T6("una web rápida de verdad, a medida, con la mejora medida delante de ti con la herramienta oficial de Google", "un web ràpid de veritat, a mida, amb la millora mesurada davant teu amb l'eina oficial de Google", "a genuinely fast custom website, with the improvement measured in front of you using Google's official tool", "un sito veloce davvero, su misura, con il miglioramento misurato davanti a te con lo strumento ufficiale di Google", "eine wirklich schnelle, maßgefertigte Website, deren Verbesserung mit Googles offiziellem Werkzeug vor dir gemessen wird", "un site vraiment rapide, sur mesure, avec l'amélioration mesurée devant toi avec l'outil officiel de Google"),
   });
@@ -1479,6 +1748,20 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
   if (hubo("negocio_cero", "negocio_aviso", "sin_llms")) servicios.push({
     de: T6("las IA no te conocen y no pueden recomendarte con seguridad", "les IA no et coneixen i no et poden recomanar amb seguretat", "AI assistants don't know you and can't recommend you with confidence", "le IA non ti conoscono e non possono consigliarti con sicurezza", "KIs kennen dich nicht und können dich nicht sicher empfehlen", "les IA ne te connaissent pas et ne peuvent pas te recommander en confiance"),
     a: T6("datos de negocio estructurados y cimientos GEO para que ChatGPT y compañía sepan quién eres", "dades de negoci estructurades i fonaments GEO perquè ChatGPT i companyia sàpiguen qui ets", "structured business data and GEO foundations so ChatGPT & co. know who you are", "dati strutturati dell'attività e fondamenta GEO perché ChatGPT e compagnia sappiano chi sei", "strukturierte Unternehmensdaten und GEO-Grundlagen, damit ChatGPT & Co. wissen, wer du bist", "données structurées de l'entreprise et bases GEO pour que ChatGPT et cie sachent qui tu es"),
+  });
+  if (hubo("og_sin_foto", "og_parcial", "social_generico", "interna_404", "variantes_fallo")) servicios.push({
+    de: T6("detalles que deslucen una web por lo demás montada: tarjeta al compartir, enlaces, direcciones",
+      "detalls que deslluïxen un web per la resta muntat: targeta en compartir, enllaços, adreces",
+      "details that dull an otherwise built site: share card, links, addresses",
+      "dettagli che sminuiscono un sito per il resto montato: card di condivisione, link, indirizzi",
+      "Details, die eine sonst solide Website trüben: Teilen-Karte, Links, Adressen",
+      "des détails qui ternissent un site par ailleurs monté : carte de partage, liens, adresses"),
+    a: T6("los remates a mano: tarjeta con foto y frase al compartir, enlaces que llevan donde prometen y una sola dirección oficial",
+      "els remats a mà: targeta amb foto i frase en compartir, enllaços que porten on prometen i una sola adreça oficial",
+      "the handmade finishing touches: a share card with photo and tagline, links that lead where they promise and one single official address",
+      "i ritocchi fatti a mano: card con foto e frase alla condivisione, link che portano dove promettono e un solo indirizzo ufficiale",
+      "die handgemachten Feinschliffe: Teilen-Karte mit Foto und Spruch, Links die halten was sie versprechen und eine einzige offizielle Adresse",
+      "les finitions à la main : carte de partage avec photo et phrase, liens qui mènent où ils promettent et une seule adresse officielle"),
   });
   if (hubo("tel_no", "tel_sub", "sin_vias", "vias_sub", "sin_wa", "no_propone")) servicios.push({
     de: T6("al cliente que quiere contactar le falta puerta", "al client que vol contactar li falta porta", "the customer who wants to reach you lacks a door", "al cliente che vuole contattarti manca una porta", "dem Kunden, der Kontakt will, fehlt eine Tür", "le client qui veut te contacter n'a pas de porte"),
@@ -1519,6 +1802,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     servicios,
     metricas: {
       ttfbMs: d.ttfbMs,
+      ttfbMuestras: d.ttfbMuestras,
       pesoKb: Math.round(d.bytes / 1024),
       recursosAprox: s.recursos,
       palabras: s.palabras,

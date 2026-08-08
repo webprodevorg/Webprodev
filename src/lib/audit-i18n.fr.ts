@@ -33,16 +33,17 @@ export const HALLAZGOS_FR: HallazgosPack = {
   },
   ttfb_fallo: {
     titulo: "Le serveur met {ms} ms juste pour commencer à répondre",
-    detalle: "Mesuré depuis Barcelone, en mobile. Le sain, c'est moins de 600 ms.",
+    detalle: "Médiane de {n} mesures depuis Barcelone ({muestras} ms), en mobile. Le sain, c'est moins de 600 ms.",
     queSignifica: "Avant de montrer quoi que ce soit, ton site fait déjà attendre. Les gens qui attendent partent — surtout en données mobiles.",
   },
   ttfb_aviso: {
     titulo: "Ton serveur met {ms} ms à répondre",
-    detalle: "Acceptable, mais améliorable. Moins de 600 ms est recommandé.",
+    detalle: "Médiane de {n} mesures depuis Barcelone ({muestras} ms). Acceptable, mais améliorable : moins de 600 ms est recommandé.",
     queSignifica: "Ça n'effraye personne, mais ça n'aide pas non plus : chaque dixième compte quand le client compare.",
   },
   ttfb_ok: {
     titulo: "Réponse du serveur rapide ({ms} ms)",
+    detalle: "Médiane de {n} mesures depuis Barcelone : {muestras} ms.",
     queSignifica: "Le serveur répond avant que le client cligne des yeux. Bien.",
   },
   noindex: {
@@ -330,4 +331,73 @@ export const HALLAZGOS_FR: HallazgosPack = {
     detalle: "La page a été ouverte rendue dans un navigateur distant (comme la voit un client) et même ainsi, ni téléphone cliquable, ni formulaire, ni WhatsApp ni e-mail n'ont surgi.",
     queSignifica: "Ce n'est pas une erreur de lecture : la porte n'est ni dans le code de base ni dans ce que le JS peint ensuite. Il faut la construire.",
   },
+  entrega_ok: {
+    titulo: "Le serveur livre le site compressé ({via})",
+    queSignifica: "Le site voyage plié comme il faut : mêmes contenus, beaucoup moins de mégaoctets à télécharger. Bien.",
+  },
+  sin_compresion: {
+    titulo: "Le site voyage non compressé ({kb} Ko en clair)",
+    detalle: "Nous avons demandé la version compressée (br/gzip, comme n'importe quel mobile) et le serveur a répondu en clair.",
+    queSignifica: "Le même site pourrait peser plusieurs fois moins en transit. Un réglage serveur — pas de design — souvent gratuit et sensible en données mobiles.",
+  },
+  cache_cero: {
+    titulo: "Aucune politique de cache déclarée",
+    detalle: "Le serveur n'envoie aucun en-tête Cache-Control sur l'accueil.",
+    queSignifica: "Rien n'indique au mobile ce qu'il peut réutiliser de la visite précédente : chaque visite retélécharge tout. Correctif serveur — une ligne bien posée.",
+  },
+  variantes_fallo: {
+    titulo: "Ton site s'ouvre sur {n} adresses différentes",
+    detalle: "Elles répondent sans rediriger vers une seule officielle : {lista}.",
+    queSignifica: "Pour Google, tu es plusieurs sites qui se partagent le mérite — pour le client, des reflets du même commerce. Un site bien fait répond sur UNE adresse et les autres pointent vers elle.",
+  },
+  variantes_ok: {
+    titulo: "Une seule adresse officielle",
+    detalle: "Avec et sans www, en http et https : tout atterrit sur {final}.",
+    queSignifica: "Toute la force se concentre sur une seule adresse. Correct.",
+  },
+  og_sin_foto: {
+    titulo: "En partageant ton site sur WhatsApp, il s'affiche sans photo",
+    detalle: "Pas de balise og:image : WhatsApp, Telegram et les réseaux ne savent pas quelle image montrer et la laissent vide.",
+    queSignifica: "Quand un client passe ton site à un autre, le message arrive comme un rectangle gris sans photo ni présentation. Ta carte de visite numérique — qui voyage vierge aujourd'hui.",
+  },
+  og_parcial: {
+    titulo: "Ta carte de partage boite : photo oui, texte manquant",
+    detalle: "Il manque {falta} : WhatsApp et les réseaux remplissent comme ils peuvent.",
+    queSignifica: "La carte existe mais dit peu. Un titre et une phrase posés à la main transforment chaque transfert en mini pub gratuite.",
+  },
+  og_ok: {
+    titulo: "Carte de partage complète (photo, titre et phrase)",
+    queSignifica: "Quand quelqu'un passe ton site sur WhatsApp, il arrive avec photo et présentation. Chaque transfert est une mini pub gratuite.",
+  },
+  social_generico: {
+    titulo: "L'icône {red} ne mène à aucun profil à toi",
+    detalle: "Le lien pointe vers la page d'accueil de {red}, pas vers un compte précis.",
+    queSignifica: "Le client qui touche l'icône veut te trouver — et atterrit sur le pas de porte de {red} sans suite possible. Un classique des templates : le lien est resté décoratif.",
+  },
+  interna_404: {
+    titulo: "{n} liens de ton propre site mènent à des pages qui n'existent pas",
+    detalle: "En les suivant, le serveur répond «n'existe pas» (404/410) : {lista}.",
+    queSignifica: "Le client qui touche ce bouton se heurte à un mur — et Google passe par là chaque jour. Sur un site soigné, aucun bouton ne mène au vide.",
+  },
+  enlaces_ok: {
+    titulo: "Les {n} liens internes vérifiés répondent",
+    detalle: "{extra}",
+    queSignifica: "Aucun bouton ne mène au vide. Ça semble le minimum ; ça ne l'est pas tant.",
+  },
+  crux_lento: {
+    titulo: "Les utilisateurs réels souffrent de ton site : {lista}",
+    detalle: "Données de terrain de Chrome (CrUX), 75e percentile de {alcance}, 28 derniers jours. Pas de la simulation : de vraies visites.",
+    queSignifica: "Pas de débat : des gens réels, sur leur mobile, attendent plus que le sain. L'INP — le temps avant que le site réagisse au toucher — ne se mesure qu'ainsi, avec de vrais utilisateurs.",
+  },
+  crux_justo: {
+    titulo: "Utilisateurs réels : {lista} (perfectible)",
+    detalle: "Données de terrain de Chrome (CrUX), 75e percentile de {alcance}, 28 derniers jours.",
+    queSignifica: "Pas dramatique, mais de vraies visites attendent de trop. Avec un site fait main, ces chiffres passent au vert.",
+  },
+  crux_ok: {
+    titulo: "Les utilisateurs réels s'y plaisent : {lista}",
+    detalle: "Données de terrain de Chrome (CrUX), 75e percentile de {alcance}, 28 derniers jours. Visite réelle, pas de labo.",
+    queSignifica: "Chrome mesure tes gens depuis 28 jours et les chiffres sont au vert. Ça ne s'achète pas : ça se construit.",
+  },
+
 };

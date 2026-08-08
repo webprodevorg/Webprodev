@@ -248,7 +248,21 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
       // v3.48 (Gerard): las dos caras — el mismo sitio no se porta igual en
       // móvil que en ordenador y antes solo contaba una.
       const fmt = (p: Informe["psi"]) =>
-        p ? { rendimiento: p.perf, seo: p.seo, accesibilidad: p.a11y, practicas: p.bp, lcp: p.lcp, tbt: p.tbt, cls: p.cls } : null;
+        p ? {
+          rendimiento: p.perf, seo: p.seo, accesibilidad: p.a11y, practicas: p.bp, lcp: p.lcp, tbt: p.tbt, cls: p.cls,
+          /* v3.54: datos de CAMPO (CrUX) — visitas reales de Chrome, 28
+             días, percentil 75. El INP (reacción al tocar la web) SOLO se
+             puede medir así; en laboratorio no existe. */
+          datos_usuarios_reales_crux: p.crux
+            ? {
+              nota: "datos de CAMPO de usuarios reales de Chrome (28 días, percentil 75). No es laboratorio: es la verdad medida con visitas de verdad. El INP solo existe aquí.",
+              alcance: p.crux.alcance === "pagina" ? "visitas de esta página" : "visitas de todo el dominio",
+              lcp_p75_ms: p.crux.lcp ? `${p.crux.lcp.p75} (${p.crux.lcp.cat})` : "sin dato",
+              inp_p75_ms: p.crux.inp ? `${p.crux.inp.p75} (${p.crux.inp.cat})` : "sin dato",
+              cls_p75: p.crux.cls ? `${p.crux.cls.p75 / 100} (${p.crux.cls.cat})` : "sin dato",
+            }
+            : "Chrome aún no tiene suficientes visitas medidas de esta web (lo normal en pymes y webs jóvenes) — declarado, NO es un fallo",
+        } : null;
       if (!inf.psi && !inf.psiDesktop) return "Google PageSpeed no disponible hoy (cuota agotada): declarado al usuario";
       return {
         movil: fmt(inf.psi) ?? "no disponible hoy",
@@ -310,6 +324,8 @@ REGLAS DURAS:
 - MÁS ALLÁ DE LA PORTADA (v3.48): "mas_alla_de_la_portada" cuenta qué se encontró en las páginas internas. Si el teléfono o el formulario viven solo en /contacto, reconócelo (no es «no tienes») y a la vez di lo que cuesta: el cliente no debería tener que ir a buscarlo.
 - CIERRA EN SOLUCIÓN (v3.48): el informe no acaba en la lista de averías. Di claramente qué se le puede arreglar y cómo (web rápida a medida, estructura/SEO local, datos estructurados para las IA, chat o IA a medida, correo y blindaje básico) SIN hablar de precios — para números está la calculadora, y para hablarlo, el WhatsApp. El último paso del "plan" debe invitar a uno de esos dos, en palabras naturales.
 - RENDER ADAPTATIVO (v3.53): si la evidencia incluye "render_js_adaptativo" con datos, la web también se abrió en un navegador remoto real (la misma vista que el cliente). Si algo apareció SOLO ahí (teléfono, formulario), reconoce la puerta PERO marca lo que cuesta que la puerta dependa de que el JS termine de cargar (móvil lento, cobertura floja). Si el render NO encontró nada nuevo, la ausencia está confirmada por dos vías: afírmala con doble seguridad, sin rubor.
+- DATOS REALES DE USUARIOS — CrUX (v3.54): si "datos_usuarios_reales_crux" trae números, son visitas reales medidas por Chrome durante 28 días (percentil 75), no laboratorio: es la medida más dura del informe, trátala así. El INP (tiempo hasta que la web reacciona al tocarla) solo existe ahí; si es malo, dilo con la misma fuerza que un PSI rojo; si está en verde, celébralo doble porque no se compra. Si dice que Chrome aún no tiene visitas suficientes: es juventud o poco tráfico, NO un fallo — decláralo en una frase y sigue.
+- TARJETA AL COMPARTIR Y ENLACES (v3.54): la evidencia puede traer hallazgos sobre og:image (la foto que sale al pasar la web por WhatsApp), iconos sociales que apuntan a la portada de la red en vez de a un perfil, y enlaces internos con 404/410 medido. Tradúcelos siempre a escena de negocio: quién la ve gris al reenviarla, qué cliente choca con una pared.
 - ESTRUCTURA (síguela a rajatabla, es lo que la gente puede leer de un vistazo):
   · "resumen": 4 frases en este orden — estado general medido · la avería que más le cuesta hoy · lo que aguanta bien · por dónde empezar.
   · cada sección: EMPIEZA con el dato medido (el número o el hallazgo), CIERRA con lo que significa para su negocio en plata.

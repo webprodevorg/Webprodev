@@ -33,16 +33,17 @@ export const HALLAZGOS_DE: HallazgosPack = {
   },
   ttfb_fallo: {
     titulo: "Der Server braucht {ms} ms, nur um mit der Antwort zu beginnen",
-    detalle: "Gemessen aus Barcelona, mobil. Gesund sind unter 600 ms.",
+    detalle: "Median aus {n} Messungen aus Barcelona ({muestras} ms), mobil. Gesund sind unter 600 ms.",
     queSignifica: "Bevor sie irgendetwas zeigt, lässt deine Website schon warten. Wer wartet, geht — besonders mit mobilen Daten.",
   },
   ttfb_aviso: {
     titulo: "Dein Server braucht {ms} ms für die Antwort",
-    detalle: "Akzeptabel, aber verbesserbar. Unter 600 ms ist empfehlenswert.",
+    detalle: "Median aus {n} Messungen aus Barcelona ({muestras} ms). Akzeptabel, aber verbesserbar: unter 600 ms ist empfehlenswert.",
     queSignifica: "Es verschreckt niemanden, hilft aber auch nicht: Jede Zehntelsekunde zählt, wenn der Kunde vergleicht.",
   },
   ttfb_ok: {
     titulo: "Schnelle Serverantwort ({ms} ms)",
+    detalle: "Median aus {n} Messungen aus Barcelona: {muestras} ms.",
     queSignifica: "Der Server antwortet, bevor der Kunde blinzelt. Gut.",
   },
   noindex: {
@@ -330,4 +331,73 @@ export const HALLAZGOS_DE: HallazgosPack = {
     detalle: "Die Seite wurde gerendert in einem Remote-Browser geöffnet (so wie ein Kunde sie sieht) und selbst so tauchten weder klickbares Telefon, Formular, WhatsApp noch E-Mail auf.",
     queSignifica: "Kein Lesefehler: Die Tür ist weder im Basis-Code noch in dem, was das JS danach malt. Sie muss gebaut werden.",
   },
+  entrega_ok: {
+    titulo: "Der Server liefert die Website komprimiert ({via})",
+    queSignifica: "Die Website reist gefaltet, wie sie soll: gleiche Inhalte, viel weniger Megabyte. Gut.",
+  },
+  sin_compresion: {
+    titulo: "Die Website reist unkomprimiert ({kb} KB roh)",
+    detalle: "Wir haben die komprimierte Version angefragt (br/gzip, wie jedes Handy) und der Server antwortete roh.",
+    queSignifica: "Dieselbe Website könnte unterwegs mehrfach kleiner sein. Eine Server-Einstellung — kein Design — meist gratis und auf dem Handy spürbar.",
+  },
+  cache_cero: {
+    titulo: "Keine Cache-Richtlinie deklariert",
+    detalle: "Der Server sendet auf der Startseite keinen Cache-Control-Header.",
+    queSignifica: "Nichts sagt dem Handy, was es vom letzten Besuch wiederverwenden kann: jeder Besuch lädt alles neu. Server-Fix — eine gut gesetzte Zeile.",
+  },
+  variantes_fallo: {
+    titulo: "Deine Website öffnet unter {n} verschiedenen Adressen",
+    detalle: "Sie antworten, ohne auf eine einzige offizielle weiterzuleiten: {lista}.",
+    queSignifica: "Für Google bist du mehrere Websites, die sich das Verdienst teilen — für den Kunden Spiegelbilder desselben Geschäfts. Eine gut gebaute Website antwortet unter EINER Adresse, die anderen zeigen darauf.",
+  },
+  variantes_ok: {
+    titulo: "Eine einzige offizielle Adresse",
+    detalle: "Mit und ohne www, über http und https: alles landet auf {final}.",
+    queSignifica: "Die ganze Kraft konzentriert sich auf eine Adresse. Korrekt.",
+  },
+  og_sin_foto: {
+    titulo: "Beim Teilen deiner Website per WhatsApp erscheint kein Foto",
+    detalle: "Es gibt kein og:image-Tag: WhatsApp, Telegram und die Netzwerke wissen nicht, welches Bild sie zeigen sollen, und lassen es leer.",
+    queSignifica: "Wenn ein Kunde deine Website weiterreicht, kommt sie als graues Rechteck ohne Foto oder Vorstellung an. Deine digitale Visitenkarte — heute blanko unterwegs.",
+  },
+  og_parcial: {
+    titulo: "Deine Teilen-Karte hinkt: Foto ja, Text fehlt",
+    detalle: "Es fehlt {falta}: WhatsApp und die Netzwerke füllen nach Gutdünken.",
+    queSignifica: "Die Karte existiert, sagt aber wenig. Eine Überschrift und ein Satz von Hand machen jedes Weiterreichen zu einer Gratis-Kleinanzeige.",
+  },
+  og_ok: {
+    titulo: "Vollständige Teilen-Karte (Foto, Überschrift und Spruch)",
+    queSignifica: "Wenn jemand deine Website per WhatsApp weiterreicht, kommt sie mit Foto und Vorstellung an. Jedes Weiterreichen ist eine Gratis-Kleinanzeige.",
+  },
+  social_generico: {
+    titulo: "Das {red}-Symbol führt zu keinem Profil von dir",
+    detalle: "Der Link zeigt auf die Startseite von {red}, nicht auf ein konkretes Konto.",
+    queSignifica: "Der Kunde, der das Symbol tippt, will dich finden — und landet auf der Schwelle von {red} ohne Weiterkommen. Ein Template-Klassiker: der Link blieb Deko.",
+  },
+  interna_404: {
+    titulo: "{n} Links deiner eigenen Website führen auf Seiten, die es nicht gibt",
+    detalle: "Beim Folgen antwortet der Server «gibt es nicht» (404/410): {lista}.",
+    queSignifica: "Der Kunde, der diesen Button tippt, stößt gegen eine Wand — und Google geht täglich durch. Auf einer gepflegten Website führt kein Button ins Leere.",
+  },
+  enlaces_ok: {
+    titulo: "Die {n} geprüften internen Links antworten",
+    detalle: "{extra}",
+    queSignifica: "Kein Button führt ins Leere. Klingt selbstverständlich; ist es nicht so sehr.",
+  },
+  crux_lento: {
+    titulo: "Echte Nutzer leiden unter deiner Website: {lista}",
+    detalle: "Chrome-Felddaten (CrUX), 75. Perzentil von {alcance}, letzte 28 Tage. Keine Simulation: echte Besuche.",
+    queSignifica: "Keine Debatte: echte Menschen warten am Handy länger als gesund. Der INP — die Zeit, bis die Website auf Tippen reagiert — lässt sich nur so messen, mit echten Nutzern.",
+  },
+  crux_justo: {
+    titulo: "Echte Nutzer: {lista} (verbesserbar)",
+    detalle: "Chrome-Felddaten (CrUX), 75. Perzentil von {alcance}, letzte 28 Tage.",
+    queSignifica: "Nicht dramatisch, aber echte Besuche warten zu lange. Mit einer handgemachten Website werden diese Zahlen meist grün.",
+  },
+  crux_ok: {
+    titulo: "Echte Nutzer haben eine gute Zeit: {lista}",
+    detalle: "Chrome-Felddaten (CrUX), 75. Perzentil von {alcance}, letzte 28 Tage. Echter Besuch, kein Labor.",
+    queSignifica: "Chrome misst deine Leute seit 28 Tagen und die Zahlen sind grün. Das kann man nicht kaufen: das baut man.",
+  },
+
 };
