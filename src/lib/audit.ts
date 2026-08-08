@@ -97,6 +97,10 @@ export type Informe = {
       variante (www / http / https), aquí queda constancia del rescate —
       declarado en el paso y con su propio hallazgo medido. */
   rescate?: { desde: string; hasta: string; motivo: string } | null;
+  /** v3.60 (Gerard): capa OSINT pasiva — subdominios de Certificate
+      Transparency, archivo público Wayback, DNS completo (IPv6/CAA/NS) y
+      DKIM. Todo público, todo pasivo; si falta, declarado. */
+  osint?: OsintHuella | null;
   /** v3.48 (Gerard): el informe cerraba sin decir qué podemos hacer por
       ESA web en concreto. Lista determinista: lo medido hoy → cómo se te
       soluciona (sin precios; los números se piden en la calculadora). */
@@ -879,6 +883,152 @@ async function infoCorreo(host: string): Promise<{ mx: string[]; spf: boolean; d
   return out;
 }
 
+/* ─────────────────── capa OSINT pasiva (v3.60, Gerard) ───────────────────
+   «El escaneo, nivel OSINT»: todo lo que YA es público por ahí fuera —
+   registros abiertos de certificados (Certificate Transparency), el archivo
+   público de la web (Wayback Machine) y el DNS completo (IPv6, CAA, NS,
+   DKIM). Pasivo total, cero intrusión: si algo impresiona, es porque
+   siempre ha estado a la vista de cualquiera con internet. */
+
+/** Nombres únicos del JSON de crt.sh (registros públicos de certificados). */
+export function extraeNombresCrt(json: unknown, dominio: string): string[] {
+  const base = dominio.toLowerCase();
+  const out = new Set<string>();
+  if (!Array.isArray(json)) return [];
+  for (const r of json) {
+    const nv = (r as { name_value?: string })?.name_value;
+    if (typeof nv !== "string") continue;
+    for (const n of nv.split("\n")) {
+      const limpio = n.trim().toLowerCase().replace(/^\*\./, "");
+      if (!limpio.endsWith(base) || limpio.length > 80) continue;
+      if (limpio === base) continue; // el dominio raíz no es «subdominio»
+      out.add(limpio);
+    }
+  }
+  return [...out].sort().slice(0, 40);
+}
+
+/** Subdominios que no deberían estar a la vista si todo está ordenado
+    (zonas de pruebas, paneles, copias antiguas…). Solo estos se sondan. */
+const ES_SUB_INTERESANTE = /^(dev|test|tst|stg|stage|staging|beta|pre|demo|labs?|admin|panel|cpanel|plesk|pma|phpmyadmin|old|viejo|backup|bak|intranet|jenkins|grafana|monitor|sql|db|git|svn|webmail)\./i;
+
+/** Sonda SOLO los subdominios «interesantes» (máx 3). abierto = responde
+    con web viva (2xx/3xx) — eso ya es un fallo medido; vivoDenegado =
+    contesta 401/403 (existe, pero pide llave: se cuenta en evidencia). */
+export async function sondeaSubInteresantes(subs: string[]): Promise<{ abiertos: string[]; vivosDenegados: string[] }> {
+  const abiertos: string[] = [];
+  const vivosDenegados: string[] = [];
+  await Promise.allSettled(subs.slice(0, 3).map(async (sub) => {
+    if (!(await esHostPublico(sub))) return;
+    const res = await fetch(`https://${sub}/`, {
+      headers: { "User-Agent": UA, Accept: "text/html" },
+      redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(7_000),
+    });
+    await res.body?.cancel();
+    if (res.status >= 200 && res.status < 400) abiertos.push(sub);
+    else if (res.status === 401 || res.status === 403) vivosDenegados.push(sub);
+  }));
+  return { abiertos, vivosDenegados };
+}
+
+export type OsintHuella = {
+  /** Subdominios vistos en Certificate Transparency (públicos por ley). */
+  subdominios: string[];
+  /** De esos, los «interesantes» (pruebas/paneles) que RESPONDEN por HTTP.
+      abiertos = 2xx/3xx medidos; vivosDenegados = contestan 401/403. */
+  abiertos: string[];
+  vivosDenegados: string[];
+  /** Archivo público de la web (Wayback Machine): debut y última foto
+      encontrada. Cada cual puede no salir hoy; si pasa, se declara. */
+  wayback: { primera: string | null; ultima: string | null } | null;
+  aaaa: boolean;
+  caa: string[];
+  ns: string[];
+  /** DKIM hallada en selectores habituales (puede vivir en otros — se declara). */
+  dkimEncontrados: string[];
+  dkimProbados: number;
+};
+
+async function huellaOsint(dominio: string): Promise<OsintHuella> {
+  const out: OsintHuella = {
+    subdominios: [], abiertos: [], vivosDenegados: [], wayback: null,
+    aaaa: false, caa: [], ns: [], dkimEncontrados: [], dkimProbados: 0,
+  };
+  const fmtFecha = (ts: string) =>
+    ts.length >= 8 ? `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}` : ts;
+
+  // 1) Certificate Transparency + 2) Wayback + 3) DNS — todo en paralelo
+  await Promise.allSettled([
+    // crt.sh: qué subdominios firmó alguna vez una autoridad (registro público).
+    // Medido: crt.sh es dado a 502 bajo carga — un reintento SOLO si responde
+    // mal (si cuelga en silencio, no esperamos dos veces: fuera).
+    (async () => {
+      const pedir = () => fetch(`https://crt.sh/?q=%25.${encodeURIComponent(dominio)}&output=json`, {
+        headers: { "User-Agent": UA, Accept: "application/json" },
+        signal: AbortSignal.timeout(10_000), cache: "no-store",
+      });
+      let r = await pedir();
+      if (!r.ok) {
+        await new Promise((s) => setTimeout(s, 1_200));
+        try { r = await pedir(); } catch { return; }
+      }
+      if (!r.ok) return;
+      out.subdominios = extraeNombresCrt(await r.json(), dominio);
+      const interesantes = out.subdominios.filter((s) => ES_SUB_INTERESANTE.test(s));
+      const sond = await sondeaSubInteresantes(interesantes);
+      out.abiertos = sond.abiertos;
+      out.vivosDenegados = sond.vivosDenegados;
+    })(),
+    // Wayback por DOS caminos (medido 08-08 noche): el CDX da el debut
+    // histórico pero va lento y caprichoso (~13 s, a veces 503), y el API
+    // ligera «available» da la foto más cercana a hoy en <1 s. Cada camino
+    // declara lo suyo: si uno no sale, el otro sigue apareciendo.
+    (async () => {
+      const [rDebut, rUlt] = await Promise.allSettled([
+        fetch(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(dominio)}&output=json&fl=timestamp&filter=statuscode:200&limit=1`, {
+          headers: { "User-Agent": UA }, signal: AbortSignal.timeout(16_000), cache: "no-store",
+        }),
+        fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(dominio)}`, {
+          headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8_000), cache: "no-store",
+        }),
+      ]);
+      let primera: string | null = null;
+      let ultima: string | null = null;
+      if (rDebut.status === "fulfilled" && rDebut.value.ok) {
+        const j = await rDebut.value.json().catch(() => null);
+        if (Array.isArray(j) && j[1]?.[0]) primera = fmtFecha(String(j[1][0]));
+      }
+      if (rUlt.status === "fulfilled" && rUlt.value.ok) {
+        const j = await rUlt.value.json().catch(() => null);
+        const ts = j?.archived_snapshots?.closest?.timestamp;
+        if (ts) ultima = fmtFecha(String(ts));
+      }
+      if (primera || ultima) out.wayback = { primera, ultima };
+    })(),
+    // DNS completo: IPv6, CAA, NS
+    (async () => {
+      try { out.aaaa = (await dnsPromises.resolve6(dominio)).length > 0; } catch { /* sin AAAA */ }
+      try {
+        const caa = await dnsPromises.resolveCaa(dominio);
+        out.caa = caa.map((r) => (r as { issue?: string }).issue ?? "").filter(Boolean).slice(0, 4);
+      } catch { /* sin CAA */ }
+      try { out.ns = (await dnsPromises.resolveNs(dominio)).slice(0, 4); } catch { /* sin NS vista */ }
+    })(),
+    // DKIM en los selectores más habituales (puede vivir en otros: se declara)
+    (async () => {
+      const selectores = ["google", "default", "k1", "selector1", "selector2", "mail", "s1", "s2", "dkim", "smtp"];
+      out.dkimProbados = selectores.length;
+      await Promise.allSettled(selectores.map(async (sel) => {
+        try {
+          const txt = await dnsPromises.resolveTxt(`${sel}._domainkey.${dominio}`);
+          if (txt.some((r) => /v=dkim1|^[kpt]=|p=/i.test(r.join("")))) out.dkimEncontrados.push(sel);
+        } catch { /* ese selector no existe */ }
+      }));
+    })(),
+  ]);
+  return out;
+}
+
 /* ─────────────────────────── RDAP / WHOIS público ────────────────────── */
 
 /* WHOIS moderno vía RDAP (HTTP+JSON público, sin clave). El agregador cómodo
@@ -1229,6 +1379,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     "Controllo il registro pubblico del dominio (WHOIS)…",
     "Prüfe den öffentlichen Domain-Eintrag (WHOIS)…",
     "Consultation du registre public du domaine (WHOIS)…"), estado: "run" });
+  const huellaP = huellaOsint(dominio).catch(() => null); // v3.60: capa OSINT en paralelo con el RDAP
   const dominioInfo = await infoDominio(dominio);
   if (dominioInfo) {
     await onPaso({ id: "dominio", label: T6(
@@ -1292,6 +1443,53 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
       titulo: "Una sola dirección oficial",
       detalle: `Con y sin www, en http y en https: todo aterriza en ${abiertas[0]}.`,
       queSignifica: "Toda la fuerza se concentra en una sola dirección. Correcto." });
+  }
+
+  /* ── 2e. Capa OSINT pasiva (v3.60, Gerard) ──
+     Lo que del dominio YA es público por ahí fuera: registros abiertos de
+     certificados, el archivo público de la web y el DNS completo. Nada se
+     «descubre» tocando nada: es el currículum público del dominio — el que
+     ya ven hoy clientes, competidores y Google. */
+  const huella = await huellaP;
+  if (huella) {
+    if (huella.abiertos.length > 0) {
+      H({ k: "osint_zona_abierta", v: { n: huella.abiertos.length, lista: huella.abiertos.join(", "), primero: huella.abiertos[0] }, cat: "seguridad", sev: "fallo",
+        titulo: `${huella.abiertos.length === 1 ? "Una zona no hecha para público está ABIERTA" : `${huella.abiertos.length} zonas no hechas para público están ABIERTAS`}: ${huella.abiertos[0]}`,
+        detalle: `Aparece en los registros públicos de certificados y, al llamar, responde con web viva (medido): ${huella.abiertos.join(", ")}.`,
+        queSignifica: "Las zonas de pruebas y paneles olvidados suelen traer errores sin pulir, datos de mentira que no eran tan de mentira o copias antiguas del negocio. Se cierran con contraseña o se apagan: cinco minutos." });
+    } else if (huella.subdominios.length > 0) {
+      H({ k: "osint_subdominios", v: { n: huella.subdominios.length, lista: huella.subdominios.slice(0, 4).join(" · ") }, cat: "seguridad", sev: "ok",
+        titulo: `${huella.subdominios.length} subdominios tuyos visibles en registros públicos`,
+        detalle: `Vistos en Certificate Transparency (registro abierto de certificados): ${huella.subdominios.slice(0, 4).join(" · ")}${huella.subdominios.length > 4 ? "…" : ""}. Ninguno parece una zona de pruebas expuesta.`,
+        queSignifica: "Esto lo ve cualquiera sin avisarte: es el mapa público de tu web. Está sano mientras todo lo que haya ahí sea deliberado — por eso ahora lo revisamos contigo." });
+    }
+    if (huella.wayback) {
+      const primeraTxt = huella.wayback.primera ?? T6(
+        "fecha de inicio no consultable hoy (el archivo va lento) — declarado", "data d'inici no consultable avui (l'arxiu va lent) — declarat",
+        "start photo unavailable today (the archive is slow) — declared", "foto iniziale non consultabile oggi (l'archivio è lento) — dichiarato",
+        "Startfoto heute nicht abrufbar (das Archiv ist langsam) — deklariert", "photo de début non consultable aujourd'hui (l'archive est lente) — déclaré");
+      const ultimaTxt = huella.wayback.ultima ?? T6(
+        "fecha no consultable hoy (el archivo va lento) — declarado", "data no consultable avui (l'arxiu va lent) — declarat",
+        "date unavailable today (the archive is slow) — declared", "data non consultabile oggi (l'archivio è lento) — dichiarato",
+        "Datum heute nicht abrufbar (das Archiv ist langsam) — deklariert", "date non consultable aujourd'hui (l'archive est lente) — déclaré");
+      const anyo = (huella.wayback.primera ?? huella.wayback.ultima ?? "").slice(0, 4);
+      H({ k: "osint_wayback", v: { anyo, primeraTxt, ultimaTxt }, cat: "visibilidad", sev: "ok",
+        titulo: huella.wayback.primera
+          ? `Historia pública desde ${anyo}: internet guarda fotos de tu web`
+          : "Historia pública: internet guarda fotos de tu web",
+        detalle: `El archivo público (Wayback Machine) guarda fotos de tu web: primera vista el ${primeraTxt} · última encontrada el ${ultimaTxt}.`,
+        queSignifica: "Cualquiera —un cliente, un competidor— puede ver cómo era tu web cada año. Un historial largo y vivo suma confianza silenciosa; y a ti te sirve para recuperar textos o páginas perdidos." });
+    }
+    if (!huella.aaaa) {
+      H({ k: "sin_aaaa", cat: "visibilidad", sev: "aviso", titulo: "Tu web no tiene dirección IPv6",
+        detalle: "El DNS solo responde con direcciones IPv4.",
+        queSignifica: "Hoy casi nadie se queda fuera por esto —los navegadores traducen—, pero buena parte del tráfico móvil ya viaja por IPv6, y tu hosting casi seguro la activa con un clic." });
+    }
+    if (huella.caa.length === 0) {
+      H({ k: "sin_caa", cat: "seguridad", sev: "aviso", titulo: "Sin registro CAA: cualquier autoridad podría emitir certificados de tu dominio",
+        detalle: "El DNS no declara qué emisores pueden firmar tu candado.",
+        queSignifica: "Hay alrededor de un centenar de autoridades en el mundo capaces de crear un candado válido con tu nombre si alguien las engaña. Una línea en el DNS lo limita a las 2-3 que usas de verdad. De los ajustes de seguridad más baratos que existen." });
+    }
   }
 
   await onPaso({ id: "markup", label: T6(
@@ -1775,6 +1973,20 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
   if (correo.mx.length > 0 && !correo.dmarc) H({ k: "sin_dmarc", cat: "correo", sev: "aviso", titulo: "Sin DMARC", detalle: "",
     queSignifica: "Sin DMARC, si alguien suplanta tu correo para estafar a un cliente tuyo, nadie lo frena. Y tus presupuestos caen más en spam. Es la revisión de correo más olvidada de la pyme." });
   if (correo.mx.length > 0 && correo.spf && correo.dmarc) H({ k: "correo_ok", cat: "correo", sev: "ok", titulo: "Correo bien blindado (MX + SPF + DMARC)", detalle: correo.mx[0], queSignifica: "Tus correos llegan y nadie se hace pasar por ti. Enhorabuena, esto es raro de ver." });
+  /* v3.60: DKIM solo se sondea si hay correo declarado; y si no sale, se
+     declara que puede vivir en un selector propio — nunca acusar a ciegas. */
+  if (huella && correo.mx.length > 0) {
+    if (huella.dkimEncontrados.length > 0) {
+      H({ k: "dkim_ok", v: { sel: huella.dkimEncontrados[0] }, cat: "correo", sev: "ok",
+        titulo: `Correos firmados con DKIM (selector ${huella.dkimEncontrados[0]})`, detalle: "",
+        queSignifica: "Tus correos viajan con firma auténtica: entran mejor en bandejas serias y se falsifican mucho peor." });
+    } else {
+      H({ k: "dkim_no", v: { n: huella.dkimProbados }, cat: "correo", sev: "aviso",
+        titulo: "Correos sin firma DKIM visible",
+        detalle: `Probados los ${huella.dkimProbados} selectores más habituales (google, default, k1…). Si tu proveedor usa uno propio, puedes tenerla igualmente sin que yo la vea — declarado.`,
+        queSignifica: "Sin DKIM, tu correo viaja sin firma auténtica: puntúa peor contra el spam y se suplanta más fácil. Con Gmail/Outlook se activa desde su panel con un registro TXT." });
+    }
+  }
   await onPaso({ id: "correo", label: T6("Correo y spam", "Correu i spam", "Email and spam", "Posta e spam", "E-Mail und Spam", "E-mail et spam"), estado: "ok", detalle: correo.spf && correo.dmarc ? "SPF+DMARC ✓" : T6("con carencias", "amb mancances", "with gaps", "con lacune", "mit Lücken", "avec des lacunes") });
 
   // ── 9. PageSpeed (Google, sin clave: si la cuota diaria está agotada, se declara) ──
@@ -1950,11 +2162,11 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     de: T6("la página llega vacía y depende del móvil del cliente para pintarse", "la pàgina arriba buida i depèn del mòbil del client per pintar-se", "the page arrives empty and relies on the visitor's phone to render", "la pagina arriva vuota e dipende dal telefono del cliente per disegnarsi", "die Seite kommt leer an und braucht das Handy des Besuchers zum Rendern", "la page arrive vide et dépend du téléphone du client pour s'afficher"),
     a: T6("una web que llega entera al instante: más rápida, y legible para Google y para el cliente", "un web que arriba sencer a l'instant: més ràpid, i llegible per a Google i per al client", "a website that arrives whole instantly: faster, and readable for Google and the customer alike", "un sito che arriva intero all'istante: più veloce, leggibile per Google e per il cliente", "eine Website, die sofort vollständig ankommt: schneller und lesbar für Google und Kunden", "un site qui arrive entier instantanément : plus rapide, lisible pour Google et pour le client"),
   });
-  if (hubo("cab_fallo", "cert_caducado", "cert_pronto", "sin_https", "git_exp", "version_anuncia", "server_anuncia", "wpjson")) servicios.push({
+  if (hubo("cab_fallo", "cert_caducado", "cert_pronto", "sin_https", "git_exp", "version_anuncia", "server_anuncia", "wpjson", "sin_caa", "osint_zona_abierta")) servicios.push({
     de: T6("detalles de seguridad que restan confianza (y alguno es un riesgo real)", "detalls de seguretat que resten confiança (i algun és un risc real)", "security details that erode trust (and one or two are a real risk)", "dettagli di sicurezza che tolgono fiducia (e qualcuno è un rischio vero)", "Sicherheitsdetails, die Vertrauen kosten (und manche ein echtes Risiko sind)", "des détails de sécurité qui minent la confiance (et certains sont un vrai risque)"),
     a: T6("el blindaje básico bien hecho: certificado, cabeceras y sin anunciar versiones", "el blindatge bàsic ben fet: certificat, capçaleres i sense anunciar versions", "basic shielding done properly: certificate, headers and no version announcements", "la blindatura di base fatta bene: certificato, header e niente versioni annunciate", "die Basis-Abschirmung richtig gemacht: Zertifikat, Header und keine Versionsansagen", "le blindage de base bien fait : certificat, en-têtes et sans annoncer les versions"),
   });
-  if (hubo("sin_spf", "sin_dmarc", "sin_mx")) servicios.push({
+  if (hubo("sin_spf", "sin_dmarc", "sin_mx", "dkim_no")) servicios.push({
     de: T6("tus correos pueden caer en spam o cualquiera puede suplantar tu nombre", "els teus correus poden caure al spam o qualsevol pot suplantar el teu nom", "your emails can land in spam, or anyone can impersonate your name", "le tue email possono finire nello spam o chiunque può impersonarti", "deine Mails können im Spam landen oder jeder kann deinen Namen vortäuschen", "tes e-mails peuvent finir en spam ou n'importe qui peut usurper ton nom"),
     a: T6("correo ordenado (SPF + DMARC): que llegue y que nadie se haga pasar por ti", "correu ordenat (SPF + DMARC): que arribi i que ningú es faci passar per tu", "email set up properly (SPF + DMARC): so it arrives and nobody impersonates you", "posta sistemata (SPF + DMARC): che arrivi e che nessuno si finga te", "E-Mail sauber eingerichtet (SPF + DMARC): damit sie ankommt und niemand dich vortäuscht", "e-mail bien configuré (SPF + DMARC) : qu'il arrive et que personne ne se fasse passer pour toi"),
   });
@@ -1972,6 +2184,7 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     scores,
     hallazgos,
     rescate,
+    osint: huella,
     psi,
     psiDesktop: psiD,
     vision: null,

@@ -369,6 +369,40 @@ export const HALLAZGOS_CA: HallazgosPack = {
     titulo: "Els enllaços cap a altres webs responen ({n})",
     queSignifica: "Cada sortida del teu web porta a una pàgina viva. Sembla el mínim; no és tan comú.",
   },
+  osint_zona_abierta: {
+    titulo: "Una zona no feta per a públic està OBERTA: {primero}",
+    detalle: "Apareix als registres públics de certificats i, en trucar, respon amb web viva (mesurat): {lista}.",
+    queSignifica: "Les zones de proves i panells oblidats solen portar errors sense polit, dades de mentida que no eren tan de mentida o còpies antigues del negoci. Es tanquen amb contrasenya o s'apaguen: cinc minuts.",
+  },
+  osint_subdominios: {
+    titulo: "{n} subdominis teus visibles en registres públics",
+    detalle: "Vistos a Certificate Transparency (registre obert de certificats): {lista}. Cap no sembla una zona de proves exposada.",
+    queSignifica: "Això ho veu qualsevol sense avisar-te: és el mapa públic del teu web. Està sa mentre tot el que hi hagi sigui deliberat — per això ara ho revisem amb tu.",
+  },
+  osint_wayback: {
+    titulo: "Historial públic: internet guarda fotos del teu web",
+    detalle: "L'arxiu públic (Wayback Machine) guarda fotos del teu web: primera vista el {primeraTxt} · última trobada el {ultimaTxt}.",
+    queSignifica: "Qualsevol —un client, un competidor— pot veure com era el teu web cada any. Un historial llarg i viu suma confiança silenciosa; i a tu et serveix per recuperar textos o pàgines perdudes.",
+  },
+  sin_aaaa: {
+    titulo: "El teu web no té adreça IPv6",
+    detalle: "El DNS només respon amb adreces IPv4.",
+    queSignifica: "Avui gairebé ningú no es queda fora per això —els navegadors tradueixen—, però bona part del trànsit mòbil ja viatja per IPv6, i el teu hosting gairebé segur l'activa amb un clic.",
+  },
+  sin_caa: {
+    titulo: "Sense registre CAA: qualsevol autoritat podria emetre certificats del teu domini",
+    detalle: "El DNS no declara quins emissors poden signar el teu cadenat.",
+    queSignifica: "Hi ha al voltant d'un centenar d'autoritats al món capaces de crear un cadenat vàlid amb el teu nom si algú les enganya. Una línia al DNS ho limita a les 2-3 que fas servir de veritat. Dels ajustos de seguretat més barats que existeixen.",
+  },
+  dkim_ok: {
+    titulo: "Correus signats amb DKIM (selector {sel})",
+    queSignifica: "Els teus correus viatgen amb signatura autèntica: entren millor a safates serioses i es falsifiquen molt pitjor.",
+  },
+  dkim_no: {
+    titulo: "Correus sense signatura DKIM visible",
+    detalle: "Provats els {n} selectors més habituals (google, default, k1…). Si el teu proveïdor en fa servir un de propi, pots tenir-la igualment sense que jo la vegi — declarat.",
+    queSignifica: "Sense DKIM, el teu correu viatja sense signatura autèntica: puntúa pitjor contra l'spam i se suplanta més fàcil. Amb Gmail/Outlook s'activa des del seu panell amb un registre TXT.",
+  },
   variantes_ok: {
     titulo: "Una sola adreça oficial",
     detalle: "Amb i sense www, en http i en https: tot aterra a {final}.",

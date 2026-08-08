@@ -369,6 +369,40 @@ export const HALLAZGOS_EN: HallazgosPack = {
     titulo: "The links to other websites all answer ({n})",
     queSignifica: "Every exit from your website leads to a live page. Sounds basic; it isn't that common.",
   },
+  osint_zona_abierta: {
+    titulo: "A zone not meant for the public is OPEN: {primero}",
+    detalle: "It shows up in public certificate logs and, when called, answers with a live website (measured): {lista}.",
+    queSignifica: "Forgotten test zones and panels often carry unpolished errors, fake data that wasn't that fake, or old copies of the business. Close them with a password or switch them off: five minutes.",
+  },
+  osint_subdominios: {
+    titulo: "{n} of your subdomains visible in public records",
+    detalle: "Seen in Certificate Transparency (open certificate log): {lista}. None looks like an exposed test zone.",
+    queSignifica: "Anyone can see this without telling you: it's your website's public map. Healthy as long as everything in it is deliberate — which is why we now review it with you.",
+  },
+  osint_wayback: {
+    titulo: "Public history: the internet keeps photos of your website",
+    detalle: "The public archive (Wayback Machine) keeps photos of your website: first seen {primeraTxt} · latest found {ultimaTxt}.",
+    queSignifica: "Anyone — a customer, a competitor — can see what your website looked like over the years. A long, living history adds silent trust; and it helps you recover lost copy or pages.",
+  },
+  sin_aaaa: {
+    titulo: "Your website has no IPv6 address",
+    detalle: "DNS only answers with IPv4 addresses.",
+    queSignifica: "Today almost nobody is locked out because of this — browsers translate — but a good share of mobile traffic already travels over IPv6, and your host almost surely enables it with one click.",
+  },
+  sin_caa: {
+    titulo: "No CAA record: any authority could issue certificates for your domain",
+    detalle: "DNS doesn't declare which issuers may sign your padlock.",
+    queSignifica: "Around a hundred authorities in the world can create a valid padlock with your name if someone fools them. One DNS line limits it to the 2-3 you actually use. One of the cheapest security tweaks there is.",
+  },
+  dkim_ok: {
+    titulo: "Emails signed with DKIM (selector {sel})",
+    queSignifica: "Your emails travel with an authentic signature: they land better in serious inboxes and are much harder to forge.",
+  },
+  dkim_no: {
+    titulo: "Emails without a visible DKIM signature",
+    detalle: "Tested the {n} most common selectors (google, default, k1…). If your provider uses its own, you may have it anyway without me seeing it — declared.",
+    queSignifica: "Without DKIM, your email travels without an authentic signature: it scores worse against spam and is easier to impersonate. With Gmail/Outlook you enable it from their panel with a TXT record.",
+  },
   variantes_ok: {
     titulo: "One single official address",
     detalle: "With and without www, over http and https: everything lands at {final}.",

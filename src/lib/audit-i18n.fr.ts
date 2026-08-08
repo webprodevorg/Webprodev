@@ -369,6 +369,40 @@ export const HALLAZGOS_FR: HallazgosPack = {
     titulo: "Les liens vers d'autres sites répondent tous ({n})",
     queSignifica: "Chaque sortie de ton site mène à une page vivante. Ça semble être le minimum ; ce n'est pas si courant.",
   },
+  osint_zona_abierta: {
+    titulo: "Une zone pas faite pour le public est OUVERTE : {primero}",
+    detalle: "Elle apparaît dans les registres publics de certificats et, quand on l'appelle, répond avec un site vivant (mesuré) : {lista}.",
+    queSignifica: "Les zones de test et les panneaux oubliés traînent souvent des erreurs brutes, des fausses données pas si fausses ou de vieilles copies de l'activité. On les ferme par mot de passe ou on les éteint : cinq minutes.",
+  },
+  osint_subdominios: {
+    titulo: "{n} sous-domaines à toi visibles dans les registres publics",
+    detalle: "Vus dans Certificate Transparency (registre ouvert des certificats) : {lista}. Aucun ne ressemble à une zone de test exposée.",
+    queSignifica: "N'importe qui peut voir ça sans te prévenir : c'est la carte publique de ton site. Sain tant que tout ce qui s'y trouve est voulu — c'est pour ça qu'on le revoit maintenant avec toi.",
+  },
+  osint_wayback: {
+    titulo: "Historique public : internet garde des photos de ton site",
+    detalle: "L'archive publique (Wayback Machine) garde des photos de ton site : première vue le {primeraTxt} · dernière trouvée le {ultimaTxt}.",
+    queSignifica: "N'importe qui — un client, un concurrent — peut voir à quoi ressemblait ton site au fil des ans. Un historique long et vivant apporte une confiance silencieuse ; et il te sert à retrouver des textes ou des pages perdus.",
+  },
+  sin_aaaa: {
+    titulo: "Ton site n'a pas d'adresse IPv6",
+    detalle: "Le DNS ne répond qu'avec des adresses IPv4.",
+    queSignifica: "Aujourd'hui presque personne ne reste dehors pour ça — les navigateurs traduisent —, mais une bonne part du trafic mobile voyage déjà en IPv6, et ton hébergeur l'active presque sûrement en un clic.",
+  },
+  sin_caa: {
+    titulo: "Pas d'enregistrement CAA : n'importe quelle autorité pourrait émettre des certificats pour ton domaine",
+    detalle: "Le DNS ne déclare pas quels émetteurs peuvent signer ton cadenas.",
+    queSignifica: "Il existe dans le monde une centaine d'autorités capables de créer un cadenas valide à ton nom si on les trompe. Une ligne DNS limite ça aux 2-3 que tu utilises vraiment. L'un des réglages de sécurité les moins chers qui soient.",
+  },
+  dkim_ok: {
+    titulo: "E-mails signés avec DKIM (sélecteur {sel})",
+    queSignifica: "Tes e-mails voyagent avec une signature authentique : ils arrivent mieux dans les boîtes sérieuses et se falsifient bien moins bien.",
+  },
+  dkim_no: {
+    titulo: "E-mails sans signature DKIM visible",
+    detalle: "Testé les {n} sélecteurs les plus courants (google, default, k1…). Si ton fournisseur utilise le sien, tu peux l'avoir quand même sans que je le voie — déclaré.",
+    queSignifica: "Sans DKIM, ton e-mail voyage sans signature authentique : il marque moins bien contre le spam et se laisse usurper plus facilement. Avec Gmail/Outlook, ça s'active dans leur panneau avec un enregistrement TXT.",
+  },
   variantes_ok: {
     titulo: "Une seule adresse officielle",
     detalle: "Avec et sans www, en http et https : tout atterrit sur {final}.",

@@ -369,6 +369,40 @@ export const HALLAZGOS_IT: HallazgosPack = {
     titulo: "I link verso altri siti rispondono tutti ({n})",
     queSignifica: "Ogni uscita dal tuo sito porta a una pagina viva. Sembra il minimo; non è così comune.",
   },
+  osint_zona_abierta: {
+    titulo: "Una zona non pensata per il pubblico è APERTA: {primero}",
+    detalle: "Compare nei registri pubblici dei certificati e, chiamandola, risponde con un sito vivo (misurato): {lista}.",
+    queSignifica: "Le zone di prova e i pannelli dimenticati portano spesso errori grezzi, dati finti che non erano poi così finti o copie vecchie dell'attività. Si chiudono con password o si spengono: cinque minuti.",
+  },
+  osint_subdominios: {
+    titulo: "{n} tuoi sottodomini visibili nei registri pubblici",
+    detalle: "Visti in Certificate Transparency (registro aperto dei certificati): {lista}. Nessuno sembra una zona di prova esposta.",
+    queSignifica: "Chiunque lo vede senza avvisarti: è la mappa pubblica del tuo sito. È sano finché tutto ciò che contiene è voluto — per questo ora lo rivediamo con te.",
+  },
+  osint_wayback: {
+    titulo: "Storia pubblica: internet conserva foto del tuo sito",
+    detalle: "L'archivio pubblico (Wayback Machine) conserva foto del tuo sito: prima vista il {primeraTxt} · ultima trovata il {ultimaTxt}.",
+    queSignifica: "Chiunque — un cliente, un concorrente — può vedere com'era il tuo sito negli anni. Una storia lunga e viva somma fiducia silenziosa; e a te serve per recuperare testi o pagine perdute.",
+  },
+  sin_aaaa: {
+    titulo: "Il tuo sito non ha un indirizzo IPv6",
+    detalle: "Il DNS risponde solo con indirizzi IPv4.",
+    queSignifica: "Oggi quasi nessuno resta fuori per questo — i browser traducono — ma buona parte del traffico mobile viaggia già su IPv6, e il tuo hosting quasi certo lo attiva con un clic.",
+  },
+  sin_caa: {
+    titulo: "Nessun record CAA: qualsiasi autorità potrebbe emettere certificati per il tuo dominio",
+    detalle: "Il DNS non dichiara quali emittenti possono firmare il tuo lucchetto.",
+    queSignifica: "Nel mondo ci sono circa un centinaio di autorità capaci di creare un lucchetto valido col tuo nome se qualcuno le inganna. Una riga nel DNS lo limita alle 2-3 che usi davvero. Una delle modifiche di sicurezza più economiche che esistano.",
+  },
+  dkim_ok: {
+    titulo: "Email firmate con DKIM (selettore {sel})",
+    queSignifica: "Le tue email viaggiano con firma autentica: entrano meglio nelle caselle serie e si falsificano molto peggio.",
+  },
+  dkim_no: {
+    titulo: "Email senza firma DKIM visibile",
+    detalle: "Provati i {n} selettori più comuni (google, default, k1…). Se il tuo provider ne usa uno proprio, puoi averla comunque senza che io la veda — dichiarato.",
+    queSignifica: "Senza DKIM la tua posta viaggia senza firma autentica: peggiora contro lo spam e si impersona più facilmente. Con Gmail/Outlook si attiva dal loro pannello con un record TXT.",
+  },
   variantes_ok: {
     titulo: "Un solo indirizzo ufficiale",
     detalle: "Con e senza www, in http e https: tutto atterra su {final}.",

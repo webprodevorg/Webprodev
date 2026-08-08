@@ -369,6 +369,40 @@ export const HALLAZGOS_DE: HallazgosPack = {
     titulo: "Die Links zu anderen Websites antworten alle ({n})",
     queSignifica: "Jeder Ausgang deiner Website führt auf eine lebendige Seite. Klingt selbstverständlich; ist es nicht so oft.",
   },
+  osint_zona_abierta: {
+    titulo: "Eine nicht für die Öffentlichkeit gedachte Zone ist OFFEN: {primero}",
+    detalle: "Sie steht in öffentlichen Zertifikatsregistern und antwortet beim Aufruf mit einer lebendigen Website (gemessen): {lista}.",
+    queSignifica: "Vergessene Testzonen und Panels bringen oft ungeschönte Fehler, Fake-Daten, die gar nicht so fake waren, oder alte Kopien des Betriebs mit. Mit Passwort schließen oder abschalten: fünf Minuten.",
+  },
+  osint_subdominios: {
+    titulo: "{n} deiner Subdomains in öffentlichen Registern sichtbar",
+    detalle: "Gesehen in Certificate Transparency (offenes Zertifikatsregister): {lista}. Keine wirkt wie eine exponierte Testzone.",
+    queSignifica: "Das kann jeder sehen, ohne dich zu fragen: die öffentliche Landkarte deiner Website. Gesund, solange alles darin gewollt ist — darum prüfen wir es jetzt mit dir.",
+  },
+  osint_wayback: {
+    titulo: "Öffentliche Historie: das Internet bewahrt Fotos deiner Website",
+    detalle: "Das öffentliche Archiv (Wayback Machine) bewahrt Fotos deiner Website: zuerst gesehen am {primeraTxt} · zuletzt gefunden am {ultimaTxt}.",
+    queSignifica: "Jeder — Kunde, Konkurrent — kann sehen, wie deine Website über die Jahre aussah. Eine lange, lebendige Historie schafft stillen Vertrauensvorschuss; und sie hilft dir, verlorene Texte oder Seiten wiederzufinden.",
+  },
+  sin_aaaa: {
+    titulo: "Deine Website hat keine IPv6-Adresse",
+    detalle: "Der DNS antwortet nur mit IPv4-Adressen.",
+    queSignifica: "Heute bleibt deswegen fast niemand draußen — die Browser übersetzen —, aber ein guter Teil des Mobilfunkverkehrs reist schon über IPv6, und dein Hoster aktiviert das fast sicher mit einem Klick.",
+  },
+  sin_caa: {
+    titulo: "Kein CAA-Eintrag: jede Behörde könnte Zertifikate für deine Domain ausstellen",
+    detalle: "Der DNS deklariert nicht, welche Aussteller dein Schloss signieren dürfen.",
+    queSignifica: "Weltweit gibt es rund hundert Behörden, die ein gültiges Schloss mit deinem Namen erzeugen können, wenn man sie täuscht. Eine DNS-Zeile begrenzt das auf die 2-3, die du wirklich nutzt. Eine der billigsten Sicherheitseinstellungen überhaupt.",
+  },
+  dkim_ok: {
+    titulo: "E-Mails mit DKIM signiert (Selektor {sel})",
+    queSignifica: "Deine E-Mails reisen mit authentischer Signatur: Sie kommen besser in ernsthaften Postfächern an und sind viel schwerer zu fälschen.",
+  },
+  dkim_no: {
+    titulo: "E-Mails ohne sichtbare DKIM-Signatur",
+    detalle: "Die {n} gängigsten Selektoren geprüft (google, default, k1…). Nutzt dein Anbieter einen eigenen, kannst du sie trotzdem haben, ohne dass ich sie sehe — deklariert.",
+    queSignifica: "Ohne DKIM reist deine E-Mail ohne authentische Signatur: Sie punktet schlechter gegen Spam und lässt sich leichter vortäuschen. Bei Gmail/Outlook aktivierst du sie im Panel mit einem TXT-Eintrag.",
+  },
   variantes_ok: {
     titulo: "Eine einzige offizielle Adresse",
     detalle: "Mit und ohne www, über http und https: alles landet auf {final}.",

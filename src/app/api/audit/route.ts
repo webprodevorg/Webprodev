@@ -249,6 +249,26 @@ async function sintesisIA(inf: Informe, ctx?: ContextoTest | null, lang: Lang = 
       }
       : undefined,
     notas_de_categoria: inf.scores,
+    /* v3.60 (Gerard: «escaneo nivel OSINT»): todo público y pasivo —
+       Certificate Transparency, Wayback Machine, DNS completo y DKIM. */
+    capa_osint: inf.osint
+      ? {
+        nota: "información YA pública, recopilada de forma pasiva: registros abiertos de certificados (CT), archivo público de la web (Wayback Machine), DNS completo y selectores DKIM habituales. No es hacking: es lo que cualquiera con internet ve hoy del dominio",
+        subdominios_publicos_ct: inf.osint.subdominios.slice(0, 12),
+        zonas_de_pruebas_abiertas_medidas: inf.osint.abiertos,
+        zonas_vivas_con_acceso_denegado_401_403: inf.osint.vivosDenegados,
+        historial_wayback: inf.osint.wayback
+          ? {
+            primera_foto_publica: inf.osint.wayback.primera ?? "no consultable hoy (el CDX del archivo va lento) — declarado",
+            ultima_foto_encontrada: inf.osint.wayback.ultima ?? "no consultable hoy — declarado",
+          }
+          : "nunca archivada públicamente con éxito, o el archivo no responde hoy — declarado, no inventado",
+        dns: { ipv6: inf.osint.aaaa, caa_emisores: inf.osint.caa.length ? inf.osint.caa : "sin CAA: cualquier autoridad puede emitir", servidores_dns: inf.osint.ns },
+        dkim: inf.osint.dkimEncontrados.length
+          ? `firmada con selector ${inf.osint.dkimEncontrados.join(", ")}`
+          : `no hallada en ${inf.osint.dkimProbados} selectores habituales (puede vivir en uno propio — declarado)`,
+      }
+      : "capa OSINT no disponible hoy — declarado, no inventado",
     hallazgos_ordenados: inf.hallazgos.map((h) => ({
       categoria: h.cat, gravedad: h.sev, titulo: h.titulo, detalle: h.detalle,
     })),
@@ -336,6 +356,7 @@ REGLAS DURAS:
 - DATOS REALES DE USUARIOS — CrUX (v3.54): si "datos_usuarios_reales_crux" trae números, son visitas reales medidas por Chrome durante 28 días (percentil 75), no laboratorio: es la medida más dura del informe, trátala así. El INP (tiempo hasta que la web reacciona al tocarla) solo existe ahí; si es malo, dilo con la misma fuerza que un PSI rojo; si está en verde, celébralo doble porque no se compra. Si dice que Chrome aún no tiene visitas suficientes: es juventud o poco tráfico, NO un fallo — decláralo en una frase y sigue.
 - TARJETA AL COMPARTIR Y ENLACES (v3.54): la evidencia puede traer hallazgos sobre og:image (la foto que sale al pasar la web por WhatsApp), iconos sociales que apuntan a la portada de la red en vez de a un perfil, y enlaces internos con 404/410 medido. Tradúcelos siempre a escena de negocio: quién la ve gris al reenviarla, qué cliente choca con una pared.
 - RESCATE DE DIRECCIÓN (v3.58): si la evidencia incluye "rescate_direccion", la dirección escrita NO abría y la web fue hallada en una variante (con/sin www, http/https). No lo celebres como un acierto del análisis ni lo ocultes: es una fuga real de visitas — quien teclee o enlace la forma rota se lleva un error de navegador y cree que la web está cerrada. Cuéntalo con esa escena y con la certeza de que está medido hoy.
+- CAPA OSINT (v3.60): "capa_osint" es información que YA era pública antes de que nadie la buscara (Certificate Transparency, Wayback Machine, DNS). Preséntala como el CURRÍCULUM PÚBLICO del dominio: el mapa que de ti ya ven hoy cliente, competidor y Google. Nunca la vendas como hazaña técnica nuestra ni como hacking — su valor está en que el dueño lo sepa primero que el curioso. Si hay una zona de pruebas ABIERTA medida (responde web viva), cuéntala con la calma de lo serio: puerta lateral olvidada, no susto de película.
 - ESTRUCTURA (síguela a rajatabla, es lo que la gente puede leer de un vistazo):
   · "resumen": 4 frases en este orden — estado general medido · la avería que más le cuesta hoy · lo que aguanta bien · por dónde empezar.
   · cada sección: EMPIEZA con el dato medido (el número o el hallazgo), CIERRA con lo que significa para su negocio en plata.
