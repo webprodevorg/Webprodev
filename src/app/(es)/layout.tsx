@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     siteName: "WebProDev",
     title: TITLE,
     description:
-      "Estudio web independiente en Barcelona, para toda Catalunya. Webs a medida, chatbot con IA 24/7, mantenimiento mensual y vídeo con IA. Diseño de estudio grande, trato de artesano.",
+      "Estudio web independiente en Barcelona, para toda Catalunya. Webs a medida, chatbot con IA 24/7, mantenimiento mensual y vídeo con IA. Diseño de gran estudio, trato de artesano.",
     url: "https://webprodev.eu",
   },
   twitter: {

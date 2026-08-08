@@ -32,7 +32,7 @@ export default function Hero() {
       {/* titular */}
       <div className="pb-8 md:pb-12">
         <h1 className="font-sans font-medium text-display">
-          <WordReveal as="span" text={tr(lang, "Diseño de estudio grande,", "Disseny d'estudi gran,", "Big-studio design,", "Design da grande studio,", "Design wie im großen Studio,", "Design de grand studio,")} className="block" />
+          <WordReveal as="span" text={tr(lang, "Diseño de gran estudio,", "Disseny de gran estudi,", "Grand-studio design,", "Design da gran studio,", "Design eines großen Studios,", "Design de grand studio,")} className="block" />
           <span className="block">
             <WordReveal as="span" text={tr(lang, "trato de", "tracte d'", "with the touch of an", "cura da", "Betreuung wie beim", "soin d'")} delay={0.2} className="mr-[0.28em]" />
             <em className="font-serif italic">

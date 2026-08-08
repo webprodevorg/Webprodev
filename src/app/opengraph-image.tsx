@@ -39,7 +39,7 @@ export default async function OgImage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <span style={{ fontFamily: "Space Grotesk", fontSize: 64, letterSpacing: "-0.03em" }}>
-            Diseño de estudio grande,
+            Diseño de gran estudio,
           </span>
           <span style={{ fontFamily: "Instrument Serif", fontStyle: "italic", fontSize: 76, lineHeight: 1 }}>
             trato de artesano.
