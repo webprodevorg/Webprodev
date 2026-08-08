@@ -14,6 +14,7 @@ import Galeria from "@/components/Galeria";
 import CasoEstrella from "@/components/CasoEstrella";
 import Trato from "@/components/Trato";
 import Metodo from "@/components/Metodo";
+import StackTaller from "@/components/StackTaller";
 import Herramientas from "@/components/Herramientas";
 import Faq from "@/components/Faq";
 import Bitacora from "@/components/Bitacora";
@@ -162,6 +163,11 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
           <Galeria />
           <Trato />
         <Metodo />
+        {/* v3.49 (Gerard): el muro de «clientes inventados» de las agencias,
+            pero honesto — herramientas REALES del taller, nombradas en texto
+            (uso referencial legal; sus logos solo con permiso) y la frase que
+            ninguna agencia firma: no son clientes, pagamos por ellas. */}
+        <StackTaller />
         <Herramientas />
         <Faq />
         <Bitacora />
