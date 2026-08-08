@@ -5,9 +5,11 @@ import { FONT_VARS, JS_INIT } from "@/lib/root-shared";
 import { hreflangMap } from "@/lib/i18n";
 import "../globals.css";
 
-const TITLE = "Diseño web Barcelona y Catalunya · Webs a medida e IA para negocios — WebProDev";
+// v3.55: la propia radiografía lo medía largo (title 79 / desc 353 — Google
+// los corta en los resultados). Ahora 64 y 170, mismo mensaje, sin humo.
+const TITLE = "Diseño web Barcelona · Webs a medida e IA para pymes — WebProDev";
 const DESC =
-  "Estudio web independiente en Barcelona, con servicio presencial en Cardedeu y el Vallès Oriental. Páginas web a medida para autónomos y pymes de Catalunya: diseño web, SEO local, chatbot con IA que atiende 24/7, mantenimiento 100€/mes (primer mes gratis en Combo B) y vídeo para redes con IA. Precios cerrados antes de empezar. Sin plantillas, sin humo.";
+  "Estudio web independiente en Barcelona, presencial en Cardedeu. Webs a medida, SEO local y chatbot con IA 24/7. Precio cerrado antes de empezar. Sin plantillas, sin humo.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://webprodev.eu"),

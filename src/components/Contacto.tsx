@@ -73,6 +73,15 @@ export default function Contacto() {
               "https://wa.me/34674979752?text=Salut%20Gerard%2C%20je%20viens%20de%20webprodev.eu%20et%20je%20veux%20te%20raconter%20mon%20cas.")} variant="night">
               {tr(lang, "WhatsApp directo", "WhatsApp directe", "Direct WhatsApp", "WhatsApp diretto", "Direktes WhatsApp", "WhatsApp direct")}
             </OriginButton>
+            {/* v3.55: la radiografía tenía razón — ni un tel: clicable en
+                toda la web. Tercer canal a la vista, mismo número real. */}
+            <a
+              href="tel:+34674979752"
+              className="group lbl self-center text-ash transition-colors hover:text-nink"
+            >
+              {tr(lang, "o llama: 674 97 97 52", "o truca: 674 97 97 52", "or call: 674 97 97 52", "o chiama: 674 97 97 52", "oder anrufen: 674 97 97 52", "ou appelle : 674 97 97 52")}{" "}
+              <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
+            </a>
             <a
               href="mailto:webprodev.eu@gmail.com"
               className="group lbl self-center text-ash transition-colors hover:text-nink"
