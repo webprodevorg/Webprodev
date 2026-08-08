@@ -43,6 +43,12 @@ const nextConfig = {
     // v3.26: /bitacora sin slug = la sección de la home (evita 404 al recortar URLs)
     return [
       { source: "/bitacora", destination: "/#bitacora", permanent: true },
+      { source: "/casos", destination: "/#obra", permanent: true },
+      { source: "/ca/casos", destination: "/ca#obra", permanent: true },
+      { source: "/en/casos", destination: "/en#obra", permanent: true },
+      { source: "/it/casos", destination: "/it#obra", permanent: true },
+      { source: "/de/casos", destination: "/de#obra", permanent: true },
+      { source: "/fr/casos", destination: "/fr#obra", permanent: true },
       { source: "/ca/bitacora", destination: "/ca#bitacora", permanent: true },
       { source: "/en/bitacora", destination: "/en#bitacora", permanent: true },
       { source: "/it/bitacora", destination: "/it#bitacora", permanent: true },

@@ -56,6 +56,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Herramientas gratuitas: contenido interactivo de alto valor
     ...fila("/test", POR_IDIOMA("(es)/test/page.tsx", "test/page.tsx"), "monthly", 0.9),
     ...fila("/presupuesto", POR_IDIOMA("(es)/presupuesto/page.tsx", "presupuesto/page.tsx"), "monthly", 0.8),
+    // Guías largas (v3.44): contenido editorial SEO puro
+    ...fila("/por-que-web", POR_IDIOMA("(es)/por-que-web/page.tsx", "por-que-web/page.tsx"), "monthly", 0.8),
+    ...fila("/por-que-redes", POR_IDIOMA("(es)/por-que-redes/page.tsx", "por-que-redes/page.tsx"), "monthly", 0.8),
     // Landings sectoriales (v3.20): ópticas primero
     ...fila("/sectores/opticas", POR_IDIOMA("(es)/sectores/opticas/page.tsx", "sectores/opticas/page.tsx"), "monthly", 0.8),
     // Documentos legales: transparencia también indexable
