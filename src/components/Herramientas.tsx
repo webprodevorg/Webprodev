@@ -36,6 +36,21 @@ const TOOLS = [
     ],
     meta: ["gratis · sin registro · 1 minuto", "gratis · sense registre · 1 minut", "free · no signup · 1 minute", "gratis · senza registrazione · 1 minuto", "kostenlos · ohne Anmeldung · 1 Minute", "gratuit · sans inscription · 1 minute"],
   },
+  {
+    href: "/comparativa",
+    idx: "03",
+    nombre: ["La comparativa", "La comparativa", "The comparison", "Il confronto", "Der Vergleich", "Le comparatif"],
+    em: ["comparativa", "comparativa", "comparison", "confronto", "Vergleich", "comparatif"],
+    claim: [
+      "Cuánto cobra cada modelo por una web —constructores (Wix, IONOS, Arsys), marketplaces freelance (Fiverr, Upwork), una agencia real de la zona con tarifa publicada y yo— con los precios sacados de sus propias páginas, enlazados y fechados. Te dice hasta cuándo NO elegirme.",
+      "Quant cobra cada model per una web —constructors (Wix, IONOS, Arsys), mercats freelance (Fiverr, Upwork), una agència real de la zona amb tarifa publicada i jo— amb els preus tret de les seves pròpies pàgines, enllaçats i datats. Et diu fins quan NO triar-me.",
+      "What every model charges for a website —builders (Wix, IONOS, Arsys), freelance marketplaces (Fiverr, Upwork), a real local agency with public rates, and me— with prices taken from their own pages, linked and dated. It even tells you when NOT to pick me.",
+      "Quanto chiede ogni modello per un sito —costruttori (Wix, IONOS, Arsys), marketplace freelance (Fiverr, Upwork), un'agenzia reale della zona con tariffario pubblico e io— con i prezzi presi dalle loro stesse pagine, linkati e datati. Ti dice persino quando NON scegliere me.",
+      "Was jedes Modell für eine Website verlangt —Baukästen (Wix, IONOS, Arsys), Freelancer-Marktplätze (Fiverr, Upwork), eine echte Agentur aus der Gegend mit öffentlichen Preisen, und ich— mit Preisen von deren eigenen Seiten, verlinkt und datiert. Es sagt dir sogar, wann du mich NICHT wählen solltest.",
+      "Ce que chaque modèle facture pour un site —constructeurs (Wix, IONOS, Arsys), places de marché freelance (Fiverr, Upwork), une vraie agence du coin au tarif public, et moi— avec les prix pris sur leurs propres pages, liés et datés. Ça te dit même quand NE PAS me choisir.",
+    ],
+    meta: ["gratis · sin registro · 7 min de lectura", "gratis · sense registre · 7 min de lectura", "free · no signup · 7 min read", "gratis · senza registrazione · 7 min di lettura", "kostenlos · ohne Anmeldung · 7 Min. Lektüre", "gratuit · sans inscription · 7 min de lecture"],
+  },
 ] as const;
 
 export default function Herramientas() {
@@ -58,12 +73,12 @@ export default function Herramientas() {
 
       <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
         {tr(lang,
-          "Dos cosas que he construido para que sepas dónde pisas antes de invertir un euro. Las usas gratis, sin dejar tu correo, y el resultado es tuyo aunque nunca volvamos a hablar.",
-          "Dues coses que he construït perquè sàpigues on trepitges abans d'invertir un euro. Les fas servir gratis, sense deixar el teu correu, i el resultat és teu encara que mai més tornem a parlar.",
-          "Two things I built so you know where you stand before investing a single euro. You use them free, without leaving your email, and the result is yours even if we never speak again.",
-          "Due cose che ho costruito perché tu sappia dove metti i piedi prima di investire un euro. Le usi gratis, senza lasciare la tua mail, e il risultato è tuo anche se non ci sentiamo mai più.",
-          "Zwei Dinge, die ich gebaut habe, damit du weißt, wo du stehst, bevor du einen Euro investierst. Du nutzt sie kostenlos, ohne deine E-Mail zu hinterlassen, und das Ergebnis gehört dir, selbst wenn wir nie wieder sprechen.",
-          "Deux choses que j'ai construites pour que tu saches où tu mets les pieds avant d'investir un euro. Tu les utilises gratuitement, sans laisser ton e-mail, et le résultat t'appartient même si on ne se reparle jamais.")}
+          "Tres cosas que he construido para que sepas dónde pisas antes de invertir un euro. Las usas gratis, sin dejar tu correo, y el resultado es tuyo aunque nunca volvamos a hablar.",
+          "Tres coses que he construït perquè sàpigues on trepitges abans d'invertir un euro. Les fas servir gratis, sense deixar el teu correu, i el resultat és teu encara que mai més tornem a parlar.",
+          "Three things I built so you know where you stand before investing a single euro. You use them free, without leaving your email, and the result is yours even if we never speak again.",
+          "Tre cose che ho costruito perché tu sappia dove metti i piedi prima di investire un euro. Le usi gratis, senza lasciare la tua mail, e il risultato è tuo anche se non ci sentiamo mai più.",
+          "Drei Dinge, die ich gebaut habe, damit du weißt, wo du stehst, bevor du einen Euro investierst. Du nutzt sie kostenlos, ohne deine E-Mail zu hinterlassen, und das Ergebnis gehört dir, selbst wenn wir nie wieder sprechen.",
+          "Trois choses que j'ai construites pour que tu saches où tu mets les pieds avant d'investir un euro. Tu les utilises gratuitement, sans laisser ton e-mail, et le résultat t'appartient même si on ne se reparle jamais.")}
       </p>
 
       <div className="mt-16 md:mt-20">

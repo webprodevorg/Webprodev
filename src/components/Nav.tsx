@@ -123,6 +123,7 @@ export default function Nav({ base = "" }: { base?: string }) {
         <Link href={L("/casos/arnamar")}>{tr(lang, "Caso Arnamar", "Cas Arnamar", "Arnamar case study", "Caso Arnamar", "Fallstudie Arnamar", "Étude de cas Arnamar")}</Link>
         <Link href={L("/por-que-redes")}>{tr(lang, "Guía: las redes, sin humo", "Guia: les xarxes, sense fum", "Guide: social media, no smoke", "Guida: i social, senza fumo", "Leitfaden: Social Media ohne Nebel", "Guide : les réseaux, sans fumée")}</Link>
         <Link href={L("/por-que-web")}>{tr(lang, "Guía: la web, sin tecnicismos", "Guia: la web, sense tecnicismes", "Guide: websites, no jargon", "Guida: il sito, senza tecnicismi", "Leitfaden: Websites ohne Fachchinesisch", "Guide : le site, sans jargon")}</Link>
+        <Link href={L("/comparativa")}>{tr(lang, "Comparativa: precios reales", "Comparativa: preus reals", "Comparison: real prices", "Confronto: prezzi reali", "Vergleich: echte Preise", "Comparatif : prix réels")}</Link>
       </nav>
 
       {/* Barra: se invierte sola sobre cualquier capítulo (v3.11: base fija
