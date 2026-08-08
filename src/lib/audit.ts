@@ -483,24 +483,47 @@ async function infoDominio(host: string): Promise<Informe["registroDominio"]> {
 const PSI_CACHE = new Map<string, { t: number; r: PsiRes | null }>();
 const PSI_TTL = 6 * 3600_000;
 
+/* v3.46.1 (caso real de Gerard): key propia metida en Vercel pero Google la
+   rechazaba — «cuota agotada» decía el paso y parecía que la env no se leía.
+   Verdad: la clave estaba restringida a «Sitios web» en Google Cloud y las
+   llamadas de servidor NO llevan referer. Desde ahora el paso distingue el
+   motivo real (cuota / clave rechazada / red) y confirma cuando va con clave.
+   Nunca se expone la clave en sí. */
+export type PsiFallo = "cuota" | "clave_rechazada" | "red" | null;
+let psiUltimoFallo: PsiFallo = null;
+let psiConClave = false;
+
 async function medirPsi(url: string): Promise<PsiRes | null> {
   const hit = PSI_CACHE.get(url);
   if (hit && Date.now() - hit.t < PSI_TTL) return hit.r;
   try {
     const psiKey = process.env.GOOGLE_PSI_API_KEY ?? "";
+    psiConClave = !!psiKey;
     const api =
       `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}` +
       `&strategy=mobile&category=PERFORMANCE&category=ACCESSIBILITY&category=BEST_PRACTICES&category=SEO` +
       (psiKey ? `&key=${encodeURIComponent(psiKey)}` : "");
     const r = await fetch(api, { signal: AbortSignal.timeout(28_000) });
     if (!r.ok) {
-      // 429/cuota: se declara. El "no" solo se recuerda 2 min (v3.46: eran
-      // 15 — si acabas de meter GOOGLE_PSI_API_KEY en Vercel y redeploy,
-      // debe notarse casi al instante, no un cuarto de hora después).
+      /* Motivo real del fallo (v3.46.1):
+         - 400/403 CON clave  → Google la rechaza (restricciones de la clave)
+         - 429                → cuota (pública o propia)
+         - cualquier otro     → problema de red/servicio de Google.
+         El "no" solo se recuerda 2 min (v3.46): si acabas de tocar la clave
+         en Google Cloud o Vercel, el cambio se nota casi al instante. */
+      let motivo: PsiFallo = "cuota";
+      try {
+        const cuerpo = await r.text();
+        if (psiKey && (r.status === 400 || r.status === 403)) motivo = "clave_rechazada";
+        else if (r.status !== 429) motivo = "red";
+        console.info(`[psi] HTTP ${r.status} ${psiKey ? "con clave propia" : "sin clave"} → ${motivo} · ${cuerpo.slice(0, 140)}`);
+      } catch { /* motivo por defecto */ }
+      psiUltimoFallo = motivo;
       if (PSI_CACHE.size > 200) PSI_CACHE.clear();
       PSI_CACHE.set(url, { t: Date.now() - PSI_TTL + 120_000, r: null });
       return null;
     }
+    psiUltimoFallo = null;
     const j = await r.json();
     const lr = j?.lighthouseResult;
     if (!lr) return null;
@@ -920,7 +943,9 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
   const psi = await medirPsi(d.finalUrl);
   let captura: string | null = psi?.captura ?? null;
   if (psi) {
-    await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed Insights)", "Mesura de Google (PageSpeed Insights)", "Google measurement (PageSpeed Insights)", "Misurazione di Google (PageSpeed Insights)", "Google-Messung (PageSpeed Insights)", "Mesure Google (PageSpeed Insights)"), estado: psi.perf >= 90 ? "ok" : psi.perf >= 50 ? "aviso" : "fallo", detalle: `${T6("rendimiento", "rendiment", "performance", "prestazioni", "Leistung", "performance")} ${psi.perf}/100 · ${T6("móvil", "mòbil", "mobile", "mobile", "Mobilgerät", "mobile")}` });
+    await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed Insights)", "Mesura de Google (PageSpeed Insights)", "Google measurement (PageSpeed Insights)", "Misurazione di Google (PageSpeed Insights)", "Google-Messung (PageSpeed Insights)", "Mesure Google (PageSpeed Insights)"), estado: psi.perf >= 90 ? "ok" : psi.perf >= 50 ? "aviso" : "fallo", detalle:
+      `${T6("rendimiento", "rendiment", "performance", "prestazioni", "Leistung", "performance")} ${psi.perf}/100 · ${T6("móvil", "mòbil", "mobile", "mobile", "Mobilgerät", "mobile")}` +
+      (psiConClave ? ` · ${T6("clave propia", "clau pròpia", "own key", "chiave propria", "eigener Schlüssel", "clé propre")} ✓` : "") });
     if (psi.perf < 50) H({ k: "psi_fallo", v: { perf: psi.perf, lcp: psi.lcp ?? T6("demasiado", "massa", "too long", "troppo", "zu lange", "trop longtemps") }, cat: "velocidad", sev: "fallo", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
       queSignifica: `Para Google, tu web es lenta de verdad: el contenido principal tarda ${psi.lcp ?? "demasiado"} en aparecer. En móvil con datos, mucha gente no espera tanto.` });
     else if (psi.perf < 80) H({ k: "psi_aviso", v: { perf: psi.perf }, cat: "velocidad", sev: "aviso", titulo: `Google mide tu velocidad en ${psi.perf}/100 (móvil)`, detalle: `LCP ${psi.lcp ?? "—"} · TBT ${psi.tbt ?? "—"} · CLS ${psi.cls ?? "—"}`,
@@ -930,15 +955,35 @@ export async function ejecutarBateria(u0: URL, onPaso: OnPaso, lang: Lang = "es"
     if (psi.seo < 90) H({ k: "psi_seo", v: { seo: psi.seo }, cat: "visibilidad", sev: "aviso", titulo: `Google puntúa tu SEO técnico en ${psi.seo}/100`, detalle: "",
       queSignifica: "Según la propia herramienta de Google hay deberes técnicos sin hacer. Justo lo que la radiografía detalla arriba." });
   } else {
-    await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed)", "Mesura de Google (PageSpeed)", "Google measurement (PageSpeed)", "Misurazione di Google (PageSpeed)", "Google-Messung (PageSpeed)", "Mesure Google (PageSpeed)"), estado: "aviso", detalle: T6(
+    const detallePsi = psiUltimoFallo === "clave_rechazada" ? T6(
+      "Google rechaza la clave propia (en Google Cloud quita la restricción «Sitios web»: el servidor no lleva referer) — declarado",
+      "Google rebutja la clau pròpia (a Google Cloud treu la restricció «Llocs web»: el servidor no porta referrer) — declarat",
+      "Google rejects the own key (in Google Cloud remove the “Websites” restriction: server calls carry no referer) — declared",
+      "Google rifiuta la chiave propria (in Google Cloud togli la restrizione «Siti web»: il server non porta referer) — dichiarato",
+      "Google lehnt den eigenen Schlüssel ab (in Google Cloud die „Websites“-Beschränkung entfernen: Server-Calls ohne Referer) — deklariert",
+      "Google rejette la clé propre (dans Google Cloud retire la restriction « Sites web » : le serveur n'envoie pas de referer) — déclaré")
+    : psiUltimoFallo === "red" ? T6(
+      "Google no ha respondido (red o servicio) — se declara, no se finge",
+      "Google no ha respost (xarxa o servei) — es declara, no s'aparenta",
+      "Google did not answer (network or service) — declared, not faked",
+      "Google non ha risposto (rete o servizio) — dichiarato, non simulato",
+      "Google hat nicht geantwortet (Netz oder Dienst) — deklariert, nicht vorgetäuscht",
+      "Google n'a pas répondu (réseau ou service) — déclaré, pas simulé")
+    : T6(
       "cuota pública de hoy agotada — se declara, no se finge",
       "quota pública d'avui esgotada — es declara, no s'aparenta",
       "today's public quota exhausted — declared, not faked",
       "quota pubblica di oggi esaurita — dichiarato, non simulato",
       "heutiges öffentliches Kontingent erschöpft — deklariert, nicht vorgetäuscht",
-      "quota public du jour épuisé — déclaré, pas simulé") });
-    H({ k: "psi_cuota", cat: "velocidad", sev: "aviso", titulo: "Hoy no hemos podido medir con el medidor oficial de Google", detalle: "La cuota diaria gratuita de PageSpeed está agotada en este momento. El resto del informe usa mediciones propias.",
-      queSignifica: "No es fallo tuyo: es la limitación del servicio gratuito de Google. Vuelve a probar en unas horas y tendrás también su puntuación oficial." });
+      "quota public du jour épuisé — déclaré, pas simulé");
+    await onPaso({ id: "psi", label: T6("Medición de Google (PageSpeed)", "Mesura de Google (PageSpeed)", "Google measurement (PageSpeed)", "Misurazione di Google (PageSpeed)", "Google-Messung (PageSpeed)", "Mesure Google (PageSpeed)"), estado: "aviso", detalle: detallePsi });
+    H({ k: "psi_cuota", cat: "velocidad", sev: "aviso", titulo: "Hoy no hemos podido medir con el medidor oficial de Google",
+      detalle: psiUltimoFallo === "clave_rechazada"
+        ? "Hay una clave propia configurada, pero Google la rechaza (suele ser la restricción «Sitios web» de la clave: las llamadas del servidor no llevan referer). El resto del informe usa mediciones propias."
+        : "La cuota diaria gratuita de PageSpeed está agotada en este momento. El resto del informe usa mediciones propias.",
+      queSignifica: psiUltimoFallo === "clave_rechazada"
+        ? "No es fallo tuyo ni de la web: es un ajuste de la clave en Google Cloud. Se arregla en un minuto quitando la restricción de aplicación y Google tarda unos 5 minutos en aplicarlo."
+        : "No es fallo tuyo: es la limitación del servicio gratuito de Google. Vuelve a probar en unas horas y tendrás también su puntuación oficial." });
     // Heurística propia cuando PSI no está disponible
     const kb = d.bytes / 1024;
     if (kb > 500) H({ k: "kb_pesada", v: { kb: Math.round(kb) }, cat: "velocidad", sev: "aviso", titulo: `La portada pesa ${Math.round(kb)} KB solo de código`, detalle: "",
