@@ -365,7 +365,7 @@ export const BITACORA_EN: Articulo[] = [
       { tipo: "h", texto: "What it punishes" },
       { tipo: "p", texto: "Streaks and silence. Content recycled from another network with the watermark on. Posting and vanishing. And the «boost post» button pressed in an end-of-month panic: with no steady content base underneath, the ad is money gifted to the doorman — it shows your place to people who then find nothing alive inside." },
       { tipo: "cita", texto: "The algorithm doesn't reward the best piece: it rewards the house that opens every week. The best piece arrives by accumulation." },
-      { tipo: "p", texto: "The method we use at the studio fits in one sentence: one filming afternoon a month at your place becomes four subtitled videos with your logo and your tone, published on a calendar — never «when there's a gap». You review everything before it goes out. The full guide walks the system step by step, including what we don't promise (virals) and what we do (measurable weekly presence, plus a test profile with 141,700 views and no paid ads)." },
+      { tipo: "p", texto: "The method we use at the studio fits in one sentence: one filming afternoon a month at your place becomes four subtitled videos with your logo and your tone, published on a calendar — never «when there's a gap». You review everything before it goes out. The full guide walks the system step by step, including what we don't promise (virals) and what we do (measurable weekly presence)." },
       { tipo: "cta", href: "/por-que-redes", texto: "The guide «social media, no smoke» unfolds all of this: the doorman, the average and our month-by-month system.", boton: "Read the full guide ↗" },
     ],
   },

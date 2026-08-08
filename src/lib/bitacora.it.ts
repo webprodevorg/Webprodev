@@ -365,7 +365,7 @@ export const BITACORA_IT: Articulo[] = [
       { tipo: "h", texto: "Cosa punisce" },
       { tipo: "p", texto: "Le strisce e il silenzio. I contenuti riciclati da un'altra rete con la filigrana attaccata. Pubblicare e sparire. E il pulsante «metti in evidenza» premuto in preda al panico di fine mese: senza una base di contenuti costanti sotto, l'annuncio è denaro regalato al portiere — mostra il tuo locale a gente che poi non trova niente di vivo dentro." },
       { tipo: "cita", texto: "L'algoritmo non premia il pezzo migliore: premia il locale che apre ogni settimana. Il pezzo migliore arriva per accumulo." },
-      { tipo: "p", texto: "Il metodo che usiamo in laboratorio sta in una frase: un pomeriggio di riprese al mese nel tuo negozio diventa quattro video sottotitolati col tuo logo e il tuo tono, pubblicati a calendario — mai quando c'è un buco. Tu rivedi tutto prima che esca. La guida completa racconta il sistema passo a passo, con ciò che non promettiamo (viralità) e ciò che sì (presenza settimanale misurabile, più un profilo di prova con 141.700 visualizzazioni senza pubblicità pagata)." },
+      { tipo: "p", texto: "Il metodo che usiamo in laboratorio sta in una frase: un pomeriggio di riprese al mese nel tuo negozio diventa quattro video sottotitolati col tuo logo e il tuo tono, pubblicati a calendario — mai quando c'è un buco. Tu rivedi tutto prima che esca. La guida completa racconta il sistema passo a passo, con ciò che non promettiamo (viralità) e ciò che sì (presenza settimanale misurabile)." },
       { tipo: "cta", href: "/por-que-redes", texto: "La guida «i social, senza fumo» sviluppa tutto questo: il portiere, la media e il nostro sistema mese dopo mese.", boton: "Leggere la guida completa ↗" },
     ],
   },

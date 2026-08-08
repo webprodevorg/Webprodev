@@ -4,9 +4,10 @@
    Gerard las pidió como SUBPÁGINAS aparte de la landing (con solo un
    enlace sutil desde ella): una sobre redes y otra sobre la web.
    Tono de la casa: cercano, honesto, cero tecnicismos, sin postureo
-   de gurú; lo que se afirma es suave y de sentido común, y las pruebas
-   duras (la nota de Google, las vistas del perfil de prueba) son las
-   que ya están verificadas en la portada. */
+   de gurú; lo que se afirma es suave y de sentido común, y la única
+   prueba dura que se cita es la nota pública de Google, enlazada y
+   comprobable por cualquiera (v3.45: fuera el «perfil de prueba»,
+   era inventado). */
 
 import Link from "next/link";
 import { OriginButton, Reveal, WordReveal } from "./fx";

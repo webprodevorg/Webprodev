@@ -367,7 +367,7 @@ export const BITACORA_CA: Articulo[] = [
       { tipo: "h", texto: "El que castiga" },
       { tipo: "p", texto: "Les ratxes i el silenci. El contingut reciclat d'una altra xarxa amb la marca d'aigua posada. Publicar i desaparèixer. I el botó d'«impulsar la publicació» premut en plà de pànic de final de mes: sense una base de contingut constant a sota, l'anunci són diners regalats al porter — ensenya el teu local a gent que després no hi troba res de viu dins." },
       { tipo: "cita", texto: "L'algorisme no premia la millor peça: premia la casa que obre cada setmana. La millor peça arriba per acumulació." },
-      { tipo: "p", texto: "El mètode que fem servir al taller cap en una frase: una tarda al mes de rodatge al teu local es converteix en quatre vídeos amb subtítols, el teu logo i el teu to, publicats en calendari — mai quan hi hagi forat. Tu ho revises tot abans que surti. La guia completa explica el sistema pas a pas, amb el que no prometem (virals) i el que sí (presència setmanal mesurable, i un perfil de prova amb 141.700 visualitzacions sense pagar anuncis)." },
+      { tipo: "p", texto: "El mètode que fem servir al taller cap en una frase: una tarda al mes de rodatge al teu local es converteix en quatre vídeos amb subtítols, el teu logo i el teu to, publicats en calendari — mai quan hi hagi forat. Tu ho revises tot abans que surti. La guia completa explica el sistema pas a pas, amb el que no prometem (virals) i el que sí (presència setmanal mesurable)." },
       { tipo: "cta", href: "/por-que-redes", texto: "La guia «les xarxes, sense fum» desplega tot això: el porter, la mitjana i el nostre sistema mes a mes.", boton: "Llegir la guia completa ↗" },
     ],
   },

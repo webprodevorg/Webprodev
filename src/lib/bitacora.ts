@@ -452,7 +452,7 @@ export const BITACORA: Articulo[] = [
       { tipo: "h", texto: "Lo que castiga" },
       { tipo: "p", texto: "Las rachas y el silencio. El contenido reciclado de otra red con la marca de agua puesta. Publicar y desaparecer. Y el botón de «impulsar publicación» apretado en plan de pánico de fin de mes: sin una base de contenido constante debajo, el anuncio es dinero regalado al portero — enseña tu local a gente que luego no encuentra nada vivo dentro." },
       { tipo: "cita", texto: "El algoritmo no premia la mejor pieza: premia la casa que abre cada semana. La mejor pieza llega por acumulación." },
-      { tipo: "p", texto: "El método que usamos en el taller cabe en una frase: una tarde al mes de rodaje en tu local sale convertida en cuatro vídeos con subtítulos, tu logo y tu tono, publicados en calendario — nunca cuando haya hueco. Tú revisas todo antes de que salga. La guía completa cuenta el sistema paso a paso, con lo que no prometemos (virales) y lo que sí (presencia semanal medible, y un perfil de prueba con 141.700 vistas sin pagar anuncios)." },
+      { tipo: "p", texto: "El método que usamos en el taller cabe en una frase: una tarde al mes de rodaje en tu local sale convertida en cuatro vídeos con subtítulos, tu logo y tu tono, publicados en calendario — nunca cuando haya hueco. Tú revisas todo antes de que salga. La guía completa cuenta el sistema paso a paso, con lo que no prometemos (virales) y lo que sí (presencia semanal medible)." },
       { tipo: "cta", href: "/por-que-redes", texto: "La guía «las redes, sin humo» desarrolla todo esto: el portero, la media y nuestro sistema mes a mes.", boton: "Leer la guía completa ↗" },
     ],
   },

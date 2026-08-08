@@ -3,8 +3,11 @@
 /* Guía 01 — «las redes, explicadas sin humo» (v3.33, pedida por Gerard).
    Por qué el sistema de constancia le gana a la prisa: qué premia el
    algoritmo, qué hace la media y por qué se estanca, y qué pasa aquí.
-   CERO promesas de viralidad; las dos pruebas que se citan (141.700
-   vistas del perfil de prueba, casos de la portada) ya están medidas. */
+   CERO promesas de viralidad.
+   v3.45 (pedido de Gerard): FUERA el «perfil de prueba con 141.700 vistas»
+   — era un número inventado, cero humo también aquí. La única prueba que
+   se cita es la real: los dos clientes de /casos, con la óptica medida en
+   el medidor público de Google y la medición enlazada para comprobarla. */
 
 import { GuiaHero, GuiaCap, GuiaMedia, GuiaCTA } from "./guia-ui";
 import { useLang, useLocalized } from "@/lib/useLang";
@@ -204,12 +207,12 @@ const CAPS: { n: string; t: Tup6; paras: Tup6[]; vinetas?: Tup6[] }[] = [
         "Ce qu'on peut te promettre, c'est le genre mesurable : une présence chaque semaine, une image soignée qui inspire confiance et un canal qui répond toujours.",
       ],
       [
-        "Y para que lo veas con números de verdad: nuestro perfil de prueba juntó 141.700 vistas sin pagar un euro en anuncios, y en la portada tienes tres casos con nombre y cara.",
-        "I perquè ho vegis amb xifres de veritat: el nostre perfil de prova va aplegar 141.700 visualitzacions sense pagar ni un euro en anuncis, i a la portada tens tres casos amb nom i cara.",
-        "And so you can see it in real numbers: our test profile gathered 141,700 views without paying a single euro in ads, and the front page shows three cases with names and faces.",
-        "E perché tu lo veda in numeri veri: il nostro profilo di prova ha raccolto 141.700 visualizzazioni senza pagare un euro in pubblicità, e in prima pagina trovi tre casi con nome e volto.",
-        "Und damit du es an echten Zahlen siehst: Unser Testprofil hat 141.700 Aufrufe gesammelt, ohne einen Euro für Werbung zu zahlen, und auf der Startseite stehen drei Fälle mit Name und Gesicht.",
-        "Et pour que tu le voies avec de vrais chiffres : notre profil d'essai a rassemblé 141 700 vues sans payer un euro de pub, et la page d'accueil montre trois cas avec nom et visage.",
+        "Y para que no te lo creas por fe: en /casos tienes dos clientes reales — la web de la óptica, medida con la herramienta pública de Google, con la medición enlazada para comprobarla tú mismo.",
+        "I perquè no t'ho creguis per fe: a /casos tens dos clients reals — la web de l'òptica, mesurada amb l'eina pública de Google, amb la mesura enllaçada per comprovar-la tu mateix.",
+        "And so you don't have to take it on faith: /casos shows two real clients — the optician's website, measured with Google's public tool, with the measurement linked for you to check yourself.",
+        "E perché tu non debba crederci sulla fiducia: in /casos trovi due clienti reali — il sito dell'ottica, misurato con lo strumento pubblico di Google, con la misura linkata per verificarla da solo.",
+        "Und damit du es nicht aus Glauben übernimmst: Unter /casos stehen zwei echte Kunden — die Website des Optikers, mit Googles öffentlichem Werkzeug gemessen, mit verlinkter Messung zum selbst Prüfen.",
+        "Et pour que tu n'aies pas à nous croire sur parole : /casos présente deux clients réels — le site de l'opticien, mesuré avec l'outil public de Google, avec la mesure liée pour que tu la vérifies toi-même.",
       ],
     ],
   },
