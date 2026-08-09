@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -9,7 +10,7 @@ import ThemeToggle from "./ThemeToggle";
 import SoundToggle from "./SoundFX";
 import { useLang, useLocalized } from "@/lib/useLang";
 import { stripLang, withLang, langOf, tr, LANGS, LANG_LABEL, LANG_NAME, type Lang } from "@/lib/i18n";
-import { leePref, marcaPref, idiomaDispositivo, existeRuta } from "@/lib/langpref";
+import { leePref, marcaPref, idiomaDispositivo, existeRuta, avisoRedir, guardaRedir, leeRedirInfo, marcaRedirigido, yaRedirigido } from "@/lib/langpref";
 
 /* Nav v3.13 — menú lateral tipo drawer (referencia: Menu-Slider-2 y
    AKNavMenuBox de Framer, que pasó Gerard) adaptado a la casa.
@@ -41,7 +42,13 @@ const SPRING = { type: "spring", stiffness: 400, damping: 49 } as const;
 const MotionLink = motion.create(Link);
 
 /* v3.22 — Selector de los 6 idiomas: cambia LA MISMA página (hreflang
-   hecho carne). Va en cabecera y al pie del drawer. */
+   hecho carne). Va en cabecera y al pie del drawer.
+   v3.63 (Gerard: «sale entrecortado en el móvil»): el desplegable vivía
+   DENTRO de la cabecera invertida — con invert + mix-blend el panel se
+   recortaba/glitcheaba al borde de pantalla. Ahora, en móvil, el chip abre
+   una HOJA INFERIOR por portal (fuera de la cabecera y de sus recortes):
+   filas altas para el pulgar, nombres nativos completos, agarradera, telón
+   y ESC para cerrar. Escritorio: la tira de siglas de siempre. */
 const LANG_ARIA: Record<Lang, string> = {
   es: "Idioma", ca: "Llengua", en: "Language", it: "Lingua", de: "Sprache", fr: "Langue",
 };
@@ -49,7 +56,17 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
   const pathname = usePathname() ?? "/";
   const base = stripLang(pathname);
   const cur = langOf(pathname);
-  const [movilAbierto, setMovilAbierto] = useState(false);
+  const [hoja, setHoja] = useState(false);
+  const [montado, setMontado] = useState(false);
+  useEffect(() => setMontado(true), []);
+  useEffect(() => {
+    if (!hoja) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setHoja(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [hoja]);
   const item = (lang: Lang) =>
     cur === lang ? (
       <span key={lang} aria-current="page" className="opacity-95 underline underline-offset-4">{LANG_LABEL[lang]}</span>
@@ -60,44 +77,73 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
         {LANG_LABEL[lang]}
       </Link>
     );
+  const cierraTxt = tr(cur, "Cerrar selector de idioma", "Tancar el selector de llengua", "Close language picker", "Chiudi il selettore di lingua", "Sprachauswahl schließen", "Fermer le sélecteur de langue");
   return (
     <span className="lbl flex items-center gap-1.5" aria-label={LANG_ARIA[cur]}>
-      {/* v3.62 (Gerard, urgente): en móvil el idioma ya no es texto muerto —
-          es un chip tocable que abre los 6 nombres completos. Antes había
-          que adivinar que las variantes estaban al pie del drawer. */}
-      <span className="relative sm:hidden">
-        <button
-          type="button"
-          onClick={() => setMovilAbierto((v) => !v)}
-          aria-expanded={movilAbierto}
-          aria-haspopup="true"
-          aria-label={`${LANG_ARIA[cur]}: ${LANG_NAME[cur]} — ${tr(cur, "cambiar", "canviar", "change", "cambia", "wechseln", "changer")}`}
-          className="lbl flex items-center gap-1 opacity-95 underline underline-offset-4"
-        >
-          {LANG_LABEL[cur]} <span aria-hidden className="text-[8px]">{movilAbierto ? "▴" : "▾"}</span>
-        </button>
-        {movilAbierto && (
-          <>
-            <button type="button" aria-hidden tabIndex={-1} onClick={() => setMovilAbierto(false)} className="fixed inset-0 z-[135] cursor-default" />
-            <span role="menu" aria-label={tr(cur, "Elige idioma", "Tria llengua", "Choose language", "Scegli lingua", "Sprache wählen", "Choisir la langue")}
-              className="absolute right-0 top-full z-[140] mt-3 flex min-w-[172px] flex-col border border-ink/30 bg-paper py-1 shadow-[0_20px_46px_-18px_rgba(28,22,16,0.5)]">
-              {LANGS.map((l) =>
-                cur === l ? (
-                  <span key={l} aria-current="page" className="lbl flex items-center justify-between gap-3 px-4 py-2.5 text-ink">
-                    {LANG_NAME[l]} <span aria-hidden className="text-ochre">●</span>
-                  </span>
-                ) : (
-                  <Link key={l} role="menuitem" href={withLang(l, base)} hrefLang={l}
-                    onClick={() => { marcaPref(l); setMovilAbierto(false); }}
-                    className="lbl px-4 py-2.5 text-ink/80 transition-colors hover:bg-ink hover:text-paper">
-                    {LANG_NAME[l]}
-                  </Link>
-                ),
-              )}
-            </span>
-          </>
+      {/* móvil: chip tocable que abre la hoja inferior */}
+      <button
+        type="button"
+        onClick={() => setHoja(true)}
+        aria-haspopup="dialog"
+        aria-label={`${LANG_ARIA[cur]}: ${LANG_NAME[cur]} — ${tr(cur, "cambiar", "canviar", "change", "cambia", "wechseln", "changer")}`}
+        className="-m-1.5 flex items-center gap-1 p-1.5 opacity-95 underline underline-offset-4 sm:hidden"
+      >
+        {LANG_LABEL[cur]} <span aria-hidden className="text-[8px]">▾</span>
+      </button>
+      {montado &&
+        createPortal(
+          <AnimatePresence>
+            {hoja && (
+              <div className="fixed inset-0 z-[170] sm:hidden" role="dialog" aria-modal="true" aria-label={`${LANG_ARIA[cur]}: ${LANG_NAME[cur]}`}>
+                <motion.button
+                  type="button"
+                  aria-label={cierraTxt}
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+                  onClick={() => setHoja(false)}
+                  className="absolute inset-0 cursor-default bg-ink/55 backdrop-blur-[3px]"
+                />
+                <motion.div
+                  initial={{ y: "106%" }} animate={{ y: 0 }} exit={{ y: "106%" }} transition={SPRING}
+                  className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-2xl border border-b-0 border-ink/20 bg-paper px-4 pb-[max(1.4rem,env(safe-area-inset-bottom))] pt-3 text-ink shadow-[0_-18px_50px_-18px_rgba(28,22,16,0.45)]"
+                >
+                  <span aria-hidden className="mx-auto mb-4 block h-1 w-10 rounded-full bg-ink/25" />
+                  <p className="lbl mb-1 px-2 text-ink/60">{tr(cur, "Elige idioma", "Tria llengua", "Choose language", "Scegli lingua", "Sprache wählen", "Choisir la langue")}</p>
+                  <ul>
+                    {LANGS.map((l) =>
+                      cur === l ? (
+                        <li key={l}>
+                          <span aria-current="page" className="flex items-center justify-between border-b border-ink/12 px-3 py-4">
+                            <span className="font-mono text-[15px] font-bold text-ink">
+                              {LANG_NAME[l]} <span className="lbl ml-2 font-normal text-ochre">{LANG_LABEL[l]}</span>
+                            </span>
+                            <span aria-hidden className="h-2 w-2 rounded-full bg-ochre" />
+                          </span>
+                        </li>
+                      ) : (
+                        <li key={l}>
+                          <a
+                            href={withLang(l, base)}
+                            hrefLang={l}
+                            lang={l}
+                            onClick={() => { marcaPref(l); setHoja(false); }}
+                            className="group flex items-center justify-between border-b border-ink/12 px-3 py-4 transition-colors hover:bg-ink/[0.045] active:bg-ink/[0.08]"
+                          >
+                            <span className="font-mono text-[15px] text-ink/85 transition-colors group-hover:text-ink">
+                              {LANG_NAME[l]} <span className="lbl ml-2 text-ink/45">{LANG_LABEL[l]}</span>
+                            </span>
+                            <span aria-hidden className="text-ink/30 transition-transform duration-300 group-hover:translate-x-1">→</span>
+                          </a>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </span>
+      {/* escritorio: la tira de siglas de siempre */}
       <span className="hidden items-center gap-1.5 sm:flex">
         {LANGS.flatMap((l, i) =>
           i === 0 ? [item(l)] : [<span key={`s-${l}`} aria-hidden className="opacity-30">/</span>, item(l)],
@@ -109,25 +155,43 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
 
 /* v3.62 (Gerard): el idioma se acuerda y se detecta solo.
    · Si alguna vez elegiste a mano → tu idioma manda: al caer en otra
-     lengua (p. ej. desde Google) te devolvemos a la tuya al instante.
+     lengua (p. ej. desde Google) te devolvemos a la tuya.
    · Si nunca elegiste y tu dispositivo pide otro idioma que existe aquí →
      aviso amable abajo, EN TU IDIOMA, una vez por sesión. Jamás redirigir
    sin que conste, jamás ofrecer una página que dé 404: antes de sugerir
    se comprueba con HEAD que la ruta existe. Para Google mandan los
-   hreflang de siempre; esto es solo para personas. */
+   hreflang de siempre; esto es solo para personas.
+   v3.63 (mea culpa, la pilló Gerard: «móvil en español y me sale en IT»):
+   el detector iba fino — la trampa era la MEMORIA, que redirigía en
+   silencio y sin freno. Ahora el salto automático es UNA vez por sesión
+   y SIEMPRE avisa al aterrizar, en el idioma que entiendes, con vuelta
+   atrás en un toque que corrige la memoria. */
 function LangBanner() {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const [sug, setSug] = useState<Lang | null>(null);
+  const [redir, setRedir] = useState<{ de: string; deLang: Lang; a: Lang } | null>(null);
   useEffect(() => {
     let vivo = true;
     (async () => {
       const cur = langOf(pathname);
       const base = stripLang(pathname);
+      // 0) ¿Acabamos de aterrizar aquí por un salto automático? → avisar
+      const info = leeRedirInfo();
+      if (info && info.a === cur) {
+        if (vivo) setRedir({ de: info.de, deLang: langOf(info.de.split("?")[0]), a: info.a });
+        return;
+      }
       const pref = leePref();
       if (pref && pref !== cur) {
+        // tu idioma manda, pero sin acosar: una vez por sesión
+        if (yaRedirigido()) return;
         const destino = withLang(pref, base);
-        if (await existeRuta(destino) && vivo) router.replace(destino);
+        if (await existeRuta(destino)) {
+          guardaRedir({ de: `${pathname}${typeof window !== "undefined" ? window.location.search : ""}`, a: pref });
+          marcaRedirigido();
+          if (vivo) router.replace(destino);
+        }
         return;
       }
       if (pref) return; // eligió a mano alguna vez: cero banners, cero líos
@@ -138,6 +202,37 @@ function LangBanner() {
     })();
     return () => { vivo = false; };
   }, [pathname, router]);
+
+  // A) aviso post-salto (tiene prioridad sobre la sugerencia por detección)
+  if (redir) {
+    const txt = avisoRedir(redir.deLang, redir.a);
+    const quedarse = () => { marcaPref(redir.a); setRedir(null); };
+    return (
+      <motion.div
+        role="status"
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: EASE }}
+        className="fixed inset-x-4 bottom-4 z-[150] mx-auto flex max-w-lg flex-col gap-3 border border-ink/35 bg-paper px-4 py-3.5 shadow-[0_18px_44px_-16px_rgba(28,22,16,0.5)] sm:bottom-6"
+      >
+        <p className="font-mono text-[12.5px] leading-snug text-ink">{txt.msg}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* vuelta atrás en un toque: corrige la memoria y regresa exacto */}
+          <a
+            href={redir.de}
+            onClick={() => marcaPref(redir.deLang)}
+            className="font-mono text-[12.5px] font-bold text-ochre underline underline-offset-4 hover:opacity-80"
+          >
+            {txt.volver}
+          </a>
+          <button type="button" onClick={quedarse}
+            className="font-mono text-[12.5px] text-ink/70 underline-offset-4 transition-colors hover:text-ink hover:underline">
+            {txt.quedarse}
+          </button>
+        </div>
+      </motion.div>
+    );
+  }
 
   if (!sug) return null;
   const base = stripLang(pathname);
