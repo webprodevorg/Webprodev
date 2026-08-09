@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { EASE, WMark } from "./fx";
 import ThemeToggle from "./ThemeToggle";
 import SoundToggle from "./SoundFX";
 import { useLang, useLocalized } from "@/lib/useLang";
 import { stripLang, withLang, langOf, tr, LANGS, LANG_LABEL, LANG_NAME, type Lang } from "@/lib/i18n";
+import { leePref, marcaPref, idiomaDispositivo, existeRuta } from "@/lib/langpref";
 
 /* Nav v3.13 — menú lateral tipo drawer (referencia: Menu-Slider-2 y
    AKNavMenuBox de Framer, que pasó Gerard) adaptado a la casa.
@@ -48,26 +49,123 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
   const pathname = usePathname() ?? "/";
   const base = stripLang(pathname);
   const cur = langOf(pathname);
+  const [movilAbierto, setMovilAbierto] = useState(false);
   const item = (lang: Lang) =>
     cur === lang ? (
       <span key={lang} aria-current="page" className="opacity-95 underline underline-offset-4">{LANG_LABEL[lang]}</span>
     ) : (
       <Link key={lang} href={withLang(lang, base)} hrefLang={lang} aria-label={`${LANG_NAME[lang]} (${LANG_LABEL[lang]})`}
+        onClick={() => marcaPref(lang)}
         className={`opacity-75 underline-offset-4 transition-all hover:opacity-100 hover:underline ${dark ? "hover:text-brassl" : ""}`}>
         {LANG_LABEL[lang]}
       </Link>
     );
   return (
     <span className="lbl flex items-center gap-1.5" aria-label={LANG_ARIA[cur]}>
-      {/* móvil: solo el idioma actual — las 6 variantes viven al pie del
-          drawer (v3.24: la fila completa desbordaba la barra a 390px) */}
-      <span className="opacity-95 underline underline-offset-4 sm:hidden" aria-current="page">{LANG_LABEL[cur]}</span>
+      {/* v3.62 (Gerard, urgente): en móvil el idioma ya no es texto muerto —
+          es un chip tocable que abre los 6 nombres completos. Antes había
+          que adivinar que las variantes estaban al pie del drawer. */}
+      <span className="relative sm:hidden">
+        <button
+          type="button"
+          onClick={() => setMovilAbierto((v) => !v)}
+          aria-expanded={movilAbierto}
+          aria-haspopup="true"
+          aria-label={`${LANG_ARIA[cur]}: ${LANG_NAME[cur]} — ${tr(cur, "cambiar", "canviar", "change", "cambia", "wechseln", "changer")}`}
+          className="lbl flex items-center gap-1 opacity-95 underline underline-offset-4"
+        >
+          {LANG_LABEL[cur]} <span aria-hidden className="text-[8px]">{movilAbierto ? "▴" : "▾"}</span>
+        </button>
+        {movilAbierto && (
+          <>
+            <button type="button" aria-hidden tabIndex={-1} onClick={() => setMovilAbierto(false)} className="fixed inset-0 z-[135] cursor-default" />
+            <span role="menu" aria-label={tr(cur, "Elige idioma", "Tria llengua", "Choose language", "Scegli lingua", "Sprache wählen", "Choisir la langue")}
+              className="absolute right-0 top-full z-[140] mt-3 flex min-w-[172px] flex-col border border-ink/30 bg-paper py-1 shadow-[0_20px_46px_-18px_rgba(28,22,16,0.5)]">
+              {LANGS.map((l) =>
+                cur === l ? (
+                  <span key={l} aria-current="page" className="lbl flex items-center justify-between gap-3 px-4 py-2.5 text-ink">
+                    {LANG_NAME[l]} <span aria-hidden className="text-ochre">●</span>
+                  </span>
+                ) : (
+                  <Link key={l} role="menuitem" href={withLang(l, base)} hrefLang={l}
+                    onClick={() => { marcaPref(l); setMovilAbierto(false); }}
+                    className="lbl px-4 py-2.5 text-ink/80 transition-colors hover:bg-ink hover:text-paper">
+                    {LANG_NAME[l]}
+                  </Link>
+                ),
+              )}
+            </span>
+          </>
+        )}
+      </span>
       <span className="hidden items-center gap-1.5 sm:flex">
         {LANGS.flatMap((l, i) =>
           i === 0 ? [item(l)] : [<span key={`s-${l}`} aria-hidden className="opacity-30">/</span>, item(l)],
         )}
       </span>
     </span>
+  );
+}
+
+/* v3.62 (Gerard): el idioma se acuerda y se detecta solo.
+   · Si alguna vez elegiste a mano → tu idioma manda: al caer en otra
+     lengua (p. ej. desde Google) te devolvemos a la tuya al instante.
+   · Si nunca elegiste y tu dispositivo pide otro idioma que existe aquí →
+     aviso amable abajo, EN TU IDIOMA, una vez por sesión. Jamás redirigir
+   sin que conste, jamás ofrecer una página que dé 404: antes de sugerir
+   se comprueba con HEAD que la ruta existe. Para Google mandan los
+   hreflang de siempre; esto es solo para personas. */
+function LangBanner() {
+  const router = useRouter();
+  const pathname = usePathname() ?? "/";
+  const [sug, setSug] = useState<Lang | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      const cur = langOf(pathname);
+      const base = stripLang(pathname);
+      const pref = leePref();
+      if (pref && pref !== cur) {
+        const destino = withLang(pref, base);
+        if (await existeRuta(destino) && vivo) router.replace(destino);
+        return;
+      }
+      if (pref) return; // eligió a mano alguna vez: cero banners, cero líos
+      const dev = idiomaDispositivo();
+      if (!dev || dev === cur) return;
+      try { if (sessionStorage.getItem("wpd-lang-visto") === dev) return; } catch { /* sin storage */ }
+      if (await existeRuta(withLang(dev, base)) && vivo) setSug(dev);
+    })();
+    return () => { vivo = false; };
+  }, [pathname, router]);
+
+  if (!sug) return null;
+  const base = stripLang(pathname);
+  const mensaje = tr(sug,
+    "Esta página también está en español.",
+    "Aquesta pàgina també està en català.",
+    "This page is also available in English.",
+    "Questa pagina è anche in italiano.",
+    "Diese Seite gibt es auch auf Deutsch.",
+    "Cette page existe aussi en français.");
+  const cta = tr(sug, "Verla en español →", "Veure-la en català →", "View it in English →", "Vedila in italiano →", "Auf Deutsch ansehen →", "La voir en français →");
+  const cierra = () => { try { sessionStorage.setItem("wpd-lang-visto", sug); } catch { /* */ } setSug(null); };
+  return (
+    <motion.div
+      role="status"
+      initial={{ y: 40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.45, ease: EASE }}
+      className="fixed inset-x-4 bottom-4 z-[150] mx-auto flex max-w-lg items-center justify-between gap-4 border border-ink/35 bg-paper px-4 py-3 shadow-[0_18px_44px_-16px_rgba(28,22,16,0.5)] sm:bottom-6"
+    >
+      <Link href={withLang(sug, base)} hrefLang={sug}
+        onClick={() => marcaPref(sug)}
+        className="font-mono text-[12.5px] leading-snug text-ink underline-offset-4 hover:underline">
+        {mensaje} <span className="font-bold text-ochre">{cta}</span>
+      </Link>
+      <button type="button" onClick={cierra} aria-label={tr(sug, "Cerrar aviso de idioma", "Tancar l'avís de llengua", "Dismiss language note", "Chiudi l'avviso di lingua", "Sprachhinweis schließen", "Fermer l'avis de langue")}
+        className="lbl shrink-0 text-ink/60 transition-colors hover:text-ink">×</button>
+    </motion.div>
   );
 }
 
@@ -125,6 +223,9 @@ export default function Nav({ base = "" }: { base?: string }) {
         <Link href={L("/por-que-web")}>{tr(lang, "Guía: la web, sin tecnicismos", "Guia: la web, sense tecnicismes", "Guide: websites, no jargon", "Guida: il sito, senza tecnicismi", "Leitfaden: Websites ohne Fachchinesisch", "Guide : le site, sans jargon")}</Link>
         <Link href={L("/comparativa")}>{tr(lang, "Comparativa: precios reales", "Comparativa: preus reals", "Comparison: real prices", "Confronto: prezzi reali", "Vergleich: echte Preise", "Comparatif : prix réels")}</Link>
       </nav>
+
+      {/* v3.62: detección de idioma del dispositivo + memoria de tu elección */}
+      <LangBanner />
 
       {/* Barra: se invierte sola sobre cualquier capítulo (v3.11: base fija
           #1A1713 + invert; 16:1 declarado, no depende de tokens de tema). */}
