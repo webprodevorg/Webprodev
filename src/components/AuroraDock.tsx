@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { EASE } from "./fx";
 import { useLang } from "@/lib/useLang";
 import { tr, type Lang } from "@/lib/i18n";
-import { renderMdChat } from "@/lib/mdchat";
+import { limpiaThink, renderMdChat } from "@/lib/mdchat";
 
 /* ── Aurora — widget flotante discreto + drawer lateral ──────────────
    v3.16: el dock pesado murió y Aurora pasó a vivir en un drawer
@@ -309,7 +309,9 @@ export default function AuroraDock() {
                           ))}
                         </span>
                       ) : (
-                        renderMdChat(m.texto)
+                        /* v3.65: limpiaThink elimina marcadores de razonamiento
+                           (</think>) que el modelo a veces cuela en el texto */
+                        renderMdChat(limpiaThink(m.texto))
                       )}
                     </div>
                   </div>

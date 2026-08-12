@@ -67,6 +67,21 @@ const esLineaTabla = (l: string) => /^\s*\|.*\|\s*$/.test(l);
 const esSeparador = (l: string) => /^\s*\|?[:\s|-]+\|?\s*$/.test(l) && l.includes("-");
 const esItem = (l: string) => /^\s*[-*•] /.test(l);
 
+/* ── v3.65: el modelo a veces cuela el marcador de cierre del razonamiento
+   (</think>) en el texto visible. Se limpia en el render: bloques completos
+   <think>…</think> (por si el servidor los reenviara) y tags sueltos. ── */
+export function limpiaThink(s: string): string {
+  return s
+    .replace(/<\s*think\b[^>]*>[\s\S]*?<\/\s*think\s*>/gi, "")
+    .replace(/<\s*\/?\s*think\b[^>]*>/gi, "");
+}
+
+/* ── v3.65: gráfico de barras ASCII → barras de verdad ──
+   Aurora dibuja con bloques (███████ 800 ms). La web lo convierte en
+   barras en color del tema. Una línea suelta no es gráfico: párrafo. */
+const RE_BARRA = /^\s*([▏▎▍▌▋▊▉█▇▆▅▄▃▂▁▓▒░]{3,})\s+(.+)$/;
+const esBarra = (l: string) => RE_BARRA.test(l);
+
 function celdas(fila: string): string[] {
   return fila.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
 }
@@ -124,6 +139,40 @@ export function renderMdChat(texto: string): ReactNode {
       for (const g of grupo) {
         bloques.push(<p key={`p${kb++}`} className="my-1">{inliniza(g, `p${kb}`)}</p>);
       }
+      continue;
+    }
+
+    // ── Gráfico de barras ASCII (v3.65): ≥2 líneas contiguas de bloques ──
+    if (esBarra(l)) {
+      const grupo: string[] = [];
+      while (i < lineas.length && esBarra(lineas[i])) { grupo.push(lineas[i]); i++; }
+      if (grupo.length >= 2) {
+        const filas = grupo.map((g) => {
+          const m = g.match(RE_BARRA)!;
+          return { n: m[1].length, etiqueta: m[2] };
+        });
+        const max = Math.max(...filas.map((f) => f.n));
+        const kt = `b${kb++}`;
+        bloques.push(
+          <div key={kt} className="my-2 space-y-1">
+            {filas.map((f, fi) => (
+              <div key={fi} className="flex items-center gap-2">
+                <div
+                  className="c-accbg h-3.5 shrink-0 rounded-sm"
+                  style={{ width: `${Math.max(6, Math.round((f.n / max) * 100))}%` }}
+                />
+                <span className="font-mono text-[10.5px] leading-tight">
+                  {inliniza(f.etiqueta, `${kt}l${fi}`)}
+                </span>
+              </div>
+            ))}
+          </div>,
+        );
+        continue;
+      }
+      // una sola línea de barra: párrafo normal (no romper nada)
+      bloques.push(<p key={`p${kb++}`} className="my-1">{inliniza(l, `p${kb}`)}</p>);
+      i++;
       continue;
     }
 
