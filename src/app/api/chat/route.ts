@@ -16,7 +16,12 @@ import { NIM_BASE_URL, NIM_MODEL_FAST } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+// v3.64.1: 60 s no bastan — con el thinking de 16 K del Lightning el primer
+// token puede tardar más de un minuto (medido en producción: timeout a los
+// 45 s de la llamada → 502). 300 s es el techo de Vercel con Fluid Compute
+// (ya lo usa la radiografía); el flujo no cambia: el visitante solo ve la
+// burbuja de escritura hasta que llega el stream.
+export const maxDuration = 300;
 
 const MAX_PAYLOAD = 12_000;
 const MAX_MSG_CHARS = 1_500;
@@ -224,7 +229,7 @@ export async function POST(req: NextRequest) {
           Authorization: `Bearer ${apiKey}`,
           Accept: "text/event-stream",
         },
-        signal: AbortSignal.timeout(45_000),
+        signal: AbortSignal.timeout(Number(process.env.NVIDIA_CHAT_TIMEOUT_MS ?? 120_000)),
         body: JSON.stringify({
           model: NIM_MODEL_FAST,
           // El sistema lo firma el servidor; el cliente solo aporta la conversación.
