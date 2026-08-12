@@ -153,12 +153,15 @@ export async function POST(req: NextRequest) {
     return new Response("Aurora no está configurada (falta NVIDIA_API_KEY)", { status: 500 });
   }
 
-  // v3.64.2 (medido en producción, 12-ago): con el thinking ON, un «hola»
-  // generaba 1103 chunks de razonamiento (~15 s de espera antes de la
-  // respuesta; con NIM saturado, +pausas de reintento hasta 50 s+). El
-  // chat debe ser RÁPIDO: el thinking queda APAGADO por defecto. Quien lo
-  // quiera (latencia a cambio de «pensar»): NVIDIA_CHAT_THINKING=1.
-  const thinking = (process.env.NVIDIA_CHAT_THINKING ?? "0") === "1";
+  // v3.65.1 (medido en producción, 12-ago): el thinking en el chat queda
+  // PROHIBIDO, sin override por env. Razones medidas:
+  //   · Con thinking ON, un «hola» generaba 1103 chunks de razonamiento
+  //     (~15 s de espera; >50 s con NIM saturado).
+  //   · Con NVIDIA_CHAT_THINKING=1 en Vercel, «¿Qué es Aurora?» tardó 75 s
+  //     y devolvió texto corrupto (alucinación de agente: «AccessDenied…»).
+  // El chat es un WhatsApp: rápido y corto. El razonamiento profundo es
+  // trabajo de la radiografía (/api/audit), que sí piensa y con calma.
+  const thinking = false;
 
   // v3.37: el catálogo gratuito de NIM se satura a rachas (verificado
   // 7-ago-2026) y lo hace de DOS formas:
@@ -244,10 +247,7 @@ export async function POST(req: NextRequest) {
           // v3.64 (snippet oficial de Gerard): thinking ON + razonamiento
           // 16384 top-level (dentro de chat_template_kwargs NIM lo ignora —
           // el mismo bug que corregimos en la v3.39 para la radiografía).
-          chat_template_kwargs: { enable_thinking: thinking },
-          ...(thinking ? { reasoning_budget: Number(process.env.NVIDIA_CHAT_REASONING ?? 16384) } : {}),
-          // v3.64.2: techo 4096 — el prompt de Aurora pide respuestas de 2-4
-          // frases; 16384 invitaba a extenderse sin que nadie lo pidiera.
+          chat_template_kwargs: { enable_thinking: false },
           max_tokens: Number(process.env.NVIDIA_CHAT_MAX_TOKENS ?? 4096),
           temperature: 1,
           top_p: 0.95,
