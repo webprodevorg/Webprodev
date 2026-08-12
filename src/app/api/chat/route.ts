@@ -140,10 +140,13 @@ export async function POST(req: NextRequest) {
     return new Response("Aurora no está configurada (falta NVIDIA_API_KEY)", { status: 500 });
   }
 
-  // v3.36: Nemotron 3 Ultra se gobierna con chat_template_kwargs (como en el
-  // snippet oficial de build.nvidia.com). El chat nace SIN thinking —Gerard
-  // pidió Aurora RÁPIDA—; NVIDIA_CHAT_THINKING=1 lo activa si quiere probarlo.
-  const thinking = (process.env.NVIDIA_CHAT_THINKING ?? "0") === "1";
+  // v3.64: Nemotron 3.5 Lightning se gobierna con chat_template_kwargs +
+  // reasoning_budget TOP-LEVEL (igual que la radiografía tras la v3.39).
+  // Orden de Gerard (snippet oficial build.nvidia.com): Aurora PIENSA ahora
+  // (enable_thinking true, razonamiento 16384) y puede extenderse más
+  // (max_tokens 16384). Si la latencia molesta en el día a día, se vuelve
+  // al perfil RÁPIDO con NVIDIA_CHAT_THINKING=0 (responde sin pensar).
+  const thinking = (process.env.NVIDIA_CHAT_THINKING ?? "1") === "1";
 
   // v3.37: el catálogo gratuito de NIM se satura a rachas (verificado
   // 7-ago-2026) y lo hace de DOS formas:
@@ -226,9 +229,12 @@ export async function POST(req: NextRequest) {
           model: NIM_MODEL_FAST,
           // El sistema lo firma el servidor; el cliente solo aporta la conversación.
           messages: [{ role: "system", content: sistemaPara(lang) }, ...historial],
-          // Perfil RÁPIDO: thinking apagado (ver nota arriba), respuesta corta.
+          // v3.64 (snippet oficial de Gerard): thinking ON + razonamiento
+          // 16384 top-level (dentro de chat_template_kwargs NIM lo ignora —
+          // el mismo bug que corregimos en la v3.39 para la radiografía).
           chat_template_kwargs: { enable_thinking: thinking },
-          max_tokens: 600,
+          ...(thinking ? { reasoning_budget: Number(process.env.NVIDIA_CHAT_REASONING ?? 16384) } : {}),
+          max_tokens: Number(process.env.NVIDIA_CHAT_MAX_TOKENS ?? 16384),
           temperature: 1,
           top_p: 0.95,
           stream: true,

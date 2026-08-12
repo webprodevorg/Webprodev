@@ -482,14 +482,18 @@ IDIOMA: ${REDACTA_EN[lang]} Las claves del JSON y los valores de "cat" se quedan
             ...mensajes,
             { role: "user", content: "Con todo lo anterior, entrega el informe final como JSON (sin markdown, solo el objeto)." },
           ],
-          temperature: 1,
+          // v3.64 (Gerard): Nemotron 3 Nano Omni (multimodal) con las best
+          // practices de NVIDIA: temp 0.6 · top_p 0.95 · reasoning 16384 ·
+          // max_tokens 20480. El 65536 del snippet oficial es el techo del
+          // modelo, no un objetivo: con el presupuesto vivo de 265 s la
+          // generación no llega a 20 K de salida, y si intentara pasar, la
+          // función moriría y caería el relato determinista. NVIDIA_AUDIT_
+          // MAX_TOKENS=65536 queda disponible si algún día sube el techo.
+          temperature: 0.6,
           top_p: 0.95,
-          // v3.41 (Gerard): thinking RAZONABLE — con 16384 la síntesis se
-          // medía ~66 s; con 6000 piensa lo que toca y aterriza en ~25-40 s.
-          // El modo tesis doctoral queda a un env de distancia.
-          max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 8000),
+          max_tokens: Number(process.env.NVIDIA_AUDIT_MAX_TOKENS ?? 20480),
           enableThinking: true,
-          reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 6000),
+          reasoningBudget: Number(process.env.NVIDIA_AUDIT_REASONING ?? 16384),
           timeoutMs: Math.min(
             Number(process.env.NVIDIA_AUDIT_TIMEOUT_MS ?? 265_000),
             restante

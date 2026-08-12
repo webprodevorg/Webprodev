@@ -8,15 +8,20 @@ export const NIM_BASE_URL = (
   process.env.NVIDIA_BASE_URL ?? "https://integrate.api.nvidia.com/v1"
 ).replace(/\/$/, "");
 
-/** Chat (Aurora): v3.36 pasa al Nemotron 3 Ultra de NVIDIA, a petición de
-   Gerard (el mistral-small-4-119b-2603 fue retirado del catálogo NIM → 502).
-   Mismo modelo que la radiografía, pero SIN thinking: el chat debe ser rápido. */
+/** Chat (Aurora): v3.64 — Nemotron 3.5 Lightning 30B-A3B (orden de Gerard,
+   11-ago-2026): MoE híbrido Mamba-2, 3B activos, contexto 1M, pensado para
+   agentes; sampling recomendado por NVIDIA: temp 1.0 / top_p 0.95. El
+   antiguo Nemotron 3 Ultra queda para quien lo quiera vía NVIDIA_MODEL. */
 export const NIM_MODEL_FAST =
-  process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3-ultra-550b-a55b";
+  process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
 
-/** Análisis exhaustivo (radiografía): el modelo que indicó Gerard. */
+/** Análisis exhaustivo (radiografía): v3.64 — Nemotron 3 Nano Omni
+   (orden de Gerard): multimodal (imagen/vídeo/audio/texto), 30B A3B,
+   modo reasoning. Best practices NVIDIA: temp 0.6 · top_p 0.95 ·
+   reasoning_budget 16384 · max_tokens 20480 (65536 es el techo del
+   modelo, pero el presupuesto de 300 s de la ruta manda). */
 export const NIM_MODEL_ULTRA =
-  process.env.NVIDIA_MODEL_ULTRA ?? "nvidia/nemotron-3-ultra-550b-a55b";
+  process.env.NVIDIA_MODEL_ULTRA ?? "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
 
 export function nimKey(): string | null {
   return process.env.NVIDIA_API_KEY ?? process.env.AI_API_KEY ?? null;

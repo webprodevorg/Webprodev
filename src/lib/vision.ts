@@ -46,7 +46,14 @@ export async function analizaCaptura(finalUrl: string): Promise<Vision | null> {
     if (buf.byteLength < 1_000 || buf.byteLength > 7_500_000) return null; // rara o demasiado pesada
     const dataUrl = `data:image/png;base64,${buf.toString("base64")}`;
 
-    const modelo = process.env.NVIDIA_VISION_MODEL ?? "meta/llama-3.2-11b-vision-instruct";
+    // v3.64 (Gerard): la visión pasa al mismo Nemotron 3 Nano Omni del
+    // diagnóstico (multimodal: texto+imagen en una sola llamada, sin el
+    // llama-3.2-11b aparte). Modo INSTRUCT (enable_thinking false, temp
+    // 0.2 — best practices NVIDIA): el vistazo es un JSON de 5 campos;
+    // pensar 16 K tokens antes para eso sería regalar un minuto de espera.
+    // Si algún día el omni no aceptara imágenes, se vuelve al llama-3.2-11b
+    // con NVIDIA_VISION_MODEL (fallback limpio a null, nunca rompe).
+    const modelo = process.env.NVIDIA_VISION_MODEL ?? "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
     const vr = await fetch(`${NIM_BASE_URL}/chat/completions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${nk}` },
@@ -56,6 +63,7 @@ export async function analizaCaptura(finalUrl: string): Promise<Vision | null> {
         temperature: 0.2,
         max_tokens: 320,
         stream: false,
+        chat_template_kwargs: { enable_thinking: false },
         messages: [
           {
             role: "system",
