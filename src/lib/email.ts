@@ -4,11 +4,11 @@
 // enviar de verdad desde tu dominio hay que verificarlo en resend.com y
 // poner RESEND_FROM="WebProDev <hola@webprodev.eu>".
 const RESEND_KEY = process.env.RESEND_API_KEY ?? "";
-// v3.66.1: default = el dominio verificado (webprodev.eu está verificado en
-// Resend desde el 13-ago-2026). El onboarding@resend.dev solo envía al
-// correo de la cuenta y daba 403 en el cron (medido en producción).
+// v3.69 (Gerard): los correos de plan y avisos salen de presupuesto@ — el
+// dominio webprodev.eu está verificado en Resend, así que cualquier
+// dirección local del dominio envía sin configuración extra.
 export const RESEND_FROM =
-  process.env.RESEND_FROM ?? "WebProDev <hola@webprodev.eu>";
+  process.env.RESEND_FROM ?? "WebProDev <presupuesto@webprodev.eu>";
 
 export async function enviarCorreo(to: string, subject: string, text: string): Promise<boolean> {
   return enviarCorreoHtml(to, subject, "", text);
