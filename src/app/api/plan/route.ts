@@ -64,6 +64,19 @@ type PlanIA = {
   cierre: string;
 };
 
+/** v3.69.1 (medido en producción): el modelo a veces se corrige en voz
+    alta dentro del texto («el usuario está solicitando que eu escreva…»).
+    Se limpia por si la regla del prompt fallara: fuera reflexiones,
+    balbuceos y texto que no sea del correo. */
+function limpiaAutoCorreccion(s: string): string {
+  return s
+    .replace(/^\s*(?:el usuario|the user|o usu[áa]rio|der benutzer|l'utilisateur|il visitatore)[^.]*\./gi, " ")
+    .replace(/\b(?:um+|umm+|em+|emm+|eh+|hmm+)\b/gi, " ")
+    .replace(/\b(?:deixa eu|vou escrever|let me|ich schreibe|je vais écrire)\b[^.]*\./gi, " ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 /** La IA redacta el plan a partir de las respuestas y el resultado real.
     v3.68 (Gerard): el correo DEBE sonar a persona — a Gerard, el artesano
     de Cardedeu — no a newsletter de agencia. Reglas duras + ejemplo. */
@@ -109,7 +122,12 @@ async function redactaPlanIA(args: {
       "personas respondieran distinto, el correo debe ser distinto. Prohibido frases que valdrían para " +
       "cualquiera («tu web necesita una presencia online», «adaptamos soluciones a tus necesidades»): " +
       "concreta con SU sector, SUS respuestas y SUS cifras (p. ej. «tu clínica», «el botón de cita», «el " +
-      "arranque de 400€»). No copies el ejemplo: úsalo solo como guía de tono.";
+      "arranque de 400€»). No copies el ejemplo: úsalo solo como guía de tono.\n" +
+      "- SALIDA LIMPIA (regla dura, medido en producción): contesta EXCLUSIVAMENTE con el JSON pedido. " +
+      "PROHIBIDO cualquier texto fuera del JSON, cualquier auto-corrección o ensayo en voz alta " +
+      "(«el usuario está solicitando…», «deixa eu», «vou escrever», «ummm», «espera», «let me…»). " +
+      "Si te equivocas a mitad, vuelve a empezar el JSON desde cero, entero y limpio. El contenido de " +
+      "cada campo del JSON DEBE ser texto final de correo, nunca reflexiones ni diálogo contigo mismo.";
     const r = await nimChat({
       model: NIM_MODEL_FAST,
       temperature: 0.8,
@@ -153,14 +171,15 @@ async function redactaPlanIA(args: {
     if (ini === -1 || fin === -1) return null;
     const p = JSON.parse(m.slice(ini, fin + 1)) as Partial<PlanIA>;
     if (typeof p.asunto !== "string" || typeof p.intro !== "string") return null;
+    const limpia = (x: unknown, max: number) => (typeof x === "string" ? limpiaAutoCorreccion(x).slice(0, max) : "");
     return {
-      asunto: p.asunto.slice(0, 90),
-      saludo: typeof p.saludo === "string" ? p.saludo.slice(0, 300) : "",
-      intro: p.intro.slice(0, 900),
-      alternativas: typeof p.alternativas === "string" ? p.alternativas.slice(0, 900) : "",
-      lineas: Array.isArray(p.lineas) ? p.lineas.filter((x) => typeof x === "string").map((x) => x.slice(0, 300)) : [],
-      pasos: Array.isArray(p.pasos) ? p.pasos.filter((x) => typeof x === "string").slice(0, 3).map((x) => x.slice(0, 300)) : [],
-      cierre: typeof p.cierre === "string" ? p.cierre.slice(0, 500) : "",
+      asunto: limpia(p.asunto, 90),
+      saludo: limpia(p.saludo, 300),
+      intro: limpia(p.intro, 900),
+      alternativas: limpia(p.alternativas, 900),
+      lineas: Array.isArray(p.lineas) ? p.lineas.filter((x) => typeof x === "string").map((x) => limpiaAutoCorreccion(x).slice(0, 300)) : [],
+      pasos: Array.isArray(p.pasos) ? p.pasos.filter((x) => typeof x === "string").map((x) => limpiaAutoCorreccion(x).slice(0, 300)).slice(0, 3) : [],
+      cierre: limpia(p.cierre, 500),
     };
   } catch (e) {
     console.warn("[plan] IA falló:", e instanceof Error ? e.message.slice(0, 120) : e);
