@@ -188,7 +188,8 @@ export default function Presupuesto() {
     const t = textoLibre.trim();
     if (t.length < 2) return;
     const pasoId = libreDe ?? pasoActual.id;
-    const nuevo = { ...sel, [pasoId]: LIBRE_DEFAULT[pasoId] ?? sel[pasoId] } as Seleccion;
+    const clave = pasoId as keyof Seleccion;
+    const nuevo = { ...sel, [clave]: (LIBRE_DEFAULT[pasoId] ?? sel[clave]) } as Seleccion;
     setLibres((l) => [...l, { q: pasoId, texto: t.slice(0, 300) }]);
     setLibreDe(null);
     setTextoLibre("");
