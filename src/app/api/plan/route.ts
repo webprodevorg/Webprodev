@@ -252,7 +252,7 @@ function htmlPlan(p: PlanIA, resultado: Record<string, unknown>, lang: Lang): st
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F1EA"><tr><td align="center" style="padding:32px 16px">
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border:1px solid #E5E0D8;border-radius:10px;overflow:hidden">
       <tr><td style="padding:26px 34px 8px">
-        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7E6547">WebProDev · presupuesto@webprodev.eu</p>
+        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7E6547">WebProDev · Taller de webs e IA</p>
       </td></tr>
       <tr><td style="padding:12px 34px 30px">
         ${saludo}
