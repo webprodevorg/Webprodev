@@ -60,21 +60,38 @@ type PlanIA = {
   cierre: string;
 };
 
-/** La IA redacta el plan a partir de las respuestas y el resultado real. */
+/** La IA redacta el plan a partir de las respuestas y el resultado real.
+    v3.68 (Gerard): el correo DEBE sonar a persona — a Gerard, el artesano
+    de Cardedeu — no a newsletter de agencia. Reglas duras + ejemplo. */
 async function redactaPlanIA(args: {
   lang: Lang; nombre: string;
   respuestas: string[]; resultado: Record<string, unknown>;
 }): Promise<PlanIA | null> {
   try {
     const SISTEMA =
-      "Eres WebProDev, un estudio web independiente de Barcelona (Gerard). " +
-      "Redactas el plan de la calculadora de presupuestos con el tono de la casa: cercano, honesto, " +
-      "sin humo, sin fórmulas de vendedor, sin emojis, sin prometer resultados. Frases cortas. " +
-      "Solo puedes usar los datos y precios que te doy: NUNCA inventes cifras ni combos. " +
-      "El objetivo: que la persona entienda POR QUÉ este plan le conviene y qué hace falta para empezar.";
+      "Eres Gerard, el artesano de las webs de Cardedeu. Escribes un correo personal a alguien que acaba de " +
+      "usar tu calculadora de presupuestos. ESCRIBES COMO HABLAS: como una carta breve o un WhatsApp largo a un " +
+      "vecino que te ha pedido consejo. Frases cortas. Palabras de la calle, en plata. Cero humo.\n\n" +
+      "REGLAS DURAS (incumplir cualquiera invalida el correo):\n" +
+      "- PROHIBIDO sonar a sistema o agencia: nada de «nos complace», «nuestro equipo», «gracias por tu interés», " +
+      "«esperamos que este correo te encuentre bien», «no dudes en contactarnos», «soluciones integrales», " +
+      "«sinergias», «disruptivo», «optimizar», «increíble», «espectacular».\n" +
+      "- PROHIBIDO emojis, exclamaciones de vendedor, preguntas de teleoperador al final, y prometer resultados " +
+      "(«con esto venderás más»).\n" +
+      "- Habla en PRIMERA PERSONA SINGULAR («te lo he calculado», «lo que yo haría»). Eres una persona, no un equipo.\n" +
+      "- HONESTIDAD RADICAL: si sus respuestas sugieren que NO le conviene este plan, dilo con naturalidad (" +
+      "«si al final no te cuadra, me lo dices y tan contentos»). No inventes NUNCA cifras ni combos: usa solo " +
+      "los del resultado que te dan, tal cual.\n" +
+      "- CERCANÍA DE PUEBLO: de tú a tú, sin gurús, sin postureo. Puedes empezar con un «Hola Marta, soy Gerard.» " +
+      "y usar expresiones naturales («mira», «en plata», «vamos a ver») sin abusar.\n" +
+      "- El asunto: corto, en mayúsculas de frase normal, como lo escribiría una persona (" +
+      "«Tu plan para la clínica, Marta»), NUNCA con corchetes ni [PLANTILLA] ni «Newsletter».\n" +
+      "- Estructura: saludo con su nombre si lo hay → resumen de 2-3 frases → «por qué» citando SUS respuestas y " +
+      "los precios reales → 3 pasos concretos y verbo primero → cierre honesto con tu WhatsApp +34 674 97 97 52 y " +
+      "firmado «— Gerard».";
     const r = await nimChat({
       model: NIM_MODEL_FAST,
-      temperature: 0.7,
+      temperature: 0.8,
       top_p: 0.95,
       max_tokens: 1200,
       enableThinking: false,
@@ -88,13 +105,16 @@ async function redactaPlanIA(args: {
             `Datos del visitante:\n- Nombre: ${args.nombre || "(sin nombre)"}\n` +
             `- Respuestas de valor: ${args.respuestas.join(" · ") || "(ninguna)"}\n\n` +
             `Resultado calculado (REAL, no lo cambies):\n${JSON.stringify(args.resultado, null, 1)}\n\n` +
+            `EJEMPLO DEL TONO (castellano; tradúcelo al idioma pedido manteniendo el mismo aire):\n` +
+            `Datos: Marta, clínica dental, «la web no convierte», llegan por Google, lo quiere ya, 300-500€/mes, resultado C1 (400€ arranque + 300€/mes, primer mes 150€).\n` +
+            `→ asunto: "Tu plan para la clínica, Marta"\n` +
+            `→ saludo: "Hola Marta, soy Gerard. He visto lo que has calculado y te lo cuento en plata."\n` +
+            `→ resumen: "Para tu caso — clínica dental, con pacientes que llegan buscando en Google — el plan que encaja es el C1: la web con citas online más 2 vídeos al mes. Sale a 300€/mes, y el primer mes a 150€."\n` +
+            `→ por_que: ["Me dijiste que la web no os convierte: el teléfono y el botón de cita a la vista, más un asistente que propone cita 24/7, es lo que recupera al paciente que hoy se va.", "Me dijiste que os encuentran por Google: la web irá con SEO local y datos estructurados para que os encuentren a ti, no al de al lado.", "El precio es el público y cerrado por escrito: 400€ de arranque + 300€/mes, y el primer mes de C1 a 150€. Sin sorpresas."]\n` +
+            `→ pasos: ["Escríbeme por WhatsApp y te preparo el presupuesto cerrado", "Lo firmamos y arrancamos (50% al empezar)", "En 7 días laborables la web está viva y el primer vídeo, en marcha"]\n` +
+            `→ cierre: "Sin humo: si al final no te cuadra, me lo dices y tan contentos. Cualquier cosa, mi WhatsApp es +34 674 97 97 52. — Gerard"\n\n` +
             `Responde SOLO con un JSON con estas claves:\n` +
-            `{"asunto": "asunto de correo corto (<60 caracteres), sin emojis",\n` +
-            ` "saludo": "una frase de saludo con su nombre si lo hay, en tono de la casa",\n` +
-            ` "resumen": "2-3 frases: el plan recomendado y por qué encaja con lo que respondió",\n` +
-            ` "por_que": ["2-4 frases: los motivos concretos, citando SUS respuestas y los precios reales del resultado"],\n` +
-            ` "pasos": ["3 pasos concretos para arrancar, verbo primero, sin fechas prometidas"],\n` +
-            ` "cierre": "una frase final honesta + el WhatsApp +34 674 97 97 52"}`,
+            `{"asunto": "...", "saludo": "...", "resumen": "...", "por_que": ["..."], "pasos": ["..."], "cierre": "..."}`,
         },
       ],
     });
@@ -118,15 +138,24 @@ async function redactaPlanIA(args: {
   }
 }
 
-/** Plan determinista (plan B sin IA): el contenido real del cálculo. */
+/** Plan determinista (plan B sin IA): el contenido real del cálculo,
+    escrito en el tono de la casa (v3.68: humano, primera persona). */
 function planDeterminista(resultado: Record<string, unknown>, notas: string[]): PlanIA {
+  const combo = String(resultado.combo ?? "");
+  const comboNombre = String(resultado.comboNombre ?? "");
+  const setup = String(resultado.setup ?? "");
+  const mensual = resultado.mensual ? ` + ${String(resultado.mensual)}` : "";
   return {
-    asunto: "Tu plan WebProDev",
-    saludo: "",
-    resumen: `Tu plan: ${String(resultado.comboNombre ?? "")} — ${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${resultado.mensual}` : ""}.`,
+    asunto: `Tu plan (${combo}) — tal como lo has calculado`,
+    saludo: "Hola, soy Gerard. Te dejo el plan que has calculado, en plata.",
+    resumen: `El combo ${combo} (${comboNombre}) es el que encaja con lo que has respondido: ${setup}${mensual}. El precio es el público, cerrado por escrito antes de empezar.`,
     por_que: notas.slice(0, 4),
-    pasos: ["Escríbenos por WhatsApp para cerrar la cifra por escrito", "Te pasamos el presupuesto cerrado", "Empezamos: 50% al arrancar, 50% al entregar"],
-    cierre: "Cualquier duda, por WhatsApp +34 674 97 97 52. — Gerard",
+    pasos: [
+      "Escríbeme por WhatsApp y te preparo el presupuesto cerrado",
+      "Lo firmamos y arrancamos (50% al empezar, 50% al entregar)",
+      "En 7 días laborables está entregado",
+    ],
+    cierre: "Si al final no te cuadra, me lo dices y tan contentos. Mi WhatsApp: +34 674 97 97 52. — Gerard",
   };
 }
 
@@ -164,6 +193,7 @@ function htmlPlan(p: PlanIA, resultado: Record<string, unknown>, lang: Lang): st
         <p style="margin:20px 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">Siguientes pasos</p>
         <ol style="margin:0 0 20px;padding-left:20px;font-size:15px">${pasos}</ol>
         <p style="margin:16px 0 0;line-height:1.6;font-size:15px">${esc(p.cierre)}</p>
+        <p style="margin:20px 0 0;font-family:Georgia,serif;font-size:13px;color:#1A1713">Gerard — Cardedeu · webprodev.eu</p>
         <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #EEE9E1;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6F6454">
           Recibes esto porque pediste tu plan en webprodev.eu/presupuesto. Si ya no quieres avisos: <a href="https://webprodev.eu/api/leads/unsubscribe?email=%EMAIL%" style="color:#7E6547">darte de baja en un clic</a>.
         </p>
