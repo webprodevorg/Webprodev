@@ -87,12 +87,13 @@ async function redactaPlanIA(args: {
       "- CERCANÍA DE PUEBLO: de tú a tú, sin gurús, sin postureo. Puedes empezar con un «Hola Marta, soy Gerard.» " +
       "y usar expresiones naturales («mira», «en plata», «vamos a ver») sin abusar.\n" +
       "- El asunto: corto, en mayúsculas de frase normal, como lo escribiría una persona (" +
-      "«Tu plan para la clínica, Marta»), NUNCA con corchetes ni [PLANTILLA] ni «Newsletter».\n" +
+      "«Tu plan para la clínica, Marta»), NUNCA con corchetes ni [PLANTILLA] ni «Newsletter». " +
+      "Usa el nombre O el sector, NO los dos repetidos: nunca escribas el nombre dos veces en el asunto.\n" +
       "- ESTRUCTURA: saludo con su nombre si lo hay → resumen de 2-3 frases → «por qué» citando SUS respuestas y " +
-      "los precios reales → «lineas»: UNA frase corta y personalizada POR CADA línea del desglose (tantas " +
-      "entradas como líneas haya; explica qué cubre ESA línea y por qué está en SU caso, sin repetir el " +
-      "concepto tal cual) → 3 pasos concretos y verbo primero → cierre honesto con tu WhatsApp +34 674 97 97 52 " +
-      "y firmado «— Gerard».\n" +
+      "los precios reales → «lineas»: UNA frase corta y personalizada POR CADA línea del desglose — el número " +
+      "de entradas de «lineas» debe ser EXACTAMENTE igual al número de líneas del desglose (ni una más ni una " +
+      "menos); explica qué cubre ESA línea y por qué está en SU caso, sin repetir el concepto tal cual → 3 " +
+      "pasos concretos y verbo primero → cierre honesto con tu WhatsApp +34 674 97 97 52 y firmado «— Gerard».\n" +
       "- ESPECÍFICO, NUNCA PLANTILLA (regla de oro): este correo es para ESTA persona y ESTE caso. Si dos " +
       "personas respondieran distinto, el correo debe ser distinto. Prohibido frases que valdrían para " +
       "cualquiera («tu web necesita una presencia online», «adaptamos soluciones a tus necesidades»): " +
