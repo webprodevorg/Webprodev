@@ -4,22 +4,30 @@
 // enviar de verdad desde tu dominio hay que verificarlo en resend.com y
 // poner RESEND_FROM="WebProDev <hola@webprodev.eu>".
 const RESEND_KEY = process.env.RESEND_API_KEY ?? "";
-// v3.69 (Gerard): los correos de plan y avisos salen de presupuesto@ — el
-// dominio webprodev.eu está verificado en Resend, así que cualquier
-// dirección local del dominio envía sin configuración extra.
+// v3.73 (Gerard): tres direcciones del dominio, cada una para su oficio:
+//   · presupuesto@ → presupuestos y diagnósticos (automatizado comercial)
+//   · news@        → la newsletter semanal (cron)
+//   · hola@        → la humana: la usa Gerard para correspondencia (no el
+//                    código; para enviarla desde Gmail se usa SMTP, ver
+//                    la nota en .env.local.example — NO hace falta Workspace)
 export const RESEND_FROM =
   process.env.RESEND_FROM ?? "WebProDev <presupuesto@webprodev.eu>";
+export const RESEND_FROM_NEWS =
+  process.env.RESEND_FROM_NEWS ?? "WebProDev <news@webprodev.eu>";
+export const RESEND_FROM_HOLA =
+  process.env.RESEND_FROM_HOLA ?? "WebProDev <hola@webprodev.eu>";
 
-export async function enviarCorreo(to: string, subject: string, text: string): Promise<boolean> {
-  return enviarCorreoHtml(to, subject, "", text);
+export async function enviarCorreo(to: string, subject: string, text: string, from?: string): Promise<boolean> {
+  return enviarCorreoHtml(to, subject, "", text, from);
 }
 
 /** Envío con cuerpo HTML (visual) + texto plano. v3.67: el plan de la
-    calculadora llega bonito (HTML) y legible (texto) a la vez. */
-export async function enviarCorreoHtml(to: string, subject: string, html: string, text: string): Promise<boolean> {
+    calculadora llega bonito (HTML) y legible (texto) a la vez.
+    v3.73: `from` por propósito (presupuesto@ / news@ / hola@). */
+export async function enviarCorreoHtml(to: string, subject: string, html: string, text: string, from?: string): Promise<boolean> {
   if (!RESEND_KEY) return false;
   try {
-    const body: Record<string, unknown> = { from: RESEND_FROM, to: [to], subject, text };
+    const body: Record<string, unknown> = { from: from ?? RESEND_FROM, to: [to], subject, text };
     if (html.trim()) body.html = html;
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",

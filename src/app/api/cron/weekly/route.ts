@@ -6,7 +6,7 @@
 // por ejecución (cola de la casa: 2 proyectos/mes, no somos un mailer).
 import { NextRequest, NextResponse } from "next/server";
 import { leadsPendientes, updateLead } from "@/lib/supabase";
-import { enviarCorreo, RESEND_FROM } from "@/lib/email";
+import { enviarCorreo, RESEND_FROM_NEWS } from "@/lib/email";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 
 export const dynamic = "force-dynamic";
@@ -112,13 +112,13 @@ export async function GET(req: NextRequest) {
       continue;
     }
     console.info(`[cron] lead ${String(lead.id).slice(0, 8)}: redactado OK (${email.subject.slice(0, 60)}) → enviando a ${String(lead.email)}`);
-    const enviado = await enviarCorreo(String(lead.email), email.subject, email.body);
+    const enviado = await enviarCorreo(String(lead.email), email.subject, email.body, RESEND_FROM_NEWS); // v3.73: la newsletter sale de news@
     if (enviado) {
       await updateLead(String(lead.id), { email_enviado_at: new Date().toISOString() });
       ok++;
       console.info(`[cron] lead ${String(lead.id).slice(0, 8)}: enviado ✓`);
     } else {
-      console.warn(`[cron] lead ${String(lead.id).slice(0, 8)}: Resend rechazó el envío (from=${RESEND_FROM})`);
+      console.warn(`[cron] lead ${String(lead.id).slice(0, 8)}: Resend rechazó el envío (from=${RESEND_FROM_NEWS})`);
       fail++;
     }
     await new Promise((r) => setTimeout(r, 800)); // respiro entre envíos

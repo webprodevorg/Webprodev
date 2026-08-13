@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
 import Link from "next/link";
 import { WordReveal, OriginButton } from "./fx";
 import { useLang, useLocalized } from "@/lib/useLang";
@@ -9,12 +10,22 @@ export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
 
-  /* v3.70 (Gerard, del vídeo que grabó): la linterna — al pasar el ratón
-     por el hero se revela, en un círculo que sigue al cursor, la imagen
-     del taller que vive debajo del papel. Solo con puntero fino y nunca
-     para robots/medidores (html.no-intro). */
-  const [reveal, setReveal] = useState({ on: false, x: 0, y: 0 });
+  /* v3.73 (Gerard + consejo de su amigo, acertado en ambos puntos):
+     la linterna con FÍSICA — el círculo no va pegado al cursor (1:1, rígido)
+     sino que lo PERSIGUE con un muelle (inercia + fricción), y la máscara
+     es un degradado suave (black 0% → transparent 82%), nada de bordes
+     duros. La máscara vive sobre la IMAGEN (enfoque spotlight): solo se ve
+     la foto dentro del círculo difuminado; fuera, el papel. Solo con
+     puntero fino y nunca para robots/medidores (html.no-intro). */
+  const [on, setOn] = useState(false);
   const secRef = useRef<HTMLElement>(null);
+
+  // coordenadas crudas del cursor → muelle (damping/stiffness/mass)
+  const mx = useMotionValue(-400);
+  const my = useMotionValue(-400);
+  const sx = useSpring(mx, { damping: 25, stiffness: 150, mass: 0.5 });
+  const sy = useSpring(my, { damping: 25, stiffness: 150, mass: 0.5 });
+  const mascara = useMotionTemplate`radial-gradient(circle 260px at ${sx}px ${sy}px, black 0%, transparent 82%)`;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -24,16 +35,18 @@ export default function Hero() {
     if (!sec) return;
     const move = (e: MouseEvent) => {
       const r = sec.getBoundingClientRect();
-      setReveal({ on: true, x: e.clientX - r.left, y: e.clientY - r.top });
+      mx.set(e.clientX - r.left);
+      my.set(e.clientY - r.top);
+      setOn(true);
     };
-    const leave = () => setReveal((v) => ({ ...v, on: false }));
+    const leave = () => setOn(false);
     sec.addEventListener("mousemove", move, { passive: true });
     sec.addEventListener("mouseleave", leave);
     return () => {
       sec.removeEventListener("mousemove", move);
       sec.removeEventListener("mouseleave", leave);
     };
-  }, []);
+  }, [mx, my]);
 
   return (
     <section
@@ -41,25 +54,29 @@ export default function Hero() {
       ref={secRef}
       className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12"
     >
-      {/* v3.70: la linterna — imagen debajo del papel, agujero que sigue al cursor */}
-      <div
+      {/* v3.73: la linterna con física — la imagen solo se ve dentro del
+          círculo difuminado que persigue al cursor (muelle); fuera, papel */}
+      <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
-        style={{ opacity: reveal.on ? 1 : 0 }}
+        style={{ opacity: on ? 1 : 0 }}
       >
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url(/img/reveal-workshop.webp)" }}
-        />
-        <div
-          className="absolute inset-0"
+        <motion.div
+          className="absolute inset-0 bg-cover bg-center will-change-[mask-image]"
           style={{
-            background: "rgb(var(--paper))",
-            WebkitMaskImage: `radial-gradient(circle 280px at ${reveal.x}px ${reveal.y}px, transparent 0, black 72%)`,
-            maskImage: `radial-gradient(circle 280px at ${reveal.x}px ${reveal.y}px, transparent 0, black 72%)`,
+            backgroundImage: "url(/img/reveal-workshop.webp)",
+            WebkitMaskImage: mascara,
+            maskImage: mascara,
           }}
         />
-      </div>
+      </motion.div>
+      <div
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(circle 300px at 50% 45%, rgb(var(--ochre) / 0.05), transparent 70%)",
+        }}
+      />
       {/* meta superior */}
       <div className="relative z-10 flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
