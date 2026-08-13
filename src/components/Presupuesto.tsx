@@ -307,7 +307,7 @@ export default function Presupuesto() {
             <h2 className="mt-6 font-sans text-3xl font-medium md:text-4xl">{pasoActual.titulo}</h2>
             {pasoActual.sub && <p className="mt-3 font-mono text-[13px] text-ink/85 dark:text-nink/90">{pasoActual.sub}</p>}
             {pasoActual.porQue && (
-              <p className="mt-3 border-l-2 border-ochre/50 pl-3 font-mono text-[12.5px] leading-relaxed text-ink/85 dark:text-nink/90">
+              <p className="mt-3 border-l-2 border-ochre/60 pl-3 font-mono text-[13px] leading-relaxed text-ink dark:text-nink">
                 {pasoActual.porQue}
               </p>
             )}
@@ -375,7 +375,7 @@ export default function Presupuesto() {
               </button>
             )}
           </motion.div>
-        ) : !terminado ? (
+        ) : !enviado ? (
           /* ── último paso: el correo (v3.67) ── */
           <motion.div key="email" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.45, ease: EASE }} className="mt-14">
             <div className="flex items-center justify-between gap-6">
@@ -454,7 +454,7 @@ export default function Presupuesto() {
               )}
             </form>
           </motion.div>
-        ) : terminado && enviado ? (
+        ) : enviado ? (
           <motion.div key="enviado" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
             <p className="lbl text-ochre">{tr(lang, "enviado", "enviat", "sent", "inviato", "gesendet", "envoyé")} ✓</p>
             <h2 className="mt-3 font-sans text-3xl font-medium leading-tight md:text-4xl">

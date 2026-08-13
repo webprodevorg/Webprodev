@@ -22,14 +22,16 @@ export const RESEND_FROM_HOLA =
   process.env.RESEND_FROM_HOLA ?? "WebProDev <hola@webprodev.eu>";
 
 export async function enviarCorreo(to: string, subject: string, text: string, from?: string): Promise<boolean> {
-  return enviarCorreoHtml(to, subject, "", text, from);
+  return (await enviarCorreoHtml(to, subject, "", text, from)).ok;
 }
 
 /** Envío con cuerpo HTML (visual) + texto plano. v3.67: el plan de la
     calculadora llega bonito (HTML) y legible (texto) a la vez.
     v3.73: `from` por propósito (presupuesto@ / news@ / hola@). */
-export async function enviarCorreoHtml(to: string, subject: string, html: string, text: string, from?: string): Promise<boolean> {
-  if (!RESEND_KEY) return false;
+/** Envío con cuerpo HTML (visual) + texto plano.
+    v3.80: devuelve { ok, error } para poder diagnosticar rechazos reales. */
+export async function enviarCorreoHtml(to: string, subject: string, html: string, text: string, from?: string): Promise<{ ok: boolean; error?: string }> {
+  if (!RESEND_KEY) return { ok: false, error: "RESEND_API_KEY vacía" };
   try {
     const body: Record<string, unknown> = { from: from ?? RESEND_FROM, to: [to], subject, text };
     if (html.trim()) body.html = html;
@@ -41,12 +43,13 @@ export async function enviarCorreoHtml(to: string, subject: string, html: string
       cache: "no-store",
     });
     if (!r.ok) {
-      console.warn(`[resend] HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
-      return false;
+      const det = (await r.text()).slice(0, 300);
+      console.warn(`[resend] HTTP ${r.status} (from=${body.from}): ${det}`);
+      return { ok: false, error: `Resend HTTP ${r.status}: ${det}` };
     }
-    return true;
+    return { ok: true };
   } catch (e) {
     console.warn("[resend] fallo:", e instanceof Error ? e.message.slice(0, 120) : e);
-    return false;
+    return { ok: false, error: e instanceof Error ? e.message.slice(0, 200) : "error red" };
   }
 }

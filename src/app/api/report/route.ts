@@ -240,9 +240,9 @@ export async function POST(req: NextRequest) {
     "Baja en un clic: https://webprodev.eu/api/leads/unsubscribe?email=" + email,
   ].join("\n");
 
-  const enviado = await enviarCorreoHtml(email, asunto, html, texto);
-  if (!enviado) {
-    return NextResponse.json({ ok: true, enviado: false, detalle: resendConfigurado() ? "Resend rechazó el envío (revisa RESEND_FROM)" : "RESEND_API_KEY no está en el entorno Production de Vercel" });
+  const res = await enviarCorreoHtml(email, asunto, html, texto);
+  if (!res.ok) {
+    return NextResponse.json({ ok: true, enviado: false, detalle: res.error ?? "Resend rechazó el envío" });
   }
-  return NextResponse.json({ ok: true, enviado });
+  return NextResponse.json({ ok: true, enviado: true });
 }
