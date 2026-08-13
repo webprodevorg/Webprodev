@@ -287,7 +287,7 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
             return (
               <div key={c} className="bg-paper p-6">
                 <div className="flex items-baseline justify-between">
-                  <span className="lbl text-ink/80">{CAT[c]}</span>
+                  <span className="lbl text-ink/88">{CAT[c]}</span>
                   <span className="font-sans text-2xl font-medium tabular-nums" style={{ color: colorNota(nota) }}>{nota}</span>
                 </div>
                 <div className="mt-3 h-[3px] w-full bg-ink/10">
@@ -319,12 +319,12 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
               <div className="col-span-9 md:col-span-10">
                 <div className="flex flex-wrap items-baseline gap-x-3">
                   <p className="font-sans text-base font-medium text-ink md:text-lg">{h.titulo}</p>
-                  <span className="lbl text-mute/70">{CAT[h.cat]}</span>
+                  <span className="lbl text-mute/85">{CAT[h.cat]}</span>
                 </div>
                 <p className="mt-1.5 max-w-2xl font-mono text-[13px] leading-relaxed text-mute">
-                  <span className="text-ink/70">{tr(lang, "Qué significa para ti: ", "Què significa per a tu: ", "What it means for you: ", "Cosa significa per te: ", "Was das für dich bedeutet: ", "Ce que ça signifie pour toi : ")}</span>{h.queSignifica}
+                  <span className="text-ink/82">{tr(lang, "Qué significa para ti: ", "Què significa per a tu: ", "What it means for you: ", "Cosa significa per te: ", "Was das für dich bedeutet: ", "Ce que ça signifie pour toi : ")}</span>{h.queSignifica}
                 </p>
-                {h.detalle && <p className="mt-1 font-mono text-[12.5px] text-mute/80">{h.detalle}</p>}
+                {h.detalle && <p className="mt-1 font-mono text-[12.5px] text-mute/88">{h.detalle}</p>}
               </div>
             </div>
           ))}
@@ -343,7 +343,7 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
             {inf.ia.plan.map((p, i) => (
               <li key={i} className="grid grid-cols-12 gap-x-4 border-t border-nink/18 pt-5">
                 <span className="lbl col-span-2 text-ash md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-                <p className="col-span-10 max-w-2xl font-mono text-[13.5px] leading-relaxed text-nink/90 md:col-span-11">{p}</p>
+                <p className="col-span-10 max-w-2xl font-mono text-[13.5px] leading-relaxed text-nink/95 md:col-span-11">{p}</p>
               </li>
             ))}
           </ol>

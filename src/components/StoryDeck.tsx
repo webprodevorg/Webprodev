@@ -96,7 +96,7 @@ export default function StoryDeck() {
         </div>
 
         {/* etiqueta de la pieza */}
-        <span className="lbl absolute left-4 top-7 z-10 text-nink/90">{pick6(lang, STORIES[idx].tag)}</span>
+        <span className="lbl absolute left-4 top-7 z-10 text-nink/95">{pick6(lang, STORIES[idx].tag)}</span>
 
         {/* zonas de toque */}
         <button
@@ -113,7 +113,7 @@ export default function StoryDeck() {
         />
 
         {/* contador */}
-        <span className="lbl absolute bottom-3 right-4 z-10 text-nink/80">
+        <span className="lbl absolute bottom-3 right-4 z-10 text-nink/88">
           {String(idx + 1).padStart(2, "0")} / {String(STORIES.length).padStart(2, "0")}
         </span>
       </div>

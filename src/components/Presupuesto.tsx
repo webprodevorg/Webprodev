@@ -44,6 +44,7 @@ export default function Presupuesto() {
   const [consent, setConsent] = useState(false);
   const [empresa, setEmpresa] = useState(""); // honeypot anti-bot
   const [enviando, setEnviando] = useState(false);
+  const [enviado, setEnviado] = useState(false); // v3.70: el resultado solo va por correo
   const [envioEstado, setEnvioEstado] = useState<"ok" | "error" | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
 
@@ -156,7 +157,7 @@ export default function Presupuesto() {
   const pasoActual = pasosActivos[paso];
   const resultado: ResultadoCalc | null = calcular(sel, lang);
   const notasTotales = resultado ? [...resultado.notas, ...notasContexto(sel, lang)] : [];
-  const terminado = resultado !== null && paso >= pasosActivos.length;
+  const terminado = resultado !== null && paso >= pasosActivos.length; // v3.70: marca el paso del correo (nunca muestra el resultado)
 
   function elegir(valor: string) {
     const nuevo = { ...sel, [pasoActual.id]: valor } as Seleccion;
@@ -231,7 +232,7 @@ export default function Presupuesto() {
       setEnvioEstado("error");
     } finally {
       setEnviando(false);
-      setPaso(pasosActivos.length);
+      setEnviado(true); // el plan ya está en su bandeja (o en pantalla no: solo correo)
     }
   }
 
@@ -314,7 +315,7 @@ export default function Presupuesto() {
             </h2>
             <p className="mt-3 max-w-xl font-mono text-[13px] leading-relaxed text-mute">
               {tr(lang,
-                "El plan, tus cifras y el porqué de cada cosa, redactados a tu medida y listos para guardar. También lo verás en pantalla al instante.",
+                "El plan, tus cifras y el porqué de cada cosa, redactados a tu medida y listos para guardar. Nada se muestra aquí: todo va a tu correo.",
                 "El pla, les teves xifres i el perquè de cada cosa, redactats a la teva mida i a punt per guardar. També el veuràs a la pantalla a l'instant.",
                 "The plan, your figures and the why of each item, written to fit you and ready to keep. You'll also see it on screen right away.",
                 "Il piano, le tue cifre e il perché di ogni cosa, scritti su misura per te e pronti da conservare. Lo vedrai anche subito a schermo.",
@@ -327,19 +328,19 @@ export default function Presupuesto() {
               <div>
                 <label htmlFor="calc-email" className="lbl text-ink">{tr(lang, "Tu correo", "El teu correu", "Your email", "La tua email", "Deine E-Mail", "Ton e-mail")}</label>
                 <input id="calc-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120}
-                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none"
+                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none"
                   placeholder={tr(lang, "tu@correo.com", "tu@correu.com", "you@email.com", "tu@email.com", "du@email.de", "toi@email.fr")} />
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="calc-nombre" className="lbl text-ink">{tr(lang, "Tu nombre (opcional)", "El teu nom (opcional)", "Your name (optional)", "Il tuo nome (opzionale)", "Dein Name (optional)", "Ton nom (facultatif)")}</label>
                   <input id="calc-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" maxLength={60}
-                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none" />
                 </div>
                 <div>
                   <label htmlFor="calc-tel" className="lbl text-ink">{tr(lang, "WhatsApp (opcional)", "WhatsApp (opcional)", "WhatsApp (optional)", "WhatsApp (opzionale)", "WhatsApp (optional)", "WhatsApp (facultatif)")}</label>
                   <input id="calc-tel" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" maxLength={30}
-                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none" />
                 </div>
               </div>
               <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
@@ -369,95 +370,28 @@ export default function Presupuesto() {
               )}
             </form>
           </motion.div>
-        ) : terminado && resultado ? (
-          <motion.div key="fin" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-14">
-            {/* 00 — estado del envío (v3.67) */}
-            {envioEstado === "ok" && (
-              <div className="border border-[#3E715C]/40 bg-[#3E715C]/8 px-5 py-4 font-mono text-[12.5px] leading-relaxed text-[#3E715C]">
-                {tr(lang,
-                  `✓ Plan enviado a ${email}. Revisa tu bandeja (y el spam, por si acaso).`,
-                  `✓ Pla enviat a ${email}. Revisa la teva bústia (i l'spam, per si de cas).`,
-                  `✓ Plan sent to ${email}. Check your inbox (and spam, just in case).`,
-                  `✓ Piano inviato a ${email}. Controlla la tua casella (e lo spam, per sicurezza).`,
-                  `✓ Plan an ${email} gesendet. Schau in dein Postfach (und in den Spam, für alle Fälle).`,
-                  `✓ Plan envoyé à ${email}. Vérifie ta boîte (et les spams, au cas où).`)}
-              </div>
-            )}
-            {envioEstado === "error" && (
-              <div className="border border-ochre/40 bg-ochre/8 px-5 py-4 font-mono text-[12.5px] leading-relaxed text-ochre">
-                {tr(lang,
-                  "El correo no ha podido salir ahora (tranquilo: tu plan está aquí abajo igualmente). Si quieres, pásaselo a Gerard por WhatsApp y te lo confirma.",
-                  "El correu no ha pogut sortir ara (tranquil: el teu pla és aquí a sota igualment). Si vols, passa-li-ho a en Gerard per WhatsApp i t'ho confirma.",
-                  "The email couldn't go out right now (don't worry: your plan is right below anyway). If you want, send it to Gerard on WhatsApp and he'll confirm it.",
-                  "L'email non è potuta uscire ora (tranquillo: il tuo piano è comunque qui sotto). Se vuoi, invialo a Gerard su WhatsApp e te lo conferma.",
-                  "Die E-Mail konnte gerade nicht rausgehen (keine Sorge: Dein Plan steht trotzdem hier unten). Schick ihn sonst an Gerard per WhatsApp.",
-                  "L'e-mail n'a pas pu partir maintenant (pas de panique : ton plan est juste en dessous). Sinon, envoie-le à Gerard sur WhatsApp.")}
-              </div>
-            )}
-
-            {/* 01 — tu combinación */}
-            <div className="border-t border-ink/18 pt-8">
-              <p className="lbl text-ochre">01 — {tr(lang, "tu plan, según la tarifa pública", "el teu pla, segons la tarifa pública", "your plan, per the public rate", "il tuo piano, secondo la tariffa pubblica", "dein Plan, nach dem öffentlichen Tarif", "ton plan, selon le tarif public")}</p>
-              <div className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-                <span className="font-serif italic text-5xl text-gold md:text-6xl">{resultado.combo.replace("-IA", "")}</span>
-                <h2 className="font-sans text-2xl font-medium md:text-3xl">{resultado.comboNombre}</h2>
-              </div>
-            </div>
-
-            {/* 02 — el desglose, con el total al final (como una factura) */}
-            <div className="mt-12">
-              <p className="lbl text-ochre">02 — {tr(lang, "el desglose", "el desglossament", "the breakdown", "il dettaglio", "die Aufschlüsselung", "le détail")}</p>
-              <dl className="mt-6 space-y-3">
-                {resultado.lineas.map((l, i) => (
-                  <div key={i} className="flex items-baseline justify-between gap-4 border-b border-ink/10 pb-3">
-                    <dt className="font-mono text-[13px] leading-relaxed text-ink">{l.concepto}</dt>
-                    <dd className="whitespace-nowrap font-sans font-medium text-ink">{l.precio}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border border-ink/18 bg-ink/[0.03] px-6 py-5">
-                <p className="lbl text-ink">{tr(lang, "el total", "el total", "the total", "il totale", "die Summe", "le total")}</p>
-                <div className="flex flex-wrap items-baseline gap-x-8 gap-y-1">
-                  <p className="font-sans text-4xl font-medium tracking-tight text-ink md:text-5xl">{resultado.setup}</p>
-                  {resultado.mensual && (
-                    <p className="font-sans text-2xl font-medium tracking-tight text-ink md:text-3xl">
-                      {resultado.mensual}
-                      <span className="lbl ml-2 text-mute">{tr(lang, "después", "després", "then", "poi", "danach", "ensuite")}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* 03 — las condiciones, sin letra pequeña */}
-            <div className="mt-12">
-              <p className="lbl text-ochre">03 — {tr(lang, "las condiciones, sin letra pequeña", "les condicions, sense lletra petita", "the terms, no fine print", "le condizioni, senza clausole nascoste", "die Bedingungen, ohne Kleingedrucktes", "les conditions, sans petites lignes")}</p>
-              <ul className="mt-6 space-y-2.5">
-                {notasTotales.map((n, i) => (
-                  <li key={i} className="font-mono text-[13px] leading-relaxed text-mute">— {n}</li>
-                ))}
-              </ul>
-            </div>
-
-            <p className="mt-8 border border-ochre/30 bg-ochre/5 px-5 py-4 font-mono text-[12.5px] leading-relaxed text-ochre">
+        ) : terminado && enviado ? (
+          <motion.div key="enviado" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+            <p className="lbl text-ochre">{tr(lang, "enviado", "enviat", "sent", "inviato", "gesendet", "envoyé")} ✓</p>
+            <h2 className="mt-3 font-sans text-3xl font-medium leading-tight md:text-4xl">
+              {tr(lang, "Tu plan está", "El teu pla és", "Your plan is", "Il tuo piano è", "Dein Plan ist", "Ton plan est")}{" "}
+              <em className="font-serif italic">{tr(lang, "en camino.", "de camí.", "on its way.", "in viaggio.", "unterwegs.", "en route.")}</em>
+            </h2>
+            <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
               {tr(lang,
-                "Esto es una horquilla orientativa calculada con precios congelados: la cifra cerrada se firma antes de empezar, por escrito, y nunca es mayor que lo acordado. Pago 50/50.",
-                "Això és una forquilla orientativa calculada amb preus congelats: la xifra tancada es signa abans de començar, per escrit, i mai és més gran que el que s'ha acordat. Pagament 50/50.",
-                "This is a rough range calculated with frozen prices: the closed figure is signed before starting, in writing, and is never higher than agreed. 50/50 payment.",
-                "Questa è una forbice orientativa calcolata con prezzi congelati: la cifra chiusa si firma prima di iniziare, per iscritto, e non è mai superiore a quanto concordato. Pagamento 50/50.",
-                "Das ist ein grober Rahmen, gerechnet mit eingefrorenen Preisen: Die feste Zahl wird vor Beginn schriftlich festgehalten und ist nie höher als vereinbart. Zahlung 50/50.",
-                "Ceci est une fourchette indicative calculée avec des prix gelés : le chiffre ferme est signé avant de commencer, par écrit, et n'est jamais supérieur à ce qui a été convenu. Paiement 50/50.")}
+                `Te lo hemos enviado a ${email}: el desglose, las condiciones de tu combo y el porqué de cada cosa, escrito a tu medida. Revisa la bandeja (y el spam, por si acaso). Si quieres hablarlo, aquí tienes el WhatsApp.`,
+                `Te l'hem enviat a ${email}: el desglossament, les condicions del teu combo i el perquè de cada cosa, escrit a la teva mida. Revisa la bústia (i l'spam, per si de cas). Si el vols parlar, aquí tens el WhatsApp.`,
+                `We sent it to ${email}: the breakdown, your combo's terms and the why of each item, written to fit you. Check your inbox (and spam, just in case). If you'd like to talk it over, here's the WhatsApp.`,
+                `Te l'abbiamo inviato a ${email}: il dettaglio, le condizioni del tuo combo e il perché di ogni cosa, scritto su misura per te. Controlla la casella (e lo spam, per sicurezza). Se vuoi parlarne, ecco il WhatsApp.`,
+                `Wir haben es an ${email} geschickt: die Aufschlüsselung, die Bedingungen deines Combos und das Warum hinter jedem Punkt — auf dich zugeschnitten. Schau in dein Postfach (und in den Spam). Wenn du darüber sprechen willst, hier ist das WhatsApp.`,
+                `Nous te l'avons envoyé à ${email} : le détail, les conditions de ton combo et le pourquoi de chaque chose, écrit sur mesure pour toi. Vérifie ta boîte (et les spams, au cas où). Si tu veux en parler, voici le WhatsApp.`)}
             </p>
-
-            <div className="mt-10 flex flex-wrap items-center gap-6">
-              <OriginButton href={waUrlCalc(resultado, lang)} variant="solid">
-                {tr(lang, "Enviárselo a Gerard por WhatsApp", "Envia-li-ho a en Gerard per WhatsApp", "Send it to Gerard on WhatsApp", "Invialo a Gerard su WhatsApp", "Schick es Gerard per WhatsApp", "Envoie-le à Gerard sur WhatsApp")}
-              </OriginButton>
-              <a href={`${L("/")}#trato`} className="group lbl text-mute transition-colors hover:text-ink">
-                {tr(lang, "ver la tarifa completa", "veure la tarifa completa", "see the full rate card", "vedi la tariffa completa", "den kompletten Tarif ansehen", "voir le tarif complet")}{" "}
-                <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
+            <div className="mt-8 flex flex-wrap gap-6">
+              <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer"
+                className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night">
+                {tr(lang, "Hablar con Gerard por WhatsApp", "Parlar amb en Gerard per WhatsApp", "Talk to Gerard on WhatsApp", "Parlare con Gerard su WhatsApp", "Mit Gerard per WhatsApp sprechen", "Parler à Gerard sur WhatsApp")}
               </a>
-              <button onClick={reiniciar} className="lbl text-ochre transition-colors hover:text-ink">{tr(lang, "↺ recalcular", "↺ recalcular", "↺ recalculate", "↺ ricalcola", "↺ neu rechnen", "↺ recalculer")}</button>
+              <button onClick={reiniciar} className="lbl text-mute transition-colors hover:text-ink">{tr(lang, "↺ recalcular", "↺ recalcular", "↺ recalculate", "↺ ricalcola", "↺ neu rechnen", "↺ recalculer")}</button>
             </div>
           </motion.div>
         ) : null}

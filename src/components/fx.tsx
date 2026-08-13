@@ -223,7 +223,7 @@ export function Preloader() {
             className="flex shrink-0 items-center gap-3.5"
           >
             <WMark className="h-[14px] w-[14px]" />
-            <span className="font-sans text-[12.5px] font-bold uppercase tracking-[0.36em] text-ink/85">
+            <span className="font-sans text-[12.5px] font-bold uppercase tracking-[0.36em] text-ink/92">
               WebProDev
             </span>
           </motion.span>
@@ -245,7 +245,7 @@ export function Preloader() {
         initial={{ opacity: 0, y: 12, scale: 1.02, filter: "blur(16px)" }}
         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
         transition={{ duration: 1.15, ease: EASE, delay: 0.8 }}
-        className="absolute left-[9%] top-[54.5%] max-w-[78%] text-left font-serif italic text-xl leading-snug text-ink/75 md:left-[12%] md:max-w-[46%] md:text-[1.65rem]"
+        className="absolute left-[9%] top-[54.5%] max-w-[78%] text-left font-serif italic text-xl leading-snug text-ink/85 md:left-[12%] md:max-w-[46%] md:text-[1.65rem]"
       >
         {PREL_FRASES[lang]}
       </motion.p>

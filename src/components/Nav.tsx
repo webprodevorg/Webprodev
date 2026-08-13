@@ -107,7 +107,7 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
                   className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-2xl border border-b-0 border-ink/20 bg-paper px-4 pb-[max(1.4rem,env(safe-area-inset-bottom))] pt-3 text-ink shadow-[0_-18px_50px_-18px_rgba(28,22,16,0.45)]"
                 >
                   <span aria-hidden className="mx-auto mb-4 block h-1 w-10 rounded-full bg-ink/25" />
-                  <p className="lbl mb-1 px-2 text-ink/60">{tr(cur, "Elige idioma", "Tria llengua", "Choose language", "Scegli lingua", "Sprache wählen", "Choisir la langue")}</p>
+                  <p className="lbl mb-1 px-2 text-ink/85">{tr(cur, "Elige idioma", "Tria llengua", "Choose language", "Scegli lingua", "Sprache wählen", "Choisir la langue")}</p>
                   <ul>
                     {LANGS.map((l) =>
                       cur === l ? (
@@ -128,8 +128,8 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
                             onClick={() => { marcaPref(l); setHoja(false); }}
                             className="group flex items-center justify-between border-b border-ink/12 px-3 py-4 transition-colors hover:bg-ink/[0.045] active:bg-ink/[0.08]"
                           >
-                            <span className="font-mono text-[15px] text-ink/85 transition-colors group-hover:text-ink">
-                              {LANG_NAME[l]} <span className="lbl ml-2 text-ink/45">{LANG_LABEL[l]}</span>
+                            <span className="font-mono text-[15px] text-ink/92 transition-colors group-hover:text-ink">
+                              {LANG_NAME[l]} <span className="lbl ml-2 text-ink/65">{LANG_LABEL[l]}</span>
                             </span>
                             <span aria-hidden className="text-ink/30 transition-transform duration-300 group-hover:translate-x-1">→</span>
                           </a>
@@ -226,7 +226,7 @@ function LangBanner() {
             {txt.volver}
           </a>
           <button type="button" onClick={quedarse}
-            className="font-mono text-[12.5px] text-ink/70 underline-offset-4 transition-colors hover:text-ink hover:underline">
+            className="font-mono text-[12.5px] text-ink/82 underline-offset-4 transition-colors hover:text-ink hover:underline">
             {txt.quedarse}
           </button>
         </div>
@@ -259,7 +259,7 @@ function LangBanner() {
         {mensaje} <span className="font-bold text-ochre">{cta}</span>
       </Link>
       <button type="button" onClick={cierra} aria-label={tr(sug, "Cerrar aviso de idioma", "Tancar l'avís de llengua", "Dismiss language note", "Chiudi l'avviso di lingua", "Sprachhinweis schließen", "Fermer l'avis de langue")}
-        className="lbl shrink-0 text-ink/60 transition-colors hover:text-ink">×</button>
+        className="lbl shrink-0 text-ink/85 transition-colors hover:text-ink">×</button>
     </motion.div>
   );
 }
@@ -406,7 +406,7 @@ export default function Nav({ base = "" }: { base?: string }) {
             {/* cabecera del panel */}
             <div className="flex items-center justify-between border-b border-nink/18 px-7 py-5 md:px-10">
               <span className="lbl text-ash">{tr(lang, "índice del taller", "índex del taller", "studio index", "indice dello studio", "Studio-Index", "index de l’atelier")}</span>
-              <button type="button" className="lbl text-nink/80 transition-colors hover:text-nink" onClick={() => setOpen(false)}>
+              <button type="button" className="lbl text-nink/88 transition-colors hover:text-nink" onClick={() => setOpen(false)}>
                 {tr(lang, "Cerrar ×", "Tancar ×", "Close ×", "Chiudi ×", "Schließen ×", "Fermer ×")}
               </button>
             </div>
@@ -483,13 +483,13 @@ export default function Nav({ base = "" }: { base?: string }) {
                 >
                   WhatsApp ↗
                 </a>
-                <a href="mailto:webprodev.eu@gmail.com" className="lbl text-nink/85 underline-offset-4 transition-colors hover:text-nink hover:underline">
+                <a href="mailto:webprodev.eu@gmail.com" className="lbl text-nink/92 underline-offset-4 transition-colors hover:text-nink hover:underline">
                   webprodev.eu@gmail.com
                 </a>
                 <span className="md:hidden"><SoundToggle /></span>
                 <button
                   type="button"
-                  className="lbl aurora-toggle text-nink/85 underline-offset-4 transition-colors hover:text-nink hover:underline md:hidden"
+                  className="lbl aurora-toggle text-nink/92 underline-offset-4 transition-colors hover:text-nink hover:underline md:hidden"
                   aria-haspopup="dialog"
                   onClick={() => { setOpen(false); abreAurora(); }}
                 >

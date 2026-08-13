@@ -3,30 +3,18 @@
 /* SoundFX v3.33 — música del taller, ALEATORIA EN CADENA (pedido de Gerard):
    «la primera siempre aleatoria, y cuando acaba una canción pasa a otra
    aleatoria; no la siguiente de una lista: otra aleatoria».
-   · 5 canciones ELEGIDAS POR GERARD (biblioteca tipo Pixabay; la licencia
-     permite uso sin atribución — nota interna, no hace falta en la web):
-     fireplace/2:05, piano/2:08, chimenea/3:12, cozy/1:16, lofi/2:11.
-     En el taller solo las hemos dejado al mismo volumen (−24 dB RMS ±0,1,
-     112 kbps) para que el salto de pista no pegue subidas ni bajadas.
-     (Las 5 piezas de autor del taller quedan de recambio en
-     .pw/recambio-musica-taller/ por si Gerard quiere mezclarlas un día.)
+   · v3.70: 11 pistas — las 5 originales + 6 nuevas de Gerard (catbox):
+     fireplace, piano+chimenea, chimenea crujiente+piano, mountain cozy,
+     lofi cozy, y el audio de su grabación de cursor (26 s).
+     Todas maquetadas a RMS −24 dBFS (±0,1) y 112 kbps para que el salto
+     de pista no pegue subidas ni bajadas.
    · La primera es aleatoria y CADA SALTO también: al terminar una pista se
      elige otra al azar (nunca la misma dos veces seguidas).
-   · Todas maquetadas a RMS −24 dBFS (±0,1) y 112 kbps (1,7 MB por pista):
-     fondo, no protagonista; ningún salto de canción sube ni baja el volumen.
    · NO SE CORTA al cambiar de página: el reproductor vive en un módulo que
-     sobrevive mientras la visita camine por enlaces internos de la app
-     (last hit v3.33: los enlaces de ruta van con next/link). Solo se
-     reinicia si el navegador recarga de verdad (F5, cerrar, entrar desde
-     fuera); si la visita la dejó encendida, se reanuda con el primer gesto.
-   · 0 bytes de red hasta que el visitante la activa (preload="none"): la
-     etiqueta la pone la web, la factura de datos la decide quien la escucha.
-   · APAGADA por defecto (los navegadores bloquean el autoplay, y un
-     altavoz que habla solo es de mala educación); fundido de entrada y de
-     salida; recuerda la preferencia y la reanuda con el primer gesto.
-   · Las dos instancias del botón (clúster desktop + drawer móvil) se
-     mantienen al tanto por el evento «wpd:sound», y al montar se mira si
-     el reproductor ya está sonando (navegación interna) para pintarse bien.
+     sobrevive mientras la visita camine por enlaces internos de la app.
+   · 0 bytes de red hasta que el visitante la activa (preload="none").
+   · APAGADA por defecto; fundido de entrada y de salida; recuerda la
+     preferencia y la reanuda con el primer gesto.
    · Robots (html.no-intro): ni se pinta el botón (regla global). */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -39,6 +27,13 @@ const PISTAS = [
   "/audio/cozy-3.mp3",
   "/audio/cozy-4.mp3",
   "/audio/cozy-5.mp3",
+  // v3.70 (Gerard, catbox): las seis nuevas
+  "/audio/cozy-6-fireplace.mp3",
+  "/audio/cozy-7-piano-fireplace.mp3",
+  "/audio/cozy-8-crackling-piano.mp3",
+  "/audio/cozy-9-mountain.mp3",
+  "/audio/cozy-10-lofi.mp3",
+  "/audio/cozy-11-grabacion.mp3",
 ];
 const VOL = 0.6;       // techo de volumen: acompaña, no manda
 const T_IN = 2000;     // ms de fundido al encender

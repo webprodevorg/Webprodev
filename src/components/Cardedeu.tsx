@@ -64,7 +64,7 @@ function Sec({ n, t, children }: { n: string; t: string; children: React.ReactNo
   );
 }
 
-const P = "font-mono text-[13.5px] leading-relaxed text-ink/85 md:text-[14.5px]";
+const P = "font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]";
 
 export default function Cardedeu() {
   const lang = useLang();

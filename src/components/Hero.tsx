@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { WordReveal, OriginButton } from "./fx";
 import { useLang, useLocalized } from "@/lib/useLang";
@@ -7,10 +8,60 @@ import { tr } from "@/lib/i18n";
 export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
+
+  /* v3.70 (Gerard, del vídeo que grabó): la linterna — al pasar el ratón
+     por el hero se revela, en un círculo que sigue al cursor, la imagen
+     del taller que vive debajo del papel. Solo con puntero fino y nunca
+     para robots/medidores (html.no-intro). */
+  const [reveal, setReveal] = useState({ on: false, x: 0, y: 0 });
+  const secRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (document.documentElement.classList.contains("no-intro")) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const sec = secRef.current;
+    if (!sec) return;
+    const move = (e: MouseEvent) => {
+      const r = sec.getBoundingClientRect();
+      setReveal({ on: true, x: e.clientX - r.left, y: e.clientY - r.top });
+    };
+    const leave = () => setReveal((v) => ({ ...v, on: false }));
+    sec.addEventListener("mousemove", move, { passive: true });
+    sec.addEventListener("mouseleave", leave);
+    return () => {
+      sec.removeEventListener("mousemove", move);
+      sec.removeEventListener("mouseleave", leave);
+    };
+  }, []);
+
   return (
-    <section id="taller" className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12">
+    <section
+      id="taller"
+      ref={secRef}
+      className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12"
+    >
+      {/* v3.70: la linterna — imagen debajo del papel, agujero que sigue al cursor */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
+        style={{ opacity: reveal.on ? 1 : 0 }}
+      >
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: "url(/img/reveal-workshop.webp)" }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "rgb(var(--paper))",
+            WebkitMaskImage: `radial-gradient(circle 280px at ${reveal.x}px ${reveal.y}px, transparent 0, black 72%)`,
+            maskImage: `radial-gradient(circle 280px at ${reveal.x}px ${reveal.y}px, transparent 0, black 72%)`,
+          }}
+        />
+      </div>
       {/* meta superior */}
-      <div className="flex items-start justify-between gap-8">
+      <div className="relative z-10 flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
           "Taller de webs e IA · Barcelona, ES — 41.38°N, 2.17°E · para toda Catalunya",
           "Taller de webs i IA · Barcelona, CAT — 41.38°N, 2.17°E · per a tota Catalunya",
@@ -30,7 +81,7 @@ export default function Hero() {
       </div>
 
       {/* titular */}
-      <div className="pb-8 md:pb-12">
+      <div className="relative z-10 pb-8 md:pb-12">
         <h1 className="font-sans font-medium text-display">
           <WordReveal as="span" text={tr(lang, "Resultado de gran agencia,", "Resultat de gran agència,", "Big-agency results,", "Risultato da grande agenzia,", "Agentur-Qualität,", "Résultat de grande agence,")} className="block" />
           <span className="block">

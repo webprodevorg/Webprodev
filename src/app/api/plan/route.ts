@@ -101,6 +101,11 @@ async function redactaPlanIA(args: {
       "los del resultado que te dan, tal cual.\n" +
       "- CERCANÍA DE PUEBLO: de tú a tú, sin gurús, sin postureo. Puedes empezar con un «Hola Marta, soy Gerard.» " +
       "y usar expresiones naturales («mira», «en plata», «vamos a ver») sin abusar.\n" +
+      "- PERSONALIDAD (v3.70, lo que más importa a Gerard): escribe como un ARTESANO DE PUEBLO que domina " +
+      "su oficio — conversacional, amable, directo, con sentido común de taller. Las frases deben leerse " +
+      "como si las hubiera tecleado una persona en su cocina un domingo por la tarde, no como un texto " +
+      "corporativo ni como un anuncio. Puedes mencionar cosas de oficio con naturalidad («te lo monto yo " +
+      "a mano», «el código es tuyo de verdad»). Nada de relleno: cada frase tiene que aportar.\n" +
       "- El asunto: corto, en mayúsculas de frase normal, como lo escribiría una persona (" +
       "«Tu plan para la clínica, Marta»), NUNCA con corchetes ni [PLANTILLA] ni «Newsletter». " +
       "Usa el nombre O el sector, NO los dos repetidos: nunca escribas el nombre dos veces en el asunto.\n" +
@@ -215,86 +220,63 @@ function planDeterminista(resultado: Record<string, unknown>, notas: string[]): 
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Plantilla visual (HTML inline) del correo del plan.
-    v3.69: texto de introducción (qué es y por qué este) + desglose visual
-    tipo factura: cada línea con su número, su explicación y su precio en
-    una pastilla; el total destacado en caja oscura. */
+/** Plantilla del correo del plan — v3.70 (Gerard): NADA de newsletter.
+    Es un texto plano, conversacional, escrito como lo haría una persona
+    de pueblo que entiende su oficio. Solo al final, una tabla limpia con
+    el desglose de precios y las cláusulas de ESE combo. */
 function htmlPlan(p: PlanIA, resultado: Record<string, unknown>, lang: Lang): string {
   const combo = esc(String(resultado.combo ?? ""));
   const comboNombre = esc(String(resultado.comboNombre ?? ""));
   const setup = esc(String(resultado.setup ?? ""));
   const mensual = resultado.mensual ? esc(String(resultado.mensual)) : "";
-  const saludo = p.saludo ? `<p style="margin:0 0 16px">${esc(p.saludo)}</p>` : "";
-  const intro = p.intro ? `<p style="margin:0 0 18px;font-size:15.5px;line-height:1.7;color:#2A2620">${esc(p.intro)}</p>` : "";
-  const alternativas = p.alternativas ? (
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td style="background:#F7F1E7;border-left:3px solid #C9A87C;border-radius:8px;padding:14px 18px">` +
-    `<p style="margin:0 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">¿Y por qué este y no otro?</p>` +
-    `<p style="margin:0;font-size:14.5px;line-height:1.65;color:#2A2620">${esc(p.alternativas)}</p>` +
-    `</td></tr></table>`
-  ) : "";
-  const pasos = p.pasos.map((x, i) => `<li style="margin:6px 0;line-height:1.55"><strong>${i + 1}.</strong> ${esc(x)}</li>`).join("");
+  const saludo = p.saludo ? `<p style="margin:0 0 18px;font-size:16px;line-height:1.75;color:#2A2620">${esc(p.saludo)}</p>` : "";
+  const intro = p.intro ? `<p style="margin:0 0 18px;font-size:16px;line-height:1.75;color:#2A2620">${esc(p.intro)}</p>` : "";
+  const alternativas = p.alternativas ? `<p style="margin:0 0 22px;font-size:16px;line-height:1.75;color:#2A2620">${esc(p.alternativas)}</p>` : "";
+  const pasos = p.pasos.map((x, i) => `${i + 1}. ${esc(x)}`).join("<br>");
 
-  /* ── El desglose visual (v3.69): número en círculo + concepto + precio ── */
+  /* Desglose en tabla limpia (concepto | precio) con la nota personalizada */
   const lineas = Array.isArray(resultado.lineas) ? (resultado.lineas as { concepto?: string; precio?: string }[]) : [];
-  const filasDesglose = lineas.map((l, i) => {
-    const concepto = esc(String(l.concepto ?? ""));
-    const precio = esc(String(l.precio ?? ""));
-    const nota = p.lineas[i] ? `<p style="margin:3px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#6F6454;font-style:italic">${esc(p.lineas[i])}</p>` : "";
-    return (
-      `<tr>` +
-      `<td style="padding:12px 0;border-bottom:1px solid #F0EBE2;vertical-align:top;width:30px">` +
-      `<span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:#FAF9F6;border:1px solid #D8CDBB;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;color:#7E6547;text-align:center">${i + 1}</span>` +
-      `</td>` +
-      `<td style="padding:12px 0 12px 12px;border-bottom:1px solid #F0EBE2;vertical-align:top">` +
-      `<p style="margin:0;font-size:14.5px;line-height:1.45;color:#1A1713">${concepto}</p>${nota}` +
-      `</td>` +
-      `<td style="padding:12px 0 12px 16px;border-bottom:1px solid #F0EBE2;text-align:right;vertical-align:top;white-space:nowrap">` +
-      `<span style="display:inline-block;background:#F2EBDD;border:1px solid #E2D5BD;border-radius:999px;padding:5px 12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#7E6547">${precio}</span>` +
-      `</td>` +
-      `</tr>`
-    );
-  }).join("");
+  const filasConNotas = lineas.map((l, i) =>
+    `<tr>` +
+    `<td style="padding:9px 12px 9px 0;border-bottom:1px solid #E7E1D6;font-size:14px;line-height:1.5;color:#2A2620">${esc(String(l.concepto ?? ""))}${p.lineas[i] ? `<div style="font-size:12px;color:#6F6454;font-style:italic;margin-top:2px">${esc(p.lineas[i])}</div>` : ""}</td>` +
+    `<td style="padding:9px 0 9px 12px;border-bottom:1px solid #E7E1D6;font-size:14px;font-weight:600;color:#1A1713;white-space:nowrap;text-align:right;vertical-align:top">${esc(String(l.precio ?? ""))}</td>` +
+    `</tr>`
+  ).join("");
+
+  /* Cláusulas del combo: las condiciones reales que ya mostraba la web */
+  const notas = Array.isArray(resultado.notas) ? (resultado.notas as string[]).slice(0, 6) : [];
+  const clausulas = notas.map((n) => `<li style="margin:5px 0;font-size:13.5px;line-height:1.6;color:#4A443B">${esc(n)}</li>`).join("");
+
   return `<!doctype html>
-<html><body style="margin:0;padding:0;background:#FAF9F6;color:#1A1713;font-family:Georgia,'Times New Roman',serif">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6"><tr><td align="center" style="padding:32px 16px">
-    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#FFFFFF;border:1px solid #E5E0D8;border-radius:12px;overflow:hidden">
-      <tr><td style="padding:28px 32px 8px">
-        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">WebProDev · Taller de webs e IA</p>
-        <h1 style="margin:12px 0 0;font-size:26px;line-height:1.15;font-weight:normal">Tu plan: <em>${comboNombre}</em></h1>
+<html><body style="margin:0;padding:0;background:#F4F1EA;color:#1A1713;font-family:Georgia,'Times New Roman',serif">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F1EA"><tr><td align="center" style="padding:32px 16px">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border:1px solid #E5E0D8;border-radius:10px;overflow:hidden">
+      <tr><td style="padding:26px 34px 8px">
+        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7E6547">WebProDev · presupuesto@webprodev.eu</p>
       </td></tr>
-      <tr><td style="padding:16px 32px 24px">
+      <tr><td style="padding:12px 34px 30px">
         ${saludo}
         ${intro}
         ${alternativas}
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6;border:1px solid #E5E0D8;border-radius:10px;margin:0 0 24px;overflow:hidden">
-          <tr><td style="padding:18px 24px 14px">
-            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">Combo ${combo} · el desglose</p>
-          </td></tr>
-          <tr><td style="padding:0 24px">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-              ${filasDesglose || `<tr><td style="padding:10px 0;border-bottom:1px solid #F0EBE2"><p style="margin:0;font-size:14px">Plan completo</p></td><td style="padding:10px 0 10px 16px;border-bottom:1px solid #F0EBE2;text-align:right;white-space:nowrap"><span style="display:inline-block;background:#F2EBDD;border:1px solid #E2D5BD;border-radius:999px;padding:5px 12px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#7E6547">${setup}</span></td></tr>`}
-              <tr>
-                <td colspan="2" style="padding:16px 0 18px">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1A1713;border-radius:10px">
-                    <tr>
-                      <td style="padding:16px 20px">
-                        <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#C9A87C">Total · precio cerrado por escrito</p>
-                        <p style="margin:6px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:700;color:#FAF9F6;line-height:1.1">${setup}</p>
-                        ${mensual ? `<p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:600;color:#C9A87C">+ ${mensual}</p>` : ""}
-                        <p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;color:#A79B8A">Pago 50/50 · código y diseño tuyos</p>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </td></tr>
+
+        <p style="margin:26px 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7E6547">El desglose — combo ${combo} (${comboNombre})</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 0">
+          ${filasConNotas || `<tr><td style="padding:9px 0;font-size:14px">Plan completo</td><td style="padding:9px 0 9px 12px;font-size:14px;font-weight:600;text-align:right;white-space:nowrap">${setup}</td></tr>`}
+          <tr>
+            <td style="padding:12px 12px 14px 0;font-size:14px;font-weight:700;color:#1A1713">Total</td>
+            <td style="padding:12px 0 14px 12px;font-size:19px;font-weight:700;color:#7E6547;text-align:right;white-space:nowrap">${setup}${mensual ? ` <span style="font-size:14px;color:#6F6454">+ ${mensual}</span>` : ""}</td>
+          </tr>
         </table>
-        <p style="margin:20px 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">Siguientes pasos</p>
-        <ol style="margin:0 0 20px;padding-left:20px;font-size:15px">${pasos}</ol>
-        <p style="margin:16px 0 0;line-height:1.6;font-size:15px">${esc(p.cierre)}</p>
-        <p style="margin:20px 0 0;font-family:Georgia,serif;font-size:13px;color:#1A1713">Gerard — Cardedeu · webprodev.eu</p>
-        <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #EEE9E1;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6F6454">
+
+        <p style="margin:26px 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7E6547">Las condiciones de este combo</p>
+        <ul style="margin:8px 0 0;padding-left:20px">${clausulas || "<li style='font-size:13.5px'>Precio cerrado por escrito antes de empezar.</li>"}</ul>
+
+        <p style="margin:26px 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7E6547">Para arrancar</p>
+        <p style="margin:8px 0 0;font-size:15px;line-height:1.8;color:#2A2620">${pasos}</p>
+
+        <p style="margin:24px 0 0;font-size:15px;line-height:1.75;color:#2A2620">${esc(p.cierre)}</p>
+        <p style="margin:18px 0 0;font-size:14px;color:#1A1713">Gerard — Cardedeu · webprodev.eu</p>
+        <p style="margin:26px 0 0;padding-top:14px;border-top:1px solid #EEE9E1;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6F6454">
           Recibes esto porque pediste tu plan en webprodev.eu/presupuesto. Si ya no quieres avisos: <a href="https://webprodev.eu/api/leads/unsubscribe?email=%EMAIL%" style="color:#7E6547">darte de baja en un clic</a>.
         </p>
       </td></tr>

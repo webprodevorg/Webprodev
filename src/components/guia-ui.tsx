@@ -42,14 +42,14 @@ export function GuiaCap({
       </h2>
       <div className="col-span-12 md:col-span-6 md:col-start-7">
         {paras.map((p, i) => (
-          <p key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/85 md:text-[14.5px] [&:not(:first-child)]:mt-5">
+          <p key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px] [&:not(:first-child)]:mt-5">
             {pick6(lang, p)}
           </p>
         ))}
         {vinetas && (
           <ul className="mt-6 space-y-4 border-t border-ink/18 pt-6">
             {vinetas.map((v, i) => (
-              <li key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/85 md:text-[14.5px]">
+              <li key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]">
                 — {pick6(lang, v)}
               </li>
             ))}
@@ -74,7 +74,7 @@ export function GuiaMedia({ titulo, items, nota }: { titulo: Tup6; items: Tup6[]
         <div className="col-span-12 md:col-span-6 md:col-start-7">
           <ul className="space-y-4">
             {items.map((v, i) => (
-              <li key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/85 md:text-[14.5px]">
+              <li key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]">
                 — {pick6(lang, v)}
               </li>
             ))}

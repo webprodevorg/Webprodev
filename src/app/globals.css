@@ -10,7 +10,7 @@
   --ink: 26 23 19;        /* #1A1713 */
   --mute: 111 100 84;     /* #6F6454 — AA 5.46 sobre paper    */
   --ochre: 126 101 71;    /* #7E6547 — AA 5.16 sobre paper    */
-  --gold: 154 126 95;     /* #9A7E5F — AA-large sobre paper   */
+  --gold: 138 106 63;     /* #8A6A3F — AA 4.7 sobre paper (v3.70: #9A7E5F daba 3.4:1) */
 
   /* ── Skin del chat (Aurora) — papel en claro, noche en oscuro ── */
   --chat-bg: 250 249 246;

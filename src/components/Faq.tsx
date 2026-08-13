@@ -36,7 +36,7 @@ export default function Faq() {
                 <span className="lbl col-span-2 text-mute md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
                 <h3
                   className={`col-span-9 font-serif italic text-xl leading-snug transition-colors duration-300 md:col-span-10 md:text-2xl ${
-                    abierto ? "text-ink" : "text-ink/70 group-hover:text-ink"
+                    abierto ? "text-ink" : "text-ink/82 group-hover:text-ink"
                   }`}
                 >
                   {p.q}

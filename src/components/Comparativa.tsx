@@ -548,7 +548,7 @@ export default function Comparativa() {
           <div className="col-span-12 md:col-span-6 md:col-start-7">
             <ul className="space-y-4">
               {m.lineas.map((li, i) => (
-                <li key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/85 md:text-[14.5px]">
+                <li key={i} className="font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]">
                   {pick6(lang, li.t)}
                   {li.fuente && (
                     <>
@@ -608,7 +608,7 @@ export default function Comparativa() {
                   {p.celdas.map((c, j) => (
                     <td key={j} className={`border-b border-ink/18 py-4 pr-4 align-top font-mono text-[12.5px] leading-relaxed ${j === 4 ? "bg-ochre/[0.04]" : ""}`}>
                       <span className={`${SIMBOLO[c.s].cls} font-bold`}>{SIMBOLO[c.s].mark}</span>{" "}
-                      <span className="text-ink/85">{pick6(lang, c.t)}</span>
+                      <span className="text-ink/92">{pick6(lang, c.t)}</span>
                     </td>
                   ))}
                 </tr>
@@ -632,7 +632,7 @@ export default function Comparativa() {
         <p className="lbl text-ochre">
           {tr(lang, "las fuentes — compruébalo todo", "les fonts — comprova-ho tot", "the sources — check everything", "le fonti — controlla tutto", "die Quellen — prüf alles nach", "les sources — vérifie tout")}
         </p>
-        <p className="mt-6 max-w-2xl font-mono text-[13.5px] leading-relaxed text-ink/85 md:text-[14.5px]">
+        <p className="mt-6 max-w-2xl font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]">
           {tr(lang,
             `Todos los números salen de estas páginas oficiales, tal como estaban el ${pick6(lang, FECHA)}. Las cifras con «~» dependen del país, la divisa y si pagas mes o año: el número exacto de HOY está en su web, no en la mía.`,
             `Tots els números surten d'aquestes pàgines oficials, tal com estaven el ${pick6(lang, FECHA)}. Les xifres amb «~» depenen del país, la divisa i si pagues mes o any: el número exacte d'AVUI és a la seva web, no a la meva.`,

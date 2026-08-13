@@ -64,7 +64,7 @@ export default function Cookies() {
                         <th className="py-2 font-normal">duration</th>
                       </tr>
                     </thead>
-                    <tbody className="text-ink/80">
+                    <tbody className="text-ink/88">
                       <tr className="border-b border-ink/14">
                         <td className="py-2 pr-4 font-mono">wpd_cookies_v1</td>
                         <td className="py-2 pr-4">local</td>

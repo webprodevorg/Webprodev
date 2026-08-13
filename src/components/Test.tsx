@@ -3,10 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { EASE, ActionButton } from "./fx";
-import ScoreRing, { colorNota } from "./ScoreRing";
-import AuditReport, {
-  sevColor, sevIcono, type Informe, type Paso,
-} from "./AuditReport";
+import { sevColor, sevIcono } from "./AuditReport";
+import type { Informe, Paso } from "./AuditReport";
 import {
   ESTADO_INICIAL, getMensajes, getPreguntas, resumenPerfil, siguienteId,
   type EstadoTest, type Opcion, type Perfil,
@@ -86,7 +84,7 @@ function pareceUrl(s: string): boolean {
   return limpiaWebInput(s) !== null;
 }
 
-type Fase = "gate" | "intro" | "datos" | "q" | "radio" | "fin";
+type Fase = "intro" | "datos" | "q" | "radio" | "fin" | "enviado";
 
 export default function Test() {
   const lang = useLang();
@@ -94,7 +92,7 @@ export default function Test() {
   const PREGUNTAS = getPreguntas(lang);
   const MENSAJES = getMensajes(lang);
   const plata = PERFIL_PLATA(lang);
-  const [fase, setFase] = useState<Fase>("gate");
+  const [fase, setFase] = useState<Fase>("intro");
   const [est, setEst] = useState<EstadoTest>(ESTADO_INICIAL);
   const [actual, setActual] = useState("sector");
   const [historial, setHistorial] = useState<[EstadoTest, string][]>([]);
@@ -118,26 +116,15 @@ export default function Test() {
   // resultado del test (calculado al terminar preguntas)
   const [resTest, setResTest] = useState<{ perfil: Perfil; nota: number } | null>(null);
 
-  /* v3.66 (orden de Gerard): gate de captación — nombre + email (teléfono
-     opcional) a cambio del diagnóstico. Los datos van a Supabase (server)
-     y sirven para el correo personalizado semanal. Quien ya se registró en
-     esta sesión se salta la puerta. Degradación elegante: si el backend
-     falla, el diagnóstico sigue sin guardar nada. */
-  const [gateNombre, setGateNombre] = useState("");
-  const [gateEmail, setGateEmail] = useState("");
-  const [gateTelefono, setGateTelefono] = useState("");
-  const [gateConsent, setGateConsent] = useState(false);
-  const [gateError, setGateError] = useState<string | null>(null);
-  const [enviandoGate, setEnviandoGate] = useState(false);
-  const [leadId, setLeadId] = useState<string | null>(null);
-  const [empresa, setEmpresa] = useState(""); // honeypot anti-bot
-
-  useEffect(() => {
-    try {
-      const id = sessionStorage.getItem("wpd-lead-id");
-      if (id) { setLeadId(id); setFase("intro"); }
-    } catch { /* sin storage: la puerta se muestra siempre */ }
-  }, []);
+  /* v3.70 (orden de Gerard): el resultado del diagnóstico NUNCA se muestra
+     en pantalla — al terminar se pide el correo y el informe completo
+     (visual, con el diseño del taller) viaja a la bandeja. */
+  const [emailDiag, setEmailDiag] = useState("");
+  const [telDiag, setTelDiag] = useState("");
+  const [consentDiag, setConsentDiag] = useState(false);
+  const [empresaDiag, setEmpresaDiag] = useState(""); // honeypot
+  const [diagError, setDiagError] = useState<string | null>(null);
+  const [enviandoDiag, setEnviandoDiag] = useState(false);
 
   // ?url= pre-rellena la web (enlaces de outreach) — v3.58: se limpia igual
   // que lo escrito a mano, para que una URL completa llegue lista.
@@ -164,45 +151,61 @@ export default function Test() {
     setFase("q");
   }
 
-  async function enviarGate(e: React.FormEvent) {
+
+
+  /* v3.70: al terminar, el informe solo viaja por correo (nunca al front). */
+  async function enviarInforme(e: React.FormEvent) {
     e.preventDefault();
-    const n = gateNombre.trim();
-    const em = gateEmail.trim().toLowerCase();
-    if (n.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !gateConsent) {
-      setGateError(tr(lang,
-        "Revisa el formulario: nombre, correo válido y consentimiento.",
-        "Revisa el formulari: nom, correu vàlid i consentiment.",
-        "Check the form: name, a valid email and consent.",
-        "Controlla il modulo: nome, email valida e consenso.",
-        "Prüfe das Formular: Name, gültige E-Mail und Einwilligung.",
-        "Vérifie le formulaire : nom, e-mail valide et consentement."));
+    const em = emailDiag.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !consentDiag) {
+      setDiagError(tr(lang,
+        "Revisa: correo válido y marcar la casilla de consentimiento.",
+        "Revisa: correu vàlid i marcar la casella de consentiment.",
+        "Check: a valid email and the consent box.",
+        "Controlla: email valida e casella di consenso.",
+        "Prüfe: gültige E-Mail und das Kästchen für die Einwilligung.",
+        "Vérifie : e-mail valide et case de consentement."));
       return;
     }
-    setGateError(null);
-    setEnviandoGate(true);
+    setDiagError(null);
+    setEnviandoDiag(true);
     try {
-      const r = await fetch("/api/leads", {
+      const r = await fetch("/api/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nombre: n, email: em, telefono: gateTelefono.trim(),
-          web_url: webInput.trim(), lang, consent: gateConsent, empresa,
+          nombre: est.nombre || nombre,
+          email: em,
+          telefono: telDiag.trim(),
+          consent: consentDiag,
+          lang,
+          empresa: empresaDiag,
+          web_url: est.webUrl,
+          informe: informe,
+          contexto: resTest
+            ? {
+                perfil: resTest.perfil.id,
+                notaTest: resTest.nota,
+                plata: resTest.perfil.titulo,
+                marcas: est.marcas,
+                propiasPalabras: est.libre.slice(0, 4).map((l) => l.texto.slice(0, 140)),
+              }
+            : null,
         }),
       });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j?.ok && j?.id) {
-        try { sessionStorage.setItem("wpd-lead-id", String(j.id)); } catch { /* sin storage */ }
-        setLeadId(String(j.id));
-      }
-      // se entre o no el registro, el visitante pasa: no castigamos al
-      // cliente por un fallo nuestro (degradación elegante v3.66)
-      setNombre(n);
-      setFase("intro");
+      if (!r.ok || !j?.ok) throw new Error("envio fallido");
+      setFase("enviado");
     } catch {
-      setNombre(n);
-      setFase("intro");
+      setDiagError(tr(lang,
+        "El envío no ha podido salir ahora. Inténtalo en un momento o escríbeme por WhatsApp y te lo preparo a mano.",
+        "L'enviament no ha pogut sortir ara. Torna-ho a provar en un moment o escriu-me per WhatsApp i te'l preparo a mà.",
+        "The send couldn't go out right now. Try again in a moment or write me on WhatsApp and I'll prepare it by hand.",
+        "L'invio non è riuscito ora. Riprova tra un momento o scrivimi su WhatsApp e te lo preparo a mano.",
+        "Der Versand hat gerade nicht geklappt. Versuch es gleich nochmal oder schreib mir per WhatsApp, ich bereite es von Hand vor.",
+        "L'envoi n'a pas pu partir maintenant. Réessaie dans un instant ou écris-moi sur WhatsApp et je te le prépare à la main."));
     } finally {
-      setEnviandoGate(false);
+      setEnviandoDiag(false);
     }
   }
 
@@ -259,32 +262,6 @@ export default function Test() {
         }
       }
       setFase((f) => (f === "radio" ? "fin" : f));
-      /* v3.66: los resultados viajan al lead (Supabase) para el correo
-         personalizado semanal. Nunca bloquea la pantalla. */
-      if (leadId) {
-        try {
-          await fetch("/api/leads", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: leadId,
-              perfil: res.perfil.id,
-              nota_test: res.nota,
-              marcas: estFinal.marcas,
-              propias_palabras: estFinal.libre.slice(0, 4).map((l) => l.texto.slice(0, 140)),
-              scores: informeFinal?.scores ?? null,
-              informe: informeFinal
-                ? {
-                    url: informeFinal.finalUrl,
-                    resumen: informeFinal.ia?.resumen ?? null,
-                    secciones: informeFinal.ia?.secciones ?? null,
-                    plan: informeFinal.ia?.plan ?? null,
-                  }
-                : null,
-            }),
-          }).catch(() => {});
-        } catch { /* silencio: el correo es un extra, no una promesa */ }
-      }
     } catch (e) {
       setRadioError(e instanceof Error ? e.message : "No se ha podido medir tu web ahora.");
       setFase("fin");
@@ -349,88 +326,6 @@ export default function Test() {
   return (
     <div className="mx-auto max-w-3xl">
       <AnimatePresence mode="wait">
-        {fase === "gate" && (
-          <motion.div key="gate" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.5, ease: EASE }}>
-            <p className="lbl text-ochre">{tr(lang, "herramienta del taller", "eina del taller", "workshop tool", "strumento del laboratorio", "Werkstatt-Tool", "outil de l'atelier")}</p>
-            <h1 className="mt-6 font-sans font-medium text-h2">
-              {tr(lang, "Tu web,", "La teva web,", "Your website,", "Il tuo sito,", "Deine Website,", "Ton site,")}{" "}
-              <em className="font-serif italic">{tr(lang, "bajo la lupa.", "sota la lupa.", "under the microscope.", "sotto la lente.", "unter der Lupe.", "à la loupe.")}</em>
-            </h1>
-            <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
-              {tr(lang,
-                "El diagnóstico mide 6 categorías — velocidad, Google, presencia en las IA, fugas de clientes, seguridad y correo — y te deja un plan por escrito. Lo de abajo es solo una muestra con datos ficticios: el tuyo, con tus mediciones reales y tu sector (clínicas dentales), se desbloquea al dejar tu correo.",
-                "El diagnòstic mesura 6 categories — velocitat, Google, presència a les IA, fuites de clients, seguretat i correu — i et deixa un pla per escrit. El que hi ha a sota és només una mostra amb dades fictícies: el teu, amb les teves mesures reals i el teu sector (clíniques dentals), es desbloqueja en deixar el teu correu.",
-                "The diagnostic measures 6 categories — speed, Google, AI presence, customer leaks, security and email — and leaves you a written plan. What you see below is just a sample with made-up data: yours, with your real measurements and your sector (dental clinics), unlocks when you leave your email.",
-                "Il test misura 6 categorie — velocità, Google, presenza nelle IA, fughe di clienti, sicurezza e posta — e ti lascia un piano scritto. Quello sotto è solo un esempio con dati fittizi: il tuo, con le tue misurazioni reali e il tuo settore (cliniche dentistiche), si sblocca lasciando la tua email.",
-                "Die Diagnose misst 6 Kategorien — Geschwindigkeit, Google, KI-Präsenz, Kunden-Lecks, Sicherheit und E-Mail — und hinterlässt dir einen schriftlichen Plan. Was du unten siehst, ist nur eine Probe mit erfundenen Daten: deine, mit deinen echten Messungen und deinem Bereich (Zahnarztpraxen), wird mit deiner E-Mail freigeschaltet.",
-                "Le diagnostic mesure 6 catégories — vitesse, Google, présence dans les IA, fuites de clients, sécurité et courrier — et te laisse un plan écrit. Ce que tu vois en dessous n'est qu'un échantillon avec des données fictives : le tien, avec tes vraies mesures et ton secteur (cliniques dentaires), se débloque en laissant ton e-mail.")}
-            </p>
-
-            {/* la muestra: una tarjeta visible (ejemplo), dos bloqueadas */}
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-ink/15 p-4 dark:border-nink/15">
-                <span className="lbl text-ochre">{tr(lang, "ejemplo", "exemple", "sample", "esempio", "Beispiel", "exemple")}</span>
-                <p className="mt-2 font-sans text-[13px] font-medium">{tr(lang, "Velocidad · 61/100", "Velocitat · 61/100", "Speed · 61/100", "Velocità · 61/100", "Geschwindigkeit · 61/100", "Vitesse · 61/100")}</p>
-                <p className="mt-1 font-mono text-[11px] leading-relaxed text-mute">
-                  {tr(lang, "«El servidor tarda 1,4 s en empezar a responder; lo sano es menos de 0,6 s.» (datos ficticios)", "«El servidor triga 1,4 s a començar a respondre; el sa és menys de 0,6 s.» (dades fictícies)", "\"The server takes 1.4 s to start answering; under 0.6 s is healthy.\" (made-up data)", "«Il server impiega 1,4 s a iniziare a rispondere; la norma è sotto 0,6 s.» (dati fittizi)", "„Der Server braucht 1,4 s bis zur ersten Antwort; gesund sind unter 0,6 s.“ (erfundene Daten)", "« Le serveur met 1,4 s à commencer à répondre ; la norme est sous 0,6 s. » (données fictives)")}
-                </p>
-              </div>
-              {[
-                tr(lang, "Cómo te ve Google", "Com et veu Google", "How Google sees you", "Come ti vede Google", "Wie Google dich sieht", "Comment Google te voit"),
-                tr(lang, "Fugas de clientes", "Fuites de clients", "Customer leaks", "Fughe di clienti", "Kunden-Lecks", "Fuites de clients"),
-              ].map((t) => (
-                <div key={t} className="relative overflow-hidden rounded-lg border border-ink/15 p-4 dark:border-nink/15">
-                  <div aria-hidden className="select-none blur-[5px]">
-                    <span className="lbl text-ochre">— — —</span>
-                    <p className="mt-2 font-sans text-[13px] font-medium">{t}</p>
-                    <p className="mt-1 font-mono text-[11px] leading-relaxed text-mute">██████ ██████ ██████ ████ ███ ████</p>
-                  </div>
-                  <span aria-hidden className="absolute right-2.5 top-2.5 text-[13px]">🔒</span>
-                </div>
-              ))}
-            </div>
-
-            {/* el formulario de desbloqueo */}
-            <form onSubmit={enviarGate} className="mt-8 max-w-xl space-y-5">
-              <input type="text" name="empresa" value={empresa} onChange={(e) => setEmpresa(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-              <div>
-                <label htmlFor="gate-nombre" className="lbl text-ink">{tr(lang, "¿Cómo te llamas?", "Com et dius?", "What's your name?", "Come ti chiami?", "Wie heißt du?", "Comment tu t'appelles ?")}</label>
-                <input id="gate-nombre" value={gateNombre} onChange={(e) => setGateNombre(e.target.value)} autoComplete="name" maxLength={60}
-                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
-              </div>
-              <div>
-                <label htmlFor="gate-email" className="lbl text-ink">{tr(lang, "Tu correo (para enviarte el informe)", "El teu correu (per enviar-te l'informe)", "Your email (to send you the report)", "La tua email (per inviarti il report)", "Deine E-Mail (um dir den Bericht zu schicken)", "Ton e-mail (pour t'envoyer le rapport)")}</label>
-                <input id="gate-email" type="email" value={gateEmail} onChange={(e) => setGateEmail(e.target.value)} autoComplete="email" maxLength={120}
-                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
-              </div>
-              <div>
-                <label htmlFor="gate-tel" className="lbl text-ink">{tr(lang, "Tu teléfono o WhatsApp (opcional)", "El teu telèfon o WhatsApp (opcional)", "Your phone or WhatsApp (optional)", "Il tuo telefono o WhatsApp (opzionale)", "Deine Telefonnummer oder WhatsApp (optional)", "Ton téléphone ou WhatsApp (facultatif)")}</label>
-                <input id="gate-tel" type="tel" value={gateTelefono} onChange={(e) => setGateTelefono(e.target.value)} autoComplete="tel" maxLength={30}
-                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
-              </div>
-              <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
-                <input type="checkbox" checked={gateConsent} onChange={(e) => setGateConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0C7460]" />
-                <span>
-                  {tr(lang,
-                    "Acepto que guardes mis datos para enviarme el informe y, como mucho una vez por semana, avisos útiles sobre mi web y mi sector. Puedo darme de baja en un clic. ",
-                    "Accepto que guardis les meves dades per enviar-me l'informe i, com a molt un cop per setmana, avisos útils sobre la meva web i el meu sector. Puc donar-me de baixa amb un clic. ",
-                    "I agree that you store my data to send me the report and, at most once a week, useful notes about my website and my sector. I can unsubscribe in one click. ",
-                    "Accetto che tu salvi i miei dati per inviarmi il report e, al massimo una volta a settimana, consigli utili sul mio sito e sul mio settore. Posso disiscrivermi con un clic. ",
-                    "Ich stimme zu, dass du meine Daten speicherst, um mir den Bericht zu schicken und höchstens einmal pro Woche nützliche Hinweise zu meiner Website und meinem Bereich. Ich kann mich mit einem Klick abmelden. ",
-                    "J'accepte que tu conserves mes données pour m'envoyer le rapport et, au plus une fois par semaine, des conseils utiles sur mon site et mon secteur. Je peux me désinscrire en un clic. ")}
-                  <Link href={L("/legal/privacidad")} className="underline underline-offset-2">{tr(lang, "Política de privacidad", "Política de privacitat", "Privacy policy", "Informativa privacy", "Datenschutzerklärung", "Politique de confidentialité")}</Link>
-                </span>
-              </label>
-              {gateError && <p className="c-error font-mono text-[12px]">{gateError}</p>}
-              <ActionButton variant="solid" disabled={enviandoGate} type="submit">
-                {enviandoGate
-                  ? tr(lang, "Guardando…", "Desant…", "Saving…", "Salvataggio…", "Speichern…", "Enregistrement…")
-                  : tr(lang, "Desbloquear mi diagnóstico", "Desbloquejar el meu diagnòstic", "Unlock my diagnostic", "Sblocca il mio test", "Meine Diagnose freischalten", "Débloquer mon diagnostic")}
-              </ActionButton>
-            </form>
-          </motion.div>
-        )}
-
         {fase === "intro" && (
           <motion.div key="intro" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.5, ease: EASE }} className="text-center">
             <p className="lbl text-ochre">{tr(lang, "herramienta gratuita del taller", "eina gratuïta del taller", "free workshop tool", "strumento gratuito del laboratorio", "kostenloses Werkstatt-Tool", "outil gratuit de l'atelier")}</p>
@@ -481,7 +376,7 @@ export default function Test() {
                   id="diag-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)}
                   placeholder={tr(lang, "Tu nombre (o el de tu negocio)", "El teu nom (o el del teu negoci)", "Your name (or your business's)", "Il tuo nome (o quello della tua attività)", "Dein Name (oder der deines Geschäfts)", "Ton nom (ou celui de ton activité)")}
                   autoComplete="name" maxLength={60}
-                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[15px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none"
+                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[15px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none"
                 />
               </div>
               <div>
@@ -490,7 +385,7 @@ export default function Test() {
                   id="diag-web" value={webInput} onChange={(e) => setWebInput(e.target.value)}
                   placeholder={tr(lang, "tuweb.com o pégala entera con https — si no tienes, déjalo vacío", "latevaweb.cat o enganxa-la sencera amb https — si no en tens, deixa-ho buit", "yoursite.com or paste the full https address — leave empty if none", "iltuosito.it o incolla l'indirizzo intero con https — se non ce l'hai, lascia vuoto", "deineseite.de oder ganze Adresse mit https einfügen — leer lassen, falls keine", "tonsite.fr ou colle l'adresse entière avec https — laisse vide si tu n'en as pas")}
                   inputMode="url" autoComplete="url" maxLength={200}
-                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[15px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none"
+                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[15px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none"
                 />
                 {webInput.trim() !== "" && !pareceUrl(webInput) && (
                   <p className="mt-2 font-mono text-[12.5px] text-[#8C3A2E]">{tr(lang, "Esto no parece una dirección de web (p. ej. tuweb.com). Revísala o déjalo vacío.", "Això no sembla una adreça de web (p. ex. latevaweb.cat). Revisa-la o deixa-ho buit.", "This doesn't look like a web address (e.g. yoursite.com). Check it or leave it empty.", "Questo non sembra un indirizzo web (es. iltuosito.it). Controllalo o lascialo vuoto.", "Das sieht nicht nach einer Webadresse aus (z. B. deineseite.de). Prüfe sie oder lass es leer.", "Ça ne ressemble pas à une adresse web (ex. tonsite.fr). Vérifie-la ou laisse vide.")}</p>
@@ -517,7 +412,7 @@ export default function Test() {
               <div className="h-px flex-1 bg-ink/10">
                 <motion.div className="h-px bg-ochre" animate={{ width: `${Math.min(100, (avance / 8) * 100)}%` }} transition={{ duration: 0.6, ease: EASE }} />
               </div>
-              <span className="lbl text-mute/60">~9</span>
+              <span className="lbl text-mute/88">~9</span>
             </div>
 
             <h2 className="font-sans text-3xl font-medium leading-tight md:text-4xl">{q.texto}</h2>
@@ -571,7 +466,7 @@ export default function Test() {
                     onChange={(e) => setTextoLibre(e.target.value.slice(0, 160))}
                     autoFocus rows={2}
                     placeholder={tr(lang, "Escríbelo aquí, tal cual te salga…", "Escriu-ho aquí, tal com et surti…", "Write it here, however it comes out…", "Scrivilo qui, come ti viene…", "Schreib es hier, so wie es dir kommt…", "Écris-le ici, comme ça te vient…")}
-                    className="w-full resize-none bg-transparent font-mono text-[13.5px] leading-relaxed text-ink placeholder:text-mute/60 focus:outline-none"
+                    className="w-full resize-none bg-transparent font-mono text-[13.5px] leading-relaxed text-ink placeholder:text-mute/78 focus:outline-none"
                   />
                   <div className="mt-3 flex flex-wrap items-center gap-5">
                     <button onClick={confirmaLibre} disabled={textoLibre.trim().length < 2} className="lbl border border-ink bg-ink px-4 py-2 text-paper transition-opacity hover:opacity-85 disabled:opacity-40">
@@ -650,136 +545,106 @@ export default function Test() {
           </motion.div>
         )}
 
-        {fase === "fin" && resTest && (
+        {fase === "fin" && (
           <motion.div key="fin" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-            {/* ── resumen conjunto ── */}
-            <div className="flex flex-col items-start gap-8 md:flex-row md:items-center md:gap-14">
-              <ScoreRing value={resTest.nota} size={176} label={tr(lang, "tu test", "el teu test", "your test", "il tuo test", "dein Test", "ton test")} />
-              {informe && <ScoreRing value={informe.scores.global} size={176} label={tr(lang, "tu web (medida)", "la teva web (mesurada)", "your website (measured)", "il tuo sito (misurato)", "deine Website (gemessen)", "ton site (mesuré)")} />}
-              <div className="max-w-xl">
+            {radioError && (
+              <p className="border border-[#8A6A2E]/40 bg-[#8A6A2E]/5 px-5 py-4 font-mono text-[13px] leading-relaxed text-[#8A6A2E]">
+                {tr(lang,
+                  `No hemos podido medir tu web esta vez (${radioError}).`,
+                  `No hem pogut mesurar la teva web aquest cop (${radioError}).`,
+                  `We couldn't measure your website this time (${radioError}).`,
+                  `Non siamo riusciti a misurare il tuo sito questa volta (${radioError}).`,
+                  `Wir konnten deine Website diesmal nicht messen (${radioError}).`,
+                  `Impossible de mesurer ton site cette fois (${radioError}).`)}
+              </p>
+            )}
+
+            {informe ? (
+              <>
                 <p className="lbl text-ochre">{tr(lang, "diagnóstico de", "diagnòstic de", "diagnostic for", "test di", "Diagnose für", "diagnostic de")} {est.nombre}</p>
                 <h2 className="mt-3 font-sans text-3xl font-medium leading-tight md:text-4xl">
-                  {resTest.perfil.titulo}{" "}
-                  <em className="font-serif italic" style={{ color: colorNota(resTest.nota) }}>{resTest.perfil.em}</em>
+                  {tr(lang, "Tu diagnóstico está", "El teu diagnòstic està", "Your diagnostic is", "La tua diagnosi è", "Deine Diagnose ist", "Ton diagnostic est")}{" "}
+                  <em className="font-serif italic">{tr(lang, "listo.", "llest.", "ready.", "pronta.", "fertig.", "prêt.")}</em>
                 </h2>
-                <p className="mt-5 font-serif italic text-lg leading-snug text-ink md:text-xl">
-                  {informe?.ia?.conjunto ??
-                    (informe
-                      ? tr(lang,
-                          `${est.nombre}: el test dice «${plata[resTest.perfil.id]}» y tu web mide ${informe.scores.global}/100. Abajo tienes cada mirada por separado.`,
-                          `${est.nombre}: el test diu «${plata[resTest.perfil.id]}» i la teva web mesura ${informe.scores.global}/100. Avall tens cada mirada per separat.`,
-                          `${est.nombre}: the test says "${plata[resTest.perfil.id]}" and your website measures ${informe.scores.global}/100. Below you have each look separately.`,
-                          `${est.nombre}: il test dice «${plata[resTest.perfil.id]}» e il tuo sito misura ${informe.scores.global}/100. Sotto hai ogni sguardo separatamente.`,
-                          `${est.nombre}: Der Test sagt „${plata[resTest.perfil.id]}“ und deine Website misst ${informe.scores.global}/100. Unten hast du jeden Blick einzeln.`,
-                          `${est.nombre} : le test dit « ${plata[resTest.perfil.id]} » et ton site mesure ${informe.scores.global}/100. Ci-dessous, chaque regard séparément.`)
-                      : tr(lang,
-                          `${est.nombre}, esto es lo que dice tu test — y qué tres cosas lo arreglan.`,
-                          `${est.nombre}, això és el que diu el teu test — i quines tres coses ho arranjen.`,
-                          `${est.nombre}, this is what your test says — and which three things fix it.`,
-                          `${est.nombre}, questo è ciò che dice il tuo test — e quali tre cose lo sistemano.`,
-                          `${est.nombre}, das sagt dein Test — und welche drei Dinge es richten.`,
-                          `${est.nombre}, voici ce que dit ton test — et quelles trois choses le réparent.`))}
+                <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
+                  {tr(lang,
+                    "Te lo enviamos por correo: el informe completo, con tus puntuaciones, los hallazgos medidos de tu web y el plan — tal como lo verías en pantalla, pero para guardarlo. Nada se muestra aquí.",
+                    "Te l'enviam per correu: l'informe complet, amb les teves puntuacions, les troballes mesurades de la teva web i el pla — tal com ho veuries a la pantalla, però per guardar-lo. Res no es mostra aquí.",
+                    "We send it to you by email: the full report, with your scores, the measured findings on your website and the plan — just as you would see it on screen, but to keep. Nothing is shown here.",
+                    "Te lo inviamo via email: il rapporto completo, con i tuoi punteggi, i risultati misurati del tuo sito e il piano — proprio come lo vedresti a schermo, ma da conservare. Qui non si mostra nulla.",
+                    "Wir schicken es dir per E-Mail: den kompletten Bericht mit deinen Werten, den gemessenen Befunden deiner Website und dem Plan — genau wie du ihn am Bildschirm sehen würdest, nur zum Aufbewahren. Hier wird nichts gezeigt.",
+                    "Nous te l'envoyons par e-mail : le rapport complet, avec tes scores, les constats mesurés de ton site et le plan — tel que tu le verrais à l'écran, mais à garder. Rien ne s'affiche ici.")}
                 </p>
-              </div>
-            </div>
 
-            {radioError && (
-              <p className="mt-8 border border-[#8A6A2E]/40 bg-[#8A6A2E]/5 px-5 py-4 font-mono text-[13px] leading-relaxed text-[#8A6A2E]">
-                {tr(lang,
-                  `No hemos podido medir tu web esta vez (${radioError}). El diagnóstico del test sigue siendo válido; la radiografía la puedes repetir cuando quieras desde aquí mismo.`,
-                  `No hem pogut mesurar la teva web aquest cop (${radioError}). El diagnòstic del test segueix sent vàlid; la radiografia la pots repetir quan vulguis des d'aquí mateix.`,
-                  `We couldn't measure your website this time (${radioError}). The test diagnostic is still valid; you can repeat the X-ray whenever you want right here.`,
-                  `Non siamo riusciti a misurare il tuo sito questa volta (${radioError}). Il test resta valido; la radiografia la puoi ripetere quando vuoi da qui.`,
-                  `Wir konnten deine Website diesmal nicht messen (${radioError}). Die Test-Diagnose bleibt gültig; das Röntgenbild kannst du jederzeit hier wiederholen.`,
-                  `Impossible de mesurer ton site cette fois (${radioError}). Le diagnostic du test reste valable ; tu peux refaire la radiographie quand tu veux, ici même.`)}
-              </p>
-            )}
-
-            {/* ── parte 1: el test ── */}
-            <div className="mt-16">
-              <h3 className="font-sans text-2xl font-medium md:text-3xl">{tr(lang, "1. Lo que tú has contado", "1. El que tu has explicat", "1. What you told us", "1. Quello che hai raccontato", "1. Was du erzählt hast", "1. Ce que tu as raconté")} <em className="font-serif italic">{tr(lang, "(el test).", "(el test).", "(the test).", "(il test).", "(der Test).", "(le test).")}</em></h3>
-              <p className="mt-6 max-w-2xl font-mono text-[13.5px] leading-relaxed text-ink/80">{resTest.perfil.descripcion}</p>
-              <div className="mt-8 border-t border-ink/18">
-                {resTest.perfil.consejos.map((c, i) => (
-                  <div key={i} className="grid grid-cols-12 gap-x-4 border-b border-ink/18 py-5">
-                    <span className="lbl col-span-2 text-ochre md:col-span-1">{String(i + 1).padStart(2, "0")}</span>
-                    <p className="col-span-10 font-mono text-[13.5px] leading-relaxed text-ink/80 md:col-span-11">{c}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* ── parte 2: la radiografía completa ── */}
-            {informe && (
-              <div className="mt-20">
-                <h3 className="mb-10 font-sans text-2xl font-medium md:text-3xl">{tr(lang, "2. Lo que los datos dicen", "2. El que les dades diuen", "2. What the data says", "2. Quello che dicono i dati", "2. Was die Daten sagen", "2. Ce que disent les données")} <em className="font-serif italic">{tr(lang, "(la radiografía).", "(la radiografia).", "(the X-ray).", "(la radiografia).", "(das Röntgenbild).", "(la radiographie).")}</em></h3>
-                <AuditReport inf={informe} nombre={est.nombre} />
-              </div>
-            )}
-
-            {/* ── WhatsApps recomendados (solo 3, sin repertorio) ── */}
-            <div className="night-fallback mt-16 p-8 text-nink md:p-10">
-              <p className="lbl text-atlantic">{tr(lang, "¿lo hablamos,", "ho parlem,", "shall we talk,", "ne parliamo,", "reden wir darüber,", "on en parle,")} {est.nombre}? {tr(lang, "elige el tono", "tria el to", "pick the tone", "scegli il tono", "wähl den Ton", "choisis le ton")}</p>
-              <p className="mt-3 max-w-xl font-mono text-[13px] leading-relaxed text-ash">
-                {tr(lang,
-                  "Cada mensaje va ya redactado con tu nombre y tu resultado. Se abre tu WhatsApp y lo envías tú — o nadie. Gerard responde en menos de 24 h.",
-                  "Cada missatge va ja redactat amb el teu nom i el teu resultat. S'obre el teu WhatsApp i l'envies tu — o ningú. En Gerard respon en menys de 24 h.",
-                  "Each message comes already written with your name and your result. Your WhatsApp opens and YOU send it — or nobody does. Gerard replies within 24 h.",
-                  "Ogni messaggio è già scritto con il tuo nome e il tuo risultato. Si apre il tuo WhatsApp e lo mandi TU — o nessuno. Gerard risponde entro 24 h.",
-                  "Jede Nachricht ist schon mit deinem Namen und Ergebnis geschrieben. Dein WhatsApp öffnet sich und DU schickst sie ab — oder niemand. Gerard antwortet in unter 24 h.",
-                  "Chaque message est déjà rédigé avec ton nom et ton résultat. C'est ton WhatsApp qui s'ouvre et c'est TOI qui envoies — ou personne. Gerard répond en moins de 24 h.")}
-              </p>
-              {/* v3.41 (Gerard): si la IA aterrizó, SU mensaje a medida va el
-                 primero — lo escribió Nemotron con el diagnóstico de esta
-                 persona; si no, quedan las plantillas fijas (honestas). */}
-              {informe?.ia?.whatsapp && (
-                <a
-                  href={`https://wa.me/34674979752?text=${encodeURIComponent(informe.ia.whatsapp)}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="group mt-7 flex items-center justify-between gap-4 border border-atlantic/65 bg-atlantic/10 px-5 py-4 transition-colors duration-300 hover:border-atlantic"
-                >
+                <form onSubmit={enviarInforme} className="mt-8 max-w-xl space-y-5">
+                  <input type="text" name="empresa" value={empresaDiag} onChange={(e) => setEmpresaDiag(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                   <div>
-                    <p className="font-sans text-sm font-medium text-nink">
-                      ✳ {tr(lang,
-                        "escrito por Aurora con tu diagnóstico",
-                        "escrit per l'Aurora amb el teu diagnòstic",
-                        "written by Aurora using your diagnosis",
-                        "scritto da Aurora con la tua diagnosi",
-                        "von Aurora anhand deiner Diagnose geschrieben",
-                        "rédigé par Aurora à partir de ton diagnostic")}
-                    </p>
-                    <p className="mt-1 line-clamp-2 font-mono text-[12.5px] leading-relaxed text-ash">«{informe.ia.whatsapp}»</p>
+                    <label htmlFor="diag-email" className="lbl text-ink">{tr(lang, "Tu correo", "El teu correu", "Your email", "La tua email", "Deine E-Mail", "Ton e-mail")}</label>
+                    <input id="diag-email" type="email" value={emailDiag} onChange={(e) => setEmailDiag(e.target.value)} autoComplete="email" maxLength={120}
+                      className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none"
+                      placeholder={tr(lang, "tu@correo.com", "tu@correu.com", "you@email.com", "tu@email.com", "du@email.de", "toi@email.fr")} />
                   </div>
-                  <span className="lbl shrink-0 text-atlantic transition-transform duration-500 group-hover:translate-x-1">WhatsApp →</span>
-                </a>
-              )}
-              <div className={`${informe?.ia?.whatsapp ? "mt-3" : "mt-7"} space-y-3`}>
-                {(WA_POR_PERFIL[resTest.perfil.id] ?? []).map((id) => {
-                  const m = MENSAJES.find((x) => x.id === id);
-                  if (!m) return null;
-                  return (
-                    <a
-                      key={id} href={waUrl(m.cuerpo, est, resTest.perfil, lang)}
-                      target="_blank" rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-4 border border-nink/24 px-5 py-4 transition-colors duration-300 hover:border-atlantic/60"
-                    >
-                      <div>
-                        <p className="font-sans text-sm font-medium text-nink">{m.titulo}</p>
-                        <p className="mt-1 line-clamp-2 font-mono text-[12.5px] leading-relaxed text-ash">«{interpola(m.cuerpo, est, resTest.perfil, lang)}»</p>
-                      </div>
-                      <span className="lbl shrink-0 text-atlantic transition-transform duration-500 group-hover:translate-x-1">WhatsApp →</span>
-                    </a>
-                  );
-                })}
+                  <div>
+                    <label htmlFor="diag-tel" className="lbl text-ink">{tr(lang, "Tu teléfono o WhatsApp (opcional)", "El teu telèfon o WhatsApp (opcional)", "Your phone or WhatsApp (optional)", "Il tuo telefono o WhatsApp (opzionale)", "Deine Telefonnummer oder WhatsApp (optional)", "Ton téléphone ou WhatsApp (facultatif)")}</label>
+                    <input id="diag-tel" type="tel" value={telDiag} onChange={(e) => setTelDiag(e.target.value)} autoComplete="tel" maxLength={30}
+                      className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none" />
+                  </div>
+                  <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
+                    <input type="checkbox" checked={consentDiag} onChange={(e) => setConsentDiag(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0C7460]" />
+                    <span>
+                      {tr(lang,
+                        "Acepto que guardes mi correo y el resultado para enviarme el informe y, como mucho una vez por semana, avisos útiles sobre mi web y mi sector. Baja en un clic. ",
+                        "Accepto que guardis el meu correu i el resultat per enviar-me l'informe i, com a molt un cop per setmana, avisos útils sobre la meva web i el meu sector. Baixa amb un clic. ",
+                        "I agree that you store my email and the result to send me the report and, at most once a week, useful notes about my website and my sector. Unsubscribe in one click. ",
+                        "Accetto che tu salvi la mia email e il risultato per inviarmi il report e, al massimo una volta a settimana, consigli utili sul mio sito e sul mio settore. Disiscrizione con un clic. ",
+                        "Ich stimme zu, dass du meine E-Mail und das Ergebnis speicherst, um mir den Bericht zu schicken und höchstens einmal pro Woche nützliche Hinweise zu meiner Website und meinem Bereich. Abmeldung mit einem Klick. ",
+                        "J'accepte que tu conserves mon e-mail et le résultat pour m'envoyer le rapport et, au plus une fois par semaine, des conseils utiles sur mon site et mon secteur. Désinscription en un clic. ")}
+                      <Link href={L("/legal/privacidad")} className="underline underline-offset-2">{tr(lang, "Política de privacidad", "Política de privacitat", "Privacy policy", "Informativa privacy", "Datenschutzerklärung", "Politique de confidentialité")}</Link>
+                    </span>
+                  </label>
+                  {diagError && <p className="c-error font-mono text-[12px]">{diagError}</p>}
+                  <button type="submit" disabled={enviandoDiag}
+                    className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 disabled:opacity-50 dark:border-nink dark:bg-nink dark:text-night">
+                    {enviandoDiag
+                      ? tr(lang, "Enviando tu informe…", "Enviant el teu informe…", "Sending your report…", "Invio del tuo report…", "Dein Bericht wird gesendet…", "Envoi de ton rapport…")
+                      : tr(lang, "Enviarme el diagnóstico por correo", "Envia'm el diagnòstic per correu", "Email me the diagnostic", "Inviami il test via email", "Schick mir die Diagnose per E-Mail", "Envoie-moi le diagnostic par e-mail")}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <div className="mt-10 flex flex-wrap gap-6">
+                <button onClick={reiniciar} className="lbl text-mute transition-colors hover:text-ink">{tr(lang, "↺ volver a intentarlo", "↺ tornar-ho a provar", "↺ try again", "↺ riprova", "↺ nochmal versuchen", "↺ réessayer")}</button>
               </div>
-            </div>
+            )}
+          </motion.div>
+        )}
 
-            <div className="mt-10 flex flex-wrap gap-6">
+        {fase === "enviado" && (
+          <motion.div key="enviado" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+            <p className="lbl text-ochre">{tr(lang, "enviado", "enviat", "sent", "inviato", "gesendet", "envoyé")} ✓</p>
+            <h2 className="mt-3 font-sans text-3xl font-medium leading-tight md:text-4xl">
+              {tr(lang, "Revisa tu", "Revisa la teva", "Check your", "Controlla la tua", "Prüf dein", "Vérifie ta")}{" "}
+              <em className="font-serif italic">{tr(lang, "bandeja.", "bústia.", "inbox.", "casella.", "Postfach.", "boîte.")}</em>
+            </h2>
+            <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
+              {tr(lang,
+                `Tu diagnóstico está en camino a ${emailDiag} (mira también el spam, por si acaso). Si quieres hablarlo, aquí tienes el WhatsApp directo.`,
+                `El teu diagnòstic és de camí a ${emailDiag} (mira també l'spam, per si de cas). Si el vols parlar, aquí tens el WhatsApp directe.`,
+                `Your diagnostic is on its way to ${emailDiag} (check spam too, just in case). If you'd like to talk it over, here's the direct WhatsApp.`,
+                `La tua diagnosi è in viaggio verso ${emailDiag} (controlla anche lo spam, per sicurezza). Se vuoi parlarne, ecco il WhatsApp diretto.`,
+                `Deine Diagnose ist unterwegs an ${emailDiag} (schau auch in den Spam, für alle Fälle). Wenn du darüber sprechen willst, hier ist das direkte WhatsApp.`,
+                `Ton diagnostic est en route vers ${emailDiag} (regarde aussi les spams, au cas où). Si tu veux en parler, voici le WhatsApp direct.`)}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-6">
+              <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer"
+                className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night">
+                {tr(lang, "Hablar con Gerard por WhatsApp", "Parlar amb en Gerard per WhatsApp", "Talk to Gerard on WhatsApp", "Parlare con Gerard su WhatsApp", "Mit Gerard per WhatsApp sprechen", "Parler à Gerard sur WhatsApp")}
+              </a>
               <button onClick={reiniciar} className="lbl text-mute transition-colors hover:text-ink">{tr(lang, "↺ empezar de nuevo", "↺ començar de nou", "↺ start over", "↺ ricomincia da capo", "↺ von vorne anfangen", "↺ recommencer")}</button>
-              <Link href={L("/presupuesto")} className="lbl text-ochre transition-colors hover:text-ink">{tr(lang, "¿y cuánto costaría arreglarlo? la calculadora ↗", "i quant costaria arranjar-ho? la calculadora ↗", "and how much would fixing it cost? the calculator ↗", "e quanto costerebbe sistemarlo? la calcolatrice ↗", "und was würde die Reparatur kosten? der Rechner ↗", "et combien coûterait de le réparer ? la calculette ↗")}</Link>
             </div>
           </motion.div>
         )}
+
       </AnimatePresence>
     </div>
   );

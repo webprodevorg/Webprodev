@@ -48,7 +48,7 @@ export default function BloquesView({ bloques }: { bloques: Bloque[] }) {
             );
           case "p":
             return (
-              <p key={i} className="font-mono text-[14px] leading-[1.9] text-ink/80">
+              <p key={i} className="font-mono text-[14px] leading-[1.9] text-ink/88">
                 {b.texto}
               </p>
             );
@@ -106,7 +106,7 @@ export default function BloquesView({ bloques }: { bloques: Bloque[] }) {
                   <span aria-hidden className="mt-0.5 shrink-0 text-ochre">✳</span>
                   <div>
                     {b.titulo && <h3 className="font-sans text-lg font-medium leading-snug text-ink md:text-xl">{b.titulo}</h3>}
-                    <p className={`font-mono text-[13.5px] leading-relaxed text-ink/85 ${b.titulo ? "mt-3" : ""}`}>{b.texto}</p>
+                    <p className={`font-mono text-[13.5px] leading-relaxed text-ink/92 ${b.titulo ? "mt-3" : ""}`}>{b.texto}</p>
                   </div>
                 </div>
               </aside>
@@ -122,7 +122,7 @@ export default function BloquesView({ bloques }: { bloques: Bloque[] }) {
                       <span aria-hidden className="shrink-0 font-mono text-[14px] font-medium" style={{ color: it.ok ? OK : NO }}>
                         {it.ok ? "✓" : "✗"}
                       </span>
-                      <p className="font-mono text-[13.5px] leading-relaxed text-ink/85">
+                      <p className="font-mono text-[13.5px] leading-relaxed text-ink/92">
                         <strong className="font-medium text-ink">{it.fuerte}</strong>
                         {it.resto ? ` — ${it.resto}` : ""}
                       </p>
@@ -142,7 +142,7 @@ export default function BloquesView({ bloques }: { bloques: Bloque[] }) {
                       <span aria-hidden className="lbl shrink-0 pt-1 tabular-nums text-ochre">
                         {String(j + 1).padStart(2, "0")}.
                       </span>
-                      <p className="font-mono text-[13.5px] leading-relaxed text-ink/85">
+                      <p className="font-mono text-[13.5px] leading-relaxed text-ink/92">
                         <strong className="font-medium text-ink">{it.fuerte}</strong>
                         {it.resto ? ` — ${it.resto}` : ""}
                       </p>

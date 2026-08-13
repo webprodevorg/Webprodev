@@ -46,7 +46,7 @@ export default function LegalDoc({
               <span className="font-mono text-[13px] text-ochre">{String(i + 1).padStart(2, "0")}</span>
               {s.titulo}
             </h2>
-            <div className="mt-4 space-y-3 border-l border-ink/18 pl-6 font-sans text-[15px] leading-relaxed text-ink/80">
+            <div className="mt-4 space-y-3 border-l border-ink/18 pl-6 font-sans text-[15px] leading-relaxed text-ink/88">
               {s.body}
             </div>
           </section>

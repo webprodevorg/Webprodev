@@ -57,7 +57,7 @@ export default function ScoreRing({
          (gemessen)»…) se salía del anillo y topaba con el trazo. Ahora va
          DEBAJO, como pie de foto: dentro solo el número — colisión imposible. */}
       {label && (
-        <span className="lbl mt-3 max-w-[210px] text-center text-ink/70">{label}</span>
+        <span className="lbl mt-3 max-w-[210px] text-center text-ink/82">{label}</span>
       )}
     </div>
   );

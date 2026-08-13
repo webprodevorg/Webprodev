@@ -42,7 +42,7 @@ export default function CookieBanner() {
       {/* esquema noche FIJO: se ve igual en tema claro y oscuro */}
       <div className="rounded-2xl border border-nink/24 bg-night p-5 shadow-2xl shadow-black/50 md:p-6">
         <p className="lbl text-brassl">{tr(lang, "cookies · la verdad", "cookies · la veritat", "cookies · the truth", "cookie · la verità", "Cookies · die Wahrheit", "cookies · la vérité")}</p>
-        <p className="mt-3 text-sm leading-relaxed text-nink/90">
+        <p className="mt-3 text-sm leading-relaxed text-nink/95">
           {tr(lang,
             "Esta web no usa cookies de seguimiento: ni analítica, ni publicidad, ni píxeles de terceros. Solo guardamos en tu navegador detalles técnicos (como recordar esta respuesta). Lo que escribes en el diagnóstico se procesa al momento y no se archiva.",
             "Aquest web no fa servir cookies de seguiment: ni analítica, ni publicitat, ni píxels de tercers. Només desem al teu navegador detalls tècnics (com recordar aquesta resposta). Allò que escrius al diagnòstic es processa a l'instant i no s'arxiva.",
