@@ -428,9 +428,9 @@ export default function Test() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.08 + i * 0.06, duration: 0.45, ease: EASE }}
                   onClick={() => responder(op)}
-                  className="group flex w-full items-center justify-between gap-4 border border-ink/24 px-6 py-4 text-left transition-colors duration-300 hover:border-ink hover:bg-ink"
+                  className="group flex w-full items-center justify-between gap-4 border border-ink/24 bg-paper px-6 py-4 text-left transition-colors duration-300 hover:border-ink hover:bg-ink/[0.04] dark:border-nink/24 dark:bg-night dark:hover:border-nink"
                 >
-                  <span className="font-mono text-[13.5px] leading-relaxed text-ink transition-colors duration-300 group-hover:text-paper">
+                  <span className="font-mono text-[13.5px] leading-relaxed text-ink dark:text-nink">
                     {op.texto}
                   </span>
                   <span className="lbl shrink-0 text-ochre transition-colors duration-300 group-hover:text-brassl">
@@ -447,9 +447,9 @@ export default function Test() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.08 + q.opciones.length * 0.06, duration: 0.45, ease: EASE }}
                   onClick={() => { setLibreDe(actual); setTextoLibre(""); }}
-                  className="group flex w-full items-center justify-between gap-4 border border-dashed border-ink/24 px-6 py-4 text-left transition-colors duration-300 hover:border-ink hover:bg-ink"
+                  className="group flex w-full items-center justify-between gap-4 border border-dashed border-ink/24 bg-paper px-6 py-4 text-left transition-colors duration-300 hover:border-ink hover:bg-ink/[0.04] dark:border-nink/24 dark:bg-night dark:hover:border-nink"
                 >
-                  <span className="font-mono text-[13.5px] leading-relaxed text-ink transition-colors duration-300 group-hover:text-paper">
+                  <span className="font-mono text-[13.5px] leading-relaxed text-ink dark:text-nink">
                     {tr(lang, "Otra cosa: te lo cuento con mis palabras", "Una altra cosa: t'ho explico amb les meves paraules", "Something else: in my own words", "Altro: te lo dico con parole mie", "Etwas anderes: mit meinen eigenen Worten", "Autre chose : je te le dis avec mes mots")}
                   </span>
                   <span className="lbl shrink-0 text-ochre transition-colors duration-300 group-hover:text-brassl">✎</span>

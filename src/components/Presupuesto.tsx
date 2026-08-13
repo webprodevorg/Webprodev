@@ -287,7 +287,7 @@ export default function Presupuesto() {
                   initial={yaVistos.has(pasoActual.id) ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: i * 0.05, ease: EASE }}
-                  className="group flex w-full items-baseline justify-between gap-6 border border-ink/18 px-5 py-4 text-left transition-colors hover:border-ink hover:bg-ink/[0.03] dark:border-nink/18 dark:hover:border-nink"
+                  className="group flex w-full items-baseline justify-between gap-6 border border-ink/18 bg-paper px-5 py-4 text-left transition-colors hover:border-ink hover:bg-ink/[0.04] dark:border-nink/18 dark:bg-night dark:hover:border-nink"
                 >
                   <span className="font-sans text-[15.5px] font-medium text-ink dark:text-nink">{o.titulo}</span>
                   {o.detalle && <span className="shrink-0 font-mono text-[12.5px] text-ink/85 dark:text-nink/90">{o.detalle}</span>}
