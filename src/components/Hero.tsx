@@ -10,19 +10,22 @@ export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
 
-  /* v3.74 (Gerard: «es un círculo exacto, rígido, no se deforma, no hay
-     efecto agua ni ola»): la linterna en su forma original — un CÍRCULO
-     PERFECTO con borde duro (clip-path: circle, sin degradado difuminado
-     ni muelle) que sigue al cursor 1:1. Nada de física: el círculo es un
-     recorte rígido de la imagen; fuera de él, el papel. Solo con puntero
-     fino y nunca para robots/medidores (html.no-intro). */
+  /* v3.75 (Gerard + análisis multimodal con NVIDIA NIM, 5 frames):
+     la linterna — CÍRCULO PERFECTO que sigue al cursor 1:1, con el cursor
+     en su centro, radio grande (~1/3-1/2 de la pantalla, proporcional) y
+     BORDE DIFUMINADO/GRADUAL (confirmado por el modelo de visión: el
+     original NO tiene borde duro). Sin muelle ni deformación. Solo con
+     puntero fino y nunca para robots/medidores (html.no-intro). */
   const [on, setOn] = useState(false);
+  // v3.75: radio proporcional a la pantalla (~1/3 del lado menor, como el vídeo)
+  const radio = useMotionValue(280);
   const secRef = useRef<HTMLElement>(null);
 
   // coordenadas del cursor directas (sin spring: rígido, 1:1)
   const mx = useMotionValue(-999);
   const my = useMotionValue(-999);
-  const clip = useMotionTemplate`circle(250px at ${mx}px ${my}px)`;
+  // v3.75: degradado con transición gradual (borde suave, como el vídeo)
+  const clip = useMotionTemplate`radial-gradient(circle ${radio}px at ${mx}px ${my}px, black 0%, rgba(0,0,0,0.92) 78%, transparent 100%)`;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -30,6 +33,9 @@ export default function Hero() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const sec = secRef.current;
     if (!sec) return;
+    const calcRadio = () => radio.set(Math.max(200, Math.min(window.innerWidth, window.innerHeight) * 0.33));
+    calcRadio();
+    window.addEventListener("resize", calcRadio);
     const move = (e: MouseEvent) => {
       const r = sec.getBoundingClientRect();
       mx.set(e.clientX - r.left);
@@ -42,6 +48,7 @@ export default function Hero() {
     return () => {
       sec.removeEventListener("mousemove", move);
       sec.removeEventListener("mouseleave", leave);
+      window.removeEventListener("resize", calcRadio);
     };
   }, [mx, my]);
 
@@ -51,20 +58,19 @@ export default function Hero() {
       ref={secRef}
       className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12"
     >
-      {/* v3.74: la linterna — círculo perfecto y rígido (clip-path), sin
-          degradado ni muelle: la imagen se recorta en un círculo exacto
-          que sigue al cursor 1:1; fuera del círculo, el papel */}
+      {/* v3.75: la linterna — círculo perfecto con borde difuminado
+          (radial-gradient con transición gradual, sin muelle ni ola) */}
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
         style={{ opacity: on ? 1 : 0 }}
       >
         <motion.div
-          className="absolute inset-0 bg-cover bg-center will-change-[clip-path]"
+          className="absolute inset-0 bg-cover bg-center will-change-[mask-image]"
           style={{
             backgroundImage: "url(/img/reveal-workshop.webp)",
-            clipPath: clip,
-            WebkitClipPath: clip,
+            WebkitMaskImage: clip,
+            maskImage: clip,
           }}
         />
       </motion.div>
