@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
+import { motion, useMotionTemplate, useMotionValue } from "motion/react";
 import Link from "next/link";
 import { WordReveal, OriginButton } from "./fx";
 import { useLang, useLocalized } from "@/lib/useLang";
@@ -10,22 +10,19 @@ export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
 
-  /* v3.73 (Gerard + consejo de su amigo, acertado en ambos puntos):
-     la linterna con FÍSICA — el círculo no va pegado al cursor (1:1, rígido)
-     sino que lo PERSIGUE con un muelle (inercia + fricción), y la máscara
-     es un degradado suave (black 0% → transparent 82%), nada de bordes
-     duros. La máscara vive sobre la IMAGEN (enfoque spotlight): solo se ve
-     la foto dentro del círculo difuminado; fuera, el papel. Solo con
-     puntero fino y nunca para robots/medidores (html.no-intro). */
+  /* v3.74 (Gerard: «es un círculo exacto, rígido, no se deforma, no hay
+     efecto agua ni ola»): la linterna en su forma original — un CÍRCULO
+     PERFECTO con borde duro (clip-path: circle, sin degradado difuminado
+     ni muelle) que sigue al cursor 1:1. Nada de física: el círculo es un
+     recorte rígido de la imagen; fuera de él, el papel. Solo con puntero
+     fino y nunca para robots/medidores (html.no-intro). */
   const [on, setOn] = useState(false);
   const secRef = useRef<HTMLElement>(null);
 
-  // coordenadas crudas del cursor → muelle (damping/stiffness/mass)
-  const mx = useMotionValue(-400);
-  const my = useMotionValue(-400);
-  const sx = useSpring(mx, { damping: 25, stiffness: 150, mass: 0.5 });
-  const sy = useSpring(my, { damping: 25, stiffness: 150, mass: 0.5 });
-  const mascara = useMotionTemplate`radial-gradient(circle 260px at ${sx}px ${sy}px, black 0%, transparent 82%)`;
+  // coordenadas del cursor directas (sin spring: rígido, 1:1)
+  const mx = useMotionValue(-999);
+  const my = useMotionValue(-999);
+  const clip = useMotionTemplate`circle(250px at ${mx}px ${my}px)`;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -54,29 +51,23 @@ export default function Hero() {
       ref={secRef}
       className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12"
     >
-      {/* v3.73: la linterna con física — la imagen solo se ve dentro del
-          círculo difuminado que persigue al cursor (muelle); fuera, papel */}
+      {/* v3.74: la linterna — círculo perfecto y rígido (clip-path), sin
+          degradado ni muelle: la imagen se recorta en un círculo exacto
+          que sigue al cursor 1:1; fuera del círculo, el papel */}
       <motion.div
         aria-hidden
         className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-500"
         style={{ opacity: on ? 1 : 0 }}
       >
         <motion.div
-          className="absolute inset-0 bg-cover bg-center will-change-[mask-image]"
+          className="absolute inset-0 bg-cover bg-center will-change-[clip-path]"
           style={{
             backgroundImage: "url(/img/reveal-workshop.webp)",
-            WebkitMaskImage: mascara,
-            maskImage: mascara,
+            clipPath: clip,
+            WebkitClipPath: clip,
           }}
         />
       </motion.div>
-      <div
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(circle 300px at 50% 45%, rgb(var(--ochre) / 0.05), transparent 70%)",
-        }}
-      />
       {/* meta superior */}
       <div className="relative z-10 flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
