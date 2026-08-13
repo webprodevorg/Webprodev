@@ -361,7 +361,7 @@ export async function POST(req: NextRequest) {
     "",
     "Baja en un clic: https://webprodev.eu/api/leads/unsubscribe?email=" + email,
   ].join("\n");
-  const enviado = await enviarCorreoHtml(email, p.asunto, html, texto);
+  const res = await enviarCorreoHtml(email, p.asunto, html, texto);
 
   // 4) Guardar el plan en el lead (para el correo semanal contextual)
   if (leadId) {
@@ -387,9 +387,9 @@ export async function POST(req: NextRequest) {
     }).catch(() => {});
   }
 
-  if (!enviado) {
-    console.warn(`[plan] envío fallido ${email} · resendConfigurado=${resendConfigurado()} · RESEND_FROM=${process.env.RESEND_FROM ?? "(default presupuesto@)"}`);
-    return NextResponse.json({ ok: true, enviado: false, detalle: resendConfigurado() ? "Resend rechazó el envío (revisa RESEND_FROM en Vercel: formato «Nombre <correo>»)" : "RESEND_API_KEY no está en el entorno Production de Vercel" });
+  if (!res.ok) {
+    console.warn(`[plan] envío fallido ${email} · RESEND_FROM=${process.env.RESEND_FROM ?? "(default presupuesto@webprodev.eu)"} · ${res.error}`);
+    return NextResponse.json({ ok: true, enviado: false, detalle: res.error ?? "Resend rechazó el envío" });
   }
-  return NextResponse.json({ ok: true, enviado });
+  return NextResponse.json({ ok: true, enviado: true });
 }
