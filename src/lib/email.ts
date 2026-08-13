@@ -4,6 +4,10 @@
 // enviar de verdad desde tu dominio hay que verificarlo en resend.com y
 // poner RESEND_FROM="WebProDev <hola@webprodev.eu>".
 const RESEND_KEY = process.env.RESEND_API_KEY ?? "";
+/** ¿Resend está configurado en ESTE entorno? (para diagnosticar en la API) */
+export function resendConfigurado(): boolean {
+  return !!RESEND_KEY;
+}
 // v3.73 (Gerard): tres direcciones del dominio, cada una para su oficio:
 //   · presupuesto@ → presupuestos y diagnósticos (automatizado comercial)
 //   · news@        → la newsletter semanal (cron)
