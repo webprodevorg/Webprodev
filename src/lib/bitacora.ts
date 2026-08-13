@@ -459,7 +459,7 @@ export const BITACORA: Articulo[] = [
   {
     slug: "web-por-sectores-restaurante-clinica-tienda",
     titulo: "Web para tu sector: restaurante, clínica o tienda — lo que cambia en cada una",
-    categoria: "Oficio",
+    categoria: "Negocio",
     minutos: 7,
     fecha: "nov 2026",
     fechaISO: "2026-10-20",
@@ -560,7 +560,7 @@ export const BITACORA: Articulo[] = [
   {
     slug: "te-miran-sin-sonido-subtitulos",
     titulo: "Te miran sin sonido: con subtítulos o no te ven",
-    categoria: "Oficio",
+    categoria: "Negocio",
     minutos: 4,
     fecha: "nov 2026",
     fechaISO: "2026-11-24",
@@ -579,7 +579,7 @@ export const BITACORA: Articulo[] = [
   {
     slug: "correo-gmail-o-tu-dominio",
     titulo: "@gmail.com o @tunegocio.com: el correo que da confianza",
-    categoria: "Oficio",
+    categoria: "Negocio",
     minutos: 4,
     fecha: "dic 2026",
     fechaISO: "2026-12-01",
@@ -617,7 +617,7 @@ export const BITACORA: Articulo[] = [
   {
     slug: "fotos-web-las-que-venden",
     titulo: "Las fotos de tu web: las que venden y las que espantan",
-    categoria: "Oficio",
+    categoria: "Negocio",
     minutos: 4,
     fecha: "dic 2026",
     fechaISO: "2026-12-15",

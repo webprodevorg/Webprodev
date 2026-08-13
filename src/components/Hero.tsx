@@ -12,27 +12,27 @@ export default function Hero() {
       {/* meta superior */}
       <div className="flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
-          "Taller digital · Barcelona, ES — 41.38°N, 2.17°E · para toda Catalunya",
-          "Taller digital · Barcelona, CAT — 41.38°N, 2.17°E · per a tota Catalunya",
-          "Digital studio · Barcelona, ES — 41.38°N, 2.17°E · serving all of Catalonia",
-          "Studio digitale · Barcellona, ES — 41.38°N, 2.17°E · per tutta la Catalogna",
-          "Digitales Studio · Barcelona, ES — 41.38°N, 2.17°E · für ganz Katalonien",
-          "Atelier numérique · Barcelone, ES — 41.38°N, 2.17°E · pour toute la Catalogne")}</p>
+          "Taller de webs e IA · Barcelona, ES — 41.38°N, 2.17°E · para toda Catalunya",
+          "Taller de webs i IA · Barcelona, CAT — 41.38°N, 2.17°E · per a tota Catalunya",
+          "Website & AI studio · Barcelona, ES — 41.38°N, 2.17°E · serving all of Catalonia",
+          "Studio di siti web e IA · Barcellona, ES — 41.38°N, 2.17°E · per tutta la Catalogna",
+          "Website- & KI-Studio · Barcelona, ES — 41.38°N, 2.17°E · für ganz Katalonien",
+          "Atelier de sites web et IA · Barcelone, ES — 41.38°N, 2.17°E · pour toute la Catalogne")}</p>
         <p className="hidden max-w-[320px] text-right font-mono text-[13px] leading-relaxed text-mute md:block">
           {tr(lang,
-            "Estudio web independiente. Webs hechas a mano e IA que trabaja de verdad — para negocios que facturan, no para portfolios que miran. Te ganas la vida con tu oficio; que tu web lo demuestre.",
-            "Estudi web independent. Webs fetes a mà i IA que treballa de veritat — per a negocis que facturen, no per a portfolis que miren. Et guanyes la vida amb el teu ofici; que la teva web ho demostri.",
-            "Independent web studio. Handmade websites and AI that actually works — for businesses that invoice, not portfolios that get stared at. You earn your living with your craft; let your website prove it.",
-            "Studio web indipendente. Siti fatti a mano e IA che lavora davvero — per attività che fatturano, non per portfolio da guardare. Ti guadagni da vivere col tuo mestiere; che il tuo sito lo dimostri.",
-            "Unabhängiges Webstudio. Handgemachte Websites und KI, die wirklich arbeitet — für Betriebe, die Rechnungen schreiben, nicht für Portfolios zum Anschauen. Du verdienst dein Geld mit deinem Handwerk; deine Website soll es beweisen.",
-            "Studio web indépendant. Sites faits main et IA qui travaille vraiment — pour des commerces qui facturent, pas pour des portfolios que l'on regarde. Tu gagnes ta vie avec ton métier ; que ton site le prouve.")}
+            "Estudio de páginas web para negocios que facturan menos de lo que querrían. Webs hechas a mano e IA que trabaja de verdad — sin plantillas de agencia, con trato de tú a tú. Que tu negocio se note en internet como se nota en la calle.",
+            "Estudi de pàgines web per a negocis que facturen menys del que voldrien. Webs fetes a mà i IA que treballa de veritat — sense plantilles d'agència, amb tracte de tu a tu. Que el teu negoci es noti a internet com es nota al carrer.",
+            "A website studio for businesses that bill less than they'd like to. Handmade websites and AI that actually works — no agency templates, a one-to-one treatment. Let your business show online the way it shows in real life.",
+            "Uno studio di siti web per attività che fatturano meno di quanto vorrebbero. Siti fatti a mano e IA che lavora davvero — niente template da agenzia, un rapporto uno a uno. Che la tua attività si veda online come si vede nella vita reale.",
+            "Ein Webstudio für Betriebe, die weniger umsetzen, als sie möchten. Handgemachte Websites und KI, die wirklich arbeitet — keine Agentur-Vorlagen, Betreuung von Mensch zu Mensch. Dein Geschäft soll im Netz so sichtbar sein wie im echten Leben.",
+            "Un studio de sites web pour des commerces qui facturent moins qu'ils ne le voudraient. Des sites faits main et une IA qui travaille vraiment — pas de gabarits d'agence, un rapport de personne à personne. Que ton activité se voie en ligne comme elle se voit dans la vraie vie.")}
         </p>
       </div>
 
       {/* titular */}
       <div className="pb-8 md:pb-12">
         <h1 className="font-sans font-medium text-display">
-          <WordReveal as="span" text={tr(lang, "Diseño de gran estudio,", "Disseny de gran estudi,", "Grand-studio design,", "Design da gran studio,", "Design eines großen Studios,", "Design de grand studio,")} className="block" />
+          <WordReveal as="span" text={tr(lang, "Resultado de gran agencia,", "Resultat de gran agència,", "Big-agency results,", "Risultato da grande agenzia,", "Agentur-Qualität,", "Résultat de grande agence,")} className="block" />
           <span className="block">
             <WordReveal as="span" text={tr(lang, "trato de", "tracte d'", "with the touch of an", "cura da", "Betreuung wie beim", "soin d'")} delay={0.2} className="mr-[0.28em]" />
             <em className="font-serif italic">
@@ -46,12 +46,12 @@ export default function Hero() {
             en cristiano y sin humo, antes de cualquier botón. */}
         <p className="mt-8 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute md:text-[14px]">
           {tr(lang,
-            "Webs rápidas, vídeos para tus redes y una empleada digital que atiende 24/7. Para peluquerías, clínicas, tiendas y oficios que se juegan clientela cada día.",
-            "Webs ràpides, vídeos per a les teves xarxes i una empleada digital que atén 24/7. Per a perruqueries, clíniques, botigues i oficis que es juguen clientela cada dia.",
-            "Fast websites, videos for your socials and a digital employee that answers 24/7. For salons, clinics, shops and trades that fight for customers every day.",
-            "Siti veloci, video per i tuoi social e una dipendente digitale che risponde 24/7. Per parrucchieri, cliniche, negozi e artigiani che si giocano i clienti ogni giorno.",
-            "Schnelle Websites, Videos für deine Kanäle und eine digitale Angestellte, die 24/7 antwortet. Für Salons, Kliniken, Geschäfte und Betriebe, die täglich um Kunden kämpfen.",
-            "Des sites rapides, des vidéos pour tes réseaux et une employée numérique qui répond 24/7. Pour les salons, cliniques, boutiques et artisans qui se battent pour chaque client.")}
+            "La velocidad importa: si tu web no carga en menos de 3 segundos, tu posible cliente ya está clicando en la web de al lado. Webs rápidas, vídeos para tus redes y una empleada digital que atiende 24/7 — para clínicas dentales que se juegan la clientela cada día.",
+            "La velocitat importa: si el teu web no carrega en menys de 3 segons, el teu possible client ja està clicant al web del costat. Webs ràpids, vídeos per a les teves xarxes i una empleada digital que atén 24/7 — per a clíniques dentals que es juguen la clientela cada dia.",
+            "Speed matters: if your website takes more than 3 seconds to load, your would-be customer is already clicking on the site next door. Fast websites, videos for your socials and a digital employee that answers 24/7 — for dental clinics that fight for customers every day.",
+            "La velocità conta: se il tuo sito non carica in meno di 3 secondi, il tuo potenziale cliente sta già cliccando sul sito accanto. Siti veloci, video per i tuoi social e una dipendente digitale che risponde 24/7 — per cliniche dentistiche che si giocano i clienti ogni giorno.",
+            "Geschwindigkeit zählt: lädt deine Website nicht in unter 3 Sekunden, klickt dein möglicher Kunde schon auf die Website nebenan. Schnelle Websites, Videos für deine Kanäle und eine digitale Angestellte, die 24/7 antwortet — für Zahnarztpraxen, die täglich um Patienten kämpfen.",
+            "La vitesse compte : si ton site ne charge pas en moins de 3 secondes, ton client potentiel clique déjà sur le site d'à côté. Des sites rapides, des vidéos pour tes réseaux et une employée numérique qui répond 24/7 — pour les cliniques dentaires qui se battent pour chaque patient.")}
         </p>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/18 pt-8">

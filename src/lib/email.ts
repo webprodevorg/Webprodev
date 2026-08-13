@@ -1,0 +1,29 @@
+// ══ Resend — correo del taller (v3.66, orden de Gerard) ════════════════
+// Envío de los informes y del correo personalizado semanal. Clave SOLO en
+// servidor. El remitente por defecto es el de pruebas de Resend: para
+// enviar de verdad desde tu dominio hay que verificarlo en resend.com y
+// poner RESEND_FROM="WebProDev <hola@webprodev.eu>".
+const RESEND_KEY = process.env.RESEND_API_KEY ?? "";
+export const RESEND_FROM =
+  process.env.RESEND_FROM ?? "WebProDev <onboarding@resend.dev>";
+
+export async function enviarCorreo(to: string, subject: string, text: string): Promise<boolean> {
+  if (!RESEND_KEY) return false;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_KEY}` },
+      body: JSON.stringify({ from: RESEND_FROM, to: [to], subject, text }),
+      signal: AbortSignal.timeout(15_000),
+      cache: "no-store",
+    });
+    if (!r.ok) {
+      console.warn(`[resend] HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.warn("[resend] fallo:", e instanceof Error ? e.message.slice(0, 120) : e);
+    return false;
+  }
+}

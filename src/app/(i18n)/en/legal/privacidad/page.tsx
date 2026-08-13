@@ -37,11 +37,13 @@ export default function Privacidad() {
                 <p>There are only three ways you can give us data, and you start all three:</p>
                 <ul className="list-disc space-y-2 pl-5">
                   <li>
-                    <strong>The diagnostic (test + X-ray):</strong> we ask for your name and your
-                    website's address. The name is used to address you on screen and to draft the
-                    messages <em>you decide</em> to send us on WhatsApp. The address is analysed on
-                    the spot. <strong>None of this is stored:</strong> no database, no profiles, no
-                    history. Close the tab and it vanishes.
+                    <strong>The diagnostic (test + X-ray):</strong> we ask for your name, your email
+                    (and your phone if you give it) and your website's address. The name is used to
+                    address you on screen and to draft the messages <em>you decide</em> to send us on
+                    WhatsApp. The address is analysed on the spot. <strong>We store your data</strong>
+                    (name, email, phone, analysed website and diagnostic results) in the studio's
+                    database: it lets us send you the report and, if you accept, useful notes about
+                    your website. You can unsubscribe in one click from any email you receive.
                   </li>
                   <li>
                     <strong>The calculator:</strong> runs entirely inside your browser. Nothing you

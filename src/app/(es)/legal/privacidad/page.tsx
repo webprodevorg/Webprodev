@@ -39,11 +39,14 @@ export default function Privacidad() {
                 <p>Solo hay tres caminos por los que puedes darnos datos, y los tres los inicias tú:</p>
                 <ul className="list-disc space-y-2 pl-5">
                   <li>
-                    <strong>El diagnóstico (test + radiografía):</strong> te pedimos tu nombre y la
-                    dirección de tu web. El nombre se usa para dirigirnos a ti en pantalla y para
-                    redactar los mensajes que <em>tú decides</em> enviarnos por WhatsApp. La dirección
-                    se analiza en el momento. <strong>Nada de esto se guarda:</strong> no hay base de
-                    datos, no hay perfiles, no hay historial. Al cerrar la pestaña, se esfuma.
+                    <strong>El diagnóstico (test + radiografía):</strong> te pedimos tu nombre, tu email
+                    (y tu teléfono si lo das) y la dirección de tu web. El nombre se usa para
+                    dirigirnos a ti en pantalla y para redactar los mensajes que <em>tú decides</em>
+                    enviarnos por WhatsApp. La dirección se analiza en el momento. <strong>Guardamos
+                    tus datos</strong> (nombre, email, teléfono, web analizada y resultados del
+                    diagnóstico) en la base de datos del taller: sirven para enviarte el informe y,
+                    si lo aceptas, avisos útiles sobre tu web. Puedes darte de baja en un clic desde
+                    cualquier correo que recibas.
                   </li>
                   <li>
                     <strong>La calculadora:</strong> funciona por completo dentro de tu navegador.
@@ -55,6 +58,13 @@ export default function Privacidad() {
                     gestionar el proyecto y su facturación.
                   </li>
                 </ul>
+                <p className="mt-4">
+                  <strong>Comunicaciones por correo:</strong> si haces el diagnóstico y dejas tu
+                  email, podemos enviarte —como mucho una vez por semana— un mensaje personalizado
+                  sobre tu web y tu sector (clínicas dentales y negocios locales), redactado con los
+                  datos de TU diagnóstico. Nunca compraremos ni alquilaremos tu dirección, y cada
+                  correo lleva un enlace de baja inmediata. Sin permiso, no hay correos.
+                </p>
               </>
             ),
           },

@@ -55,11 +55,11 @@ const GRAPH = {
     {
       "@type": "ProfessionalService",
       "@id": "https://webprodev.eu/#taller",
-      name: "WebProDev — Taller digital",
+      name: "WebProDev — Taller de webs e IA",
       url: "https://webprodev.eu/",
       image: "https://webprodev.eu/icon.png",
       description:
-        "Diseño y desarrollo web a medida para autónomos y pymes de Catalunya: webs rápidas, SEO local, chatbot con IA y mantenimiento. Precios públicos y cerrados por escrito.",
+        "Diseño y desarrollo web a medida para clínicas dentales y negocios de Catalunya: webs rápidas, SEO local, chatbot con IA y mantenimiento. Precios públicos y cerrados por escrito.",
       priceRange: "600 € – 2.500 €",
       telephone: "+34674979752",
       email: "webprodev.eu@gmail.com",

@@ -37,11 +37,14 @@ export default function Privacitat() {
                 <p>Només hi ha tres camins pels quals ens pots donar dades, i els tres els inicies tu:</p>
                 <ul className="list-disc space-y-2 pl-5">
                   <li>
-                    <strong>El diagnòstic (test + radiografia):</strong> et demanem el teu nom i
-                    l'adreça de la teva web. El nom es fa servir per adreçar-nos a tu a la pantalla i
-                    per redactar els missatges que <em>tu decideixes</em> enviar-nos per WhatsApp.
-                    L'adreça s'analitza en el moment. <strong>Res d'això no es desa:</strong> no hi ha
-                    base de dades, no hi ha perfils, no hi ha historial. En tancar la pestanya, s'esvaneix.
+                    <strong>El diagnòstic (test + radiografia):</strong> et demanem el teu nom, el teu
+                    correu (i el teu telèfon si el dones) i l'adreça de la teva web. El nom es fa
+                    servir per adreçar-nos a tu a la pantalla i per redactar els missatges que
+                    <em>tu decideixes</em> enviar-nos per WhatsApp. L'adreça s'analitza en el moment.
+                    <strong>Guardem les teves dades</strong> (nom, correu, telèfon, web analitzada i
+                    resultats del diagnòstic) a la base de dades del taller: serveixen per enviar-te
+                    l'informe i, si ho acceptes, avisos útils sobre la teva web. Pots donar-te de
+                    baixa amb un clic des de qualsevol correu que rebis.
                   </li>
                   <li>
                     <strong>La calculadora:</strong> funciona del tot dins del teu navegador.

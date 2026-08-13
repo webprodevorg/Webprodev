@@ -9,7 +9,7 @@ import "../globals.css";
 // los corta en los resultados). Ahora 64 y 170, mismo mensaje, sin humo.
 const TITLE = "Diseño web Barcelona · Webs a medida e IA para pymes — WebProDev";
 const DESC =
-  "Estudio web independiente en Barcelona, presencial en Cardedeu. Webs a medida, SEO local y chatbot con IA 24/7. Precio cerrado antes de empezar. Sin plantillas, sin humo.";
+  "Estudio de páginas web para negocios que facturan menos de lo que querrían. Webs a medida, SEO local y chat con IA 24/7, para clínicas dentales de Catalunya. Sin plantillas.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://webprodev.eu"),
@@ -32,6 +32,10 @@ export const metadata: Metadata = {
     "web a medida",
     "web para restaurante reservas sin comisión",
     "web para clínica citas online",
+    "diseño web clínicas dentales",
+    "web para clínicas dentales",
+    "página web dentista",
+    "web dentista Barcelona",
     "chatbot WhatsApp negocio",
     "chatbot para negocio precio",
     "IA para pymes y autónomos",

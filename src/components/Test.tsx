@@ -86,7 +86,7 @@ function pareceUrl(s: string): boolean {
   return limpiaWebInput(s) !== null;
 }
 
-type Fase = "intro" | "datos" | "q" | "radio" | "fin";
+type Fase = "gate" | "intro" | "datos" | "q" | "radio" | "fin";
 
 export default function Test() {
   const lang = useLang();
@@ -94,7 +94,7 @@ export default function Test() {
   const PREGUNTAS = getPreguntas(lang);
   const MENSAJES = getMensajes(lang);
   const plata = PERFIL_PLATA(lang);
-  const [fase, setFase] = useState<Fase>("intro");
+  const [fase, setFase] = useState<Fase>("gate");
   const [est, setEst] = useState<EstadoTest>(ESTADO_INICIAL);
   const [actual, setActual] = useState("sector");
   const [historial, setHistorial] = useState<[EstadoTest, string][]>([]);
@@ -117,6 +117,27 @@ export default function Test() {
 
   // resultado del test (calculado al terminar preguntas)
   const [resTest, setResTest] = useState<{ perfil: Perfil; nota: number } | null>(null);
+
+  /* v3.66 (orden de Gerard): gate de captación — nombre + email (teléfono
+     opcional) a cambio del diagnóstico. Los datos van a Supabase (server)
+     y sirven para el correo personalizado semanal. Quien ya se registró en
+     esta sesión se salta la puerta. Degradación elegante: si el backend
+     falla, el diagnóstico sigue sin guardar nada. */
+  const [gateNombre, setGateNombre] = useState("");
+  const [gateEmail, setGateEmail] = useState("");
+  const [gateTelefono, setGateTelefono] = useState("");
+  const [gateConsent, setGateConsent] = useState(false);
+  const [gateError, setGateError] = useState<string | null>(null);
+  const [enviandoGate, setEnviandoGate] = useState(false);
+  const [leadId, setLeadId] = useState<string | null>(null);
+  const [empresa, setEmpresa] = useState(""); // honeypot anti-bot
+
+  useEffect(() => {
+    try {
+      const id = sessionStorage.getItem("wpd-lead-id");
+      if (id) { setLeadId(id); setFase("intro"); }
+    } catch { /* sin storage: la puerta se muestra siempre */ }
+  }, []);
 
   // ?url= pre-rellena la web (enlaces de outreach) — v3.58: se limpia igual
   // que lo escrito a mano, para que una URL completa llegue lista.
@@ -143,9 +164,52 @@ export default function Test() {
     setFase("q");
   }
 
+  async function enviarGate(e: React.FormEvent) {
+    e.preventDefault();
+    const n = gateNombre.trim();
+    const em = gateEmail.trim().toLowerCase();
+    if (n.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !gateConsent) {
+      setGateError(tr(lang,
+        "Revisa el formulario: nombre, correo válido y consentimiento.",
+        "Revisa el formulari: nom, correu vàlid i consentiment.",
+        "Check the form: name, a valid email and consent.",
+        "Controlla il modulo: nome, email valida e consenso.",
+        "Prüfe das Formular: Name, gültige E-Mail und Einwilligung.",
+        "Vérifie le formulaire : nom, e-mail valide et consentement."));
+      return;
+    }
+    setGateError(null);
+    setEnviandoGate(true);
+    try {
+      const r = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: n, email: em, telefono: gateTelefono.trim(),
+          web_url: webInput.trim(), lang, consent: gateConsent, empresa,
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j?.ok && j?.id) {
+        try { sessionStorage.setItem("wpd-lead-id", String(j.id)); } catch { /* sin storage */ }
+        setLeadId(String(j.id));
+      }
+      // se entre o no el registro, el visitante pasa: no castigamos al
+      // cliente por un fallo nuestro (degradación elegante v3.66)
+      setNombre(n);
+      setFase("intro");
+    } catch {
+      setNombre(n);
+      setFase("intro");
+    } finally {
+      setEnviandoGate(false);
+    }
+  }
+
   async function lanzarRadiografia(res: { perfil: Perfil; nota: number }, estFinal: EstadoTest) {
     setFase("radio");
     setPasos([]); setInforme(null); setRadioError(null); setIaRun(false);
+    let informeFinal: Informe | null = null;
     try {
       const r = await fetch("/api/audit", {
         method: "POST",
@@ -189,12 +253,38 @@ export default function Test() {
                 return [...cur, ev.paso];
               });
             } else if (ev.t === "ia") setIaRun(ev.estado === "run");
-            else if (ev.t === "fin") { setInforme(ev.informe); setFase("fin"); }
+            else if (ev.t === "fin") { setInforme(ev.informe); informeFinal = ev.informe as Informe; setFase("fin"); }
             else if (ev.t === "error") throw new Error(ev.mensaje);
           } catch (e) { if (e instanceof SyntaxError) continue; throw e; }
         }
       }
       setFase((f) => (f === "radio" ? "fin" : f));
+      /* v3.66: los resultados viajan al lead (Supabase) para el correo
+         personalizado semanal. Nunca bloquea la pantalla. */
+      if (leadId) {
+        try {
+          await fetch("/api/leads", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: leadId,
+              perfil: res.perfil.id,
+              nota_test: res.nota,
+              marcas: estFinal.marcas,
+              propias_palabras: estFinal.libre.slice(0, 4).map((l) => l.texto.slice(0, 140)),
+              scores: informeFinal?.scores ?? null,
+              informe: informeFinal
+                ? {
+                    url: informeFinal.finalUrl,
+                    resumen: informeFinal.ia?.resumen ?? null,
+                    secciones: informeFinal.ia?.secciones ?? null,
+                    plan: informeFinal.ia?.plan ?? null,
+                  }
+                : null,
+            }),
+          }).catch(() => {});
+        } catch { /* silencio: el correo es un extra, no una promesa */ }
+      }
     } catch (e) {
       setRadioError(e instanceof Error ? e.message : "No se ha podido medir tu web ahora.");
       setFase("fin");
@@ -259,6 +349,88 @@ export default function Test() {
   return (
     <div className="mx-auto max-w-3xl">
       <AnimatePresence mode="wait">
+        {fase === "gate" && (
+          <motion.div key="gate" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.5, ease: EASE }}>
+            <p className="lbl text-ochre">{tr(lang, "herramienta del taller", "eina del taller", "workshop tool", "strumento del laboratorio", "Werkstatt-Tool", "outil de l'atelier")}</p>
+            <h1 className="mt-6 font-sans font-medium text-h2">
+              {tr(lang, "Tu web,", "La teva web,", "Your website,", "Il tuo sito,", "Deine Website,", "Ton site,")}{" "}
+              <em className="font-serif italic">{tr(lang, "bajo la lupa.", "sota la lupa.", "under the microscope.", "sotto la lente.", "unter der Lupe.", "à la loupe.")}</em>
+            </h1>
+            <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
+              {tr(lang,
+                "El diagnóstico mide 6 categorías — velocidad, Google, presencia en las IA, fugas de clientes, seguridad y correo — y te deja un plan por escrito. Lo de abajo es solo una muestra con datos ficticios: el tuyo, con tus mediciones reales y tu sector (clínicas dentales), se desbloquea al dejar tu correo.",
+                "El diagnòstic mesura 6 categories — velocitat, Google, presència a les IA, fuites de clients, seguretat i correu — i et deixa un pla per escrit. El que hi ha a sota és només una mostra amb dades fictícies: el teu, amb les teves mesures reals i el teu sector (clíniques dentals), es desbloqueja en deixar el teu correu.",
+                "The diagnostic measures 6 categories — speed, Google, AI presence, customer leaks, security and email — and leaves you a written plan. What you see below is just a sample with made-up data: yours, with your real measurements and your sector (dental clinics), unlocks when you leave your email.",
+                "Il test misura 6 categorie — velocità, Google, presenza nelle IA, fughe di clienti, sicurezza e posta — e ti lascia un piano scritto. Quello sotto è solo un esempio con dati fittizi: il tuo, con le tue misurazioni reali e il tuo settore (cliniche dentistiche), si sblocca lasciando la tua email.",
+                "Die Diagnose misst 6 Kategorien — Geschwindigkeit, Google, KI-Präsenz, Kunden-Lecks, Sicherheit und E-Mail — und hinterlässt dir einen schriftlichen Plan. Was du unten siehst, ist nur eine Probe mit erfundenen Daten: deine, mit deinen echten Messungen und deinem Bereich (Zahnarztpraxen), wird mit deiner E-Mail freigeschaltet.",
+                "Le diagnostic mesure 6 catégories — vitesse, Google, présence dans les IA, fuites de clients, sécurité et courrier — et te laisse un plan écrit. Ce que tu vois en dessous n'est qu'un échantillon avec des données fictives : le tien, avec tes vraies mesures et ton secteur (cliniques dentaires), se débloque en laissant ton e-mail.")}
+            </p>
+
+            {/* la muestra: una tarjeta visible (ejemplo), dos bloqueadas */}
+            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border border-ink/15 p-4 dark:border-nink/15">
+                <span className="lbl text-ochre">{tr(lang, "ejemplo", "exemple", "sample", "esempio", "Beispiel", "exemple")}</span>
+                <p className="mt-2 font-sans text-[13px] font-medium">{tr(lang, "Velocidad · 61/100", "Velocitat · 61/100", "Speed · 61/100", "Velocità · 61/100", "Geschwindigkeit · 61/100", "Vitesse · 61/100")}</p>
+                <p className="mt-1 font-mono text-[11px] leading-relaxed text-mute">
+                  {tr(lang, "«El servidor tarda 1,4 s en empezar a responder; lo sano es menos de 0,6 s.» (datos ficticios)", "«El servidor triga 1,4 s a començar a respondre; el sa és menys de 0,6 s.» (dades fictícies)", "\"The server takes 1.4 s to start answering; under 0.6 s is healthy.\" (made-up data)", "«Il server impiega 1,4 s a iniziare a rispondere; la norma è sotto 0,6 s.» (dati fittizi)", "„Der Server braucht 1,4 s bis zur ersten Antwort; gesund sind unter 0,6 s.“ (erfundene Daten)", "« Le serveur met 1,4 s à commencer à répondre ; la norme est sous 0,6 s. » (données fictives)")}
+                </p>
+              </div>
+              {[
+                tr(lang, "Cómo te ve Google", "Com et veu Google", "How Google sees you", "Come ti vede Google", "Wie Google dich sieht", "Comment Google te voit"),
+                tr(lang, "Fugas de clientes", "Fuites de clients", "Customer leaks", "Fughe di clienti", "Kunden-Lecks", "Fuites de clients"),
+              ].map((t) => (
+                <div key={t} className="relative overflow-hidden rounded-lg border border-ink/15 p-4 dark:border-nink/15">
+                  <div aria-hidden className="select-none blur-[5px]">
+                    <span className="lbl text-ochre">— — —</span>
+                    <p className="mt-2 font-sans text-[13px] font-medium">{t}</p>
+                    <p className="mt-1 font-mono text-[11px] leading-relaxed text-mute">██████ ██████ ██████ ████ ███ ████</p>
+                  </div>
+                  <span aria-hidden className="absolute right-2.5 top-2.5 text-[13px]">🔒</span>
+                </div>
+              ))}
+            </div>
+
+            {/* el formulario de desbloqueo */}
+            <form onSubmit={enviarGate} className="mt-8 max-w-xl space-y-5">
+              <input type="text" name="empresa" value={empresa} onChange={(e) => setEmpresa(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+              <div>
+                <label htmlFor="gate-nombre" className="lbl text-ink">{tr(lang, "¿Cómo te llamas?", "Com et dius?", "What's your name?", "Come ti chiami?", "Wie heißt du?", "Comment tu t'appelles ?")}</label>
+                <input id="gate-nombre" value={gateNombre} onChange={(e) => setGateNombre(e.target.value)} autoComplete="name" maxLength={60}
+                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
+              </div>
+              <div>
+                <label htmlFor="gate-email" className="lbl text-ink">{tr(lang, "Tu correo (para enviarte el informe)", "El teu correu (per enviar-te l'informe)", "Your email (to send you the report)", "La tua email (per inviarti il report)", "Deine E-Mail (um dir den Bericht zu schicken)", "Ton e-mail (pour t'envoyer le rapport)")}</label>
+                <input id="gate-email" type="email" value={gateEmail} onChange={(e) => setGateEmail(e.target.value)} autoComplete="email" maxLength={120}
+                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
+              </div>
+              <div>
+                <label htmlFor="gate-tel" className="lbl text-ink">{tr(lang, "Tu teléfono o WhatsApp (opcional)", "El teu telèfon o WhatsApp (opcional)", "Your phone or WhatsApp (optional)", "Il tuo telefono o WhatsApp (opzionale)", "Deine Telefonnummer oder WhatsApp (optional)", "Ton téléphone ou WhatsApp (facultatif)")}</label>
+                <input id="gate-tel" type="tel" value={gateTelefono} onChange={(e) => setGateTelefono(e.target.value)} autoComplete="tel" maxLength={30}
+                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
+              </div>
+              <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
+                <input type="checkbox" checked={gateConsent} onChange={(e) => setGateConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0C7460]" />
+                <span>
+                  {tr(lang,
+                    "Acepto que guardes mis datos para enviarme el informe y, como mucho una vez por semana, avisos útiles sobre mi web y mi sector. Puedo darme de baja en un clic. ",
+                    "Accepto que guardis les meves dades per enviar-me l'informe i, com a molt un cop per setmana, avisos útils sobre la meva web i el meu sector. Puc donar-me de baixa amb un clic. ",
+                    "I agree that you store my data to send me the report and, at most once a week, useful notes about my website and my sector. I can unsubscribe in one click. ",
+                    "Accetto che tu salvi i miei dati per inviarmi il report e, al massimo una volta a settimana, consigli utili sul mio sito e sul mio settore. Posso disiscrivermi con un clic. ",
+                    "Ich stimme zu, dass du meine Daten speicherst, um mir den Bericht zu schicken und höchstens einmal pro Woche nützliche Hinweise zu meiner Website und meinem Bereich. Ich kann mich mit einem Klick abmelden. ",
+                    "J'accepte que tu conserves mes données pour m'envoyer le rapport et, au plus une fois par semaine, des conseils utiles sur mon site et mon secteur. Je peux me désinscrire en un clic. ")}
+                  <Link href={L("/legal/privacidad")} className="underline underline-offset-2">{tr(lang, "Política de privacidad", "Política de privacitat", "Privacy policy", "Informativa privacy", "Datenschutzerklärung", "Politique de confidentialité")}</Link>
+                </span>
+              </label>
+              {gateError && <p className="c-error font-mono text-[12px]">{gateError}</p>}
+              <ActionButton variant="solid" disabled={enviandoGate} type="submit">
+                {enviandoGate
+                  ? tr(lang, "Guardando…", "Desant…", "Saving…", "Salvataggio…", "Speichern…", "Enregistrement…")
+                  : tr(lang, "Desbloquear mi diagnóstico", "Desbloquejar el meu diagnòstic", "Unlock my diagnostic", "Sblocca il mio test", "Meine Diagnose freischalten", "Débloquer mon diagnostic")}
+              </ActionButton>
+            </form>
+          </motion.div>
+        )}
+
         {fase === "intro" && (
           <motion.div key="intro" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.5, ease: EASE }} className="text-center">
             <p className="lbl text-ochre">{tr(lang, "herramienta gratuita del taller", "eina gratuïta del taller", "free workshop tool", "strumento gratuito del laboratorio", "kostenloses Werkstatt-Tool", "outil gratuit de l'atelier")}</p>
@@ -276,7 +448,7 @@ export default function Test() {
             </p>
             <ul className="mx-auto mt-8 max-w-md space-y-2 text-left font-mono text-[12.5px] leading-relaxed text-mute">
               <li>{tr(lang, "— 2 minutos el test + 1 minuto la medición (si pones tu web).", "— 2 minuts el test + 1 minut el mesurament (si hi poses la teva web).", "— 2 minutes the test + 1 minute the measurement (if you add your site).", "— 2 minuti il test + 1 minuto la misurazione (se metti il tuo sito).", "— 2 Minuten der Test + 1 Minute die Messung (wenn du deine Website angibst).", "— 2 minutes le test + 1 minute la mesure (si tu mets ton site).")}</li>
-              <li>{tr(lang, "— Nada se guarda: no hay registro ni base de datos, y no te llegará ningún correo comercial.", "— Res no es desa: no hi ha registre ni base de dades, i no t'arribarà cap correu comercial.", "— Nothing is stored: no sign-up, no database, and no commercial email will ever reach you.", "— Niente viene salvato: niente registrazione né database, e non ti arriverà nessuna email commerciale.", "— Nichts wird gespeichert: keine Registrierung, keine Datenbank, und es kommt keine Werbemail bei dir an.", "— Rien n'est enregistré : pas d'inscription ni de base de données, et aucun e-mail commercial ne t'arrivera.")}</li>
+              <li>{tr(lang, "— Tus datos (nombre, correo y web) se guardan en la base del taller para enviarte el informe y avisos útiles: nada se comparte con nadie y te puedes dar de baja en un clic.", "— Les teves dades (nom, correu i web) es desen a la base del taller per enviar-te l'informe i avisos útils: res no es comparteix amb ningú i et pots donar de baixa amb un clic.", "— Your data (name, email and website) is stored in the studio's database to send you the report and useful notes: nothing is shared with anyone and you can unsubscribe in one click.", "— I tuoi dati (nome, email e sito) sono salvati nel database del laboratorio per inviarti il report e consigli utili: nulla viene condiviso con nessuno e puoi disiscriverti con un clic.", "— Deine Daten (Name, E-Mail und Website) werden in der Datenbank des Studios gespeichert, um dir den Bericht und nützliche Hinweise zu schicken: nichts wird geteilt, und du kannst dich mit einem Klick abmelden.", "— Tes données (nom, e-mail et site) sont conservées dans la base de l'atelier pour t'envoyer le rapport et des conseils utiles : rien n'est partagé et tu peux te désinscrire en un clic.")}</li>
               <li>{tr(lang, "— Si tu web está bien, el informe lo dirá. No está hecho para asustarte.", "— Si la teva web està bé, l'informe ho dirà. No està fet per espantar-te.", "— If your website is fine, the report will say so. It isn't built to scare you.", "— Se il tuo sito va bene, il rapporto lo dirà. Non è fatto per spaventarti.", "— Wenn deine Website gut ist, sagt der Bericht es. Er ist nicht gebaut, um dir Angst zu machen.", "— Si ton site va bien, le rapport le dira. Il n'est pas fait pour te faire peur.")}</li>
             </ul>
             <div className="mt-10">

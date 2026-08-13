@@ -18,7 +18,6 @@ const TINTA: Record<string, string> = {
   Posicionamiento: "bg-[#4A3B5C] text-nink", Posicionament: "bg-[#4A3B5C] text-nink", Positioning: "bg-[#4A3B5C] text-nink", Posizionamento: "bg-[#4A3B5C] text-nink", Positionierung: "bg-[#4A3B5C] text-nink", Positionnement: "bg-[#4A3B5C] text-nink",
   "IA aplicada": "bg-night text-atlantic", "Applied AI": "bg-night text-atlantic", "IA applicata": "bg-night text-atlantic", "Angewandte KI": "bg-night text-atlantic", "IA appliquée": "bg-night text-atlantic",
   Ingeniería: "bg-[#5C4630] text-paper", Enginyeria: "bg-[#5C4630] text-paper", Engineering: "bg-[#5C4630] text-paper", Ingegneria: "bg-[#5C4630] text-paper", Ingénierie: "bg-[#5C4630] text-paper",
-  Oficio: "bg-[#2E4A56] text-paper", Ofici: "bg-[#2E4A56] text-paper", Craft: "bg-[#2E4A56] text-paper", Mestiere: "bg-[#2E4A56] text-paper", Handwerk: "bg-[#2E4A56] text-paper", Métier: "bg-[#2E4A56] text-paper",
 };
 const PALABRA: Record<string, string> = {
   Negocio: "clientes.", Negoci: "clients.", Business: "customers.",
@@ -26,7 +25,6 @@ const PALABRA: Record<string, string> = {
   Posicionamiento: "encontrarte.", Posicionament: "trobar-te.", Positioning: "being found.", Posizionamento: "essere trovati.", Positionierung: "gefunden werden.", Positionnement: "être trouvé.",
   "IA aplicada": "la máquina.", "Applied AI": "the machine.", "IA applicata": "la macchina.", "Angewandte KI": "die Maschine.", "IA appliquée": "la machine.",
   Ingeniería: "segundos.", Enginyeria: "segons.", Engineering: "seconds.", Ingegneria: "secondi.", Ingénierie: "secondes.",
-  Oficio: "el oficio.", Ofici: "l'ofici.", Craft: "the craft.", Mestiere: "il mestiere.", Handwerk: "das Handwerk.", Métier: "le métier.",
 };
 
 /* v3.34 — la expectación (pedido de Gerard):

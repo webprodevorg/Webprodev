@@ -53,12 +53,12 @@ export default function Intermezzo() {
         </h2>
         <p className="mt-8 max-w-md text-pretty text-sm leading-relaxed text-nink/90 md:max-w-lg md:text-base">
           {tr(lang,
-            "Para peluquerías, clínicas, tiendas y negocios con clientes entrando y saliendo: gente que ya trabaja bien y merece que se note también en internet.",
-            "Per a perruqueries, clíniques, botigues i negocis amb clients entrant i sortint: gent que ja treballa bé i mereix que es noti també a internet.",
-            "For hair salons, clinics, shops and businesses with customers coming and going: people who already do good work and deserve for it to show online too.",
-            "Per parrucchieri, cliniche, negozi e attività con clienti che entrano ed escono: gente che già lavora bene e merita che si veda anche online.",
-            "Für Friseure, Kliniken, Geschäfte und Betriebe mit Kundenverkehr: Menschen, die bereits gute Arbeit leisten und es verdienen, dass man das auch online sieht.",
-            "Pour les salons de coiffure, cliniques, boutiques et commerces avec du passage : des gens qui font déjà du bon travail et méritent que ça se voie aussi sur internet.")}
+            "Para clínicas dentales y negocios con pacientes entrando y saliendo: gente que ya trabaja bien y merece que se note también en internet.",
+            "Per a clíniques dentals i negocis amb pacients entrant i sortint: gent que ja treballa bé i mereix que es noti també a internet.",
+            "For dental clinics and businesses with patients coming and going: people who already do great work and deserve for it to show online too.",
+            "Per cliniche dentistiche e attività con pazienti che entrano ed escono: gente che già lavora bene e merita che si veda anche online.",
+            "Für Zahnarztpraxen und Betriebe mit Patientenverkehr: Menschen, die bereits gute Arbeit leisten und es verdienen, dass man das auch online sieht.",
+            "Pour les cliniques dentaires et les commerces avec du passage : des gens qui font déjà du bon travail et méritent que ça se voie aussi sur internet.")}
         </p>
       </div>
 
