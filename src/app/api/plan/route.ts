@@ -56,6 +56,8 @@ type PlanIA = {
   saludo: string;
   resumen: string;
   por_que: string[];
+  /** v3.68: una explicación personalizada POR CADA línea del desglose. */
+  lineas: string[];
   pasos: string[];
   cierre: string;
 };
@@ -86,9 +88,16 @@ async function redactaPlanIA(args: {
       "y usar expresiones naturales («mira», «en plata», «vamos a ver») sin abusar.\n" +
       "- El asunto: corto, en mayúsculas de frase normal, como lo escribiría una persona (" +
       "«Tu plan para la clínica, Marta»), NUNCA con corchetes ni [PLANTILLA] ni «Newsletter».\n" +
-      "- Estructura: saludo con su nombre si lo hay → resumen de 2-3 frases → «por qué» citando SUS respuestas y " +
-      "los precios reales → 3 pasos concretos y verbo primero → cierre honesto con tu WhatsApp +34 674 97 97 52 y " +
-      "firmado «— Gerard».";
+      "- ESTRUCTURA: saludo con su nombre si lo hay → resumen de 2-3 frases → «por qué» citando SUS respuestas y " +
+      "los precios reales → «lineas»: UNA frase corta y personalizada POR CADA línea del desglose (tantas " +
+      "entradas como líneas haya; explica qué cubre ESA línea y por qué está en SU caso, sin repetir el " +
+      "concepto tal cual) → 3 pasos concretos y verbo primero → cierre honesto con tu WhatsApp +34 674 97 97 52 " +
+      "y firmado «— Gerard».\n" +
+      "- ESPECÍFICO, NUNCA PLANTILLA (regla de oro): este correo es para ESTA persona y ESTE caso. Si dos " +
+      "personas respondieran distinto, el correo debe ser distinto. Prohibido frases que valdrían para " +
+      "cualquiera («tu web necesita una presencia online», «adaptamos soluciones a tus necesidades»): " +
+      "concreta con SU sector, SUS respuestas y SUS cifras (p. ej. «tu clínica», «el botón de cita», «el " +
+      "arranque de 400€»). No copies el ejemplo: úsalo solo como guía de tono.";
     const r = await nimChat({
       model: NIM_MODEL_FAST,
       temperature: 0.8,
@@ -112,9 +121,10 @@ async function redactaPlanIA(args: {
             `→ resumen: "Para tu caso — clínica dental, con pacientes que llegan buscando en Google — el plan que encaja es el C1: la web con citas online más 2 vídeos al mes. Sale a 300€/mes, y el primer mes a 150€."\n` +
             `→ por_que: ["Me dijiste que la web no os convierte: el teléfono y el botón de cita a la vista, más un asistente que propone cita 24/7, es lo que recupera al paciente que hoy se va.", "Me dijiste que os encuentran por Google: la web irá con SEO local y datos estructurados para que os encuentren a ti, no al de al lado.", "El precio es el público y cerrado por escrito: 400€ de arranque + 300€/mes, y el primer mes de C1 a 150€. Sin sorpresas."]\n` +
             `→ pasos: ["Escríbeme por WhatsApp y te preparo el presupuesto cerrado", "Lo firmamos y arrancamos (50% al empezar)", "En 7 días laborables la web está viva y el primer vídeo, en marcha"]\n` +
+            `→ lineas: ["El arranque de 400€ es la web entera a medida — diseño, código, citas online y el asistente que contesta a los pacientes por las noches.", "Los 300€/mes son la web viva: hosting, seguridad y soporte por WhatsApp, más 2 vídeos al mes para redes.", "Y el primer mes te sale a 150€, porque el primer mes de C1 lo hacemos a mitad."]\n` +
             `→ cierre: "Sin humo: si al final no te cuadra, me lo dices y tan contentos. Cualquier cosa, mi WhatsApp es +34 674 97 97 52. — Gerard"\n\n` +
             `Responde SOLO con un JSON con estas claves:\n` +
-            `{"asunto": "...", "saludo": "...", "resumen": "...", "por_que": ["..."], "pasos": ["..."], "cierre": "..."}`,
+            `{"asunto": "...", "saludo": "...", "resumen": "...", "por_que": ["..."], "lineas": ["...tantas como líneas del desglose..."], "pasos": ["..."], "cierre": "..."}`,
         },
       ],
     });
@@ -129,6 +139,7 @@ async function redactaPlanIA(args: {
       saludo: typeof p.saludo === "string" ? p.saludo.slice(0, 300) : "",
       resumen: p.resumen.slice(0, 700),
       por_que: Array.isArray(p.por_que) ? p.por_que.filter((x) => typeof x === "string").slice(0, 4).map((x) => x.slice(0, 400)) : [],
+      lineas: Array.isArray(p.lineas) ? p.lineas.filter((x) => typeof x === "string").map((x) => x.slice(0, 300)) : [],
       pasos: Array.isArray(p.pasos) ? p.pasos.filter((x) => typeof x === "string").slice(0, 3).map((x) => x.slice(0, 300)) : [],
       cierre: typeof p.cierre === "string" ? p.cierre.slice(0, 500) : "",
     };
@@ -139,17 +150,22 @@ async function redactaPlanIA(args: {
 }
 
 /** Plan determinista (plan B sin IA): el contenido real del cálculo,
-    escrito en el tono de la casa (v3.68: humano, primera persona). */
+    escrito en el tono de la casa (v3.68: humano, primera persona).
+    Las notas de cada línea salen de las condiciones reales del combo. */
 function planDeterminista(resultado: Record<string, unknown>, notas: string[]): PlanIA {
   const combo = String(resultado.combo ?? "");
   const comboNombre = String(resultado.comboNombre ?? "");
   const setup = String(resultado.setup ?? "");
   const mensual = resultado.mensual ? ` + ${String(resultado.mensual)}` : "";
+  const lineas = Array.isArray(resultado.lineas)
+    ? (resultado.lineas as { concepto?: string; precio?: string }[])
+    : [];
   return {
     asunto: `Tu plan (${combo}) — tal como lo has calculado`,
     saludo: "Hola, soy Gerard. Te dejo el plan que has calculado, en plata.",
     resumen: `El combo ${combo} (${comboNombre}) es el que encaja con lo que has respondido: ${setup}${mensual}. El precio es el público, cerrado por escrito antes de empezar.`,
     por_que: notas.slice(0, 4),
+    lineas: lineas.map((l) => `${String(l.concepto ?? "")}: ${String(l.precio ?? "")}.`),
     pasos: [
       "Escríbeme por WhatsApp y te preparo el presupuesto cerrado",
       "Lo firmamos y arrancamos (50% al empezar, 50% al entregar)",
@@ -161,7 +177,9 @@ function planDeterminista(resultado: Record<string, unknown>, notas: string[]): 
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Plantilla visual (HTML inline) del correo del plan. */
+/** Plantilla visual (HTML inline) del correo del plan.
+    v3.68: el desglose se dibuja como una factura — cada línea con su
+    explicación personalizada debajo, y el total en grande. */
 function htmlPlan(p: PlanIA, resultado: Record<string, unknown>, lang: Lang): string {
   const combo = esc(String(resultado.combo ?? ""));
   const comboNombre = esc(String(resultado.comboNombre ?? ""));
@@ -170,6 +188,24 @@ function htmlPlan(p: PlanIA, resultado: Record<string, unknown>, lang: Lang): st
   const saludo = p.saludo ? `<p style="margin:0 0 16px">${esc(p.saludo)}</p>` : "";
   const porQue = p.por_que.map((x) => `<li style="margin:6px 0;line-height:1.55">${esc(x)}</li>`).join("");
   const pasos = p.pasos.map((x, i) => `<li style="margin:6px 0;line-height:1.55"><strong>${i + 1}.</strong> ${esc(x)}</li>`).join("");
+
+  /* ── El desglose, línea a línea (v3.68) ── */
+  const lineas = Array.isArray(resultado.lineas) ? (resultado.lineas as { concepto?: string; precio?: string }[]) : [];
+  const filasDesglose = lineas.map((l, i) => {
+    const concepto = esc(String(l.concepto ?? ""));
+    const precio = esc(String(l.precio ?? ""));
+    const nota = p.lineas[i] ? `<p style="margin:2px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6F6454;font-style:italic">${esc(p.lineas[i])}</p>` : "";
+    return (
+      `<tr>` +
+      `<td style="padding:10px 0;border-bottom:1px solid #EEE9E1;vertical-align:top">` +
+      `<p style="margin:0;font-size:14px;line-height:1.45">${concepto}</p>${nota}` +
+      `</td>` +
+      `<td style="padding:10px 0 10px 16px;border-bottom:1px solid #EEE9E1;text-align:right;vertical-align:top;white-space:nowrap">` +
+      `<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:600;color:#1A1713">${precio}</p>` +
+      `</td>` +
+      `</tr>`
+    );
+  }).join("");
   return `<!doctype html>
 <html><body style="margin:0;padding:0;background:#FAF9F6;color:#1A1713;font-family:Georgia,'Times New Roman',serif">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6"><tr><td align="center" style="padding:32px 16px">
@@ -181,11 +217,24 @@ function htmlPlan(p: PlanIA, resultado: Record<string, unknown>, lang: Lang): st
       <tr><td style="padding:16px 32px 24px">
         ${saludo}
         <p style="margin:0 0 16px;line-height:1.6;font-size:15px">${esc(p.resumen)}</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6;border:1px solid #E5E0D8;border-radius:10px;margin:20px 0">
-          <tr><td style="padding:20px 24px">
-            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">Combo ${combo}</p>
-            <p style="margin:8px 0 0;font-size:32px;font-family:Arial,Helvetica,sans-serif;color:#9A7E5F">${setup}${mensual ? ` <span style="font-size:18px;color:#6F6454">+ ${mensual}</span>` : ""}</p>
-            <p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#6F6454">Precio cerrado por escrito antes de empezar · pago 50/50 · código y diseño tuyos</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF9F6;border:1px solid #E5E0D8;border-radius:10px;margin:20px 0;overflow:hidden">
+          <tr><td style="padding:18px 24px 14px">
+            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">Combo ${combo} · el desglose, línea a línea</p>
+          </td></tr>
+          <tr><td style="padding:0 24px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+              ${filasDesglose || `<tr><td style="padding:10px 0;border-bottom:1px solid #EEE9E1"><p style="margin:0;font-size:14px">Plan completo</p></td><td style="padding:10px 0 10px 16px;border-bottom:1px solid #EEE9E1;text-align:right;white-space:nowrap"><p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:600">${setup}</p></td></tr>`}
+              <tr>
+                <td style="padding:14px 0 16px;vertical-align:bottom">
+                  <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">Total</p>
+                  <p style="margin:0 0 2px;font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#6F6454">Precio cerrado por escrito · pago 50/50 · código y diseño tuyos</p>
+                </td>
+                <td style="padding:14px 0 16px 16px;text-align:right;vertical-align:bottom;white-space:nowrap">
+                  <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:30px;font-weight:600;color:#9A7E5F;line-height:1.1">${setup}</p>
+                  ${mensual ? `<p style="margin:2px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:600;color:#6F6454">+ ${mensual}</p>` : ""}
+                </td>
+              </tr>
+            </table>
           </td></tr>
         </table>
         <p style="margin:20px 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#7E6547">Por qué este plan</p>
@@ -250,10 +299,13 @@ export async function POST(req: NextRequest) {
 
   // 3) Enviar: HTML visual + texto plano
   const html = htmlPlan(p, resultado, lang).replaceAll("%EMAIL%", email);
+  const lineas = Array.isArray(resultado.lineas) ? (resultado.lineas as { concepto?: string; precio?: string }[]) : [];
   const texto = [
     p.saludo, p.resumen,
     "",
-    `Combo ${String(resultado.combo ?? "")} — ${String(resultado.comboNombre ?? "")}: ${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${resultado.mensual}` : ""}`,
+    `Combo ${String(resultado.combo ?? "")} — ${String(resultado.comboNombre ?? "")}`,
+    ...lineas.map((l, i) => `  · ${String(l.concepto ?? "")}: ${String(l.precio ?? "")}${p.lineas[i] ? ` — ${p.lineas[i]}` : ""}`),
+    `  TOTAL: ${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${String(resultado.mensual)}` : ""}`,
     "",
     "POR QUÉ ESTE PLAN", ...p.por_que,
     "", "SIGUIENTES PASOS", ...p.pasos.map((x, i) => `${i + 1}. ${x}`),
@@ -275,10 +327,12 @@ export async function POST(req: NextRequest) {
           comboNombre: resultado.comboNombre,
           setup: resultado.setup,
           mensual: resultado.mensual ?? null,
+          lineas: resultado.lineas ?? [],
           waResumen: resultado.waResumen ?? "",
         },
         email_asunto: p.asunto,
         email_resumen: p.resumen,
+        email_lineas: p.lineas,
       },
     }).catch(() => {});
   }

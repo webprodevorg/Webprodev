@@ -218,6 +218,7 @@ export default function Presupuesto() {
             comboNombre: resultado?.comboNombre ?? "",
             setup: resultado?.setup ?? "",
             mensual: resultado?.mensual ?? null,
+            lineas: resultado?.lineas ?? [],
             notas: notasTotales,
             waResumen: resultado?.waResumen ?? "",
           },
