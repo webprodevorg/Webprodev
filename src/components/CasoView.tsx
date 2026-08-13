@@ -193,7 +193,7 @@ export default function CasoView({
         <p className="mt-4 font-serif italic leading-none text-ink text-[clamp(5rem,16vw,15rem)]">{caso.stat.n}</p>
         <p className="lbl mt-4 max-w-md text-ochre">{caso.stat.label}</p>
         {caso.slug === "optica-cardedeu" && (
-          <Link href={L("/sectores/opticas")} className="group lbl mt-6 inline-block text-ochre transition-colors hover:text-nink">
+          <Link href={L("/sectores/opticas")} className="group lbl mt-6 inline-block text-ochre transition-colors hover:text-ink">
             {tr(lang, "¿tienes una óptica? esto es para ti", "tens una òptica? això és per a tu", "run an optician's? this is for you", "hai un'ottica? questo è per te", "Du hast ein Optikergeschäft? Das ist für dich", "vous avez un magasin d'optique ? ceci est pour vous")} <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
           </Link>
         )}

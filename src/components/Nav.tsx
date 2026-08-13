@@ -129,7 +129,7 @@ function LangSwitch({ dark = false }: { dark?: boolean }) {
                             className="group flex items-center justify-between border-b border-ink/12 px-3 py-4 transition-colors hover:bg-ink/[0.045] active:bg-ink/[0.08]"
                           >
                             <span className="font-mono text-[15px] text-ink/92 transition-colors group-hover:text-ink">
-                              {LANG_NAME[l]} <span className="lbl ml-2 text-ink/65">{LANG_LABEL[l]}</span>
+                              {LANG_NAME[l]} <span className="lbl ml-2 text-ink/85">{LANG_LABEL[l]}</span>
                             </span>
                             <span aria-hidden className="text-ink/30 transition-transform duration-300 group-hover:translate-x-1">→</span>
                           </a>

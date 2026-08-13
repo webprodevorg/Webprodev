@@ -665,7 +665,7 @@ export default function Trato() {
               maxLength={60}
               onChange={(e) => setNombre(e.target.value)}
               placeholder={tr(lang, "¿Cómo te llamas?", "Com et dius?", "What's your name?", "Come ti chiami?", "Wie heißt du?", "Comment tu t'appelles ?")}
-              className="mt-2 w-full rounded-lg border border-ink/30 bg-transparent px-4 py-3 font-sans text-base text-ink placeholder:text-mute/78 focus:border-ink/60 focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-ink/30 bg-transparent px-4 py-3 font-sans text-base text-ink placeholder:text-mute/90 focus:border-ink/60 focus:outline-none"
             />
             <p className="mt-2 font-mono text-[10px] leading-snug text-mute/88">
               {tr(lang, "Se queda en tu móvil: no se guarda en ningún servidor.", "Es queda al teu mòbil: no es desa a cap servidor.", "It stays on your phone: it's not stored on any server.", "Resta sul tuo telefono: non viene salvato su nessun server.", "Bleibt auf deinem Handy: Es wird auf keinem Server gespeichert.", "Il reste sur ton téléphone : il n'est enregistré sur aucun serveur.")}

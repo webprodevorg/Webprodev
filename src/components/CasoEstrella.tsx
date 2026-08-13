@@ -82,7 +82,7 @@ function Carrete({ src, poster, rotulo, nota }: { src: string; poster: string; r
         onClick={() => setSuena((s) => !s)}
         aria-pressed={suena}
         aria-label={suena ? ARIA_SONIDO_OFF[lang] : ARIA_SONIDO_ON[lang]}
-        className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1.5 font-mono text-[9px] text-white/75 opacity-60 backdrop-blur transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+        className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-black/50 px-2.5 py-1.5 font-mono text-[9px] text-white/85 opacity-60 backdrop-blur transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
       >
         <span aria-hidden>{suena ? "🔊" : "🔇"}</span>
         {suena
@@ -91,7 +91,7 @@ function Carrete({ src, poster, rotulo, nota }: { src: string; poster: string; r
       </button>
       <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 pt-12">
         <span className="lbl block text-white/95">{rotulo}</span>
-        <span className="mt-1 block font-mono text-[12.5px] leading-snug text-white/70">{nota}</span>
+        <span className="mt-1 block font-mono text-[12.5px] leading-snug text-white/85">{nota}</span>
       </figcaption>
     </figure>
   );

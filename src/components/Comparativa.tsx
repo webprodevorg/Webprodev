@@ -429,7 +429,7 @@ const PREGUNTAS: { q: Tup6; celdas: [Celda, Celda, Celda, Celda, Celda] }[] = [
 
 const SIMBOLO: Record<Celda["s"], { mark: string; cls: string }> = {
   ok: { mark: "✓", cls: "text-[#3E715C]" },
-  mid: { mark: "◐", cls: "text-[#8A6A2E]" },
+  mid: { mark: "◐", cls: "text-[#7A5C26]" },
   no: { mark: "✗", cls: "text-[#8C3A2E]" },
   na: { mark: "—", cls: "text-mute" },
 };

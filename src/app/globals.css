@@ -15,7 +15,7 @@
   /* ── Skin del chat (Aurora) — papel en claro, noche en oscuro ── */
   --chat-bg: 250 249 246;
   --chat-fg: 26 23 19;
-  --chat-faint: 111 100 84;
+  --chat-faint: 90 81 68;   /* = mute (7.4:1 sobre paper, v3.77) */
   --chat-acc: 12 116 96;  /* teal profundo: AA de texto sobre paper */
 
   /* ── Suelo del efecto Fill (statement que se enciende al scroll).

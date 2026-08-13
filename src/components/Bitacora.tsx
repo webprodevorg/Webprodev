@@ -15,7 +15,7 @@ import { tr, DATE_LOCALE } from "@/lib/i18n";
 const TINTA: Record<string, string> = {
   Negocio: "bg-ink text-paper", Negoci: "bg-ink text-paper", Business: "bg-ink text-paper",
   Dinero: "bg-[#3A554B] text-paper", Diners: "bg-[#3A554B] text-paper", Money: "bg-[#3A554B] text-paper", Soldi: "bg-[#3A554B] text-paper", Geld: "bg-[#3A554B] text-paper", Argent: "bg-[#3A554B] text-paper",
-  Posicionamiento: "bg-[#4A3B5C] text-nink", Posicionament: "bg-[#4A3B5C] text-nink", Positioning: "bg-[#4A3B5C] text-nink", Posizionamento: "bg-[#4A3B5C] text-nink", Positionierung: "bg-[#4A3B5C] text-nink", Positionnement: "bg-[#4A3B5C] text-nink",
+  Posicionamiento: "bg-[#4A3B5C] text-paper", Posicionament: "bg-[#4A3B5C] text-paper", Positioning: "bg-[#4A3B5C] text-paper", Posizionamento: "bg-[#4A3B5C] text-paper", Positionierung: "bg-[#4A3B5C] text-paper", Positionnement: "bg-[#4A3B5C] text-paper",
   "IA aplicada": "bg-night text-atlantic", "Applied AI": "bg-night text-atlantic", "IA applicata": "bg-night text-atlantic", "Angewandte KI": "bg-night text-atlantic", "IA appliquée": "bg-night text-atlantic",
   Ingeniería: "bg-[#5C4630] text-paper", Enginyeria: "bg-[#5C4630] text-paper", Engineering: "bg-[#5C4630] text-paper", Ingegneria: "bg-[#5C4630] text-paper", Ingénierie: "bg-[#5C4630] text-paper",
 };

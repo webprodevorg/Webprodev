@@ -197,7 +197,7 @@ export default function AuditReport({ inf, nombre }: { inf: Informe; nombre?: st
                 {tr(lang, "con", "amb", "built with", "con", "mit", "avec")} {inf.tecnica.stack.join(" + ")}
               </span>
             )}
-            <span className={`border px-3.5 py-2 font-mono text-[12.5px] ${inf.tecnica.jsDependiente ? "border-[#8A6A2E]/40 text-[#8A6A2E]" : "border-ink/18 text-ink"}`}>
+            <span className={`border px-3.5 py-2 font-mono text-[12.5px] ${inf.tecnica.jsDependiente ? "border-[#7A5C26]/45 text-[#7A5C26]" : "border-ink/18 text-ink"}`}>
               {inf.tecnica.jsDependiente
                 ? tr(lang, "sin JS no se ve nada (la página llega vacía)", "sense JS no es veu res (la pàgina arriba buida)", "nothing shows without JS (the page arrives empty)", "senza JS non si vede nulla (la pagina arriva vuota)", "ohne JS nichts sichtbar (Seite kommt leer an)", "rien ne s'affiche sans JS (la page arrive vide)")
                 : tr(lang, "contenido visible sin JS (lo bueno: llega entera)", "contingut visible sense JS (allò bo: arriba sencera)", "content visible without JS (the good part: it arrives whole)", "contenuto visibile senza JS (il bello: arriva intera)", "Inhalt ohne JS sichtbar (das Gute: sie kommt ganz an)", "contenu visible sans JS (le bon point : elle arrive entière)")}
