@@ -8,8 +8,8 @@
   /* ── Tema claro (por defecto) — valores canónicos del taller ── */
   --paper: 250 249 246;   /* #FAF9F6 */
   --ink: 26 23 19;        /* #1A1713 */
-  --mute: 111 100 84;     /* #6F6454 — AA 5.46 sobre paper    */
-  --ochre: 126 101 71;    /* #7E6547 — AA 5.16 sobre paper    */
+  --mute: 90 81 68;       /* #5A5144 — 7.4:1 sobre paper (v3.71) */
+  --ochre: 110 87 58;     /* #6E573A — 6.5:1 sobre paper (v3.71) */
   --gold: 138 106 63;     /* #8A6A3F — AA 4.7 sobre paper (v3.70: #9A7E5F daba 3.4:1) */
 
   /* ── Skin del chat (Aurora) — papel en claro, noche en oscuro ── */
@@ -29,8 +29,8 @@ html.dark {
   /* ── Tema oscuro: el taller pasa a vivir en la noche ── */
   --paper: 12 10 16;      /* = night #0C0A10 */
   --ink: 239 236 230;     /* = nink  #EFECE6 */
-  --mute: 167 155 138;    /* = ash   #A79B8A — AA 7.02 sobre night */
-  --ochre: 181 159 130;   /* = brassl#B59F82 — AA 7.52 sobre night */
+  --mute: 185 175 161;    /* #B9AFA1 — 9.1:1 sobre night (v3.71) */
+  --ochre: 198 176 145;   /* #C6B091 — 9.4:1 sobre night (v3.71) */
   --gold: 181 159 130;    /* = brassl */
 
   --chat-bg: 12 10 16;
@@ -49,8 +49,8 @@ html.dark {
 .night-fallback {
   --paper: 12 10 16;      /* night  */
   --ink: 239 236 230;     /* nink   */
-  --mute: 167 155 138;    /* ash — AA 7.02 sobre night */
-  --ochre: 181 159 130;   /* brassl — AA 7.52 sobre night */
+  --mute: 185 175 161;    /* #B9AFA1 — 9.1:1 sobre night (v3.71) */
+  --ochre: 198 176 145;   /* #C6B091 — 9.4:1 sobre night (v3.71) */
   --gold: 181 159 130;    /* brassl */
   --fill-lo: #a79b8a;     /* ash sobre #0C0A10: 7.02:1 */
 }

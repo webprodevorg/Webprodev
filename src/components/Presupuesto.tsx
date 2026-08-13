@@ -270,9 +270,9 @@ export default function Presupuesto() {
               </div>
             </div>
             <h2 className="mt-6 font-sans text-3xl font-medium md:text-4xl">{pasoActual.titulo}</h2>
-            {pasoActual.sub && <p className="mt-3 font-mono text-[13px] text-mute">{pasoActual.sub}</p>}
+            {pasoActual.sub && <p className="mt-3 font-mono text-[13px] text-ink/85 dark:text-nink/90">{pasoActual.sub}</p>}
             {pasoActual.porQue && (
-              <p className="mt-3 border-l-2 border-ochre/40 pl-3 font-mono text-[12px] leading-relaxed text-mute">
+              <p className="mt-3 border-l-2 border-ochre/50 pl-3 font-mono text-[12.5px] leading-relaxed text-ink/85 dark:text-nink/90">
                 {pasoActual.porQue}
               </p>
             )}
@@ -288,7 +288,7 @@ export default function Presupuesto() {
                   className="group flex w-full items-baseline justify-between gap-6 border border-ink/18 px-5 py-4 text-left transition-colors hover:border-ink hover:bg-ink/[0.03] dark:border-nink/18 dark:hover:border-nink"
                 >
                   <span className="font-sans text-[15.5px] font-medium text-ink dark:text-nink">{o.titulo}</span>
-                  {o.detalle && <span className="shrink-0 font-mono text-[11.5px] text-mute">{o.detalle}</span>}
+                  {o.detalle && <span className="shrink-0 font-mono text-[12.5px] text-ink/85 dark:text-nink/90">{o.detalle}</span>}
                 </motion.button>
               ))}
             </div>
@@ -328,19 +328,19 @@ export default function Presupuesto() {
               <div>
                 <label htmlFor="calc-email" className="lbl text-ink">{tr(lang, "Tu correo", "El teu correu", "Your email", "La tua email", "Deine E-Mail", "Ton e-mail")}</label>
                 <input id="calc-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120}
-                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none"
+                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none"
                   placeholder={tr(lang, "tu@correo.com", "tu@correu.com", "you@email.com", "tu@email.com", "du@email.de", "toi@email.fr")} />
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="calc-nombre" className="lbl text-ink">{tr(lang, "Tu nombre (opcional)", "El teu nom (opcional)", "Your name (optional)", "Il tuo nome (opzionale)", "Dein Name (optional)", "Ton nom (facultatif)")}</label>
                   <input id="calc-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" maxLength={60}
-                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none" />
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none" />
                 </div>
                 <div>
                   <label htmlFor="calc-tel" className="lbl text-ink">{tr(lang, "WhatsApp (opcional)", "WhatsApp (opcional)", "WhatsApp (optional)", "WhatsApp (opzionale)", "WhatsApp (optional)", "WhatsApp (facultatif)")}</label>
                   <input id="calc-tel" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" maxLength={30}
-                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/78 focus:border-ink focus:outline-none" />
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none" />
                 </div>
               </div>
               <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
