@@ -10,7 +10,7 @@
 //      Si Resend falla → el usuario lo ve igualmente en pantalla.
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
-import { enviarCorreoHtml } from "@/lib/email";
+import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -387,5 +387,9 @@ export async function POST(req: NextRequest) {
     }).catch(() => {});
   }
 
+  if (!enviado) {
+    console.warn(`[plan] envío fallido ${email} · resendConfigurado=${resendConfigurado()} · RESEND_FROM=${process.env.RESEND_FROM ?? "(default presupuesto@)"}`);
+    return NextResponse.json({ ok: true, enviado: false, detalle: resendConfigurado() ? "Resend rechazó el envío (revisa RESEND_FROM en Vercel: formato «Nombre <correo>»)" : "RESEND_API_KEY no está en el entorno Production de Vercel" });
+  }
   return NextResponse.json({ ok: true, enviado });
 }

@@ -5,7 +5,7 @@
 // y se envía con Resend. Se guarda el lead en Supabase (origen "diagnostico").
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
-import { enviarCorreoHtml } from "@/lib/email";
+import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
 import { CAT_LABEL, type Informe } from "@/lib/audit";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -241,5 +241,8 @@ export async function POST(req: NextRequest) {
   ].join("\n");
 
   const enviado = await enviarCorreoHtml(email, asunto, html, texto);
+  if (!enviado) {
+    return NextResponse.json({ ok: true, enviado: false, detalle: resendConfigurado() ? "Resend rechazó el envío (revisa RESEND_FROM)" : "RESEND_API_KEY no está en el entorno Production de Vercel" });
+  }
   return NextResponse.json({ ok: true, enviado });
 }
