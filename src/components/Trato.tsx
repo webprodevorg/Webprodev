@@ -603,7 +603,7 @@ export default function Trato() {
       </p>
 
       {/* la letra no-pequeña */}
-      <div className="mt-20 grid gap-10 md:mt-28 md:grid-cols-2 md:gap-16">
+      <div className="mt-20 max-w-2xl">
         <div>
           <span className="lbl text-ochre">{tr(lang, "la letra no-pequeña", "la lletra no-petita", "the not-so-small print", "le clausole non-piccole", "das nicht-kleine Kleingedruckte", "les clauses pas-si-petites")}</span>
           <ul className="mt-6 space-y-3">
@@ -612,38 +612,7 @@ export default function Trato() {
             ))}
           </ul>
         </div>
-        <div>
-          <span className="lbl text-ochre">{tr(lang, "fuera de España", "fora d'Espanya", "outside Spain", "fuori dalla Spagna", "außerhalb Spaniens", "hors d'Espagne")}</span>
-          <p className="mt-6 font-serif italic text-xl leading-snug text-ink md:text-2xl">
-            {tr(lang,
-              "«4 meses de web gestionada gratis → 2 meses a 10€/mes → 49€/mes para siempre.»",
-              "«4 mesos de web gestionada gratis → 2 mesos a 10€/mes → 49€/mes per sempre.»",
-              "«4 months of managed website free → 2 months at €10/month → €49/month forever.»",
-              "«4 mesi di sito gestito gratis → 2 mesi a 10 €/mese → 49 €/mese per sempre.»",
-              "«4 Monate betreute Website gratis → 2 Monate für 10 €/Monat → 49 €/Monat für immer.»",
-              "« 4 mois de site géré gratuits → 2 mois à 10 €/mois → 49 €/mois pour toujours. »")}
-          </p>
-          <p className="mt-4 font-mono text-[13px] leading-relaxed text-mute">
-            {tr(lang,
-              "Para negocios con sede fuera de España. Soporte: 2 rondas de cambios al mes (máx. 6, agrupados en 2 entregas). Y el primer mes de C1, aquí o allí: 150€ (50% dto.).",
-              "Per a negocis amb seu fora d'Espanya. Suport: 2 rondes de canvis al mes (màx. 6, agrupats en 2 lliuraments). I el primer mes de C1, aquí o allà: 150€ (50% dte.).",
-              "For businesses based outside Spain. Support: 2 rounds of changes a month (max 6, grouped in 2 deliveries). And the first month of C1, here or there: €150 (50% off).",
-              "Per attività con sede fuori dalla Spagna. Supporto: 2 giri di modifiche al mese (max 6, raggruppate in 2 consegne). E il primo mese di C1, qui o lì: 150 € (50% sconto).",
-              "Für Betriebe mit Sitz außerhalb Spaniens. Support: 2 Änderungsrunden im Monat (max. 6, gebündelt in 2 Lieferungen). Und der erste Monat von C1, hier wie dort: 150 € (50 % Rabatt).",
-              "Pour les commerces basés hors d'Espagne. Support : 2 séries de modifications par mois (max 6, regroupées en 2 livraisons). Et le premier mois de C1, ici ou là : 150 € (-50 %).")}
-          </p>
-        </div>
       </div>
-
-      <p className="mt-16 font-mono text-[12.5px] leading-relaxed text-mute">
-        {tr(lang,
-          "Precios de partida verificados contra el mercado español (julio 2026): nada por encima; la IA a medida, incluso por debajo. Condiciones = práctica estándar del sector, no asesoría legal.",
-          "Preus de partida verificats contra el mercat espanyol (juliol 2026): res per sobre; la IA a mida, fins i tot per sota. Condicions = pràctica estàndard del sector, no assessoria legal.",
-          "Starting prices verified against the Spanish market (July 2026): nothing above; custom AI, even below. Terms = standard sector practice, not legal advice.",
-          "Prezzi di partenza verificati contro il mercato spagnolo (luglio 2026): niente sopra; l'IA su misura, persino sotto. Condizioni = prassi standard del settore, non consulenza legale.",
-          "Startpreise gegen den spanischen Markt geprüft (Juli 2026): nichts darüber; KI nach Maß sogar darunter. Bedingungen = übliche Branchenpraxis, keine Rechtsberatung.",
-          "Prix de départ vérifiés face au marché espagnol (juillet 2026) : rien au-dessus ; l'IA sur mesure, même en dessous. Conditions = pratique standard du secteur, pas un conseil juridique.")}
-      </p>
 
       {/* ── tarjeta WhatsApp: pide el nombre, no cobra nada ── */}
       {cta && (
