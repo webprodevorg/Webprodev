@@ -376,7 +376,7 @@ export default function Test() {
                   id="diag-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)}
                   placeholder={tr(lang, "Tu nombre (o el de tu negocio)", "El teu nom (o el del teu negoci)", "Your name (or your business's)", "Il tuo nome (o quello della tua attività)", "Dein Name (oder der deines Geschäfts)", "Ton nom (ou celui de ton activité)")}
                   autoComplete="name" maxLength={60}
-                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[15px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none"
+                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[15px]"
                 />
               </div>
               <div>
@@ -385,7 +385,7 @@ export default function Test() {
                   id="diag-web" value={webInput} onChange={(e) => setWebInput(e.target.value)}
                   placeholder={tr(lang, "tuweb.com o pégala entera con https — si no tienes, déjalo vacío", "latevaweb.cat o enganxa-la sencera amb https — si no en tens, deixa-ho buit", "yoursite.com or paste the full https address — leave empty if none", "iltuosito.it o incolla l'indirizzo intero con https — se non ce l'hai, lascia vuoto", "deineseite.de oder ganze Adresse mit https einfügen — leer lassen, falls keine", "tonsite.fr ou colle l'adresse entière avec https — laisse vide si tu n'en as pas")}
                   inputMode="url" autoComplete="url" maxLength={200}
-                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[15px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none"
+                  className="mt-3 w-full border border-ink/30 bg-transparent px-5 py-4 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[15px]"
                 />
                 {webInput.trim() !== "" && !pareceUrl(webInput) && (
                   <p className="mt-2 font-mono text-[12.5px] text-[#8C3A2E]">{tr(lang, "Esto no parece una dirección de web (p. ej. tuweb.com). Revísala o déjalo vacío.", "Això no sembla una adreça de web (p. ex. latevaweb.cat). Revisa-la o deixa-ho buit.", "This doesn't look like a web address (e.g. yoursite.com). Check it or leave it empty.", "Questo non sembra un indirizzo web (es. iltuosito.it). Controllalo o lascialo vuoto.", "Das sieht nicht nach einer Webadresse aus (z. B. deineseite.de). Prüfe sie oder lass es leer.", "Ça ne ressemble pas à une adresse web (ex. tonsite.fr). Vérifie-la ou laisse vide.")}</p>
@@ -430,7 +430,7 @@ export default function Test() {
                   onClick={() => responder(op)}
                   className="group flex w-full items-center justify-between gap-4 border border-ink/24 bg-paper px-6 py-4 text-left transition-colors duration-300 hover:border-ink hover:bg-ink/[0.04] dark:border-nink/24 dark:bg-night dark:hover:border-nink"
                 >
-                  <span className="font-mono text-[13.5px] leading-relaxed text-ink dark:text-nink">
+                  <span className="min-w-0 flex-1 font-mono text-[13.5px] leading-relaxed text-ink dark:text-nink">
                     {op.texto}
                   </span>
                   <span className="lbl shrink-0 text-ochre transition-colors duration-300 group-hover:text-brassl">
@@ -581,13 +581,13 @@ export default function Test() {
                   <div>
                     <label htmlFor="diag-email" className="lbl text-ink">{tr(lang, "Tu correo", "El teu correu", "Your email", "La tua email", "Deine E-Mail", "Ton e-mail")}</label>
                     <input id="diag-email" type="email" value={emailDiag} onChange={(e) => setEmailDiag(e.target.value)} autoComplete="email" maxLength={120}
-                      className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none"
+                      className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]"
                       placeholder={tr(lang, "tu@correo.com", "tu@correu.com", "you@email.com", "tu@email.com", "du@email.de", "toi@email.fr")} />
                   </div>
                   <div>
                     <label htmlFor="diag-tel" className="lbl text-ink">{tr(lang, "Tu teléfono o WhatsApp (opcional)", "El teu telèfon o WhatsApp (opcional)", "Your phone or WhatsApp (optional)", "Il tuo telefono o WhatsApp (opzionale)", "Deine Telefonnummer oder WhatsApp (optional)", "Ton téléphone ou WhatsApp (facultatif)")}</label>
                     <input id="diag-tel" type="tel" value={telDiag} onChange={(e) => setTelDiag(e.target.value)} autoComplete="tel" maxLength={30}
-                      className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none" />
+                      className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]" />
                   </div>
                   <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
                     <input type="checkbox" checked={consentDiag} onChange={(e) => setConsentDiag(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0C7460]" />
@@ -604,7 +604,7 @@ export default function Test() {
                   </label>
                   {diagError && <p className="c-error font-mono text-[12px]">{diagError}</p>}
                   <button type="submit" disabled={enviandoDiag}
-                    className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 disabled:opacity-50 dark:border-nink dark:bg-nink dark:text-night">
+                    className="lbl w-full border border-ink bg-ink px-6 py-3.5 text-center text-paper transition-colors hover:bg-ink/85 disabled:opacity-50 dark:border-nink dark:bg-nink dark:text-night sm:w-auto">
                     {enviandoDiag
                       ? tr(lang, "Enviando tu informe…", "Enviant el teu informe…", "Sending your report…", "Invio del tuo report…", "Dein Bericht wird gesendet…", "Envoi de ton rapport…")
                       : tr(lang, "Enviarme el diagnóstico por correo", "Envia'm el diagnòstic per correu", "Email me the diagnostic", "Inviami il test via email", "Schick mir die Diagnose per E-Mail", "Envoie-moi le diagnostic par e-mail")}

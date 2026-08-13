@@ -84,6 +84,7 @@ async function redactaPlanIA(args: {
   lang: Lang; nombre: string;
   respuestas: string[]; resultado: Record<string, unknown>;
   mensajeLibre?: string;
+  respuestasLibres?: { q?: string; texto?: string }[];
 }): Promise<PlanIA | null> {
   try {
     const SISTEMA =
@@ -158,6 +159,9 @@ async function redactaPlanIA(args: {
             `- Respuestas de valor: ${args.respuestas.join(" · ") || "(ninguna)"}\n` +
             (args.mensajeLibre
               ? `- MENSAJE LIBRE DEL VISITANTE (v3.72): «${args.mensajeLibre}» — escúchalo de verdad: si dice algo concreto (un problema, una duda, una petición), respóndele a ESO dentro del correo con una o dos frases naturales; si no aporta nada, ignóralo sin mencionarlo.\n`
+              : "") +
+            (args.respuestasLibres?.length
+              ? `- RESPUESTAS LIBRES EN PREGUNTAS (v3.79): cada una es lo que el visitante quiso decir en esa pregunta, con sus propias palabras. Escúchalas igual que el mensaje libre: si alguna aporta algo concreto, respóndele a ESO dentro del correo; si no, ignóralas sin mencionarlas.\n${args.respuestasLibres.map((l) => `  · [${l.q ?? "?"}] «${l.texto}»`).join("\n")}\n`
               : "") +
             `\n` +
             `Resultado calculado (REAL, no lo cambies):\n${JSON.stringify(args.resultado, null, 1)}\n\n` +
@@ -311,6 +315,10 @@ export async function POST(req: NextRequest) {
   const resultado = (body?.resultado ?? {}) as Record<string, unknown>;
   const respuestas = Array.isArray(body?.respuestas) ? (body.respuestas as string[]).slice(0, 12) : [];
   const mensajeLibre = String(body?.mensaje_libre ?? "").trim().slice(0, 600); // v3.72: lo que el usuario quiera contar
+  // v3.79: respuestas libres por pregunta («otra cosa, te lo cuento»)
+  const respuestasLibres = Array.isArray(body?.respuestas_libres)
+    ? (body.respuestas_libres as { q?: string; texto?: string }[]).filter((l) => l && typeof l.texto === "string" && l.texto.trim().length > 1).slice(0, 10)
+    : [];
 
   if (!RE_EMAIL.test(email) || !consent) {
     return NextResponse.json({ error: "Faltan correo válido o consentimiento." }, { status: 400 });
@@ -333,7 +341,7 @@ export async function POST(req: NextRequest) {
 
   // 2) Redactar el plan (IA con plan B determinista)
   const p: PlanIA =
-    (await redactaPlanIA({ lang, nombre, respuestas, resultado, mensajeLibre })) ??
+    (await redactaPlanIA({ lang, nombre, respuestas, resultado, mensajeLibre, respuestasLibres })) ??
     planDeterminista(resultado, Array.isArray(resultado.notas) ? (resultado.notas as string[]).slice(0, 5) : []);
 
   // 3) Enviar: HTML visual + texto plano
@@ -360,7 +368,7 @@ export async function POST(req: NextRequest) {
     await updateLead(leadId, {
       perfil: String(resultado.combo ?? "calc"),
       marcas: respuestas,
-      propias_palabras: mensajeLibre ? [mensajeLibre] : [],
+      propias_palabras: [...(mensajeLibre ? [mensajeLibre] : []), ...respuestasLibres.map((l) => `[${l.q ?? "?"}] ${l.texto}`)],
       informe: {
         tipo: "calculadora",
         plan: {

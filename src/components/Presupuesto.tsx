@@ -47,6 +47,11 @@ export default function Presupuesto() {
   const [enviado, setEnviado] = useState(false); // v3.70: el resultado solo va por correo
   const [envioEstado, setEnvioEstado] = useState<"ok" | "error" | null>(null);
   const [mensajeLibre, setMensajeLibre] = useState(""); // v3.72: lo que el usuario quiera contar; la IA lo tiene en cuenta
+  /* v3.79: «otra cosa, te lo cuento» en cada pregunta — el usuario escribe
+     con sus palabras y la IA lo tiene en cuenta al redactar el correo. */
+  const [libreDe, setLibreDe] = useState<string | null>(null);
+  const [textoLibre, setTextoLibre] = useState("");
+  const [libres, setLibres] = useState<{ q: string; texto: string }[]>([]);
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const PASOS: PasoUI[] = [
@@ -171,6 +176,31 @@ export default function Presupuesto() {
     setPaso((v) => (v + 1 < siguientes.length ? v + 1 : siguientes.length));
   }
 
+  /* v3.79: al responder libre, la pregunta se marca con un valor neutro
+     (para que el cálculo siga su curso) y el TEXTO va a la IA. */
+  const LIBRE_DEFAULT: Record<string, string> = {
+    web: "si", sector: "otros", dolor: "mas", canal: "nolo",
+    tipo: "funcional", propiedad: "mensual", videos: "no",
+    urgencia: "mes", presupuesto: "claro",
+  };
+
+  function confirmarLibre() {
+    const t = textoLibre.trim();
+    if (t.length < 2) return;
+    const pasoId = libreDe ?? pasoActual.id;
+    const nuevo = { ...sel, [pasoId]: LIBRE_DEFAULT[pasoId] ?? sel[pasoId] } as Seleccion;
+    setLibres((l) => [...l, { q: pasoId, texto: t.slice(0, 300) }]);
+    setLibreDe(null);
+    setTextoLibre("");
+    setHistorial((h) => [...h, sel]);
+    const siguientes = PASOS.filter((p) => p.aplica(nuevo));
+    const n = new Set(yaVistos).add(pasoId);
+    if (paso + 1 < siguientes.length) n.add(siguientes[paso + 1].id);
+    setYaVistos(n);
+    setSel(nuevo);
+    setPaso((v) => (v + 1 < siguientes.length ? v + 1 : siguientes.length));
+  }
+
   function atras() {
     const prev = historial[historial.length - 1];
     if (!prev) { setPaso(0); return; }
@@ -183,6 +213,7 @@ export default function Presupuesto() {
     setSel(SELECCION_INICIAL); setPaso(0); setHistorial([]);
     setEmail(""); setNombre(""); setTelefono(""); setConsent(false);
     setEnvioEstado(null); setEmailError(null); setMensajeLibre("");
+    setLibreDe(null); setTextoLibre(""); setLibres([]);
   }
 
   /* ── v3.67: el correo es el último paso: validamos, mandamos el plan
@@ -226,6 +257,7 @@ export default function Presupuesto() {
           },
           respuestas: resumenRespuestas(sel, lang),
           mensaje_libre: mensajeLibre.trim().slice(0, 600), // v3.72: la IA lo lee y responde a ello
+          respuestas_libres: libres, // v3.79: lo que escribió en cada pregunta
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -287,13 +319,55 @@ export default function Presupuesto() {
                   initial={yaVistos.has(pasoActual.id) ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: i * 0.05, ease: EASE }}
-                  className="group flex w-full items-baseline justify-between gap-6 border border-ink/18 bg-paper px-5 py-4 text-left transition-colors hover:border-ink hover:bg-ink/[0.04] dark:border-nink/18 dark:bg-night dark:hover:border-nink"
+                  className="group flex w-full flex-col items-start gap-1.5 border border-ink/18 bg-paper px-5 py-4 text-left transition-colors hover:border-ink hover:bg-ink/[0.04] dark:border-nink/18 dark:bg-night dark:hover:border-nink sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                 >
                   <span className="font-sans text-[15.5px] font-medium text-ink dark:text-nink">{o.titulo}</span>
                   {o.detalle && <span className="shrink-0 font-mono text-[12.5px] text-ink/85 dark:text-nink/90">{o.detalle}</span>}
                 </motion.button>
               ))}
             </div>
+            {/* v3.79: «otra cosa, te lo cuento» — el usuario escribe con sus
+                palabras; la IA lo tiene en cuenta en el correo */}
+            {libreDe !== pasoActual.id ? (
+              <button
+                type="button"
+                onClick={() => { setLibreDe(pasoActual.id); setTextoLibre(""); }}
+                className="group flex w-full items-center justify-between gap-4 border border-dashed border-ink/24 bg-paper px-5 py-4 text-left transition-colors hover:border-ink hover:bg-ink/[0.04] dark:border-nink/24 dark:bg-night dark:hover:border-nink"
+              >
+                <span className="font-sans text-[14px] font-medium text-ink dark:text-nink">
+                  {libres.some((l) => l.q === pasoActual.id)
+                    ? tr(lang,
+                        `ya me lo contaste (${libres.find((l) => l.q === pasoActual.id)!.texto.slice(0, 40)}…) — ¿lo cambias?`,
+                        `ja m'ho vas explicar (${libres.find((l) => l.q === pasoActual.id)!.texto.slice(0, 40)}…) — ho canvies?`,
+                        `you already told me (${libres.find((l) => l.q === pasoActual.id)!.texto.slice(0, 40)}…) — change it?`,
+                        `me l'hai già detto (${libres.find((l) => l.q === pasoActual.id)!.texto.slice(0, 40)}…) — lo cambi?`,
+                        `hast du mir schon gesagt (${libres.find((l) => l.q === pasoActual.id)!.texto.slice(0, 40)}…) — ändern?`,
+                        `tu me l'as déjà dit (${libres.find((l) => l.q === pasoActual.id)!.texto.slice(0, 40)}…) — tu le changes ?`)
+                    : tr(lang, "Otra cosa: te lo cuento con mis palabras", "Una altra cosa: t'ho explico amb les meves paraules", "Something else: in my own words", "Altro: te lo dico con parole mie", "Etwas anderes: mit meinen eigenen Worten", "Autre chose : je te le dis avec mes mots")}
+                </span>
+                <span className="lbl shrink-0 text-ochre">✎</span>
+              </button>
+            ) : (
+              <div className="border border-ochre/60 bg-ochre/5 px-5 py-4">
+                <textarea
+                  value={textoLibre}
+                  onChange={(e) => setTextoLibre(e.target.value.slice(0, 300))}
+                  autoFocus rows={2}
+                  placeholder={tr(lang, "Escríbelo aquí, tal cual te salga…", "Escriu-ho aquí, tal com et surti…", "Write it here, however it comes out…", "Scrivilo qui, come ti viene…", "Schreib es hier, so wie es dir kommt…", "Écris-le ici, comme ça te vient…")}
+                  className="w-full resize-none bg-transparent font-mono text-[14px] leading-relaxed text-ink placeholder:text-mute/90 focus:outline-none"
+                />
+                <div className="mt-3 flex flex-wrap items-center gap-5">
+                  <button type="button" onClick={confirmarLibre} disabled={textoLibre.trim().length < 2}
+                    className="lbl border border-ink bg-ink px-4 py-2 text-paper transition-opacity hover:opacity-85 disabled:opacity-40">
+                    {tr(lang, "seguir →", "seguir →", "next →", "avanti →", "weiter →", "suivant →")}
+                  </button>
+                  <button type="button" onClick={() => setLibreDe(null)} className="lbl text-mute transition-colors hover:text-ink">
+                    {tr(lang, "← mejor una opción de la lista", "← millor una opció de la llista", "← better one of the listed options", "← meglio un'opzione della lista", "← lieber eine Option der Liste", "← plutôt une option de la liste")}
+                  </button>
+                </div>
+              </div>
+            )}
+
             {paso > 0 && (
               <button onClick={atras} className="lbl mt-8 text-mute transition-colors hover:text-ink">
                 ← {tr(lang, "atrás", "enrere", "back", "indietro", "zurück", "retour")}
@@ -330,19 +404,19 @@ export default function Presupuesto() {
               <div>
                 <label htmlFor="calc-email" className="lbl text-ink">{tr(lang, "Tu correo", "El teu correu", "Your email", "La tua email", "Deine E-Mail", "Ton e-mail")}</label>
                 <input id="calc-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120}
-                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none"
+                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]"
                   placeholder={tr(lang, "tu@correo.com", "tu@correu.com", "you@email.com", "tu@email.com", "du@email.de", "toi@email.fr")} />
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="calc-nombre" className="lbl text-ink">{tr(lang, "Tu nombre (opcional)", "El teu nom (opcional)", "Your name (optional)", "Il tuo nome (opzionale)", "Dein Name (optional)", "Ton nom (facultatif)")}</label>
                   <input id="calc-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" maxLength={60}
-                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none" />
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]" />
                 </div>
                 <div>
                   <label htmlFor="calc-tel" className="lbl text-ink">{tr(lang, "WhatsApp (opcional)", "WhatsApp (opcional)", "WhatsApp (optional)", "WhatsApp (opzionale)", "WhatsApp (optional)", "WhatsApp (facultatif)")}</label>
                   <input id="calc-tel" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" maxLength={30}
-                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none" />
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]" />
                 </div>
               </div>
               <div>
@@ -367,7 +441,7 @@ export default function Presupuesto() {
               </label>
               {emailError && <p className="c-error font-mono text-[12px]">{emailError}</p>}
               <button type="submit" disabled={enviando}
-                className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 disabled:opacity-50 dark:border-nink dark:bg-nink dark:text-night">
+                className="lbl w-full border border-ink bg-ink px-6 py-3.5 text-center text-paper transition-colors hover:bg-ink/85 disabled:opacity-50 dark:border-nink dark:bg-nink dark:text-night sm:w-auto">
                 {enviando
                   ? tr(lang, "Preparando tu plan…", "Preparant el teu pla…", "Preparing your plan…", "Preparo il tuo piano…", "Dein Plan wird vorbereitet…", "Préparation de ton plan…")
                   : tr(lang, "Enviarme el plan por correo", "Envia'm el pla per correu", "Email me the plan", "Inviami il piano via email", "Schick mir den Plan per E-Mail", "Envoie-moi le plan par e-mail")}
