@@ -49,8 +49,9 @@ export default function Privacidad() {
                     cualquier correo que recibas.
                   </li>
                   <li>
-                    <strong>La calculadora:</strong> funciona por completo dentro de tu navegador.
-                    Nada de lo que marcas sale de tu dispositivo.
+                    <strong>La calculadora de presupuestos:</strong> al pedir tu plan por correo,
+                    guardamos tu correo, tus respuestas y el plan calculado para enviártelo y, si lo
+                    aceptas, avisos útiles semanales. Sin ese pedido, nada sale de tu dispositivo.
                   </li>
                   <li>
                     <strong>El contacto directo</strong> (correo o WhatsApp): tratamos lo que decidas

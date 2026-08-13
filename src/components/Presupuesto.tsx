@@ -1,18 +1,33 @@
 "use client";
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import Link from "next/link";
 import { EASE, OriginButton } from "./fx";
 import {
-  SELECCION_INICIAL, calcular, waUrlCalc,
+  SELECCION_INICIAL, calcular, waUrlCalc, notasContexto, resumenRespuestas,
   type Seleccion, type ResultadoCalc,
 } from "@/lib/presupuesto";
 import { useLang, useLocalized } from "@/lib/useLang";
 import { tr } from "@/lib/i18n";
 
-/* ── La calculadora — 3 pasos, cero precios inventados ─────────────────── */
+/* ── La calculadora — preguntas de valor + plan enviado por correo ──────
+   v3.67 (orden de Gerard): más preguntas (sector, dolor, canal, urgencia,
+   presupuesto) para que el plan ataque el problema real; al final se pide
+   el correo y el plan viaja a su bandeja redactado por la IA (NVIDIA NIM),
+   además de mostrarse en pantalla. Los precios siguen siendo los públicos
+   y congelados de Trato.tsx: cero inventos. */
 
 type OpcionUI = { valor: string; titulo: string; detalle?: string };
-type PasoUI = { id: keyof Seleccion; titulo: string; sub?: string; opciones: OpcionUI[]; aplica: (s: Seleccion) => boolean };
+type PasoUI = {
+  id: string;
+  titulo: string;
+  sub?: string;
+  porQue?: string;
+  opciones: OpcionUI[];
+  aplica: (s: Seleccion) => boolean;
+};
+
+const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function Presupuesto() {
   const lang = useLang();
@@ -22,6 +37,16 @@ export default function Presupuesto() {
   const [historial, setHistorial] = useState<Seleccion[]>([]);
   const [yaVistos, setYaVistos] = useState<Set<string>>(new Set());
 
+  // paso de correo (v3.67)
+  const [email, setEmail] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [empresa, setEmpresa] = useState(""); // honeypot anti-bot
+  const [enviando, setEnviando] = useState(false);
+  const [envioEstado, setEnvioEstado] = useState<"ok" | "error" | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+
   const PASOS: PasoUI[] = [
     {
       id: "web",
@@ -30,6 +55,43 @@ export default function Presupuesto() {
         { valor: "si", titulo: tr(lang, "Necesito web (nueva o renovar la mía)", "Necessito web (nova o renovar la meva)", "I need a website (new one or revamp mine)", "Ho bisogno di un sito (nuovo o rinnovare il mio)", "Ich brauche eine Website (neu oder meine erneuern)", "J'ai besoin d'un site (nouveau ou refaire le mien)") },
         { valor: "no", titulo: tr(lang, "Sin web de por medio — otra cosa", "Sense web de per mig — una altra cosa", "No website involved — something else", "Niente sito di mezzo — qualcos'altro", "Ohne Website drumherum — etwas anderes", "Pas de site entre les deux — autre chose") },
         { valor: "nose", titulo: tr(lang, "Aún no lo sé, orientame", "Encara no ho sé, orienta'm", "I don't know yet, point me the way", "Non lo so ancora, orientami", "Ich weiß es noch nicht, gib mir eine Richtung", "Je ne sais pas encore, oriente-moi") },
+      ],
+      aplica: () => true,
+    },
+    {
+      id: "sector",
+      titulo: tr(lang, "¿A qué se dedica tu negocio?", "A què es dedica el teu negoci?", "What does your business do?", "Di cosa si occupa la tua attività?", "Womit beschäftigt sich dein Geschäft?", "À quoi s'occupe ton activité ?"),
+      porQue: tr(lang, "para recomendarte el plan que encaja con tu tipo de negocio — no es lo mismo una clínica que una tienda.", "per recomanar-te el pla que encaixa amb el teu tipus de negoci — no és el mateix una clínica que una botiga.", "so I can recommend the plan that fits your kind of business — a clinic and a shop are not the same.", "per consigliarti il piano che si adatta al tuo tipo di attività — non è lo stesso una clinica e un negozio.", "damit ich dir den Plan empfehlen kann, der zu deinem Geschäft passt — eine Praxis und ein Laden sind nicht dasselbe.", "pour te recommander le plan qui correspond à ton type d'activité — une clinique et une boutique, ce n'est pas pareil."),
+      opciones: [
+        { valor: "dental", titulo: tr(lang, "Clínica dental", "Clínica dental", "Dental clinic", "Clinica dentale", "Zahnarztpraxis", "Clinique dentaire"), detalle: tr(lang, "citas, pacientes, 24/7", "cites, pacients, 24/7", "appointments, patients, 24/7", "appuntamenti, pazienti, 24/7", "Termine, Patienten, 24/7", "rendez-vous, patients, 24 h/24") },
+        { valor: "salud", titulo: tr(lang, "Salud / estética", "Salut / estètica", "Health / aesthetics", "Salute / estetica", "Gesundheit / Ästhetik", "Santé / esthétique"), detalle: tr(lang, "fisio, clínica, centro", "fisio, clínica, centre", "physio, clinic, centre", "fisio, clinica, centro", "Physio, Klinik, Zentrum", "physio, clinique, centre") },
+        { valor: "local", titulo: tr(lang, "Negocio local", "Negoci local", "Local business", "Attività locale", "Lokales Geschäft", "Commerce local"), detalle: tr(lang, "tienda, taller, restaurante", "botiga, taller, restaurant", "shop, workshop, restaurant", "negozio, officina, ristorante", "Laden, Werkstatt, Restaurant", "boutique, atelier, restaurant") },
+        { valor: "otros", titulo: tr(lang, "Otro sector", "Altre sector", "Other sector", "Altro settore", "Anderer Bereich", "Autre secteur"), detalle: tr(lang, "te lo adapto", "t'ho adapto", "I'll adapt it", "te lo adatto", "ich passe es an", "je l'adapte") },
+      ],
+      aplica: () => true,
+    },
+    {
+      id: "dolor",
+      titulo: tr(lang, "¿Qué te duele hoy de verdad?", "Què et fa mal de veritat avui?", "What actually hurts today?", "Cosa ti fa male davvero oggi?", "Was schmerzt wirklich heute?", "Qu'est-ce qui te fait vraiment mal aujourd'hui ?"),
+      porQue: tr(lang, "el plan se construye para atacar el problema que te cuesta dinero, no el que a mí me gusta vender.", "el pla es construeix per atacar el problema que et costa diners, no el que a mi m'agrada vendre.", "the plan is built to attack the problem that costs you money, not the one I like to sell.", "il piano si costruisce per attaccare il problema che ti costa soldi, non quello che piace vendere a me.", "der Plan greift das Problem an, das dich Geld kostet — nicht das, was ich gern verkaufe.", "le plan attaque le problème qui te coûte de l'argent, pas celui que j'aime vendre."),
+      opciones: [
+        { valor: "invisible", titulo: tr(lang, "No me encuentran en Google", "No em troben a Google", "People can't find me on Google", "Non mi trovano su Google", "Man findet mich nicht bei Google", "Personne ne me trouve sur Google") },
+        { valor: "fugas", titulo: tr(lang, "Mi web no convierte (llaman poco)", "La meva web no converteix (truquen poc)", "My site doesn't convert (few calls)", "Il mio sito non converte (poche chiamate)", "Meine Website konvertiert nicht (wenig Anrufe)", "Mon site ne convertit pas (peu d'appels)") },
+        { valor: "tiempo", titulo: tr(lang, "No tengo tiempo para la web y las redes", "No tinc temps per a la web i les xarxes", "I have no time for the site and socials", "Non ho tempo per sito e social", "Ich habe keine Zeit für Website und Social", "Je n'ai pas le temps pour le site et les réseaux") },
+        { valor: "mas", titulo: tr(lang, "Voy bien, pero quiero más", "Vaig bé, però vull més", "I'm doing fine, but I want more", "Vado bene, ma voglio di più", "Ich bin gut aufgestellt, will aber mehr", "Ça va bien, mais je veux plus") },
+      ],
+      aplica: () => true,
+    },
+    {
+      id: "canal",
+      titulo: tr(lang, "¿Cómo te encuentran hoy tus clientes?", "Com et troben avui els teus clients?", "How do customers find you today?", "Come ti trovano oggi i tuoi clienti?", "Wie finden dich deine Kunden heute?", "Comment tes clients te trouvent-ils aujourd'hui ?"),
+      porQue: tr(lang, "para saber qué canal hay que reforzar — la web se construye para el camino que ya funciona.", "per saber quin canal cal reforçar — la web es construeix per al camí que ja funciona.", "to know which channel to strengthen — the site is built for the path that already works.", "per sapere quale canale rafforzare — il sito si costruisce per il percorso che già funziona.", "um zu wissen, welcher Kanal gestärkt werden muss — die Website wird für den Weg gebaut, der schon funktioniert.", "pour savoir quel canal renforcer — le site se construit pour le chemin qui fonctionne déjà."),
+      opciones: [
+        { valor: "boca", titulo: tr(lang, "Boca a boca", "Boca-orella", "Word of mouth", "Passaparola", "Mundpropaganda", "Bouche-à-oreille") },
+        { valor: "google", titulo: tr(lang, "Buscando en Google", "Cercant a Google", "Searching on Google", "Cercando su Google", "Über Google-Suche", "En cherchant sur Google") },
+        { valor: "redes", titulo: tr(lang, "Redes sociales", "Xarxes socials", "Social media", "Social media", "Social Media", "Réseaux sociaux") },
+        { valor: "whatsapp", titulo: tr(lang, "WhatsApp", "WhatsApp", "WhatsApp", "WhatsApp", "WhatsApp", "WhatsApp") },
+        { valor: "nolo", titulo: tr(lang, "No lo sé", "No ho sé", "I don't know", "Non lo so", "Ich weiß nicht", "Je ne sais pas") },
       ],
       aplica: () => true,
     },
@@ -64,29 +126,52 @@ export default function Presupuesto() {
       ],
       aplica: () => true,
     },
+    {
+      id: "urgencia",
+      titulo: tr(lang, "¿Para cuándo lo necesitas?", "Per a quan ho necessites?", "When do you need it?", "Per quando ti serve?", "Wann brauchst du es?", "Pour quand en as-tu besoin ?"),
+      porQue: tr(lang, "Gerard coge máximo 2 proyectos al mes: la urgencia decide cómo se agenda, no el precio.", "En Gerard agafa com a màxim 2 projectes al mes: la urgència decideix com s'agenda, no el preu.", "Gerard takes at most 2 projects a month: urgency decides how it's scheduled, not the price.", "Gerard prende al massimo 2 progetti al mese: l'urgenza decide come si programma, non il prezzo.", "Gerard nimmt höchstens 2 Projekte im Monat an: Die Dringlichkeit entscheidet über den Zeitplan, nicht der Preis.", "Gerard prend au maximum 2 projets par mois : l'urgence décide du planning, pas du prix."),
+      opciones: [
+        { valor: "ya", titulo: tr(lang, "Cuanto antes", "Com més aviat millor", "As soon as possible", "Il prima possibile", "So bald wie möglich", "Dès que possible") },
+        { valor: "mes", titulo: tr(lang, "Este mes", "Aquest mes", "This month", "Questo mese", "Diesen Monat", "Ce mois-ci") },
+        { valor: "prisa", titulo: tr(lang, "Sin prisa, estoy mirando", "Sense pressa, estic mirant", "No rush, just looking", "Senza fretta, sto guardando", "Keine Eile, ich schaue mich um", "Pas pressé, je regarde") },
+      ],
+      aplica: () => true,
+    },
+    {
+      id: "presupuesto",
+      titulo: tr(lang, "¿Cuánto quieres destinar al mes?", "Quant vols destinar al mes?", "How much do you want to spend per month?", "Quanto vuoi destinare al mese?", "Wie viel willst du pro Monat ausgeben?", "Combien veux-tu y consacrer par mois ?"),
+      porQue: tr(lang, "para que el plan encaje con tu caja: hay un combo que cuida tu web por 100€/mes y otros que suman vídeos — la cifra real va por escrito antes de empezar.", "perquè el pla encaixi amb la teva caixa: hi ha un combo que cuida la teva web per 100€/mes i d'altres que hi sumen vídeos — la xifra real va per escrit abans de començar.", "so the plan fits your cash flow: there's a combo that cares for your site for €100/mo and others that add videos — the real figure is written down before we start.", "perché il piano si adatti al tuo budget: c'è un combo che cura il tuo sito per 100€/mese e altri che aggiungono video — la cifra reale si mette per iscritto prima di iniziare.", "damit der Plan zu deinem Budget passt: Es gibt ein Combo, das deine Website für 100€/Monat pflegt, und andere mit Videos — die echte Zahl wird vor Beginn schriftlich festgehalten.", "pour que le plan colle à ta trésorerie : il y a un combo qui entretient ton site pour 100€/mois et d'autres qui ajoutent des vidéos — le chiffre réel est écrit avant de commencer."),
+      opciones: [
+        { valor: "menos100", titulo: tr(lang, "Menos de 100€", "Menys de 100€", "Under €100", "Meno di 100€", "Unter 100€", "Moins de 100€") },
+        { valor: "100a300", titulo: tr(lang, "100–300€", "100–300€", "€100–300", "100–300€", "100–300€", "100–300€") },
+        { valor: "300a500", titulo: tr(lang, "300–500€", "300–500€", "€300–500", "300–500€", "300–500€", "300–500€") },
+        { valor: "mas500", titulo: tr(lang, "Más de 500€", "Més de 500€", "Over €500", "Oltre 500€", "Über 500€", "Plus de 500€") },
+        { valor: "claro", titulo: tr(lang, "No lo tengo claro", "No ho tinc clar", "Not sure yet", "Non lo so ancora", "Noch unsicher", "Pas encore sûr") },
+      ],
+      aplica: () => true,
+    },
   ];
 
   const pasosActivos = PASOS.filter((p) => p.aplica(sel));
   const pasoActual = pasosActivos[paso];
   const resultado: ResultadoCalc | null = calcular(sel, lang);
+  const notasTotales = resultado ? [...resultado.notas, ...notasContexto(sel, lang)] : [];
   const terminado = resultado !== null && paso >= pasosActivos.length;
 
   function elegir(valor: string) {
     const nuevo = { ...sel, [pasoActual.id]: valor } as Seleccion;
     setHistorial((h) => [...h, sel]);
-    setSel(nuevo);
     const siguientes = PASOS.filter((p) => p.aplica(nuevo));
-    setYaVistos((s) => {
-      const n = new Set(s).add(pasoActual.id);
-      if (paso + 1 < siguientes.length) n.add(siguientes[paso + 1].id);
-      return n;
-    });
-    setTimeout(() => setPaso((v) => (v + 1 < siguientes.length ? v + 1 : siguientes.length)), 240);
+    const n = new Set(yaVistos).add(pasoActual.id);
+    if (paso + 1 < siguientes.length) n.add(siguientes[paso + 1].id);
+    setYaVistos(n);
+    setSel(nuevo);
+    setPaso((v) => (v + 1 < siguientes.length ? v + 1 : siguientes.length));
   }
 
   function atras() {
     const prev = historial[historial.length - 1];
-    if (!prev) return;
+    if (!prev) { setPaso(0); return; }
     setHistorial((h) => h.slice(0, -1));
     setSel(prev);
     setPaso((v) => Math.max(0, v - 1));
@@ -94,6 +179,59 @@ export default function Presupuesto() {
 
   function reiniciar() {
     setSel(SELECCION_INICIAL); setPaso(0); setHistorial([]);
+    setEmail(""); setNombre(""); setTelefono(""); setConsent(false);
+    setEnvioEstado(null); setEmailError(null);
+  }
+
+  /* ── v3.67: el correo es el último paso: validamos, mandamos el plan
+     (redactado por la IA en el servidor) y mostramos el resultado. Si el
+     envío falla, el plan se ve igualmente en pantalla (degradación). */
+  async function enviarPlan(e: React.FormEvent) {
+    e.preventDefault();
+    const em = email.trim().toLowerCase();
+    if (!RE_EMAIL.test(em) || !consent) {
+      setEmailError(tr(lang,
+        "Revisa: correo válido y marcar la casilla de consentimiento.",
+        "Revisa: correu vàlid i marcar la casella de consentiment.",
+        "Check: a valid email and the consent box.",
+        "Controlla: email valida e casella di consenso.",
+        "Prüfe: gültige E-Mail und das Kästchen für die Einwilligung.",
+        "Vérifie : e-mail valide et case de consentement."));
+      return;
+    }
+    setEmailError(null);
+    setEnviando(true);
+    try {
+      const r = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nombre: nombre.trim().slice(0, 60),
+          email: em,
+          telefono: telefono.trim().slice(0, 30),
+          consent,
+          lang,
+          empresa,
+          sel,
+          resultado: {
+            combo: resultado?.combo ?? "",
+            comboNombre: resultado?.comboNombre ?? "",
+            setup: resultado?.setup ?? "",
+            mensual: resultado?.mensual ?? null,
+            notas: notasTotales,
+            waResumen: resultado?.waResumen ?? "",
+          },
+          respuestas: resumenRespuestas(sel, lang),
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      setEnvioEstado(j?.ok && j?.enviado ? "ok" : "error");
+    } catch {
+      setEnvioEstado("error");
+    } finally {
+      setEnviando(false);
+      setPaso(pasosActivos.length);
+    }
   }
 
   return (
@@ -101,9 +239,7 @@ export default function Presupuesto() {
       <div className="text-center">
         <p className="lbl text-ochre">{tr(lang, "herramienta gratuita del taller", "eina gratuïta del taller", "free workshop tool", "strumento gratuito del laboratorio", "kostenloses Werkstatt-Tool", "outil gratuit de l'atelier")}</p>
         <h1 className="mt-6 font-sans font-medium text-h2">
-          {/* cada idioma compone su titular entero (adjetivo donde toca); la
-              palabra serif es el sustantivo, no una posición fija */}
-          {([["La ", "calculadora", " honesta"], ["La ", "calculadora", " honesta"], ["The honest ", "calculator", ""], ["La ", "calcolatrice", " onesta"], ["Der ehrliche ", "Rechner", ""], ["La ", "calculette", " honnête"]] as const)[["es","ca","en","it","de","fr"].indexOf(lang)].map((parte, i) =>
+          {(([["La ", "calculadora", " honesta"], ["La ", "calculadora", " honesta"], ["The honest ", "calculator", ""], ["La ", "calcolatrice", " onesta"], ["Der ehrliche ", "Rechner", ""], ["La ", "calculette", " honnête"]]) as const)[["es", "ca", "en", "it", "de", "fr"].indexOf(lang)].map((parte, i) =>
             parte === "" ? null : i === 1
               ? <em key={i} className="font-serif italic">{parte}</em>
               : <span key={i}>{parte}</span>
@@ -111,58 +247,156 @@ export default function Presupuesto() {
         </h1>
         <p className="mx-auto mt-6 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
           {tr(lang,
-            "Unas preguntas y una cifra. La cifra sale de mis precios públicos y congelados — los mismo que ves en «El trato» — así que no hay sorpresa posible entre lo que calculas aquí y lo que te presupuesto después.",
-            "Unes preguntes i una xifra. La xifra surt dels meus preus públics i congelats — els mateixos que veus a «El tracte» — així que no hi ha sorpresa possible entre el que calcules aquí i el que et pressuposto després.",
-            "A few questions and one figure. The figure comes from my public, frozen prices — the same ones you see in \"The deal\" — so there can be no surprise between what you calculate here and what I quote you afterwards.",
-            "Qualche domanda e una cifra. La cifra viene dai miei prezzi pubblici e congelati — gli stessi che vedi in «Il patto» — quindi nessuna sorpresa possibile tra ciò che calcoli qui e ciò che ti preventivo dopo.",
-            "Ein paar Fragen und eine Zahl. Die Zahl kommt aus meinen öffentlichen, eingefrorenen Preisen — denselben wie in „Der Deal“ — es kann also keine Überraschung zwischen dem geben, was du hier rechnest, und dem, was ich dir später anbiete.",
-            "Quelques questions et un chiffre. Le chiffre vient de mes prix publics et gelés — les mêmes que tu vois dans « Le deal » — donc aucune surprise possible entre ce que tu calcules ici et ce que je te chiffre ensuite.")}
+            "Unas preguntas de valor y una cifra. La cifra sale de mis precios públicos y congelados — los mismos que ves en «El trato» — así que no hay sorpresa posible entre lo que calculas aquí y lo que te presupuesto después. Al final, si quieres, el plan te llega por correo redactado a tu medida.",
+            "Unes preguntes de valor i una xifra. La xifra surt dels meus preus públics i congelats — els mateixos que veus a «El tracte» — així que no hi ha sorpresa possible entre el que calcules aquí i el que et pressuposto després. Al final, si vols, el pla et ve per correu redactat a la teva mida.",
+            "A few value questions and one figure. The figure comes from my public, frozen prices — the same ones you see in \"The deal\" — so there can be no surprise between what you calculate here and what I quote you afterwards. At the end, if you want, the plan lands in your inbox, written to fit you.",
+            "Qualche domanda di valore e una cifra. La cifra viene dai miei prezzi pubblici e congelati — gli stessi che vedi in «Il patto» — quindi nessuna sorpresa tra ciò che calcoli qui e ciò che ti preventivo dopo. Alla fine, se vuoi, il piano ti arriva via email scritto su misura per te.",
+            "Ein paar wertvolle Fragen und eine Zahl. Die Zahl kommt aus meinen öffentlichen, eingefrorenen Preisen — denselben wie in „Der Deal“ — es kann also keine Überraschung geben. Am Ende bekommst du den Plan, wenn du willst, per E-Mail — auf dich zugeschnitten.",
+            "Quelques questions de valeur et un chiffre. Le chiffre vient de mes prix publics et gelés — les mêmes que dans « Le deal » — donc aucune surprise possible. À la fin, si tu veux, le plan arrive dans ta boîte mail, écrit sur mesure pour toi.")}
         </p>
       </div>
 
       <AnimatePresence mode="wait">
         {!terminado && pasoActual ? (
           <motion.div key={pasoActual.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.45, ease: EASE }} className="mt-14">
-            <div className="mb-8 flex items-center gap-4">
-              <p className="lbl text-ochre">
-                {tr(lang, "pregunta", "pregunta", "question", "domanda", "Frage", "question")} {paso + 1} {tr(lang, "de", "de", "of", "di", "von", "sur")} {pasosActivos.length}
-              </p>
-              <div className="flex flex-1 gap-1.5" aria-hidden>
+            <div className="flex items-center justify-between gap-6">
+              <p className="lbl text-mute">{tr(lang, "pregunta", "pregunta", "question", "domanda", "Frage", "question")} {paso + 1} {tr(lang, "de", "de", "of", "di", "von", "sur")} {pasosActivos.length}</p>
+              <div className="flex h-[3px] flex-1 gap-1">
                 {pasosActivos.map((st, i) => (
-                  <span key={st.id} className={`h-[3px] flex-1 transition-colors duration-500 ${i <= paso ? "bg-ochre" : "bg-ink/10"}`} />
+                  <span key={st.id} className={`h-full flex-1 transition-colors duration-500 ${i <= paso ? "bg-ochre" : "bg-ink/10"}`} />
                 ))}
               </div>
             </div>
-            <h2 className="font-sans text-3xl font-medium md:text-4xl">{pasoActual.titulo}</h2>
+            <h2 className="mt-6 font-sans text-3xl font-medium md:text-4xl">{pasoActual.titulo}</h2>
             {pasoActual.sub && <p className="mt-3 font-mono text-[13px] text-mute">{pasoActual.sub}</p>}
-            <div className="mt-10 space-y-3">
+            {pasoActual.porQue && (
+              <p className="mt-3 border-l-2 border-ochre/40 pl-3 font-mono text-[12px] leading-relaxed text-mute">
+                {pasoActual.porQue}
+              </p>
+            )}
+            <div className="mt-8 space-y-3">
               {pasoActual.opciones.map((o, i) => (
                 <motion.button
                   key={o.valor}
-                  // Las cuadriculas animan SOLO la primera vez; al volver atrás entran directas.
+                  type="button"
+                  onClick={() => elegir(o.valor)}
                   initial={yaVistos.has(pasoActual.id) ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08 + i * 0.06, duration: 0.45, ease: EASE }}
-                  onClick={() => elegir(o.valor)}
-                  className="group flex w-full items-center justify-between gap-4 border border-ink/24 px-6 py-4 text-left transition-colors duration-300 hover:border-ink hover:bg-ink"
+                  transition={{ duration: 0.4, delay: i * 0.05, ease: EASE }}
+                  className="group flex w-full items-baseline justify-between gap-6 border border-ink/18 px-5 py-4 text-left transition-colors hover:border-ink hover:bg-ink/[0.03] dark:border-nink/18 dark:hover:border-nink"
                 >
-                  <div>
-                    <p className="font-mono text-[13.5px] leading-relaxed text-ink transition-colors duration-300 group-hover:text-paper">{o.titulo}</p>
-                    {o.detalle && <p className="mt-0.5 font-mono text-[12.5px] text-mute transition-colors duration-300 group-hover:text-paper/70">{o.detalle}</p>}
-                  </div>
-                  <span className="lbl shrink-0 text-ochre transition-colors duration-300 group-hover:text-brassl">→</span>
+                  <span className="font-sans text-[15.5px] font-medium text-ink dark:text-nink">{o.titulo}</span>
+                  {o.detalle && <span className="shrink-0 font-mono text-[11.5px] text-mute">{o.detalle}</span>}
                 </motion.button>
               ))}
             </div>
             {paso > 0 && (
-              <button onClick={atras} className="lbl mt-8 text-mute transition-colors hover:text-ink">{tr(lang, "← corregir lo anterior", "← corregir l'anterior", "← correct the previous answer", "← correggi la risposta precedente", "← vorherige Antwort korrigieren", "← corriger la réponse précédente")}</button>
+              <button onClick={atras} className="lbl mt-8 text-mute transition-colors hover:text-ink">
+                ← {tr(lang, "atrás", "enrere", "back", "indietro", "zurück", "retour")}
+              </button>
             )}
+          </motion.div>
+        ) : !terminado ? (
+          /* ── último paso: el correo (v3.67) ── */
+          <motion.div key="email" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.45, ease: EASE }} className="mt-14">
+            <div className="flex items-center justify-between gap-6">
+              <p className="lbl text-mute">{tr(lang, "último paso", "últim pas", "last step", "ultimo passaggio", "letzter Schritt", "dernier pas")}</p>
+              <div className="flex h-[3px] flex-1 gap-1">
+                {pasosActivos.map((st, i) => (
+                  <span key={st.id} className={`h-full flex-1 ${i < pasosActivos.length ? "bg-ochre" : "bg-ink/10"}`} />
+                ))}
+              </div>
+            </div>
+            <h2 className="mt-6 font-sans text-3xl font-medium md:text-4xl">
+              {tr(lang, "¿Te lo mando", "Te l'envio", "Shall I send it", "Te lo invio", "Soll ich es dir", "Je te l'envoie")}{" "}
+              <em className="font-serif italic">{tr(lang, "por correo?", "per correu?", "by email?", "via email?", "per E-Mail?", "par e-mail ?")}</em>
+            </h2>
+            <p className="mt-3 max-w-xl font-mono text-[13px] leading-relaxed text-mute">
+              {tr(lang,
+                "El plan, tus cifras y el porqué de cada cosa, redactados a tu medida y listos para guardar. También lo verás en pantalla al instante.",
+                "El pla, les teves xifres i el perquè de cada cosa, redactats a la teva mida i a punt per guardar. També el veuràs a la pantalla a l'instant.",
+                "The plan, your figures and the why of each item, written to fit you and ready to keep. You'll also see it on screen right away.",
+                "Il piano, le tue cifre e il perché di ogni cosa, scritti su misura per te e pronti da conservare. Lo vedrai anche subito a schermo.",
+                "Der Plan, deine Zahlen und das Warum dahinter — auf dich zugeschnitten und bereit zum Aufbewahren. Du siehst ihn auch sofort am Bildschirm.",
+                "Le plan, tes chiffres et le pourquoi de chaque chose, écrits sur mesure et prêts à garder. Tu le verras aussi à l'écran immédiatement.")}
+            </p>
+
+            <form onSubmit={enviarPlan} className="mt-8 max-w-xl space-y-5">
+              <input type="text" name="empresa" value={empresa} onChange={(e) => setEmpresa(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+              <div>
+                <label htmlFor="calc-email" className="lbl text-ink">{tr(lang, "Tu correo", "El teu correu", "Your email", "La tua email", "Deine E-Mail", "Ton e-mail")}</label>
+                <input id="calc-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={120}
+                  className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none"
+                  placeholder={tr(lang, "tu@correo.com", "tu@correu.com", "you@email.com", "tu@email.com", "du@email.de", "toi@email.fr")} />
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="calc-nombre" className="lbl text-ink">{tr(lang, "Tu nombre (opcional)", "El teu nom (opcional)", "Your name (optional)", "Il tuo nome (opzionale)", "Dein Name (optional)", "Ton nom (facultatif)")}</label>
+                  <input id="calc-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" maxLength={60}
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
+                </div>
+                <div>
+                  <label htmlFor="calc-tel" className="lbl text-ink">{tr(lang, "WhatsApp (opcional)", "WhatsApp (opcional)", "WhatsApp (optional)", "WhatsApp (opzionale)", "WhatsApp (optional)", "WhatsApp (facultatif)")}</label>
+                  <input id="calc-tel" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" maxLength={30}
+                    className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/60 focus:border-ink focus:outline-none" />
+                </div>
+              </div>
+              <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0C7460]" />
+                <span>
+                  {tr(lang,
+                    "Acepto que guardes mi correo y mis respuestas para enviarme el plan y, como mucho una vez por semana, avisos útiles sobre mi web y mi sector. Baja en un clic. ",
+                    "Accepto que guardis el meu correu i les meves respostes per enviar-me el pla i, com a molt un cop per setmana, avisos útils sobre la meva web i el meu sector. Baixa amb un clic. ",
+                    "I agree that you store my email and answers to send me the plan and, at most once a week, useful notes about my website and my sector. Unsubscribe in one click. ",
+                    "Accetto che tu salvi la mia email e le mie risposte per inviarmi il piano e, al massimo una volta a settimana, consigli utili sul mio sito e sul mio settore. Disiscrizione con un clic. ",
+                    "Ich stimme zu, dass du meine E-Mail und Antworten speicherst, um mir den Plan zu schicken und höchstens einmal pro Woche nützliche Hinweise zu meiner Website und meinem Bereich. Abmeldung mit einem Klick. ",
+                    "J'accepte que tu conserves mon e-mail et mes réponses pour m'envoyer le plan et, au plus une fois par semaine, des conseils utiles sur mon site et mon secteur. Désinscription en un clic. ")}
+                  <Link href={L("/legal/privacidad")} className="underline underline-offset-2">{tr(lang, "Política de privacidad", "Política de privacitat", "Privacy policy", "Informativa privacy", "Datenschutzerklärung", "Politique de confidentialité")}</Link>
+                </span>
+              </label>
+              {emailError && <p className="c-error font-mono text-[12px]">{emailError}</p>}
+              <button type="submit" disabled={enviando}
+                className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 disabled:opacity-50 dark:border-nink dark:bg-nink dark:text-night">
+                {enviando
+                  ? tr(lang, "Preparando tu plan…", "Preparant el teu pla…", "Preparing your plan…", "Preparo il tuo piano…", "Dein Plan wird vorbereitet…", "Préparation de ton plan…")
+                  : tr(lang, "Enviarme el plan por correo", "Envia'm el pla per correu", "Email me the plan", "Inviami il piano via email", "Schick mir den Plan per E-Mail", "Envoie-moi le plan par e-mail")}
+              </button>
+              {paso > 0 && (
+                <button type="button" onClick={atras} className="lbl mt-4 block text-mute transition-colors hover:text-ink">
+                  ← {tr(lang, "atrás", "enrere", "back", "indietro", "zurück", "retour")}
+                </button>
+              )}
+            </form>
           </motion.div>
         ) : terminado && resultado ? (
           <motion.div key="fin" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-14">
+            {/* 00 — estado del envío (v3.67) */}
+            {envioEstado === "ok" && (
+              <div className="border border-[#3E715C]/40 bg-[#3E715C]/8 px-5 py-4 font-mono text-[12.5px] leading-relaxed text-[#3E715C]">
+                {tr(lang,
+                  `✓ Plan enviado a ${email}. Revisa tu bandeja (y el spam, por si acaso).`,
+                  `✓ Pla enviat a ${email}. Revisa la teva bústia (i l'spam, per si de cas).`,
+                  `✓ Plan sent to ${email}. Check your inbox (and spam, just in case).`,
+                  `✓ Piano inviato a ${email}. Controlla la tua casella (e lo spam, per sicurezza).`,
+                  `✓ Plan an ${email} gesendet. Schau in dein Postfach (und in den Spam, für alle Fälle).`,
+                  `✓ Plan envoyé à ${email}. Vérifie ta boîte (et les spams, au cas où).`)}
+              </div>
+            )}
+            {envioEstado === "error" && (
+              <div className="border border-ochre/40 bg-ochre/8 px-5 py-4 font-mono text-[12.5px] leading-relaxed text-ochre">
+                {tr(lang,
+                  "El correo no ha podido salir ahora (tranquilo: tu plan está aquí abajo igualmente). Si quieres, pásaselo a Gerard por WhatsApp y te lo confirma.",
+                  "El correu no ha pogut sortir ara (tranquil: el teu pla és aquí a sota igualment). Si vols, passa-li-ho a en Gerard per WhatsApp i t'ho confirma.",
+                  "The email couldn't go out right now (don't worry: your plan is right below anyway). If you want, send it to Gerard on WhatsApp and he'll confirm it.",
+                  "L'email non è potuta uscire ora (tranquillo: il tuo piano è comunque qui sotto). Se vuoi, invialo a Gerard su WhatsApp e te lo conferma.",
+                  "Die E-Mail konnte gerade nicht rausgehen (keine Sorge: Dein Plan steht trotzdem hier unten). Schick ihn sonst an Gerard per WhatsApp.",
+                  "L'e-mail n'a pas pu partir maintenant (pas de panique : ton plan est juste en dessous). Sinon, envoie-le à Gerard sur WhatsApp.")}
+              </div>
+            )}
+
             {/* 01 — tu combinación */}
             <div className="border-t border-ink/18 pt-8">
-              <p className="lbl text-ochre">01 — {tr(lang, "tu combinación, según la tarifa pública", "la teva combinació, segons la tarifa pública", "your combination, per the public rate", "la tua combinazione, secondo la tariffa pubblica", "deine Kombination, nach dem öffentlichen Tarif", "ta combinaison, selon le tarif public")}</p>
+              <p className="lbl text-ochre">01 — {tr(lang, "tu plan, según la tarifa pública", "el teu pla, segons la tarifa pública", "your plan, per the public rate", "il tuo piano, secondo la tariffa pubblica", "dein Plan, nach dem öffentlichen Tarif", "ton plan, selon le tarif public")}</p>
               <div className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-2">
                 <span className="font-serif italic text-5xl text-gold md:text-6xl">{resultado.combo.replace("-IA", "")}</span>
                 <h2 className="font-sans text-2xl font-medium md:text-3xl">{resultado.comboNombre}</h2>
@@ -198,7 +432,7 @@ export default function Presupuesto() {
             <div className="mt-12">
               <p className="lbl text-ochre">03 — {tr(lang, "las condiciones, sin letra pequeña", "les condicions, sense lletra petita", "the terms, no fine print", "le condizioni, senza clausole nascoste", "die Bedingungen, ohne Kleingedrucktes", "les conditions, sans petites lignes")}</p>
               <ul className="mt-6 space-y-2.5">
-                {resultado.notas.map((n, i) => (
+                {notasTotales.map((n, i) => (
                   <li key={i} className="font-mono text-[13px] leading-relaxed text-mute">— {n}</li>
                 ))}
               </ul>

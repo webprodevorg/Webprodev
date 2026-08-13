@@ -56,7 +56,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
         ]},
         { id: "datos", titulo: "Cosa trattiamo, in tre righe", items: [
           "Il test: salviamo nome, email (e telefono se lo lasci) e i risultati del test nella base dati del laboratorio, per inviarti il report e, se accetti, aggiornamenti utili sulla tua attività. Ogni email ha un link di disiscrizione immediata.",
-          "La calcolatrice: gira interamente nel tuo browser; niente esce dal tuo dispositivo.",
+          "La calcolatrice: se chiedi il piano via email, salviamo email, risposte e piano calcolato per inviartelo (e, se accetti, consigli settimanali). Senza richiesta, nulla esce dal dispositivo.",
           "Il contatto diretto (email o WhatsApp): trattiamo ciò che ci racconti per risponderti e, se c'è un incarico, per gestire preventivo, progetto e fatturazione.",
           "Condivisione: hosting Vercel (USA); se attivi il report IA, il testo pubblico del sito analizzato va una tantum all'API di NVIDIA (NIM); WhatsApp solo se ci scrivi lì. Mai dati a venditori, broker o analytics di terzi.",
         ]},
@@ -129,7 +129,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
         ]},
         { id: "datos", titulo: "Was wir verarbeiten, in drei Zeilen", items: [
           "Der Test: Wir speichern Name, E-Mail (und Telefon, falls angegeben) sowie die Testergebnisse in der Datenbank des Studios, um dir den Bericht zu schicken und — wenn du zustimmst — nützliche Hinweise zu deinem Geschäft. Jede E-Mail enthält einen direkten Abmeldelink.",
-          "Der Rechner: läuft komplett in deinem Browser; nichts verlässt dein Gerät.",
+          "Der Rechner: Wenn du den Plan per E-Mail anforderst, speichern wir E-Mail, Antworten und den berechneten Plan, um ihn dir zu schicken (und auf Wunsch wöchentliche Hinweise). Ohne Anfrage verlässt nichts dein Gerät.",
           "Der direkte Kontakt (E-Mail oder WhatsApp): Wir verarbeiten, was du uns erzählst, um zu antworten und bei einem Auftrag Angebot, Projekt und Rechnung zu verwalten.",
           "Weitergabe: Hosting Vercel (USA); aktivierst du den KI-Bericht, geht der öffentliche Text der analysierten Website einmalig an die NVIDIA(NIM)-API; WhatsApp nur, wenn du uns dort schreibst. Niemals Daten an Werber, Broker oder Dritt-Analytics.",
         ]},
@@ -202,7 +202,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
         ]},
         { id: "datos", titulo: "Ce qu'on traite, en trois lignes", items: [
           "Le test : nous conservons ton nom, ton e-mail (et ton téléphone si tu le laisses) ainsi que les résultats du test dans la base de données de l'atelier, pour t'envoyer le rapport et, si tu acceptes, des conseils utiles sur ton activité. Chaque e-mail contient un lien de désinscription immédiate.",
-          "La calculette : tourne entièrement dans ton navigateur ; rien ne quitte ton appareil.",
+          "La calculette : si tu demandes le plan par e-mail, nous conservons ton e-mail, tes réponses et le plan calculé pour te l'envoyer (et, si tu acceptes, des conseils hebdomadaires). Sans demande, rien ne quitte ton appareil.",
           "Le contact direct (e-mail ou WhatsApp) : on traite ce que tu choisis de nous raconter pour te répondre et, s'il y a commande, pour gérer devis, projet et facturation.",
           "Partage : hébergement Vercel (États-Unis) ; si tu actives le rapport IA, le texte public du site analysé part une fois à l'API de NVIDIA (NIM) ; WhatsApp seulement si tu nous y écris. Jamais de données à des vendeurs, courtiers ou analytics tiers.",
         ]},

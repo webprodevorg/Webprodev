@@ -47,8 +47,10 @@ export default function Privacitat() {
                     baixa amb un clic des de qualsevol correu que rebis.
                   </li>
                   <li>
-                    <strong>La calculadora:</strong> funciona del tot dins del teu navegador.
-                    Res del que hi marques surt del teu dispositiu.
+                    <strong>La calculadora de pressupostos:</strong> en demanar el teu pla per
+                    correu, guardem el teu correu, les teves respostes i el pla calculat per enviar-te'l
+                    i, si ho acceptes, avisos útils setmanals. Sense aquesta petició, res no surt del teu
+                    dispositiu.
                   </li>
                   <li>
                     <strong>El contacte directe</strong> (correu o WhatsApp): tractem el que decideixis
@@ -105,7 +107,7 @@ export default function Privacitat() {
             titulo: "Quant de temps conservem les dades",
             body: (
               <ul className="list-disc space-y-1 pl-5">
-                <li><strong>Diagnòstic i calculadora:</strong> res no es conserva; es processa en memòria durant la teva visita.</li>
+                <li><strong>Diagnòstic i calculadora:</strong> el diagnòstic guarda les dades que has donat amb consentiment; la calculadora només si demanes el pla per correu.</li>
                 <li><strong>Converses comercials:</strong> mentre duri la relació i, si hi ha factures, els terminis que exigeix la normativa fiscal i comptable.</li>
               </ul>
             ),

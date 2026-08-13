@@ -46,8 +46,9 @@ export default function Privacidad() {
                     your website. You can unsubscribe in one click from any email you receive.
                   </li>
                   <li>
-                    <strong>The calculator:</strong> runs entirely inside your browser. Nothing you
-                    tick leaves your device.
+                    <strong>The quote calculator:</strong> when you ask for your plan by email,
+                    we store your email, your answers and the calculated plan to send it to you and,
+                    if you accept, useful weekly notes. Without that request, nothing leaves your device.
                   </li>
                   <li>
                     <strong>Direct contact</strong> (email or WhatsApp): we process what you choose
@@ -104,7 +105,7 @@ export default function Privacidad() {
             titulo: "How long we keep data",
             body: (
               <ul className="list-disc space-y-1 pl-5">
-                <li><strong>Diagnostic and calculator:</strong> nothing is kept; it is processed in memory during your visit.</li>
+                <li><strong>Diagnostic and calculator:</strong> the diagnostic stores the data you give with consent; the calculator only if you request the plan by email.</li>
                 <li><strong>Commercial conversations:</strong> for as long as the relationship lasts and, if there are invoices, for the periods required by tax and accounting regulations.</li>
               </ul>
             ),

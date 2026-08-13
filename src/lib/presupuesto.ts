@@ -2,18 +2,25 @@
 // Regla del taller (de Gerard): los precios no se tocan. Esta lib solo
 // combina las cifras ya publicadas en Trato.tsx — nunca inventa una.
 // v3.22: todos los textos en los 6 idiomas de la web; la lógica es idéntica.
-import { tr, type Lang } from "./i18n";
+import { LANGS, tr, type Lang } from "./i18n";
 
-export type PasoCalc = "web" | "tipo" | "propiedad" | "videos";
+export type PasoCalc = "web" | "tipo" | "propiedad" | "videos" | "sector" | "dolor" | "canal" | "urgencia" | "presupuesto" | "email";
 
 export type Seleccion = {
   web: "si" | "no" | "nose" | null;
   tipo: "landing" | "funcional" | "ia" | null; // "nose" de tipo → funcional
   propiedad: "unico" | "mensual" | null;
   videos: "no" | "dos" | "tres" | null;
+  /* v3.67 (orden de Gerard): preguntas de valor — el plan se recomienda
+     con contexto de negocio, no solo con la tarifa. */
+  sector: "dental" | "salud" | "local" | "otros" | null;
+  dolor: "invisible" | "fugas" | "tiempo" | "mas" | null;
+  canal: "boca" | "google" | "redes" | "whatsapp" | "nolo" | null;
+  urgencia: "ya" | "mes" | "prisa" | null;
+  presupuesto: "menos100" | "100a300" | "300a500" | "mas500" | "claro" | null;
 };
 
-export const SELECCION_INICIAL: Seleccion = { web: null, tipo: null, propiedad: null, videos: null };
+export const SELECCION_INICIAL: Seleccion = { web: null, tipo: null, propiedad: null, videos: null, sector: null, dolor: null, canal: null, urgencia: null, presupuesto: null };
 
 export type Linea = { concepto: string; precio: string };
 
@@ -200,4 +207,96 @@ export function waUrlCalc(r: ResultadoCalc, lang: Lang = "es"): string {
     `Hallo Gerard, ich habe den Angebotsrechner auf webprodev.eu benutzt. ${r.waResumen}. Wann passt es dir, darüber zu sprechen?`,
     `Salut Gerard, j'ai utilisé la calculette de devis de webprodev.eu. ${r.waResumen}. Quand est-ce que ça t'arrange d'en parler ?`);
   return `https://wa.me/34674979752?text=${encodeURIComponent(t)}`;
+}
+
+/* ── v3.67: notas de contexto según las respuestas de valor ─────────────
+   El plan se cuenta con el porqué de sus respuestas, sin inventar nada. */
+export function notasContexto(s: Seleccion, lang: Lang = "es"): string[] {
+  const out: string[] = [];
+  if (s.sector === "dental") {
+    out.push(tr(lang,
+      "Para clínicas dentales: el asistente con IA puede proponer citas 24/7 con tus horarios reales — los pacientes no esperan a que abras.",
+      "Per a clíniques dentals: l'assistent amb IA pot proposar cites 24/7 amb els teus horaris reals — els pacients no esperen que obris.",
+      "For dental clinics: the AI assistant can propose appointments 24/7 with your real opening hours — patients don't wait until you open.",
+      "Per le cliniche dentistiche: l'assistente IA può proporre appuntamenti 24/7 con i tuoi orari reali — i pazienti non aspettano che apri.",
+      "Für Zahnarztpraxen: Der KI-Assistent kann Termine rund um die Uhr mit deinen echten Öffnungszeiten vorschlagen — Patienten warten nicht, bis du öffnest.",
+      "Pour les cliniques dentaires : l'assistant IA peut proposer des rendez-vous 24 h/24 avec tes vrais horaires — les patients n'attendent pas que tu ouvres."));
+  }
+  if (s.dolor === "invisible") {
+    out.push(tr(lang,
+      "Tu dolor es que no te encuentran: entra en el plan el SEO local y los datos estructurados para que Google y las IA sepan qué eres y dónde estás.",
+      "El teu dolor és que no et troben: entra al pla el SEO local i les dades estructurades perquè Google i les IA sàpiguen què ets i on ets.",
+      "Your pain is being invisible: local SEO and structured data are included so Google and the AIs know what you are and where you are.",
+      "Il tuo dolore è non farti trovare: nel piano c'è la SEO locale e i dati strutturati perché Google e le IA sappiano cosa sei e dove sei.",
+      "Dein Schmerz ist, nicht gefunden zu werden: Im Plan sind lokales SEO und strukturierte Daten enthalten, damit Google und die KIs wissen, was du bist und wo du bist.",
+      "Ta douleur, c'est de ne pas être trouvé : le plan inclut le SEO local et les données structurées pour que Google et les IA sachent qui tu es et où tu es."));
+  }
+  if (s.dolor === "fugas") {
+    out.push(tr(lang,
+      "Tu dolor es que la web no convierte: el plan incluye teléfono clicable, WhatsApp y un botón de cita a la vista — cada visita sin puerta es un cliente que se va.",
+      "El teu dolor és que la web no converteix: el pla inclou telèfon clicable, WhatsApp i un botó de cita a la vista — cada visita sense porta és un client que se'n va.",
+      "Your pain is a site that doesn't convert: the plan includes a tappable phone number, WhatsApp and a visible booking button — every visit with no door is a customer who leaves.",
+      "Il tuo dolore è un sito che non converte: il piano include telefono cliccabile, WhatsApp e un pulsante appuntamenti ben visibile — ogni visita senza porta è un cliente che se ne va.",
+      "Dein Schmerz ist eine Website, die nicht konvertiert: Der Plan umfasst antippbare Telefonnummer, WhatsApp und einen sichtbaren Termin-Button — jeder Besuch ohne Tür ist ein Kunde, der geht.",
+      "Ta douleur, c'est un site qui ne convertit pas : le plan inclut un téléphone cliquable, WhatsApp et un bouton de rendez-vous visible — chaque visite sans porte est un client qui s'en va."));
+  }
+  if (s.urgencia === "ya") {
+    out.push(tr(lang,
+      "Con urgencia: Gerard coge máximo 2 proyectos al mes; si lo necesitas ya, escribe por WhatsApp y te dice cuándo hay hueco de verdad.",
+      "Amb urgència: Gerard agafa com a màxim 2 projectes al mes; si ho necessites ja, escriu per WhatsApp i et diu quan hi ha forat de veritat.",
+      "Urgent: Gerard takes at most 2 projects a month; if you need it now, write on WhatsApp and he'll tell you when there's real availability.",
+      "Con urgenza: Gerard prende al massimo 2 progetti al mese; se ti serve subito, scrivi su WhatsApp e ti dirà quando c'è davvero posto.",
+      "Dringend: Gerard nimmt höchstens 2 Projekte im Monat an; wenn du es sofort brauchst, schreib per WhatsApp und er sagt dir, wann wirklich Platz ist.",
+      "Urgent : Gerard prend au maximum 2 projets par mois ; si tu en as besoin tout de suite, écris sur WhatsApp et il te dira quand il a vraiment de la place."));
+  }
+  return out;
+}
+
+/** Resumen en texto de las respuestas de valor (para el correo IA y el lead). */
+export function resumenRespuestas(s: Seleccion, lang: Lang = "es"): string[] {
+  const out: string[] = [];
+  const P = (es: string, ca: string, en: string, it: string, de: string, fr: string) => {
+    const i = LANGS.indexOf(lang);
+    return [es, ca, en, it, de, fr][i] ?? es;
+  };
+  if (s.sector) {
+    const S: Record<string, [string, string, string, string, string, string]> = {
+      dental: ["clínica dental", "clínica dental", "dental clinic", "clinica dentale", "Zahnarztpraxis", "clinique dentaire"],
+      salud: ["salud / estética", "salut / estètica", "health / aesthetics", "salute / estetica", "Gesundheit / Ästhetik", "santé / esthétique"],
+      local: ["negocio local", "negoci local", "local business", "attività locale", "lokales Geschäft", "commerce local"],
+      otros: ["otro sector", "altre sector", "other sector", "altro settore", "anderer Bereich", "autre secteur"],
+    };
+    out.push(S[s.sector][LANGS.indexOf(lang)]);
+  }
+  if (s.dolor) {
+    const D: Record<string, [string, string, string, string, string, string]> = {
+      invisible: ["no me encuentran en Google", "no em troben a Google", "people can't find me on Google", "non mi trovano su Google", "man findet mich nicht bei Google", "personne ne me trouve sur Google"],
+      fugas: ["la web no convierte (llaman poco)", "la web no converteix (truquen poc)", "the site doesn't convert (few calls)", "il sito non converte (poche chiamate)", "die Website konvertiert nicht (wenig Anrufe)", "le site ne convertit pas (peu d'appels)"],
+      tiempo: ["no tengo tiempo para la web y las redes", "no tinc temps per a la web i les xarxes", "I have no time for the site and socials", "non ho tempo per sito e social", "ich habe keine Zeit für Website und Social", "je n'ai pas le temps pour le site et les réseaux"],
+      mas: ["voy bien, pero quiero más", "vaig bé, però vull més", "I'm doing fine, but I want more", "vado bene, ma voglio di più", "ich bin gut aufgestellt, will aber mehr", "ça va bien, mais je veux plus"],
+    };
+    out.push(D[s.dolor][LANGS.indexOf(lang)]);
+  }
+  if (s.canal) {
+    const C: Record<string, [string, string, string, string, string, string]> = {
+      boca: ["boca a boca", "boca-orella", "word of mouth", "passaparola", "Mundpropaganda", "bouche-à-oreille"],
+      google: ["buscando en Google", "cercant a Google", "searching on Google", "cercando su Google", "über Google-Suche", "en cherchant sur Google"],
+      redes: ["redes sociales", "xarxes socials", "social media", "social media", "Social Media", "réseaux sociaux"],
+      whatsapp: ["WhatsApp", "WhatsApp", "WhatsApp", "WhatsApp", "WhatsApp", "WhatsApp"],
+      nolo: ["no lo sé", "no ho sé", "I don't know", "non lo so", "ich weiß nicht", "je ne sais pas"],
+    };
+    out.push(P("llegan por: ", "hi arriben per: ", "they come through: ", "arrivano tramite: ", "sie kommen über: ", "ils arrivent via : ") + C[s.canal][LANGS.indexOf(lang)]);
+  }
+  if (s.urgencia === "ya") out.push(P("lo quiere ya", "ho vol ja", "wants it now", "lo vuole subito", "braucht es sofort", "le veut maintenant"));
+  else if (s.urgencia === "mes") out.push(P("lo quiere este mes", "ho vol aquest mes", "wants it this month", "lo vuole questo mese", "möchte es diesen Monat", "le veut ce mois-ci"));
+  if (s.presupuesto && s.presupuesto !== "claro") {
+    const B: Record<string, [string, string, string, string, string, string]> = {
+      menos100: ["presupuesto mensual: menos de 100€", "pressupost mensual: menys de 100€", "monthly budget: under €100", "budget mensile: meno di 100€", "Monatsbudget: unter 100€", "budget mensuel : moins de 100€"],
+      "100a300": ["presupuesto mensual: 100-300€", "pressupost mensual: 100-300€", "monthly budget: €100-300", "budget mensile: 100-300€", "Monatsbudget: 100-300€", "budget mensuel : 100-300€"],
+      "300a500": ["presupuesto mensual: 300-500€", "pressupost mensual: 300-500€", "monthly budget: €300-500", "budget mensile: 300-500€", "Monatsbudget: 300-500€", "budget mensuel : 300-500€"],
+      mas500: ["presupuesto mensual: más de 500€", "pressupost mensual: més de 500€", "monthly budget: over €500", "budget mensile: oltre 500€", "Monatsbudget: über 500€", "budget mensuel : plus de 500€"],
+    };
+    out.push(B[s.presupuesto][LANGS.indexOf(lang)]);
+  }
+  return out;
 }

@@ -61,6 +61,16 @@ const META: Tup6 = [
 ];
 
 type Fuente = { label: string; url: string };
+type Vistazo = {
+  precioClave: Tup6;
+  costeNivel: number;   // 1-5 (orientativo; el número real va al lado)
+  trabajoNivel: number; // 1-5
+  quien: Tup6;
+  propiedad: Tup6;
+  tiempo: Tup6;
+  paraQuien: Tup6;
+};
+
 type Modelo = {
   idx: string;
   nombre: Tup6;
@@ -68,6 +78,7 @@ type Modelo = {
   lineas: { t: Tup6; fuente?: Fuente }[];
   verdad: Tup6;
   taller?: boolean;
+  vistazo: Vistazo;
 };
 
 const MODELOS: Modelo[] = [
@@ -82,6 +93,14 @@ const MODELOS: Modelo[] = [
       "Fais-le toi-même : les constructeurs",
     ],
     marcas: "Wix · IONOS · Arsys",
+    vistazo: {
+      precioClave: ["14–149 €/mes (o 0 € con anuncios)", "14–149 €/mes (o 0 € amb anuncis)", "€14–149/mo (or €0 with ads)", "14–149 €/mese (o 0 € con pubblicità)", "14–149 €/Monat (oder 0 € mit Werbung)", "14–149 €/mois (ou 0 € avec pubs)"],
+      costeNivel: 2, trabajoNivel: 5,
+      quien: ["lo haces tú", "ho fas tu", "you do it", "lo fai tu", "machst du selbst", "c'est toi qui le fais"],
+      propiedad: ["alquiler: si no pagas, desaparece", "lloguer: si no pagues, desapareix", "rental: stop paying, it vanishes", "affitto: smetti di pagare, sparisce", "Miete: hörst du auf zu zahlen, verschwindet es", "location : tu arrêtes de payer, ça disparaît"],
+      tiempo: ["tus horas", "les teves hores", "your hours", "le tue ore", "deine Stunden", "tes heures"],
+      paraQuien: ["validar una idea con 0 €", "validar una idea amb 0 €", "validating an idea with €0", "validare un'idea con 0 €", "eine Idee mit 0 € prüfen", "valider une idée avec 0 €"],
+    },
     lineas: [
       {
         t: [
@@ -137,6 +156,14 @@ const MODELOS: Modelo[] = [
       "Places de marché freelance",
     ],
     marcas: "Fiverr · Upwork",
+    vistazo: {
+      precioClave: ["desde 5 $ el encargo", "des de 5 $ l'encàrrec", "from $5 per gig", "da 5 $ per lavoro", "ab 5 $ pro Auftrag", "dès 5 $ la mission"],
+      costeNivel: 1, trabajoNivel: 4,
+      quien: ["un freelance", "un freelance", "a freelancer", "un freelance", "ein Freelancer", "un freelance"],
+      propiedad: ["según acuerdo", "segons el convingut", "as agreed", "come concordato", "wie vereinbart", "selon l'accord"],
+      tiempo: ["días", "dies", "days", "giorni", "Tage", "jours"],
+      paraQuien: ["piezas sueltas si eliges bien el perfil", "peces soltes si tries bé el perfil", "one-off pieces if you pick the profile well", "pezzi singoli se scegli bene il profilo", "Einzelstücke bei guter Profilwahl", "pièces isolées si tu choisis bien le profil"],
+    },
     lineas: [
       {
         t: [
@@ -181,6 +208,14 @@ const MODELOS: Modelo[] = [
       "Agence avec tarif public",
     ],
     marcas: "PROWEB (Granollers) — proweb.cat",
+    vistazo: {
+      precioClave: ["3.000 € + IVA la web básica", "3.000 € + IVA la web bàsica", "€3,000 + VAT for a basic site", "3.000 € + IVA per il sito base", "3.000 € + MwSt. für die Basis-Website", "3.000 € + TVA pour le site de base"],
+      costeNivel: 5, trabajoNivel: 2,
+      quien: ["un equipo", "un equip", "a team", "un team", "ein Team", "une équipe"],
+      propiedad: ["WordPress: pregúntalo", "WordPress: pregunta-ho", "WordPress: ask first", "WordPress: chiedi prima", "WordPress: vorher fragen", "WordPress : demande avant"],
+      tiempo: ["semanas", "setmanes", "weeks", "settimane", "Wochen", "semaines"],
+      paraQuien: ["proyecto grande que necesita equipo", "projecte gran que necessita equip", "a big project that needs a team", "progetto grande che richiede una squadra", "großes Projekt, das ein Team braucht", "gros projet qui demande une équipe"],
+    },
     lineas: [
       {
         t: [
@@ -224,6 +259,14 @@ const MODELOS: Modelo[] = [
       "Agences du coin sans tarif publié",
     ],
     marcas: "Perception · KMA Disseny · Creactitud",
+    vistazo: {
+      precioClave: ["presupuesto a medida (sin tarifa pública)", "pressupost a mida (sense tarifa pública)", "custom quote (no public rate)", "preventivo su misura (senza tariffario)", "individuelles Angebot (keine öffentlichen Preise)", "devis sur mesure (pas de tarif public)"],
+      costeNivel: 4, trabajoNivel: 2,
+      quien: ["un equipo", "un equip", "a team", "un team", "ein Team", "une équipe"],
+      propiedad: ["según contrato", "segons contracte", "per contract", "secondo contratto", "je nach Vertrag", "selon contrat"],
+      tiempo: ["semanas-meses", "setmanes-mesos", "weeks-months", "settimane-mesi", "Wochen-Monate", "semaines-mois"],
+      paraQuien: ["si valoras reunión previa y portfolio", "si valores reunió prèvia i portfolio", "if you value a first meeting and portfolio", "se apprezzi incontro e portfolio", "wenn dir Gespräch und Portfolio wichtig sind", "si tu aimes la réunion préalable et le portfolio"],
+    },
     lineas: [
       {
         t: [
@@ -256,6 +299,14 @@ const MODELOS: Modelo[] = [
       "L'atelier (ceci même)",
     ],
     marcas: "WebProDev · Gerard · Cardedeu",
+    vistazo: {
+      precioClave: ["600–1.200 €, cerrado por escrito", "600–1.200 €, tancat per escrit", "€600–1,200, locked in writing", "600-1.200 €, chiuso per iscritto", "600-1.200 €, schriftlich fixiert", "600-1.200 €, fermé par écrit"],
+      costeNivel: 3, trabajoNivel: 1,
+      quien: ["Gerard, directo", "Gerard, directe", "Gerard, direct", "Gerard, diretto", "Gerard, direkt", "Gerard, direct"],
+      propiedad: ["tuya desde el día 1", "teva des del dia 1", "yours from day 1", "tua dal giorno 1", "ab Tag 1 dein", "à toi dès le jour 1"],
+      tiempo: ["7 días laborables", "7 dies hàbils", "7 working days", "7 giorni lavorativi", "7 Werktage", "7 jours ouvrés"],
+      paraQuien: ["a medida, medida en público, con una persona al otro lado", "a mida, mesurada en públic, amb una persona a l'altra banda", "custom-made, measured publicly, one person on the other side", "su misura, misurato in pubblico, una persona dall'altra parte", "Maßarbeit, öffentlich gemessen, ein Mensch auf der anderen Seite", "sur mesure, mesuré publiquement, une personne en face"],
+    },
     lineas: [
       {
         t: [
@@ -383,6 +434,31 @@ const SIMBOLO: Record<Celda["s"], { mark: string; cls: string }> = {
   na: { mark: "—", cls: "text-mute" },
 };
 
+/* ── v3.67: piezas visuales — barras y chips de un vistazo ──────────────
+   Las barras son ORIENTATIVAS (1-5); el número real va siempre al lado.
+   La gente no lee párrafos: mira, compara y decide. */
+
+function Barra({ nivel, label, max = 5 }: { nivel: number; label: string; max?: number }) {
+  return (
+    <div className="min-w-[92px]">
+      <div className="flex gap-[3px]">
+        {Array.from({ length: max }).map((_, i) => (
+          <span key={i} className={`h-[7px] flex-1 rounded-[2px] ${i < nivel ? "bg-ochre" : "bg-ink/10 dark:bg-nink/15"}`} />
+        ))}
+      </div>
+      <span className="lbl mt-1 block text-[8.5px] text-mute">{label}</span>
+    </div>
+  );
+}
+
+function Chip({ txt, destacado = false }: { txt: string; destacado?: boolean }) {
+  return (
+    <span className={`inline-block rounded-full border px-2.5 py-1 font-mono text-[10px] leading-none tracking-wide ${destacado ? "border-ochre/50 bg-ochre/10 text-ochre" : "border-ink/20 text-mute dark:border-nink/25"}`}>
+      {txt}
+    </span>
+  );
+}
+
 /* ── Fuentes ────────────────────────────────────────────────────────────── */
 
 const FUENTES: { nombre: string; url: string }[] = [
@@ -404,6 +480,44 @@ export default function Comparativa() {
     <>
       <GuiaHero kicker={KICKER} title={TITLE} stand={STAND} meta={META} />
 
+      {/* ── El golpe de vista (v3.67): 5 tarjetas, se entiende en 10 s ── */}
+      <Reveal as="div" className="border-b border-ink/18 py-14 md:py-20">
+        <p className="lbl text-ochre">
+          {tr(lang, "el golpe de vista", "el cop d'ull", "at a glance", "a colpo d'occhio", "auf einen Blick", "d'un coup d'œil")}
+        </p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {MODELOS.map((m) => (
+            <div key={m.idx} className={`flex flex-col gap-3 rounded-xl border p-4 ${m.taller ? "border-ochre/40 bg-ochre/[0.05]" : "border-ink/15 dark:border-nink/15"}`}>
+              <p className="lbl text-[9px] text-mute">{m.idx}</p>
+              <h3 className="font-sans text-[15px] font-medium leading-tight">{pick6(lang, m.nombre)}</h3>
+              <p className="lbl text-[9px] text-mute">{m.marcas}</p>
+              <p className={`font-sans text-[19px] font-medium leading-snug ${m.taller ? "text-ochre" : "text-ink dark:text-nink"}`}>
+                {pick6(lang, m.vistazo.precioClave)}
+              </p>
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <Barra nivel={m.vistazo.costeNivel} label={tr(lang, "coste", "cost", "cost", "costo", "Kosten", "coût")} />
+                <Barra nivel={m.vistazo.trabajoNivel} label={tr(lang, "trabajo tuyo", "feina teva", "your work", "lavoro tuo", "deine Arbeit", "travail à toi")} />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <Chip txt={pick6(lang, m.vistazo.quien)} />
+                <Chip txt={pick6(lang, m.vistazo.propiedad)} />
+                <Chip txt={pick6(lang, m.vistazo.tiempo)} />
+              </div>
+              <p className="mt-auto font-mono text-[10.5px] leading-relaxed text-mute">→ {pick6(lang, m.vistazo.paraQuien)}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 font-mono text-[11px] text-mute">
+          {tr(lang,
+            "Barras orientativas (1–5) para leer de un vistazo; los números de verdad están en cada tarjeta y enlazados a su fuente.",
+            "Barres orientatives (1–5) per llegir d'un cop d'ull; els números de veritat són a cada targeta i enllaçats a la seva font.",
+            "Bars are orientative (1–5) for quick reading; the real numbers are on each card and linked to its source.",
+            "Le barre sono indicative (1–5) per leggere d'un colpo; i numeri veri sono su ogni card e linkati alla fonte.",
+            "Balken sind orientierend (1–5) für den schnellen Blick; die echten Zahlen stehen auf jeder Karte, mit Quellenlink.",
+            "Les barres sont indicatives (1–5) pour lire d'un coup ; les vrais chiffres sont sur chaque carte, source liée.")}
+        </p>
+      </Reveal>
+
       {/* ── Los cinco modelos, con sus números ─────────────────────────── */}
       {MODELOS.map((m) => (
         <Reveal
@@ -417,6 +531,19 @@ export default function Comparativa() {
               {pick6(lang, m.nombre)}
             </h2>
             <p className="lbl mt-4 text-mute">{m.marcas}</p>
+            {/* v3.67: la franja visual de cada modelo */}
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3">
+              <Barra nivel={m.vistazo.costeNivel} label={tr(lang, "coste", "cost", "cost", "costo", "Kosten", "coût")} />
+              <Barra nivel={m.vistazo.trabajoNivel} label={tr(lang, "trabajo tuyo", "feina teva", "your work", "lavoro tuo", "deine Arbeit", "travail à toi")} />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <Chip txt={pick6(lang, m.vistazo.quien)} />
+              <Chip txt={pick6(lang, m.vistazo.propiedad)} />
+              <Chip txt={pick6(lang, m.vistazo.tiempo)} />
+            </div>
+            <p className="mt-4 font-sans text-[17px] font-medium leading-snug text-ochre">
+              {pick6(lang, m.vistazo.precioClave)}
+            </p>
           </div>
           <div className="col-span-12 md:col-span-6 md:col-start-7">
             <ul className="space-y-4">

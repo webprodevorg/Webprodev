@@ -30,10 +30,21 @@ const INSTRUCCION_LANG: Record<string, string> = {
 
 type EmailIA = { subject: string; body: string };
 
-/** La IA redacta el email con los datos REALES del lead. */
+/** La IA redacta el email con los datos REALES del lead. v3.67: soporta
+    también los leads de la calculadora (informe.tipo === "calculadora"),
+    que traen su plan en vez de un diagnóstico medido. */
 async function redactaEmail(lead: Record<string, unknown>, lang: string): Promise<EmailIA | null> {
-  const informe = lead.informe as { resumen?: string; secciones?: { cat: string; texto: string }[] } | null;
-  const resumen = informe?.resumen ?? "";
+  const informe = lead.informe as {
+    resumen?: string;
+    secciones?: { cat: string; texto: string }[];
+    tipo?: string;
+    plan?: { combo?: string; comboNombre?: string; setup?: string; mensual?: string | null; waResumen?: string };
+    email_resumen?: string;
+  } | null;
+  const esCalculadora = informe?.tipo === "calculadora";
+  const resumen = esCalculadora
+    ? `${informe?.plan?.comboNombre ?? ""} · ${informe?.plan?.setup ?? ""}${informe?.plan?.mensual ? ` + ${informe.plan.mensual}` : ""}. ${informe?.email_resumen ?? ""}`
+    : informe?.resumen ?? "";
   const secciones = Array.isArray(informe?.secciones) ? informe.secciones : [];
   const marcas = Array.isArray(lead.marcas) ? (lead.marcas as string[]).join(", ") : "";
   const langIns = INSTRUCCION_LANG[lang] ?? INSTRUCCION_LANG.es;
@@ -62,11 +73,12 @@ async function redactaEmail(lead: Record<string, unknown>, lang: string): Promis
           content:
             `${langIns}\n\nDatos reales del lead:\n` +
             `- Nombre: ${String(lead.nombre ?? "").slice(0, 60)}\n` +
+            `- Origen: ${esCalculadora ? "calculadora de presupuestos (pidió su plan por correo)" : "diagnóstico de su web"}\n` +
             `- Web analizada: ${String(lead.web_url ?? "sin web").slice(0, 120)}\n` +
-            `- Perfil del test: ${String(lead.perfil ?? "")}\n` +
-            `- Dolores marcados: ${marcas || "ninguno"}\n` +
+            `- Perfil: ${String(lead.perfil ?? "")}\n` +
+            `- Respuestas / dolores: ${marcas || "ninguno"}\n` +
             `- Nota del test: ${String(lead.nota_test ?? "—")}\n` +
-            `- Resumen del informe: ${String(resumen).slice(0, 500)}\n` +
+            `- Resumen del informe/plan: ${String(resumen).slice(0, 500)}\n` +
             `- Secciones del informe: ${secciones.map((s) => `${s.cat}: ${String(s.texto).slice(0, 140)}`).join(" | ").slice(0, 1200)}\n\n` +
             `Escribe SOLO un JSON con {"subject": "asunto corto (<60 caracteres)", "body": "texto plano con saludo y despedida de Gerard"}.`,
         },
