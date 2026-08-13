@@ -83,6 +83,7 @@ function limpiaAutoCorreccion(s: string): string {
 async function redactaPlanIA(args: {
   lang: Lang; nombre: string;
   respuestas: string[]; resultado: Record<string, unknown>;
+  mensajeLibre?: string;
 }): Promise<PlanIA | null> {
   try {
     const SISTEMA =
@@ -154,7 +155,11 @@ async function redactaPlanIA(args: {
             `C4: solo 2 vídeos/mes, sin web — 250€/mes.\n` +
             `D: prueba suelta (un vídeo o una mejora) — 90€.\n\n` +
             `Datos del visitante:\n- Nombre: ${args.nombre || "(sin nombre)"}\n` +
-            `- Respuestas de valor: ${args.respuestas.join(" · ") || "(ninguna)"}\n\n` +
+            `- Respuestas de valor: ${args.respuestas.join(" · ") || "(ninguna)"}\n` +
+            (args.mensajeLibre
+              ? `- MENSAJE LIBRE DEL VISITANTE (v3.72): «${args.mensajeLibre}» — escúchalo de verdad: si dice algo concreto (un problema, una duda, una petición), respóndele a ESO dentro del correo con una o dos frases naturales; si no aporta nada, ignóralo sin mencionarlo.\n`
+              : "") +
+            `\n` +
             `Resultado calculado (REAL, no lo cambies):\n${JSON.stringify(args.resultado, null, 1)}\n\n` +
             `EJEMPLO DEL TONO (castellano; tradúcelo al idioma pedido manteniendo el mismo aire):\n` +
             `Datos: Marta, clínica dental, «la web no convierte», llegan por Google, lo quiere ya, 300-500€/mes, resultado C1 (400€ arranque + 300€/mes, primer mes 150€).\n` +
@@ -305,6 +310,7 @@ export async function POST(req: NextRequest) {
   const sel = (body?.sel ?? {}) as Record<string, unknown>;
   const resultado = (body?.resultado ?? {}) as Record<string, unknown>;
   const respuestas = Array.isArray(body?.respuestas) ? (body.respuestas as string[]).slice(0, 12) : [];
+  const mensajeLibre = String(body?.mensaje_libre ?? "").trim().slice(0, 600); // v3.72: lo que el usuario quiera contar
 
   if (!RE_EMAIL.test(email) || !consent) {
     return NextResponse.json({ error: "Faltan correo válido o consentimiento." }, { status: 400 });
@@ -327,7 +333,7 @@ export async function POST(req: NextRequest) {
 
   // 2) Redactar el plan (IA con plan B determinista)
   const p: PlanIA =
-    (await redactaPlanIA({ lang, nombre, respuestas, resultado })) ??
+    (await redactaPlanIA({ lang, nombre, respuestas, resultado, mensajeLibre })) ??
     planDeterminista(resultado, Array.isArray(resultado.notas) ? (resultado.notas as string[]).slice(0, 5) : []);
 
   // 3) Enviar: HTML visual + texto plano
@@ -354,6 +360,7 @@ export async function POST(req: NextRequest) {
     await updateLead(leadId, {
       perfil: String(resultado.combo ?? "calc"),
       marcas: respuestas,
+      propias_palabras: mensajeLibre ? [mensajeLibre] : [],
       informe: {
         tipo: "calculadora",
         plan: {

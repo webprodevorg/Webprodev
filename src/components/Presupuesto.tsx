@@ -46,6 +46,7 @@ export default function Presupuesto() {
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false); // v3.70: el resultado solo va por correo
   const [envioEstado, setEnvioEstado] = useState<"ok" | "error" | null>(null);
+  const [mensajeLibre, setMensajeLibre] = useState(""); // v3.72: lo que el usuario quiera contar; la IA lo tiene en cuenta
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const PASOS: PasoUI[] = [
@@ -181,7 +182,7 @@ export default function Presupuesto() {
   function reiniciar() {
     setSel(SELECCION_INICIAL); setPaso(0); setHistorial([]);
     setEmail(""); setNombre(""); setTelefono(""); setConsent(false);
-    setEnvioEstado(null); setEmailError(null);
+    setEnvioEstado(null); setEmailError(null); setMensajeLibre("");
   }
 
   /* ── v3.67: el correo es el último paso: validamos, mandamos el plan
@@ -224,6 +225,7 @@ export default function Presupuesto() {
             waResumen: resultado?.waResumen ?? "",
           },
           respuestas: resumenRespuestas(sel, lang),
+          mensaje_libre: mensajeLibre.trim().slice(0, 600), // v3.72: la IA lo lee y responde a ello
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -342,6 +344,13 @@ export default function Presupuesto() {
                   <input id="calc-tel" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" maxLength={30}
                     className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none" />
                 </div>
+              </div>
+              <div>
+                <label htmlFor="calc-libre" className="lbl text-ink">{tr(lang, "¿Algo más que quieras contarme? (opcional)", "Vols explicar-me alguna cosa més? (opcional)", "Anything else you'd like to tell me? (optional)", "Vuoi raccontarmi qualcos'altro? (facoltativo)", "Noch etwas, das du mir sagen möchtest? (optional)", "Autre chose à me raconter ? (facultatif)")}</label>
+                <textarea id="calc-libre" value={mensajeLibre} onChange={(e) => setMensajeLibre(e.target.value)} rows={3} maxLength={600}
+                  className="mt-2 w-full resize-y border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[14px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none"
+                  placeholder={tr(lang, "p. ej. los pacientes me dicen que la web va lenta y no encuentran el teléfono", "p. ex. els pacients em diuen que el web va lent i no troben el telèfon", "e.g. my patients tell me the site is slow and they can't find the phone number", "es. i pazienti mi dicono che il sito è lento e non trovano il telefono", "z. B. meine Patienten sagen, die Website ist langsam und sie finden die Telefonnummer nicht", "ex. mes patients me disent que le site est lent et ne trouvent pas le téléphone")} />
+                <p className="mt-1 font-mono text-[11px] leading-relaxed text-mute">{tr(lang, "Lo leo y lo tengo en cuenta al escribirte el plan. Sin compromiso.", "Ho llegeixo i ho tinc en compte en escriure't el pla. Sense compromís.", "I read it and keep it in mind when I write your plan. No strings attached.", "Lo leggo e lo tengo presente quando ti scrivo il piano. Senza impegno.", "Ich lese es und nehme es beim Schreiben deines Plans auf. Unverbindlich.", "Je le lis et j'en tiens compte quand je t'écris le plan. Sans engagement.")}</p>
               </div>
               <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0C7460]" />

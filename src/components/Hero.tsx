@@ -83,11 +83,11 @@ export default function Hero() {
       {/* titular */}
       <div className="relative z-10 pb-8 md:pb-12">
         <h1 className="font-sans font-medium text-display">
-          <WordReveal as="span" text={tr(lang, "Resultado de gran agencia,", "Resultat de gran agència,", "Big-agency results,", "Risultato da grande agenzia,", "Agentur-Qualität,", "Résultat de grande agence,")} className="block" />
+          <WordReveal as="span" text={tr(lang, "Páginas web hechas a mano,", "Pàgines web fetes a mà,", "Handmade websites,", "Siti web fatti a mano,", "Websites von Hand gemacht,", "Des sites web faits main,")} className="block" />
           <span className="block">
-            <WordReveal as="span" text={tr(lang, "trato de", "tracte d'", "with the touch of an", "cura da", "Betreuung wie beim", "soin d'")} delay={0.2} className="mr-[0.28em]" />
+            <WordReveal as="span" text={tr(lang, "con trato de", "amb tracte d'", "with the care of an", "con la cura di un", "mit der Betreuung eines", "avec le soin d'un")} delay={0.2} className="mr-[0.28em]" />
             <em className="font-serif italic">
-              <WordReveal as="span" text={tr(lang, "artesano.", "artesà.", "artisan.", "artigiano.", "Handwerker.", "artisan.")} delay={0.3} />
+              <WordReveal as="span" text={tr(lang, "artesano.", "artesà.", "artisan.", "artigiano.", "Handwerkers.", "artisan.")} delay={0.3} />
             </em>
           </span>
         </h1>
@@ -97,12 +97,12 @@ export default function Hero() {
             en cristiano y sin humo, antes de cualquier botón. */}
         <p className="mt-8 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute md:text-[14px]">
           {tr(lang,
-            "La velocidad importa: si tu web no carga en menos de 3 segundos, tu posible cliente ya está clicando en la web de al lado. Webs rápidas, vídeos para tus redes y una empleada digital que atiende 24/7 — para clínicas dentales que se juegan la clientela cada día.",
-            "La velocitat importa: si el teu web no carrega en menys de 3 segons, el teu possible client ja està clicant al web del costat. Webs ràpids, vídeos per a les teves xarxes i una empleada digital que atén 24/7 — per a clíniques dentals que es juguen la clientela cada dia.",
-            "Speed matters: if your website takes more than 3 seconds to load, your would-be customer is already clicking on the site next door. Fast websites, videos for your socials and a digital employee that answers 24/7 — for dental clinics that fight for customers every day.",
-            "La velocità conta: se il tuo sito non carica in meno di 3 secondi, il tuo potenziale cliente sta già cliccando sul sito accanto. Siti veloci, video per i tuoi social e una dipendente digitale che risponde 24/7 — per cliniche dentistiche che si giocano i clienti ogni giorno.",
-            "Geschwindigkeit zählt: lädt deine Website nicht in unter 3 Sekunden, klickt dein möglicher Kunde schon auf die Website nebenan. Schnelle Websites, Videos für deine Kanäle und eine digitale Angestellte, die 24/7 antwortet — für Zahnarztpraxen, die täglich um Patienten kämpfen.",
-            "La vitesse compte : si ton site ne charge pas en moins de 3 secondes, ton client potentiel clique déjà sur le site d'à côté. Des sites rapides, des vidéos pour tes réseaux et une employée numérique qui répond 24/7 — pour les cliniques dentaires qui se battent pour chaque patient.")}
+            "Webs a medida, vídeos para tus redes y una empleada digital que atiende 24/7 — para clínicas dentales que se juegan la clientela cada día.",
+            "Webs a mida, vídeos per a les teves xarxes i una empleada digital que atén 24/7 — per a clíniques dentals que es juguen la clientela cada dia.",
+            "Custom websites, videos for your socials and a digital employee that answers 24/7 — for dental clinics that fight for customers every day.",
+            "Siti su misura, video per i tuoi social e una dipendente digitale che risponde 24/7 — per cliniche dentistiche che si giocano i clienti ogni giorno.",
+            "Maßgeschneiderte Websites, Videos für deine Kanäle und eine digitale Angestellte, die 24/7 antwortet — für Zahnarztpraxen, die täglich um Patienten kämpfen.",
+            "Des sites sur mesure, des vidéos pour tes réseaux et une employée numérique qui répond 24 h/24 — pour les cliniques dentaires qui se battent pour chaque patient.")}
         </p>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/18 pt-8">
