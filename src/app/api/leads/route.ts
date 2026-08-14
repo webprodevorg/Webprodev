@@ -6,7 +6,7 @@
 // GET /api/leads/unsubscribe?email=… : baja inmediata (un clic).
 // Degradación elegante: si falta la env de Supabase, la web sigue viva.
 import { NextRequest, NextResponse } from "next/server";
-import { bajaPorEmail, insertLead, supabaseOn, updateLead } from "@/lib/supabase";
+import { bajaPorEmail, insertLead, supabaseOn, updateLead, upsertLead } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
   if (!supabaseOn()) {
     return NextResponse.json({ ok: false, error: "La base de datos aún no está configurada en Vercel." }, { status: 503 });
   }
-  const id = await insertLead({ nombre, email, telefono, web_url, lang, consent, origen: String(body?.origen ?? "test").slice(0, 20) });
+  // v3.89: si el email ya está registrado, se actualiza (no se duplica)
+  const id = await upsertLead({ nombre, email, telefono, web_url, lang, consent, origen: String(body?.origen ?? "test").slice(0, 20) });
   if (!id) {
     return NextResponse.json({ ok: false, error: "No se pudo guardar el registro. Inténtalo en unos minutos." }, { status: 502 });
   }

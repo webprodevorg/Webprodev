@@ -9,7 +9,7 @@
 //   5. Si la IA falla → plan determinista (mismo contenido, menos prosa).
 //      Si Resend falla → el usuario lo ve igualmente en pantalla.
 import { NextRequest, NextResponse } from "next/server";
-import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
+import { insertLead, supabaseOn, updateLead, upsertLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
@@ -328,7 +328,8 @@ export async function POST(req: NextRequest) {
   // 1) Lead en Supabase (si la BD está configurada; si no, el correo sigue)
   let leadId: string | null = null;
   if (supabaseOn()) {
-    leadId = await insertLead({
+    // v3.89: si el email ya está registrado, se actualiza (no se duplica)
+    leadId = await upsertLead({
       nombre: nombre || "Anónimo",
       email,
       telefono,

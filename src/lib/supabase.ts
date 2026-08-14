@@ -50,6 +50,44 @@ export async function insertLead(d: LeadIn): Promise<string | null> {
   }
 }
 
+/** v3.89 (Gerard): «que no lo registre si ya está registrado» — si el email
+    ya existe en la base, ACTUALIZA la fila (conserva el historial del primer
+    contacto y añade lo nuevo) y devuelve su id; si no existe, INSERTA.
+    Así la misma persona nunca deja dos filas, ni desde el diagnóstico ni
+    desde la calculadora. */
+export async function upsertLead(d: LeadIn): Promise<string | null> {
+  if (!supabaseOn()) return null;
+  try {
+    // 1) buscar por email (normalizado a minúsculas ya en la API)
+    const bus = await fetch(
+      `${SUPABASE_URL}/rest/v1/leads?email=eq.${encodeURIComponent(d.email)}&select=id&limit=1`,
+      { headers: headers(), signal: AbortSignal.timeout(10_000), cache: "no-store" },
+    );
+    if (!bus.ok) {
+      console.warn(`[supabase] lookup HTTP ${bus.status}`);
+      return null;
+    }
+    const fila = (await bus.json()) as { id?: string }[];
+    if (fila?.[0]?.id) {
+      // ya existe → actualizar contacto (nunca pisar `baja`)
+      const ok = await updateLead(fila[0].id, {
+        nombre: d.nombre,
+        telefono: d.telefono ?? "",
+        web_url: d.web_url ?? "",
+        lang: d.lang,
+        consent: d.consent,
+        origen: d.origen ?? "test",
+      });
+      return ok ? fila[0].id : null;
+    }
+    // 2) no existe → insertar
+    return await insertLead(d);
+  } catch (e) {
+    console.warn("[supabase] upsert fallo:", e instanceof Error ? e.message.slice(0, 120) : e);
+    return null;
+  }
+}
+
 /** Actualiza un lead por id (resultados del diagnóstico, marca de envío…). */
 export async function updateLead(id: string, patch: Record<string, unknown>): Promise<boolean> {
   if (!supabaseOn()) return false;
