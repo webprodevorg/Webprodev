@@ -157,14 +157,16 @@ export default function Test() {
   async function enviarInforme(e: React.FormEvent) {
     e.preventDefault();
     const em = emailDiag.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !consentDiag) {
+    const tel = telDiag.trim();
+    const telOk = /^[+0-9][0-9 ()-]{5,}$/.test(tel);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !telOk || !consentDiag) {
       setDiagError(tr(lang,
-        "Revisa: correo válido y marcar la casilla de consentimiento.",
-        "Revisa: correu vàlid i marcar la casella de consentiment.",
-        "Check: a valid email and the consent box.",
-        "Controlla: email valida e casella di consenso.",
-        "Prüfe: gültige E-Mail und das Kästchen für die Einwilligung.",
-        "Vérifie : e-mail valide et case de consentement."));
+        "Revisa: correo válido, teléfono (mín. 6 dígitos) y marcar el consentimiento.",
+        "Revisa: correu vàlid, telèfon (mín. 6 dígits) i marcar el consentiment.",
+        "Check: a valid email, a phone number (min 6 digits) and the consent box.",
+        "Controlla: email valida, telefono (min 6 cifre) e casella di consenso.",
+        "Prüfe: gültige E-Mail, Telefonnummer (mind. 6 Ziffern) und das Kästchen für die Einwilligung.",
+        "Vérifie : e-mail valide, téléphone (min 6 chiffres) et case de consentement."));
       return;
     }
     setDiagError(null);
@@ -585,8 +587,9 @@ export default function Test() {
                       placeholder={tr(lang, "tu@correo.com", "tu@correu.com", "you@email.com", "tu@email.com", "du@email.de", "toi@email.fr")} />
                   </div>
                   <div>
-                    <label htmlFor="diag-tel" className="lbl text-ink">{tr(lang, "Tu teléfono o WhatsApp (opcional)", "El teu telèfon o WhatsApp (opcional)", "Your phone or WhatsApp (optional)", "Il tuo telefono o WhatsApp (opzionale)", "Deine Telefonnummer oder WhatsApp (optional)", "Ton téléphone ou WhatsApp (facultatif)")}</label>
+                    <label htmlFor="diag-tel" className="lbl text-ink">{tr(lang, "Tu teléfono o WhatsApp", "El teu telèfon o WhatsApp", "Your phone or WhatsApp", "Il tuo telefono o WhatsApp", "Deine Telefonnummer oder WhatsApp", "Ton téléphone ou WhatsApp")} <span className="text-ochre">*</span></label>
                     <input id="diag-tel" type="tel" value={telDiag} onChange={(e) => setTelDiag(e.target.value)} autoComplete="tel" maxLength={30}
+                      placeholder={tr(lang, "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00")}
                       className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]" />
                   </div>
                   <label className="flex items-start gap-3 font-mono text-[12px] leading-relaxed text-mute">

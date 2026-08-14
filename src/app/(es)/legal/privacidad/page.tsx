@@ -39,8 +39,8 @@ export default function Privacidad() {
                 <p>Solo hay tres caminos por los que puedes darnos datos, y los tres los inicias tú:</p>
                 <ul className="list-disc space-y-2 pl-5">
                   <li>
-                    <strong>El diagnóstico (test + radiografía):</strong> te pedimos tu nombre, tu email
-                    (y tu teléfono si lo das) y la dirección de tu web. El nombre se usa para
+                    <strong>El diagnóstico (test + radiografía):</strong> te pedimos tu nombre, tu email,
+                    tu teléfono (para poder llamarte o escribirte por WhatsApp) y la dirección de tu web. El nombre se usa para
                     dirigirnos a ti en pantalla y para redactar los mensajes que <em>tú decides</em>
                     enviarnos por WhatsApp. La dirección se analiza en el momento. <strong>Guardamos
                     tus datos</strong> (nombre, email, teléfono, web analizada y resultados del

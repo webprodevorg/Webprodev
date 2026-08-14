@@ -223,14 +223,16 @@ export default function Presupuesto() {
   async function enviarPlan(e: React.FormEvent) {
     e.preventDefault();
     const em = email.trim().toLowerCase();
-    if (!RE_EMAIL.test(em) || !consent) {
+    const tel = telefono.trim();
+    const telOk = /^[+0-9][0-9 ()-]{5,}$/.test(tel);
+    if (!RE_EMAIL.test(em) || !telOk || !consent) {
       setEmailError(tr(lang,
-        "Revisa: correo válido y marcar la casilla de consentimiento.",
-        "Revisa: correu vàlid i marcar la casella de consentiment.",
-        "Check: a valid email and the consent box.",
-        "Controlla: email valida e casella di consenso.",
-        "Prüfe: gültige E-Mail und das Kästchen für die Einwilligung.",
-        "Vérifie : e-mail valide et case de consentement."));
+        "Revisa: correo válido, teléfono (mín. 6 dígitos) y marcar el consentimiento.",
+        "Revisa: correu vàlid, telèfon (mín. 6 dígits) i marcar el consentiment.",
+        "Check: a valid email, a phone number (min 6 digits) and the consent box.",
+        "Controlla: email valida, telefono (min 6 cifre) e casella di consenso.",
+        "Prüfe: gültige E-Mail, Telefonnummer (mind. 6 Ziffern) und das Kästchen für die Einwilligung.",
+        "Vérifie : e-mail valide, téléphone (min 6 chiffres) et case de consentement."));
       return;
     }
     setEmailError(null);
@@ -415,8 +417,9 @@ export default function Presupuesto() {
                     className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]" />
                 </div>
                 <div>
-                  <label htmlFor="calc-tel" className="lbl text-ink">{tr(lang, "WhatsApp (opcional)", "WhatsApp (opcional)", "WhatsApp (optional)", "WhatsApp (opzionale)", "WhatsApp (optional)", "WhatsApp (facultatif)")}</label>
+                  <label htmlFor="calc-tel" className="lbl text-ink">{tr(lang, "Tu teléfono o WhatsApp", "El teu telèfon o WhatsApp", "Your phone or WhatsApp", "Il tuo telefono o WhatsApp", "Deine Telefonnummer oder WhatsApp", "Ton téléphone ou WhatsApp")} <span className="text-ochre">*</span></label>
                   <input id="calc-tel" type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" maxLength={30}
+                    placeholder={tr(lang, "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00", "+34 600 00 00 00")}
                     className="mt-2 w-full border border-ink/30 bg-transparent px-4 py-3.5 font-mono text-[16px] text-ink placeholder:text-mute/90 focus:border-ink focus:outline-none sm:text-[14px]" />
                 </div>
               </div>

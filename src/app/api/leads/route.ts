@@ -52,8 +52,9 @@ export async function POST(req: NextRequest) {
   const consent = body?.consent === true;
   const honeypot = String(body?.empresa ?? "").trim(); // trampa anti-bot
 
-  if (!nombre || !RE_EMAIL.test(email) || !consent) {
-    return NextResponse.json({ error: "Faltan nombre, email válido o el consentimiento." }, { status: 400 });
+  const TEL_OK = /^[+0-9][0-9 ()-]{5,}$/.test(telefono);
+  if (!nombre || !RE_EMAIL.test(email) || !TEL_OK || !consent) {
+    return NextResponse.json({ error: "Faltan nombre, email, teléfono o el consentimiento." }, { status: 400 });
   }
   if (honeypot) return NextResponse.json({ ok: true, id: null }); // bot: éxito falso, nada se guarda
 

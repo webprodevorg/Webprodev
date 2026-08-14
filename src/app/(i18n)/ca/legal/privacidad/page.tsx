@@ -38,7 +38,7 @@ export default function Privacitat() {
                 <ul className="list-disc space-y-2 pl-5">
                   <li>
                     <strong>El diagnòstic (test + radiografia):</strong> et demanem el teu nom, el teu
-                    correu (i el teu telèfon si el dones) i l'adreça de la teva web. El nom es fa
+                    correu, el teu telèfon (per poder trucar-te o escriure't per WhatsApp) i l'adreça de la teva web. El nom es fa
                     servir per adreçar-nos a tu a la pantalla i per redactar els missatges que
                     <em>tu decideixes</em> enviar-nos per WhatsApp. L'adreça s'analitza en el moment.
                     <strong>Guardem les teves dades</strong> (nom, correu, telèfon, web analitzada i

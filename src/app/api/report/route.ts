@@ -185,8 +185,10 @@ export async function POST(req: NextRequest) {
   const web_url = String(body?.web_url ?? "").trim().slice(0, 200);
   const informe = (body?.informe ?? null) as Informe | null;
 
-  if (!RE_EMAIL.test(email) || !consent) {
-    return NextResponse.json({ error: "Faltan correo válido o consentimiento." }, { status: 400 });
+  // v3.91: teléfono OBLIGATORIO (decisión de Gerard)
+  const TEL_OK = /^[+0-9][0-9 ()-]{5,}$/.test(telefono);
+  if (!RE_EMAIL.test(email) || !TEL_OK || !consent) {
+    return NextResponse.json({ error: "Faltan correo válido, teléfono o consentimiento." }, { status: 400 });
   }
   if (honeypot) return NextResponse.json({ ok: true, enviado: true });
   if (!informe || !informe.scores || typeof informe.scores.global !== "number") {
