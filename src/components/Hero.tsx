@@ -31,12 +31,14 @@ export default function Hero() {
     const sec = secRef.current;
     const canvas = canvasRef.current;
     if (!sec || !canvas) return;
+    try {
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         canvas, alpha: true, antialias: true, premultipliedAlpha: false,
       });
+      renderer.setClearColor(0x000000, 0); // transparente: el fondo es el papel
     } catch { return; }
 
     /* ── ruido Simplex 2D (Ashima) ── */
@@ -97,8 +99,8 @@ export default function Hero() {
         vec2 px = vUv * u_res;
         float r = length(px - u_mouse);
         float brush = exp(-(r*r) / (2.0*u_radio*u_radio));
-        float out = clamp(v * u_damping + brush * u_fuerza, 0.0, 1.0);
-        gl_FragColor = vec4(vec3(out), 1.0);
+        float valor = clamp(v * u_damping + brush * u_fuerza, 0.0, 1.0);
+        gl_FragColor = vec4(vec3(valor), 1.0);
       }`;
 
     /* ── Pase 2: composición (el shader de Gerard: ruido + smoothstep) ── */
@@ -253,6 +255,9 @@ export default function Hero() {
       rtA?.dispose(); rtB?.dispose();
       texReveal.dispose();
     };
+    } catch (e) {
+      console.warn("[hero] efecto desactivado:", e instanceof Error ? e.message : e);
+    }
   }, []);
 
   return (
