@@ -9,16 +9,18 @@ export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
 
-  /* v3.76 (Gerard: «Claude Opus lo ha descrito y es lo que veo yo»):
-     el efecto REAL del vídeo — forma ORGÁNICA con borde irregular,
-     dinámica de OLA con inercia y disipación, y feathering suave.
-     Implementado en canvas 2D puro (sin Three.js, cero dependencias):
-     · Simulación de ondas 2D en un grid offscreen (inyección en el cursor
-       con fuerza según velocidad → propagación → damping).
-     · Ruido procedural (value noise) que deforma los bordes en vivo.
-     · smoothstep + escalado suave de la máscara = feathering continuo.
-     · Parallax sutil de la imagen con el ratón (sensación de relieve).
-     Solo con puntero fino y nunca para robots/medidores (html.no-intro). */
+  /* v3.81 — SISTEMA REHECHO (Gerard: «está muy mal»). Diagnóstico:
+       1) el canvas estaba DEBAJO del texto (z-0) → la foto se revelaba bajo
+          el titular y lo ensuciaba. Ahora la imagen pasa POR ENCIMA (z-30,
+          pointer-events-none): el texto queda tapado solo mientras el ratón
+          pasa y vuelve limpio al retirarlo (como Immersive Garden).
+       2) la simulación de onda era estable pero débil y borrosa. Ahora:
+          estela con disipación (destination-out), inercia con lerp, gota
+          radial con feathering y ruido en los bordes (salpicadura).
+       3) el loop corría 60fps siempre: ahora se PAUSA cuando no hay cursor
+          y la estela se ha disipado (cero CPU en reposo).
+       Decisión: canvas 2D, no Three.js (peso/LCP de la home; si un día se
+       quiere WebGL real, shader a medida sin librería). */
   const secRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -35,7 +37,7 @@ export default function Hero() {
     const img = new Image();
     img.src = "/img/reveal-workshop.webp";
 
-    // ── ruido procedural precomputado (value noise 256×256, muestreo con wrap) ──
+    /* ruido procedural (value noise 256²) para las salpicaduras */
     const RN = 256;
     const noise = new Float32Array(RN * RN);
     const hash = (ix: number, iy: number) => {
@@ -53,125 +55,121 @@ export default function Hero() {
       }
     }
 
-    // ── grid de ondas ──
-    let W = 0, H = 0, GW = 0, GH = 0;
-    let cur = new Float32Array(0);
-    let prev = new Float32Array(0);
-    let nuevo = new Float32Array(0);
-    const mcv = document.createElement("canvas");
-    const mctx = mcv.getContext("2d")!;
-    let maskImg: ImageData | null = null;
+    let W = 0, H = 0, R = 220; // radio de la gota
+    const trail = document.createElement("canvas");
+    const tctx = trail.getContext("2d")!;
 
     const resize = () => {
       const r = sec.getBoundingClientRect();
       W = Math.max(2, Math.round(r.width));
       H = Math.max(2, Math.round(r.height));
       canvas.width = W; canvas.height = H;
-      GW = Math.max(40, Math.round(W / 9));
-      GH = Math.max(24, Math.round(H / 9));
-      cur = new Float32Array(GW * GH);
-      prev = new Float32Array(GW * GH);
-      nuevo = new Float32Array(GW * GH);
-      mcv.width = GW; mcv.height = GH;
-      maskImg = mctx.createImageData(GW, GH);
+      trail.width = W; trail.height = H;
+      R = Math.max(140, Math.min(W, H) * 0.24);
     };
 
-    const mouse = { x: -1, y: -1, vx: 0, vy: 0, lx: -1, ly: -1, inside: false };
-
-    const onMove = (e: MouseEvent) => {
-      const r = sec.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      mouse.vx = mouse.lx >= 0 ? x - mouse.lx : 0;
-      mouse.vy = mouse.ly >= 0 ? y - mouse.ly : 0;
-      mouse.lx = x; mouse.ly = y;
-      mouse.x = x; mouse.y = y; mouse.inside = true;
-    };
-    const onLeave = () => { mouse.inside = false; };
-
-    const inyecta = (gx: number, gy: number, fuerza: number) => {
-      const R = Math.max(3, Math.round(GW / 26)); // radio del pincel en celdas
-      const cx = Math.round(gx), cy = Math.round(gy);
-      for (let dy = -R; dy <= R; dy++) {
-        for (let dx = -R; dx <= R; dx++) {
-          const ix = cx + dx, iy = cy + dy;
-          if (ix < 0 || iy < 0 || ix >= GW || iy >= GH) continue;
-          const d2 = dx * dx + dy * dy;
-          if (d2 > R * R) continue;
-          const f = (1 - Math.sqrt(d2) / R) * fuerza;
-          cur[iy * GW + ix] += f;
-        }
-      }
-    };
-
-    let last = performance.now();
-    const DAMPING = 0.985; // disipación: la ola se apaga despacio (cola con inercia)
-    const C2 = 0.4;        // velocidad de onda (Courant < 0.5 → estable)
+    /* cursor con objetivo (target) y posición suavizada (lerp) */
+    const target = { x: -999, y: -999, inside: false };
+    let curX = -999, curY = -999;
+    let running = false;
+    let raf = 0;
+    let inactivo = 0;
 
     const loop = (t: number) => {
-      const dt = Math.min(0.05, (t - last) / 1000);
-      last = t;
+      /* inercia: la gota persigue al cursor con lerp (nunca rígido 1:1) */
+      curX += (target.x - curX) * 0.14;
+      curY += (target.y - curY) * 0.14;
 
-      // inyección con fuerza según velocidad del cursor
-      if (mouse.inside && mouse.x >= 0) {
-        const gx = (mouse.x / W) * GW, gy = (mouse.y / H) * GH;
-        const vel = Math.hypot(mouse.vx, mouse.vy);
-        inyecta(gx, gy, 0.9 + Math.min(2.4, vel * 0.06));
-      }
+      /* 1) disipación de la estela (destination-out) */
+      tctx.globalCompositeOperation = "destination-out";
+      tctx.fillStyle = "rgba(0,0,0,0.10)";
+      tctx.fillRect(0, 0, W, H);
 
-      // propagación de la onda — esquema canónico estable (Courant ≤ 1):
-      //   nuevo = (2·cur − prev + C2·laplaciano) · damping
-      // con swap de buffers al final (vecinos siempre del estado intacto).
-      for (let y = 1; y < GH - 1; y++) {
-        for (let x = 1; x < GW - 1; x++) {
-          const i = y * GW + x;
-          const lap = cur[i - 1] + cur[i + 1] + cur[i - GW] + cur[i + GW] - 4 * cur[i];
-          nuevo[i] = (2 * cur[i] - prev[i] + C2 * lap) * DAMPING;
+      if (target.inside) {
+        /* 2) la gota nueva: gradiente radial con feathering + ruido */
+        tctx.globalCompositeOperation = "source-over";
+        const tx = (t * 0.00008) % RN, ty = (t * 0.00006) % RN;
+        const nx = ((curX * 0.02 + tx) | 0) & (RN - 1);
+        const ny = ((curY * 0.02 + ty) | 0) & (RN - 1);
+        const n = noise[ny * RN + nx]; // 0..1
+        const rRuido = R * (0.92 + n * 0.16); // radio con ruido (borde orgánico)
+
+        const g = tctx.createRadialGradient(curX, curY, R * 0.12, curX, curY, rRuido);
+        g.addColorStop(0, "rgba(255,255,255,1)");
+        g.addColorStop(0.55, "rgba(255,255,255,0.55)");
+        g.addColorStop(0.78, "rgba(255,255,255,0.14)");
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        tctx.fillStyle = g;
+        tctx.beginPath();
+        tctx.arc(curX, curY, rRuido, 0, Math.PI * 2);
+        tctx.fill();
+
+        /* salpicaduras pequeñas (rompen el círculo perfecto) */
+        const s1 = noise[((curX * 0.05 + tx + 37) | 0) & (RN - 1)];
+        const s2 = noise[((curY * 0.05 + ty + 91) | 0) & (RN - 1)];
+        for (let k = 0; k < 2; k++) {
+          const ang = (s1 * 6.28 + k * 2.1) + s2 * 2;
+          const dist = R * (0.55 + s2 * 0.3);
+          const px = curX + Math.cos(ang) * dist;
+          const py = curY + Math.sin(ang) * dist;
+          const g2 = tctx.createRadialGradient(px, py, 1, px, py, R * 0.16);
+          g2.addColorStop(0, "rgba(255,255,255,0.5)");
+          g2.addColorStop(1, "rgba(255,255,255,0)");
+          tctx.fillStyle = g2;
+          tctx.beginPath();
+          tctx.arc(px, py, R * 0.16, 0, Math.PI * 2);
+          tctx.fill();
         }
       }
-      const tmp = prev; prev = cur; cur = nuevo; nuevo = tmp;
 
-      // render de la máscara: smoothstep + ruido (bordes orgánicos)
-      const data = maskImg!.data;
-      const tx = (t * 0.00009) % RN, ty = (t * 0.00007) % RN;
-      for (let y = 0; y < GH; y++) {
-        for (let x = 0; x < GW; x++) {
-          const i = y * GW + x;
-          const ola = cur[i];
-          const o4 = i * 4;
-          if (ola <= 0.004) { data[o4 + 3] = 0; continue; }
-          // muestreo del ruido con desplazamiento temporal (bordes vivos)
-          const nx = (x * 1.7 + tx) & (RN - 1);
-          const ny = (y * 1.7 + ty) & (RN - 1);
-          const n = noise[ny * RN + nx];
-          const d = ola * (1 + 0.9 * (n - 0.5));
-          let a = (d - 0.015) * 14; // umbral + ganancia
-          a = a < 0 ? 0 : a > 1 ? 1 : a;
-          a = a * a * (3 - 2 * a); // smoothstep
-          data[o4] = 255; data[o4 + 1] = 255; data[o4 + 2] = 255;
-          data[o4 + 3] = Math.round(a * 255);
-        }
-      }
-      mctx.putImageData(maskImg!, 0, 0);
-
-      // composición: imagen recortada por la máscara, con parallax sutil
+      /* 3) composición: la imagen, recortada por la estela, POR ENCIMA del
+            texto (canvas z-30); parallax sutil con el cursor */
       ctx.clearRect(0, 0, W, H);
       if (img.complete && img.naturalWidth > 0) {
-        const m = 26; // margen para el parallax
-        const px = mouse.x >= 0 ? (mouse.x / W - 0.5) : 0;
-        const py = mouse.y >= 0 ? (mouse.y / H - 0.5) : 0;
-        ctx.drawImage(img, -m + px * -18, -m + py * -18, W + m * 2, H + m * 2);
+        const m = 30;
+        const px = curX >= 0 ? (curX / W - 0.5) : 0;
+        const py = curY >= 0 ? (curY / H - 0.5) : 0;
+        ctx.globalAlpha = 0.92;
+        ctx.drawImage(img, -m + px * -20, -m + py * -20, W + m * 2, H + m * 2);
         ctx.globalCompositeOperation = "destination-in";
-        ctx.drawImage(mcv, 0, 0, W, H);
+        ctx.drawImage(trail, 0, 0);
         ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
       }
-      requestAnimationFrame(loop);
+
+      /* 4) pausa: sin cursor, la estela se disipa en ~30-40 frames;
+            al llegar a 0, limpiamos y paramos (cero CPU en reposo) */
+      if (!target.inside) {
+        inactivo++;
+        if (inactivo > 40) {
+          ctx.clearRect(0, 0, W, H);
+          tctx.clearRect(0, 0, W, H);
+          running = false;
+          return; // sin requestAnimationFrame: se reanuda en mousemove
+        }
+      } else {
+        inactivo = 0;
+      }
+      raf = requestAnimationFrame(loop);
     };
+
+    const arranca = () => {
+      if (!running) { running = true; raf = requestAnimationFrame(loop); }
+    };
+    const onMove = (e: MouseEvent) => {
+      const r = sec.getBoundingClientRect();
+      target.x = e.clientX - r.left;
+      target.y = e.clientY - r.top;
+      if (!target.inside) { curX = target.x; curY = target.y; } // salto inicial suave
+      target.inside = true;
+      arranca();
+    };
+    const onLeave = () => { target.inside = false; };
 
     resize();
     window.addEventListener("resize", resize);
     sec.addEventListener("mousemove", onMove, { passive: true });
     sec.addEventListener("mouseleave", onLeave);
-    const raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
@@ -186,11 +184,13 @@ export default function Hero() {
       ref={secRef}
       className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12"
     >
-      {/* v3.76: el efecto de revelado orgánico (ondas + ruido + feathering) */}
+      {/* v3.81: la imagen revelada pasa POR ENCIMA del contenido (z-30):
+          el texto queda tapado solo mientras el ratón pasa; al retirarlo,
+          vuelve el hero limpio. pointer-events-none: no roba clics. */}
       <canvas
         ref={canvasRef}
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 z-30 h-full w-full"
       />
       {/* meta superior */}
       <div className="relative z-10 flex items-start justify-between gap-8">
