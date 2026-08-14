@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
 import Link from "next/link";
 import { WordReveal, OriginButton } from "./fx";
 import { useLang, useLocalized } from "@/lib/useLang";
@@ -9,15 +10,17 @@ export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
 
-  /* v3.82 — el efecto REAL con WebGL + fragment shader (opción 2 de Gerard):
-     la máscara se genera EN EL SHADER con ruido Simplex 2D animado y
-     smoothstep (exactamente el GLSL que pegó), mezclando la imagen del
-     taller con el fondo transparente. Sin Three.js: WebGL crudo, ~15 KB.
-     · radio reducido (~20% de la pantalla, el 40% del anterior) para no
-       tapar el texto.
-     · inercia del cursor con lerp 0.1 (uniform suavizado en CPU).
-     · el loop se pausa al retirar el ratón (cero CPU en reposo).
-     · fallback: si no hay WebGL, hero limpio sin efecto. */
+  /* v3.83 — el efecto EXACTO del vídeo con Three.js + GLSL (lo que pidió
+     Gerard por tercera vez, sin excusas de peso):
+     · Simulación de FLUIDO real en un FBO ping-pong: la "tinta" se inyecta
+       en el cursor (fuerza según velocidad), se difumina (blur 3×3) y se
+       disipa (damping) → la ola con cola e inercia del vídeo.
+     · Composición con el fragment shader de Gerard: ruido Simplex 2D
+       animado que deforma el borde + smoothstep (feathering continuo) +
+       mezcla base/reveal.
+     · Radio reducido al ~40% del anterior para no tapar el texto.
+     · Inercia del cursor con lerp 0.1.
+     · Pausa al retirar el ratón (cero CPU en reposo). Fallback sin WebGL. */
   const secRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -28,28 +31,16 @@ export default function Hero() {
     const sec = secRef.current;
     const canvas = canvasRef.current;
     if (!sec || !canvas) return;
-    const gl = canvas.getContext("webgl", {
-      alpha: true, premultipliedAlpha: false, antialias: true,
-    });
-    if (!gl) return; // sin WebGL → hero limpio (sin efecto)
 
-    /* ── Shaders: el fragment shader hace toda la magia ── */
-    const VS = `
-      attribute vec2 a_pos;
-      varying vec2 vUv;
-      void main() {
-        vUv = a_pos * 0.5 + 0.5;
-        gl_Position = vec4(a_pos, 0.0, 1.0);
-      }`;
-    const FS = `
-      precision highp float;
-      varying vec2 vUv;
-      uniform vec2 u_res;
-      uniform vec2 u_mouse;
-      uniform float u_time;
-      uniform sampler2D u_tex;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas, alpha: true, antialias: true, premultipliedAlpha: false,
+      });
+    } catch { return; }
 
-      /* ruido Simplex 2D (Ashima) — bordes orgánicos */
+    /* ── ruido Simplex 2D (Ashima) ── */
+    const SNOISE = `
       vec3 mod289(vec3 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
       vec2 mod289(vec2 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
       vec3 permute(vec3 x){ return mod289(((x*34.0)+1.0)*x); }
@@ -73,109 +64,177 @@ export default function Hero() {
         g.x  = a0.x  * x0.x  + h.x  * x0.y;
         g.yz = a0.yz * x12.xz + h.yz * x12.yw;
         return 130.0 * dot(m, g);
-      }
-
-      void main(){
-        vec2 st = vUv;
-        vec2 m = u_mouse / u_res;
-        float dist = distance(st, m);
-
-        /* radio reducido (≈20% de la pantalla) + borde con ruido animado */
-        float radius = 0.20;
-        float edge = 0.07;
-        float n = snoise(st * 6.0 + vec2(u_time * 0.30, u_time * 0.40)) * 0.5 + 0.5;
-        float mask = 1.0 - smoothstep(radius - edge, radius + edge * (0.3 + n * 1.4), dist);
-        mask = mask * mask * (3.0 - 2.0 * mask); // suavizado extra
-
-        vec4 tex = texture2D(u_tex, st);
-        gl_FragColor = vec4(tex.rgb, tex.a * mask * 0.96);
       }`;
 
-    const compila = (tipo: number, src: string) => {
-      const sh = gl.createShader(tipo)!;
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      return sh;
-    };
-    const prog = gl.createProgram()!;
-    const vs = compila(gl.VERTEX_SHADER, VS);
-    const fs = compila(gl.FRAGMENT_SHADER, FS);
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
+    const VS = `
+      varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }`;
 
-    /* quad a pantalla completa */
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "a_pos");
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const FS_FLUIDO2 = `
+      precision highp float;
+      varying vec2 vUv;
+      uniform sampler2D u_prev;
+      uniform vec2 u_texel;
+      uniform vec2 u_mouse;    // px del FBO
+      uniform float u_radio;   // px del FBO
+      uniform float u_fuerza;
+      uniform float u_damping;
+      uniform vec2 u_res;      // resolución del FBO
+      void main(){
+        float v = 0.0;
+        v += texture2D(u_prev, vUv + vec2(-u_texel.x,-u_texel.y)).r * 0.0625;
+        v += texture2D(u_prev, vUv + vec2( 0.0,-u_texel.y)).r * 0.125;
+        v += texture2D(u_prev, vUv + vec2( u_texel.x,-u_texel.y)).r * 0.0625;
+        v += texture2D(u_prev, vUv + vec2(-u_texel.x, 0.0)).r * 0.125;
+        v += texture2D(u_prev, vUv + vec2( 0.0, 0.0)).r * 0.25;
+        v += texture2D(u_prev, vUv + vec2( u_texel.x, 0.0)).r * 0.125;
+        v += texture2D(u_prev, vUv + vec2(-u_texel.x, u_texel.y)).r * 0.0625;
+        v += texture2D(u_prev, vUv + vec2( 0.0, u_texel.y)).r * 0.125;
+        v += texture2D(u_prev, vUv + vec2( u_texel.x, u_texel.y)).r * 0.0625;
+        vec2 px = vUv * u_res;
+        float r = length(px - u_mouse);
+        float brush = exp(-(r*r) / (2.0*u_radio*u_radio));
+        float out = clamp(v * u_damping + brush * u_fuerza, 0.0, 1.0);
+        gl_FragColor = vec4(vec3(out), 1.0);
+      }`;
 
-    /* textura de la imagen del taller */
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    /* ── Pase 2: composición (el shader de Gerard: ruido + smoothstep) ── */
+    const FS_COMP = `
+      precision highp float;
+      varying vec2 vUv;
+      uniform sampler2D u_mask;    // fluido (persistencia)
+      uniform sampler2D u_tex;     // imagen del taller
+      uniform vec2 u_res;
+      uniform float u_time;
+      ${SNOISE}
+      void main(){
+        vec2 st = vUv;
+        float m = texture2D(u_mask, st).r;
+        /* borde orgánico: el ruido deforma el umbral del smoothstep */
+        float n = snoise(st * 5.0 + vec2(u_time * 0.25, u_time * 0.35)) * 0.5 + 0.5;
+        float mask = smoothstep(0.05, 0.30 + n * 0.34, m);
+        mask = mask * mask * (3.0 - 2.0 * mask);
+        vec4 reveal = texture2D(u_tex, st);
+        gl_FragColor = vec4(reveal.rgb, reveal.a * mask * 0.97);
+      }`;
+
+    const scene = new THREE.Scene();
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.Material());
+
+    const matFluido = new THREE.ShaderMaterial({
+      vertexShader: VS, fragmentShader: FS_FLUIDO2, depthTest: false, depthWrite: false,
+      uniforms: {
+        u_prev: { value: null as THREE.Texture | null },
+        u_texel: { value: new THREE.Vector2() },
+        u_mouse: { value: new THREE.Vector2(-999, -999) },
+        u_radio: { value: 30 },
+        u_fuerza: { value: 1 },
+        u_damping: { value: 0.985 },
+        u_res: { value: new THREE.Vector2() },
+      },
+    });
+    const matComp = new THREE.ShaderMaterial({
+      vertexShader: VS, fragmentShader: FS_COMP, depthTest: false, depthWrite: false, transparent: true,
+      uniforms: {
+        u_mask: { value: null as THREE.Texture | null },
+        u_tex: { value: null as THREE.Texture | null },
+        u_res: { value: new THREE.Vector2() },
+        u_time: { value: 0 },
+      },
+    });
+
+    /* imagen del taller → textura */
+    const texReveal = new THREE.Texture(new Image());
     const img = new Image();
-    img.onload = () => {
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    };
+    img.onload = () => { texReveal.image = img; texReveal.needsUpdate = true; };
     img.src = "/img/reveal-workshop.webp";
+    texReveal.minFilter = THREE.LinearFilter;
+    texReveal.magFilter = THREE.LinearFilter;
+    texReveal.wrapS = THREE.ClampToEdgeWrapping;
+    texReveal.wrapT = THREE.ClampToEdgeWrapping;
 
-    const uRes = gl.getUniformLocation(prog, "u_res");
-    const uMouse = gl.getUniformLocation(prog, "u_mouse");
-    const uTime = gl.getUniformLocation(prog, "u_time");
-    const uTex = gl.getUniformLocation(prog, "u_tex");
+    /* FBOs del fluido (resolución 1/4) */
+    let rtA: THREE.WebGLRenderTarget, rtB: THREE.WebGLRenderTarget;
+    const mkRT = (w: number, h: number) => new THREE.WebGLRenderTarget(w, h, {
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+      wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping,
+      depthBuffer: false,
+    });
 
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.clearColor(0, 0, 0, 0);
-
-    /* cursor con inercia (lerp 0.1 en CPU; el shader recibe la posición suave) */
-    const target = { x: -999, y: -999, inside: false };
-    let curX = -999, curY = -999;
-    let W = 0, H = 0;
-
+    let W = 0, H = 0, FW = 0, FH = 0;
     const resize = () => {
       const r = sec.getBoundingClientRect();
       W = Math.max(2, Math.round(r.width));
       H = Math.max(2, Math.round(r.height));
+      renderer.setSize(W, H, false);
       canvas.width = W; canvas.height = H;
-      gl.viewport(0, 0, W, H);
+      FW = Math.max(64, Math.round(W / 4));
+      FH = Math.max(48, Math.round(H / 4));
+      rtA?.dispose(); rtB?.dispose();
+      rtA = mkRT(FW, FH);
+      rtB = mkRT(FW, FH);
+      matFluido.uniforms.u_texel.value.set(1 / FW, 1 / FH);
+      matFluido.uniforms.u_res.value.set(FW, FH);
+      matComp.uniforms.u_res.value.set(W, H);
     };
 
+    const target = { x: -999, y: -999, inside: false };
+    let curX = -999, curY = -999, vx = 0, vy = 0, lx = -999, ly = -999;
     let running = false, raf = 0, inactivo = 0;
+
     const loop = (t: number) => {
+      /* inercia del cursor (lerp 0.1) */
       curX += (target.x - curX) * 0.1;
       curY += (target.y - curY) * 0.1;
 
-      gl.uniform2f(uRes, W, H);
-      gl.uniform2f(uMouse, curX, H - curY); // WebGL Y va de abajo arriba
-      gl.uniform1f(uTime, t * 0.001);
-      gl.uniform1i(uTex, 0);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      /* pase 1: fluido → rtB */
+      const escX = curX * (FW / W);
+      const escY = (H - curY) * (FH / H); // flip Y
+      matFluido.uniforms.u_prev.value = rtA.texture;
+      matFluido.uniforms.u_mouse.value.set(escX, escY);
+      matFluido.uniforms.u_radio.value = Math.max(8, Math.min(FW, FH) * 0.09);
+      matFluido.uniforms.u_fuerza.value = 0.9 + Math.min(2.6, Math.hypot(vx, vy) * 0.07);
+      quad.material = matFluido;
+      renderer.setRenderTarget(rtB);
+      renderer.render(scene, cam);
+      /* swap */
+      const tmp = rtA; rtA = rtB; rtB = tmp;
+
+      /* pase 2: composición → canvas */
+      matComp.uniforms.u_mask.value = rtA.texture;
+      matComp.uniforms.u_tex.value = texReveal;
+      matComp.uniforms.u_time.value = t * 0.001;
+      quad.material = matComp;
+      renderer.setRenderTarget(null);
+      renderer.render(scene, cam);
 
       if (!target.inside) {
         inactivo++;
-        if (inactivo > 40) { gl.clear(gl.COLOR_BUFFER_BIT); running = false; return; }
+        if (inactivo > 45) {
+          /* disipado: limpiamos el FBO y paramos */
+          renderer.setRenderTarget(rtA); renderer.clear();
+          renderer.setRenderTarget(rtB); renderer.clear();
+          renderer.setRenderTarget(null);
+          running = false;
+          return;
+        }
       } else inactivo = 0;
       raf = requestAnimationFrame(loop);
     };
+
     const arranca = () => { if (!running) { running = true; raf = requestAnimationFrame(loop); } };
     const onMove = (e: MouseEvent) => {
       const r = sec.getBoundingClientRect();
-      target.x = e.clientX - r.left;
-      target.y = e.clientY - r.top;
-      if (!target.inside) { curX = target.x; curY = target.y; }
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      vx = lx >= 0 ? x - lx : 0;
+      vy = ly >= 0 ? y - ly : 0;
+      lx = x; ly = y;
+      target.x = x; target.y = y;
+      if (!target.inside) { curX = x; curY = y; }
       target.inside = true;
       arranca();
     };
@@ -190,6 +249,9 @@ export default function Hero() {
       window.removeEventListener("resize", resize);
       sec.removeEventListener("mousemove", onMove);
       sec.removeEventListener("mouseleave", onLeave);
+      renderer.dispose();
+      rtA?.dispose(); rtB?.dispose();
+      texReveal.dispose();
     };
   }, []);
 
