@@ -9,18 +9,15 @@ export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
 
-  /* v3.81 — SISTEMA REHECHO (Gerard: «está muy mal»). Diagnóstico:
-       1) el canvas estaba DEBAJO del texto (z-0) → la foto se revelaba bajo
-          el titular y lo ensuciaba. Ahora la imagen pasa POR ENCIMA (z-30,
-          pointer-events-none): el texto queda tapado solo mientras el ratón
-          pasa y vuelve limpio al retirarlo (como Immersive Garden).
-       2) la simulación de onda era estable pero débil y borrosa. Ahora:
-          estela con disipación (destination-out), inercia con lerp, gota
-          radial con feathering y ruido en los bordes (salpicadura).
-       3) el loop corría 60fps siempre: ahora se PAUSA cuando no hay cursor
-          y la estela se ha disipado (cero CPU en reposo).
-       Decisión: canvas 2D, no Three.js (peso/LCP de la home; si un día se
-       quiere WebGL real, shader a medida sin librería). */
+  /* v3.82 — el efecto REAL con WebGL + fragment shader (opción 2 de Gerard):
+     la máscara se genera EN EL SHADER con ruido Simplex 2D animado y
+     smoothstep (exactamente el GLSL que pegó), mezclando la imagen del
+     taller con el fondo transparente. Sin Three.js: WebGL crudo, ~15 KB.
+     · radio reducido (~20% de la pantalla, el 40% del anterior) para no
+       tapar el texto.
+     · inercia del cursor con lerp 0.1 (uniform suavizado en CPU).
+     · el loop se pausa al retirar el ratón (cero CPU en reposo).
+     · fallback: si no hay WebGL, hero limpio sin efecto. */
   const secRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -31,136 +28,154 @@ export default function Hero() {
     const sec = secRef.current;
     const canvas = canvasRef.current;
     if (!sec || !canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const gl = canvas.getContext("webgl", {
+      alpha: true, premultipliedAlpha: false, antialias: true,
+    });
+    if (!gl) return; // sin WebGL → hero limpio (sin efecto)
 
+    /* ── Shaders: el fragment shader hace toda la magia ── */
+    const VS = `
+      attribute vec2 a_pos;
+      varying vec2 vUv;
+      void main() {
+        vUv = a_pos * 0.5 + 0.5;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }`;
+    const FS = `
+      precision highp float;
+      varying vec2 vUv;
+      uniform vec2 u_res;
+      uniform vec2 u_mouse;
+      uniform float u_time;
+      uniform sampler2D u_tex;
+
+      /* ruido Simplex 2D (Ashima) — bordes orgánicos */
+      vec3 mod289(vec3 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
+      vec2 mod289(vec2 x){ return x - floor(x * (1.0/289.0)) * 289.0; }
+      vec3 permute(vec3 x){ return mod289(((x*34.0)+1.0)*x); }
+      float snoise(vec2 v){
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+        vec2 i  = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod289(i);
+        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+        m = m*m; m = m*m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0*a0 + h*h);
+        vec3 g;
+        g.x  = a0.x  * x0.x  + h.x  * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+
+      void main(){
+        vec2 st = vUv;
+        vec2 m = u_mouse / u_res;
+        float dist = distance(st, m);
+
+        /* radio reducido (≈20% de la pantalla) + borde con ruido animado */
+        float radius = 0.20;
+        float edge = 0.07;
+        float n = snoise(st * 6.0 + vec2(u_time * 0.30, u_time * 0.40)) * 0.5 + 0.5;
+        float mask = 1.0 - smoothstep(radius - edge, radius + edge * (0.3 + n * 1.4), dist);
+        mask = mask * mask * (3.0 - 2.0 * mask); // suavizado extra
+
+        vec4 tex = texture2D(u_tex, st);
+        gl_FragColor = vec4(tex.rgb, tex.a * mask * 0.96);
+      }`;
+
+    const compila = (tipo: number, src: string) => {
+      const sh = gl.createShader(tipo)!;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    const prog = gl.createProgram()!;
+    const vs = compila(gl.VERTEX_SHADER, VS);
+    const fs = compila(gl.FRAGMENT_SHADER, FS);
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    /* quad a pantalla completa */
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    /* textura de la imagen del taller */
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     const img = new Image();
+    img.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    };
     img.src = "/img/reveal-workshop.webp";
 
-    /* ruido procedural (value noise 256²) para las salpicaduras */
-    const RN = 256;
-    const noise = new Float32Array(RN * RN);
-    const hash = (ix: number, iy: number) => {
-      const s = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
-      return s - Math.floor(s);
-    };
-    for (let y = 0; y < RN; y++) {
-      for (let x = 0; x < RN; x++) {
-        const xf = (x / RN) * 4, yf = (y / RN) * 4;
-        const xi = Math.floor(xf), yi = Math.floor(yf);
-        const u = xf - xi, v = yf - yi;
-        const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
-        const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
-        noise[y * RN + x] = a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
-      }
-    }
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    const uMouse = gl.getUniformLocation(prog, "u_mouse");
+    const uTime = gl.getUniformLocation(prog, "u_time");
+    const uTex = gl.getUniformLocation(prog, "u_tex");
 
-    let W = 0, H = 0, R = 220; // radio de la gota
-    const trail = document.createElement("canvas");
-    const tctx = trail.getContext("2d")!;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+
+    /* cursor con inercia (lerp 0.1 en CPU; el shader recibe la posición suave) */
+    const target = { x: -999, y: -999, inside: false };
+    let curX = -999, curY = -999;
+    let W = 0, H = 0;
 
     const resize = () => {
       const r = sec.getBoundingClientRect();
       W = Math.max(2, Math.round(r.width));
       H = Math.max(2, Math.round(r.height));
       canvas.width = W; canvas.height = H;
-      trail.width = W; trail.height = H;
-      R = Math.max(140, Math.min(W, H) * 0.24);
+      gl.viewport(0, 0, W, H);
     };
 
-    /* cursor con objetivo (target) y posición suavizada (lerp) */
-    const target = { x: -999, y: -999, inside: false };
-    let curX = -999, curY = -999;
-    let running = false;
-    let raf = 0;
-    let inactivo = 0;
-
+    let running = false, raf = 0, inactivo = 0;
     const loop = (t: number) => {
-      /* inercia: la gota persigue al cursor con lerp (nunca rígido 1:1) */
-      curX += (target.x - curX) * 0.14;
-      curY += (target.y - curY) * 0.14;
+      curX += (target.x - curX) * 0.1;
+      curY += (target.y - curY) * 0.1;
 
-      /* 1) disipación de la estela (destination-out) */
-      tctx.globalCompositeOperation = "destination-out";
-      tctx.fillStyle = "rgba(0,0,0,0.10)";
-      tctx.fillRect(0, 0, W, H);
+      gl.uniform2f(uRes, W, H);
+      gl.uniform2f(uMouse, curX, H - curY); // WebGL Y va de abajo arriba
+      gl.uniform1f(uTime, t * 0.001);
+      gl.uniform1i(uTex, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      if (target.inside) {
-        /* 2) la gota nueva: gradiente radial con feathering + ruido */
-        tctx.globalCompositeOperation = "source-over";
-        const tx = (t * 0.00008) % RN, ty = (t * 0.00006) % RN;
-        const nx = ((curX * 0.02 + tx) | 0) & (RN - 1);
-        const ny = ((curY * 0.02 + ty) | 0) & (RN - 1);
-        const n = noise[ny * RN + nx]; // 0..1
-        const rRuido = R * (0.92 + n * 0.16); // radio con ruido (borde orgánico)
-
-        const g = tctx.createRadialGradient(curX, curY, R * 0.12, curX, curY, rRuido);
-        g.addColorStop(0, "rgba(255,255,255,1)");
-        g.addColorStop(0.55, "rgba(255,255,255,0.55)");
-        g.addColorStop(0.78, "rgba(255,255,255,0.14)");
-        g.addColorStop(1, "rgba(255,255,255,0)");
-        tctx.fillStyle = g;
-        tctx.beginPath();
-        tctx.arc(curX, curY, rRuido, 0, Math.PI * 2);
-        tctx.fill();
-
-        /* salpicaduras pequeñas (rompen el círculo perfecto) */
-        const s1 = noise[((curX * 0.05 + tx + 37) | 0) & (RN - 1)];
-        const s2 = noise[((curY * 0.05 + ty + 91) | 0) & (RN - 1)];
-        for (let k = 0; k < 2; k++) {
-          const ang = (s1 * 6.28 + k * 2.1) + s2 * 2;
-          const dist = R * (0.55 + s2 * 0.3);
-          const px = curX + Math.cos(ang) * dist;
-          const py = curY + Math.sin(ang) * dist;
-          const g2 = tctx.createRadialGradient(px, py, 1, px, py, R * 0.16);
-          g2.addColorStop(0, "rgba(255,255,255,0.5)");
-          g2.addColorStop(1, "rgba(255,255,255,0)");
-          tctx.fillStyle = g2;
-          tctx.beginPath();
-          tctx.arc(px, py, R * 0.16, 0, Math.PI * 2);
-          tctx.fill();
-        }
-      }
-
-      /* 3) composición: la imagen, recortada por la estela, POR ENCIMA del
-            texto (canvas z-30); parallax sutil con el cursor */
-      ctx.clearRect(0, 0, W, H);
-      if (img.complete && img.naturalWidth > 0) {
-        const m = 30;
-        const px = curX >= 0 ? (curX / W - 0.5) : 0;
-        const py = curY >= 0 ? (curY / H - 0.5) : 0;
-        ctx.globalAlpha = 0.92;
-        ctx.drawImage(img, -m + px * -20, -m + py * -20, W + m * 2, H + m * 2);
-        ctx.globalCompositeOperation = "destination-in";
-        ctx.drawImage(trail, 0, 0);
-        ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 1;
-      }
-
-      /* 4) pausa: sin cursor, la estela se disipa en ~30-40 frames;
-            al llegar a 0, limpiamos y paramos (cero CPU en reposo) */
       if (!target.inside) {
         inactivo++;
-        if (inactivo > 40) {
-          ctx.clearRect(0, 0, W, H);
-          tctx.clearRect(0, 0, W, H);
-          running = false;
-          return; // sin requestAnimationFrame: se reanuda en mousemove
-        }
-      } else {
-        inactivo = 0;
-      }
+        if (inactivo > 40) { gl.clear(gl.COLOR_BUFFER_BIT); running = false; return; }
+      } else inactivo = 0;
       raf = requestAnimationFrame(loop);
     };
-
-    const arranca = () => {
-      if (!running) { running = true; raf = requestAnimationFrame(loop); }
-    };
+    const arranca = () => { if (!running) { running = true; raf = requestAnimationFrame(loop); } };
     const onMove = (e: MouseEvent) => {
       const r = sec.getBoundingClientRect();
       target.x = e.clientX - r.left;
       target.y = e.clientY - r.top;
-      if (!target.inside) { curX = target.x; curY = target.y; } // salto inicial suave
+      if (!target.inside) { curX = target.x; curY = target.y; }
       target.inside = true;
       arranca();
     };
