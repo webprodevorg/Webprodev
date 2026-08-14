@@ -71,12 +71,12 @@ function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
           ) : null}
         </video>
         <span
-          className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full border border-white/35 bg-black/60 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wide text-white/90 backdrop-blur transition-transform duration-300 group-hover:scale-105 group-hover:border-white/50">
+          className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full border border-white/35 bg-black/60 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wide text-white/95 backdrop-blur transition-transform duration-300 group-hover:scale-105 group-hover:border-white/50">
           ⤢ {tr(lang, "ampliar", "ampliar", "enlarge", "ingrandisci", "vergrößern", "agrandir")}
         </span>
         <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/75 to-transparent p-3 pt-8">
           <span className="text-[13px] leading-snug text-white/90">{pie}</span>
-          <span className="shrink-0 rounded border border-white/40 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-white">{tag}</span>
+          <span className="shrink-0 rounded border border-white/40 bg-black/55 px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wide text-white">{tag}</span>
         </figcaption>
       </figure>
     );
@@ -94,12 +94,12 @@ function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
       <img src={p.src!} alt={pie} loading="lazy" decoding="async"
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
       <span
-        className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full border border-white/35 bg-black/60 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wide text-white/90 backdrop-blur transition-transform duration-300 group-hover:scale-105 group-hover:border-white/50">
+        className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full border border-white/35 bg-black/60 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wide text-white/95 backdrop-blur transition-transform duration-300 group-hover:scale-105 group-hover:border-white/50">
         ⤢ {tr(lang, "ampliar", "ampliar", "enlarge", "ingrandisci", "vergrößern", "agrandir")}
       </span>
       <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/75 to-transparent p-3 pt-8 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
         <span className="text-[13px] leading-snug text-white/90">{pie}</span>
-        <span className="shrink-0 rounded border border-white/40 bg-black/55 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-white">{tag}</span>
+        <span className="shrink-0 rounded border border-white/40 bg-black/55 px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-wide text-white">{tag}</span>
       </figcaption>
     </figure>
   );
@@ -205,7 +205,13 @@ export default function Galeria() {
           {/* barra superior: qué es y cómo se vuelve */}
           <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-8" onClick={(e) => e.stopPropagation()}>
             <p className="min-w-0 truncate font-mono text-[12.5px] text-white/80 md:text-xs">
-              <span className="mr-2 rounded border border-white/40 bg-black/55 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-white">{pick6(lang, TAG[p.tag])}</span>
+              <span className={`mr-2 rounded border px-1.5 py-0.5 text-[10.5px] uppercase tracking-wide ${
+                p.tag === "CASO_REAL"
+                  ? "border-[#4ADE80]/60 bg-[#16A34A]/30 text-[#BBF7D0]"
+                  : p.tag === "BROLL_IA"
+                    ? "border-[#FBBF24]/60 bg-[#B45309]/30 text-[#FDE68A]"
+                    : "border-[#94A3B8]/50 bg-black/55 text-white"
+              }`}>{pick6(lang, TAG[p.tag])}</span>
               {pick6(lang, p.pie)}
               <span className="ml-2 text-white/70">{abierto! + 1} / {n}</span>
             </p>

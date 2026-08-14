@@ -495,6 +495,37 @@ export default function Trato() {
           "50 % démarrent le travail, les 50 % restants à la livraison. Jalons fermes, pas improvisés. Et la propriété, sans piège : paiement unique → le code est à toi pour toujours ; mensualité → je le garde tant que le forfait est actif, et tu repars avec quand tu veux pour un rachat fixe. Jamais en otage.")}
       </p>
 
+      {/* v3.88 (auditoría): de un vistazo — la oferta en 4 líneas antes del
+          detalle completo. Toda la transparencia sigue abajo. */}
+      <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            k: tr(lang, "La web", "La web", "The website", "Il sito", "Die Website", "Le site"),
+            v: tr(lang, "desde 600€, propiedad total", "des de 600€, propietat total", "from €600, full ownership", "da 600 €, proprietà totale", "ab 600 €, volles Eigentum", "dès 600 €, propriété totale"),
+          },
+          {
+            k: tr(lang, "Web + mantenimiento", "Web + manteniment", "Website + care", "Sito + manutenzione", "Website + Pflege", "Site + entretien"),
+            v: tr(lang, "400€ + 100€/mes", "400€ + 100€/mes", "€400 + €100/month", "400 € + 100 €/mese", "400 € + 100 €/Monat", "400 € + 100 €/mois"),
+          },
+          {
+            k: tr(lang, "Web + vídeos", "Web + vídeos", "Website + videos", "Sito + video", "Website + Videos", "Site + vidéos"),
+            v: tr(lang, "desde 300€/mes", "des de 300€/mes", "from €300/month", "da 300 €/mese", "ab 300 €/Monat", "dès 300 €/mois"),
+          },
+          {
+            k: tr(lang, "Prueba", "Prova", "Trial", "Prova", "Probe", "Essai"),
+            v: tr(lang, "90€, sin compromiso", "90€, sense compromís", "€90, no strings", "90 €, senza impegno", "90 €, unverbindlich", "90 €, sans engagement"),
+          },
+        ].map((r) => (
+          <div key={r.k} className="border border-ink/18 bg-paper px-5 py-4 dark:border-nink/18 dark:bg-night">
+            <p className="lbl text-ochre">{r.k}</p>
+            <p className="mt-1.5 font-sans text-lg font-medium leading-snug">{r.v}</p>
+          </div>
+        ))}
+      </div>
+      <p className="lbl mt-4 text-mute">
+        {tr(lang, "detalle completo y condiciones abajo ↓", "detall complet i condicions a sota ↓", "full breakdown and terms below ↓", "dettaglio completo e condizioni sotto ↓", "vollständige Aufschlüsselung und Bedingungen unten ↓", "détail complet et conditions ci-dessous ↓")}
+      </p>
+
       <div className="mt-16 md:mt-20">
         {combos.map((c) => (
           <Reveal key={c.idx}
@@ -551,7 +582,7 @@ export default function Trato() {
               >
                 {tr(lang, "hablar de este combo ↗", "parlar d'aquest combo ↗", "talk about this combo ↗", "parla di questo combo ↗", "über dieses Combo sprechen ↗", "parler de ce combo ↗")}
               </button>
-              <p className="mt-2 max-w-[240px] font-mono text-[10px] leading-snug text-mute">
+              <p className="mt-2 max-w-[240px] font-mono text-[11.5px] leading-snug text-mute">
                 {tr(lang, "no es un pago — se abre WhatsApp para hablarlo", "no és un pagament — s'obre WhatsApp per parlar-ne", "not a payment — it opens WhatsApp to talk it over", "non è un pagamento — apre WhatsApp per parlarne", "keine Zahlung — öffnet WhatsApp zum Reden", "pas un paiement — ouvre WhatsApp pour en parler")}
               </p>
             </div>
@@ -667,7 +698,7 @@ export default function Trato() {
               placeholder={tr(lang, "¿Cómo te llamas?", "Com et dius?", "What's your name?", "Come ti chiami?", "Wie heißt du?", "Comment tu t'appelles ?")}
               className="mt-2 w-full rounded-lg border border-ink/30 bg-transparent px-4 py-3 font-sans text-base text-ink placeholder:text-mute/90 focus:border-ink/60 focus:outline-none"
             />
-            <p className="mt-2 font-mono text-[10px] leading-snug text-mute/88">
+            <p className="mt-2 font-mono text-[11.5px] leading-snug text-mute/88">
               {tr(lang, "Se queda en tu móvil: no se guarda en ningún servidor.", "Es queda al teu mòbil: no es desa a cap servidor.", "It stays on your phone: it's not stored on any server.", "Resta sul tuo telefono: non viene salvato su nessun server.", "Bleibt auf deinem Handy: Es wird auf keinem Server gespeichert.", "Il reste sur ton téléphone : il n'est enregistré sur aucun serveur.")}
             </p>
 

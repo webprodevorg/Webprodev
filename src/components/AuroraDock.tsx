@@ -276,7 +276,7 @@ export default function AuroraDock() {
                 Aurora <em className="c-faint font-serif italic">{tr(lang, "· la del taller", "· la del taller", "· from the workshop", "· quella del laboratorio", "· aus der Werkstatt", "· celle de l'atelier")}</em>
               </p>
               <div className="flex items-center gap-5">
-                <span className="c-acc flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em]">
+                <span className="c-acc flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.18em]">
                   <span className="c-accbg h-1 w-1 rounded-full" /> {tr(lang, "directo", "en directe", "live", "dal vivo", "live", "en direct")}
                 </span>
                 <button
@@ -296,7 +296,7 @@ export default function AuroraDock() {
               {msgs.map((m, i) =>
                 m.de === "aurora" ? (
                   <div key={i} className="border-l-2 border-[rgb(var(--chat-acc)/0.45)] pl-3.5">
-                    <span className="c-acc mb-0.5 block font-mono text-[9px] uppercase tracking-[0.2em]">Aurora</span>
+                    <span className="c-acc mb-0.5 block font-mono text-[10.5px] uppercase tracking-[0.2em]">Aurora</span>
                     <div className="font-mono text-[12.5px] leading-relaxed">
                       {m.texto === "" && i === msgs.length - 1 && ocupada ? (
                         <span aria-hidden className="inline-flex gap-1 align-middle">
@@ -341,7 +341,7 @@ export default function AuroraDock() {
                     key={q}
                     type="button"
                     onClick={() => enviar(q)}
-                    className="c-chip lbl !text-[10px] normal-case tracking-[0.08em] rounded-full px-3 py-1.5"
+                    className="c-chip lbl !text-[11px] normal-case tracking-[0.08em] rounded-full px-3 py-1.5"
                   >
                     {q}
                   </button>

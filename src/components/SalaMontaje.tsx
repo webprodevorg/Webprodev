@@ -64,10 +64,10 @@ function PiezaCard({ p, lang }: { p: Pieza; lang: Lang }) {
         >
           <track kind="captions" src={p.src.replace("/video/", "/video/captions/").replace(".mp4", ".vtt")} srcLang="es" label="Descripción (es)" />
         </video>
-        <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
+        <span className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-sm">
           {pick6(lang, p.formato)}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 font-sans text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm">
+        <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 font-sans text-[11px] font-semibold tracking-wide text-white backdrop-blur-sm">
           ✦ IA
         </span>
         {p.conAudio ? <UnmuteButton video={ref} /> : null}

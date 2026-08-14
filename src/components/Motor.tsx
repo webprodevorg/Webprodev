@@ -26,7 +26,7 @@ export default function Motor() {
       <div className="relative z-10 px-6 py-28 md:px-12 md:py-44">
         <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-nink/18 pb-6 md:mb-20">
           <span className="lbl text-atlantic">{tr(lang, "n.02 — El motor", "n.02 — El motor", "n.02 — The engine", "n.02 — Il motore", "n.02 — Der Motor", "n.02 — Le moteur")}</span>
-          <span className="lbl hidden text-ash md:block">{tr(lang, "IA aplicada · sin humo", "IA aplicada · sense fum", "applied AI · no hype", "IA applicata · senza fumo", "angewandte KI · kein Hype", "IA appliquée · sans fumée")}</span>
+          <span className="lbl hidden text-ash md:block">{tr(lang, "Aurora — tu empleada digital con IA · sin humo", "Aurora — la teva empleada digital amb IA · sense fum", "Aurora — your AI digital employee · no hype", "Aurora — la tua dipendente digitale con IA · senza fumo", "Aurora — deine digitale KI-Mitarbeiterin · kein Hype", "Aurora — ton employée numérique IA · sans fumée")}</span>
         </div>
 
         <h2 className="font-sans font-medium text-h2">
@@ -121,9 +121,9 @@ export default function Motor() {
                           : "rounded-bl-sm bg-nink/10 text-nink"
                       }`}
                     >
-                      {m.de === "aurora" && <span className="mb-1 block text-[10px] uppercase tracking-[0.2em] text-atlantic">Aurora · {m.hora}</span>}
+                      {m.de === "aurora" && <span className="mb-1 block text-[11px] uppercase tracking-[0.2em] text-atlantic">Aurora · {m.hora}</span>}
                       {pick6(lang, m.texto)}
-                      {m.de === "cliente" && <span className="mt-1 block text-right text-[10px] text-ash">{m.hora}</span>}
+                      {m.de === "cliente" && <span className="mt-1 block text-right text-[11px] text-ash">{m.hora}</span>}
                     </div>
                   </Reveal>
                 ))}

@@ -488,9 +488,9 @@ export default function Comparativa() {
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {MODELOS.map((m) => (
             <div key={m.idx} className={`flex flex-col gap-3 rounded-xl border p-4 ${m.taller ? "border-ochre/40 bg-ochre/[0.05]" : "border-ink/15 dark:border-nink/15"}`}>
-              <p className="lbl text-[9px] text-mute">{m.idx}</p>
+              <p className="lbl text-[10.5px] text-mute">{m.idx}</p>
               <h3 className="font-sans text-[15px] font-medium leading-tight">{pick6(lang, m.nombre)}</h3>
-              <p className="lbl text-[9px] text-mute">{m.marcas}</p>
+              <p className="lbl text-[10.5px] text-mute">{m.marcas}</p>
               <p className={`font-sans text-[19px] font-medium leading-snug ${m.taller ? "text-ochre" : "text-ink dark:text-nink"}`}>
                 {pick6(lang, m.vistazo.precioClave)}
               </p>
@@ -507,7 +507,7 @@ export default function Comparativa() {
             </div>
           ))}
         </div>
-        <p className="mt-6 font-mono text-[11px] text-mute">
+        <p className="mt-6 font-mono text-[12px] text-mute">
           {tr(lang,
             "Barras orientativas (1–5) para leer de un vistazo; los números de verdad están en cada tarjeta y enlazados a su fuente.",
             "Barres orientatives (1–5) per llegir d'un cop d'ull; els números de veritat són a cada targeta i enllaçats a la seva font.",
