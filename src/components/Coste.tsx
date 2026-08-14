@@ -8,7 +8,7 @@ const COSTES = [
     n: "01",
     t: ["La llamada perdida", "La trucada perduda", "The missed call", "La chiamata persa", "Der verpasste Anruf", "L’appel manqué"],
     pasa: ["No contestas.", "No contestes.", "You don’t answer.", "Non rispondi.", "Du gehst nicht ran.", "Tu ne réponds pas."],
-    cuesta: ["Ese cliente ya tenía la tarjeta en la mano.", "Aquell client ja tenia la targeta a la mà.", "That customer already had their card in hand.", "Quel cliente aveva già la carta in mano.", "Dieser Kunde hatte die Karte schon in der Hand.", "Ce client avait déjà la carte en main."],
+    cuesta: ["Ese paciente con dolor ya estaba llamando al siguiente de Google.", "Aquell pacient amb dolor ja estava trucant al següent de Google.", "That patient in pain was already calling the next name on Google.", "Quel paziente col dolore stava già chiamando il prossimo su Google.", "Dieser Patient mit Schmerzen rief schon den Nächsten bei Google an.", "Ce patient qui souffrait appelait déjà le suivant sur Google."],
   },
   {
     n: "02",
@@ -20,7 +20,7 @@ const COSTES = [
     n: "03",
     t: ["Invisible en Google", "Invisible a Google", "Invisible on Google", "Invisibile su Google", "Unsichtbar bei Google", "Invisible sur Google"],
     pasa: ["Te encuentran solo los que ya te conocen.", "Et troben només els qui ja et coneixen.", "Only people who already know you find you.", "Ti trova solo chi ti conosce già.", "Gefunden wirst du nur von denen, die dich schon kennen.", "Seuls ceux qui te connaissent déjà te trouvent."],
-    cuesta: ["Los demás ni saben que existes.", "La resta ni sap que existeixes.", "Everyone else doesn’t even know you exist.", "Gli altri nemmeno sanno che esisti.", "Alle anderen wissen nicht mal, dass es dich gibt.", "Les autres ne savent même pas que tu existes."],
+    cuesta: ["Los demás buscan dentista en Google y no te encuentran.", "La resta busca dentista a Google i no et troba.", "Everyone else searches for a dentist on Google and doesn't find you.", "Gli altri cercano dentista su Google e non ti trovano.", "Alle anderen suchen bei Google nach einem Zahnarzt und finden dich nicht.", "Les autres cherchent un dentiste sur Google et ne te trouvent pas."],
   },
 ] as const;
 
@@ -51,12 +51,12 @@ export default function Coste() {
         <Reveal>
           <p className="max-w-md font-mono text-[13.5px] leading-relaxed text-mute">
             {tr(lang,
-              "Estás con un cliente y suena el móvil. Si lo coges, el de delante se siente segundo. Si no lo coges, el de detrás llama al siguiente de Google. Acabas haciendo las dos cosas a medias — y pagando las dos.",
-              "Ets amb un client i sona el mòbil. Si l'agafes, el de davant se sent segon. Si no l'agafes, el de darrere truca al següent de Google. Acabes fent les dues coses a mitges — i pagant-les totes dues.",
-              "You’re with a customer and your phone rings. Pick it up and the one in front feels second-best. Don’t, and the caller phones the next name on Google. You end up doing both halfway — and paying for both.",
-              "Sei con un cliente e squilla il cellulare. Se rispondi, quello davanti si sente di seconda scelta. Se non rispondi, quello di dietro chiama il prossimo su Google. Finisci per fare entrambe le cose a metà — e per pagarle tutte e due.",
-              "Du bist bei einem Kunden und dein Handy klingelt. Gehst du ran, fühlt sich der vordere wie zweite Wahl. Gehst du nicht ran, ruft der andere den Nächsten bei Google an. Am Ende machst du beides nur halb — und zahlst beides.",
-              "Tu es avec un client et ton portable sonne. Si tu décroches, celui d'en face se sent second. Si tu ne décroches pas, l'autre appelle le suivant sur Google. Tu finis par faire les deux à moitié — et à les payer toutes les deux.")}
+              "Estás con un paciente y suena el móvil. Si lo coges, el de la butaca se siente segundo. Si no lo coges, el que llama con dolor cuelga y llama al siguiente de Google. Acabas haciendo las dos cosas a medias — y pagando las dos.",
+              "Ets amb un pacient i sona el mòbil. Si l'agafes, el de la butaca se sent segon. Si no l'agafes, el que truca amb dolor penja i truca al següent de Google. Acabes fent les dues coses a mitges — i pagant-les totes dues.",
+              "You’re with a patient and your phone rings. Pick it up and the one in the chair feels second-best. Don’t, and the caller in pain hangs up and phones the next name on Google. You end up doing both halfway — and paying for both.",
+              "Sei con un paziente e squilla il cellulare. Se rispondi, quello sulla poltrona si sente di seconda scelta. Se non rispondi, chi chiama col dolore riattacca e chiama il prossimo su Google. Finisci per fare entrambe le cose a metà — e per pagarle tutte e due.",
+              "Du bist bei einem Patienten und dein Handy klingelt. Gehst du ran, fühlt sich der im Behandlungsstuhl wie zweite Wahl. Gehst du nicht ran, legt der Anrufer mit Schmerzen auf und ruft den Nächsten bei Google an. Am Ende machst du beides nur halb — und zahlst beides.",
+              "Tu es avec un patient et ton portable sonne. Si tu décroches, celui du fauteuil se sent second. Si tu ne décroches pas, l'appelant qui souffre raccroche et appelle le suivant sur Google. Tu finis par faire les deux à moitié — et à les payer toutes les deux.")}
           </p>
         </Reveal>
         <Reveal delay={0.12}>

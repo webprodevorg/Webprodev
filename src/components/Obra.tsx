@@ -32,7 +32,7 @@ export default function Obra() {
       {/* cabecera de capítulo */}
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
         <span className="lbl text-ochre">{tr(lang, "n.04 — La obra", "n.04 — L'obra", "n.04 — The work", "n.04 — I lavori", "n.04 — Die Arbeiten", "n.04 — Les travaux")}</span>
-        <span className="lbl hidden text-mute md:block">{tr(lang, "dos historias reales · sin decorar", "dues històries reals · sense adornar", "two real stories · undecorated", "due storie vere · senza abbellimenti", "zwei echte Geschichten · ungeschönt", "deux histoires vraies · sans maquillage")}</span>
+        <span className="lbl hidden text-mute md:block">{tr(lang, "los primeros clientes del taller · sin decorar", "els primers clients del taller · sense adornar", "the studio's first clients · undecorated", "i primi clienti del laboratorio · senza abbellimenti", "die ersten Kunden des Studios · ungeschönt", "les premiers clients de l'atelier · sans maquillage")}</span>
       </div>
 
       <WordReveal

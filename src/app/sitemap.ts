@@ -71,8 +71,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fila("/comparativa", POR_IDIOMA("(es)/comparativa/page.tsx", "comparativa/page.tsx"), "monthly", 0.8),
     // Página pilar local (v3.56): la batalla «diseño web Cardedeu»
     ...fila("/diseno-web-cardedeu", POR_IDIOMA("(es)/diseno-web-cardedeu/page.tsx", "diseno-web-cardedeu/page.tsx"), "monthly", 0.9),
-    // Landings sectoriales (v3.20): ópticas primero
+    // Landings sectoriales: ópticas (v3.20) y clínicas dentales (v3.87, el nicho)
     ...fila("/sectores/opticas", POR_IDIOMA("(es)/sectores/opticas/page.tsx", "sectores/opticas/page.tsx"), "monthly", 0.8),
+    ...fila("/sectores/clinicas-dentales", POR_IDIOMA("(es)/sectores/clinicas-dentales/page.tsx", "sectores/clinicas-dentales/page.tsx"), "monthly", 0.9),
     // Documentos legales: transparencia también indexable
     ...fila("/legal/aviso-legal", POR_IDIOMA("(es)/legal/aviso-legal/page.tsx", "legal/aviso-legal/page.tsx"), "yearly", 0.2),
     ...fila("/legal/privacidad", POR_IDIOMA("(es)/legal/privacidad/page.tsx", "legal/privacidad/page.tsx"), "yearly", 0.2),

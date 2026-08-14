@@ -7,9 +7,9 @@ import "../globals.css";
 
 // v3.55: la propia radiografía lo medía largo (title 79 / desc 353 — Google
 // los corta en los resultados). Ahora 64 y 170, mismo mensaje, sin humo.
-const TITLE = "Diseño web Barcelona · Webs a medida e IA para pymes — WebProDev";
+const TITLE = "Diseño web para clínicas dentales · Barcelona y Catalunya — WebProDev";
 const DESC =
-  "Estudio de páginas web para negocios que facturan menos de lo que querrían. Webs a medida, SEO local y chat con IA 24/7, para clínicas dentales de Catalunya. Sin plantillas.";
+  "Webs a medida para clínicas dentales: citas online, SEO local y asistente con IA 24/7. Barcelona, Cardedeu, Granollers, Girona y toda Catalunya. Precio cerrado por escrito. Sin plantillas.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://webprodev.eu"),

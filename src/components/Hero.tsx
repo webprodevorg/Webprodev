@@ -17,7 +17,7 @@ export default function Hero() {
       {/* meta superior */}
       <div className="relative z-10 flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
-          "Taller de webs e IA · Barcelona, ES — 41.38°N, 2.17°E · para toda Catalunya",
+          "Taller de webs para clínicas dentales · Barcelona, ES — 41.38°N, 2.17°E · para toda Catalunya",
           "Taller de webs i IA · Barcelona, CAT — 41.38°N, 2.17°E · per a tota Catalunya",
           "Website & AI studio · Barcelona, ES — 41.38°N, 2.17°E · serving all of Catalonia",
           "Studio di siti web e IA · Barcellona, ES — 41.38°N, 2.17°E · per tutta la Catalogna",
@@ -37,7 +37,7 @@ export default function Hero() {
       {/* titular */}
       <div className="relative z-10 pb-8 md:pb-12">
         <h1 className="font-sans font-medium text-display">
-          <WordReveal as="span" text={tr(lang, "Páginas web hechas a mano,", "Pàgines web fetes a mà,", "Handmade websites,", "Siti web fatti a mano,", "Websites von Hand gemacht,", "Des sites web faits main,")} className="block" />
+          <WordReveal as="span" text={tr(lang, "Páginas web para clínicas dentales,", "Pàgines web per a clíniques dentals,", "Websites for dental clinics,", "Siti web per cliniche dentistiche,", "Websites für Zahnarztpraxen,", "Des sites web pour cliniques dentaires,")} className="block" />
           <span className="block">
             <WordReveal as="span" text={tr(lang, "con trato de", "amb tracte d'", "with the care of an", "con la cura di un", "mit der Betreuung eines", "avec le soin d'un")} delay={0.2} className="mr-[0.28em]" />
             <em className="font-serif italic">
@@ -51,12 +51,12 @@ export default function Hero() {
             en cristiano y sin humo, antes de cualquier botón. */}
         <p className="mt-8 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute md:text-[14px]">
           {tr(lang,
-            "Webs a medida, vídeos para tus redes y una empleada digital que atiende 24/7 — para clínicas dentales que se juegan la clientela cada día.",
-            "Webs a mida, vídeos per a les teves xarxes i una empleada digital que atén 24/7 — per a clíniques dentals que es juguen la clientela cada dia.",
-            "Custom websites, videos for your socials and a digital employee that answers 24/7 — for dental clinics that fight for customers every day.",
-            "Siti su misura, video per i tuoi social e una dipendente digitale che risponde 24/7 — per cliniche dentistiche che si giocano i clienti ogni giorno.",
-            "Maßgeschneiderte Websites, Videos für deine Kanäle und eine digitale Angestellte, die 24/7 antwortet — für Zahnarztpraxen, die täglich um Patienten kämpfen.",
-            "Des sites sur mesure, des vidéos pour tes réseaux et une employée numérique qui répond 24 h/24 — pour les cliniques dentaires qui se battent pour chaque patient.")}
+            "Citas online, pacientes que llaman a las 23h y una empleada digital que atiende 24/7. Para clínicas dentales que se juegan la agenda cada día.",
+            "Cites online, pacients que truquen a les 23h i una empleada digital que atén 24/7. Per a clíniques dentals que es juguen l'agenda cada dia.",
+            "Online bookings, patients calling at 11pm and a digital employee that answers 24/7. For dental clinics that fight for their schedule every day.",
+            "Prenotazioni online, pazienti che chiamano alle 23 e una dipendente digitale che risponde 24/7. Per cliniche dentistiche che si giocano l'agenda ogni giorno.",
+            "Online-Termine, Patienten, die um 23 Uhr anrufen, und eine digitale Angestellte, die 24/7 antwortet. Für Zahnarztpraxen, die täglich um ihren Kalender kämpfen.",
+            "Rendez-vous en ligne, patients qui appellent à 23 h et une employée numérique qui répond 24 h/24. Pour les cliniques dentaires qui se battent chaque jour pour leur agenda.")}
         </p>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/18 pt-8">

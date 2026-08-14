@@ -16,8 +16,9 @@
    · Responder a las reseñas: 80% de las clínicas del top 10 lo hace vs
      65% en las que no aparecen. (Ídem)
    Regla del taller: se cita la fuente y la fecha; si algo cambia, se corrige. */
+import Link from "next/link";
 import { Reveal, WordReveal } from "./fx";
-import { useLang } from "@/lib/useLang";
+import { useLang, useLocalized } from "@/lib/useLang";
 import { tr, pick6, type Tup6 } from "@/lib/i18n";
 
 const PASOS = [
@@ -90,6 +91,7 @@ const FUENTES: { t: Tup6; url: string }[] = [
 
 export default function Dental() {
   const lang = useLang();
+  const L = useLocalized();
   return (
     <section id="dental" className="px-6 py-24 md:px-12 md:py-40">
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
@@ -155,6 +157,13 @@ export default function Dental() {
             "Das richte ich: Termin-Button für einen Finger, Assistent, der um 23 Uhr antwortet, gepflegtes Google-Profil und eine wirklich schnelle Website — gemessen mit dem öffentlichen Tool von Google, vor deinen Augen. 80 % der Top-10-Praxen beantworten ihre Bewertungen; Präsenz wird erarbeitet, nicht gekauft.",
             "C'est là que je le répare : un bouton de rendez-vous qui se touche d'un doigt, un assistant qui répond à 23 h, une fiche Google travaillée et un site vraiment rapide — mesuré avec l'outil public de Google, sous tes yeux. 80 % des cliniques du top 10 répondent à leurs avis ; la présence se travaille, elle ne s'achète pas.")}
         </p>
+      </Reveal>
+
+      <Reveal className="mt-14">
+        <Link href={L("/sectores/clinicas-dentales")} className="group lbl text-ochre transition-colors hover:text-ink">
+          {tr(lang, "todo sobre la web de tu clínica →", "tot sobre el web de la teva clínica →", "all about your clinic's website →", "tutto sul sito della tua clinica →", "alles über die Website deiner Praxis →", "tout sur le site de ta clinique →")}{" "}
+          <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
+        </Link>
       </Reveal>
 
       <Reveal className="mt-14">
