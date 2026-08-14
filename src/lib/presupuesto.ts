@@ -215,12 +215,12 @@ export function notasContexto(s: Seleccion, lang: Lang = "es"): string[] {
   const out: string[] = [];
   if (s.sector === "dental") {
     out.push(tr(lang,
-      "Para clínicas dentales: el asistente con IA puede proponer citas 24/7 con tus horarios reales — los pacientes no esperan a que abras.",
-      "Per a clíniques dentals: l'assistent amb IA pot proposar cites 24/7 amb els teus horaris reals — els pacients no esperen que obris.",
-      "For dental clinics: the AI assistant can propose appointments 24/7 with your real opening hours — patients don't wait until you open.",
-      "Per le cliniche dentistiche: l'assistente IA può proporre appuntamenti 24/7 con i tuoi orari reali — i pazienti non aspettano che apri.",
-      "Für Zahnarztpraxen: Der KI-Assistent kann Termine rund um die Uhr mit deinen echten Öffnungszeiten vorschlagen — Patienten warten nicht, bis du öffnest.",
-      "Pour les cliniques dentaires : l'assistant IA peut proposer des rendez-vous 24 h/24 avec tes vrais horaires — les patients n'attendent pas que tu ouvres."));
+      "Para clínicas dentales: el asistente con IA puede proponer citas 24/7 con tus horarios reales — el 19% de las búsquedas de dentista son urgencias que llaman fuera de horario (y el 40% de los pacientes busca antes en Google).",
+      "Per a clíniques dentals: l'assistent amb IA pot proposar cites 24/7 amb els teus horaris reals — el 19% de les cerques de dentista són urgències que truquen fora d'horari (i el 40% dels pacients busca abans a Google).",
+      "For dental clinics: the AI assistant can propose appointments 24/7 with your real opening hours — 19% of dentist searches are emergencies calling out of hours (and 40% of patients search Google first).",
+      "Per le cliniche dentistiche: l'assistente IA può proporre appuntamenti 24/7 con i tuoi orari reali — il 19% delle ricerche di dentista sono urgenze che chiamano fuori orario (e il 40% dei pazienti cerca prima su Google).",
+      "Für Zahnarztpraxen: Der KI-Assistent kann Termine rund um die Uhr mit deinen echten Öffnungszeiten vorschlagen — 19 % der Zahnarzt-Suchen sind Notfälle, die außerhalb der Zeiten anrufen (und 40 % der Patienten suchen vorher bei Google).",
+      "Pour les cliniques dentaires : l'assistant IA peut proposer des rendez-vous 24 h/24 avec tes vrais horaires — 19 % des recherches de dentiste sont des urgences qui appellent hors horaires (et 40 % des patients cherchent d'abord sur Google)."));
   }
   if (s.dolor === "invisible") {
     out.push(tr(lang,

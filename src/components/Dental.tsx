@@ -1,0 +1,188 @@
+"use client";
+/* Dental — v3.86 (Gerard): el copy ORIENTADO al nicho de clínicas dentales,
+   con métricas reales verificadas y enlazadas a sus fuentes (nada de humo).
+   Sistema de la casa: inseguridad → solución → autoridad → artesanal.
+   Datos (verificados 14-ago-2026):
+   · 11.145 clínicas dentales en España; 97,8% tiene web; el 100% de las
+     auditadas falla en botones táctiles de móvil; score medio 71,6/100.
+     (Global Growth Consulting, censo 2026)
+   · Solo el 52% de la población va al dentista de forma periódica; el 43%
+     de los adultos no ha ido en el último año. (Proclinic/INE + Consejo
+     General de Dentistas)
+   · El 40% de los españoles busca en internet el tratamiento dental antes
+     de ir («Doctor Google»). (Estudio Sanitas)
+   · El 19% de las búsquedas de dentista en Google Maps son urgencias:
+     quien busca no compara, necesita resolver YA. (Estudio de 100 clínicas)
+   · Responder a las reseñas: 80% de las clínicas del top 10 lo hace vs
+     65% en las que no aparecen. (Ídem)
+   Regla del taller: se cita la fuente y la fecha; si algo cambia, se corrige. */
+import { Reveal, WordReveal } from "./fx";
+import { useLang } from "@/lib/useLang";
+import { tr, pick6, type Tup6 } from "@/lib/i18n";
+
+const PASOS = [
+  {
+    n: "01",
+    t: ["La urgencia que llama a las 23h", "L'urgència que truca a les 23h", "The emergency that calls at 11pm", "L'urgenza che chiama alle 23", "Der Notfall, der um 23 Uhr anruft", "L'urgence qui appelle à 23 h"],
+    pasa: ["El 19% de las búsquedas de dentista en Google Maps son urgencias: quien busca no compara, necesita resolver hoy.", "El 19% de les cerques de dentista a Google Maps són urgències: qui busca no compara, necessita resoldre avui.", "19% of dentist searches on Google Maps are emergencies: people aren't comparing, they need to solve it today.", "Il 19% delle ricerche di dentista su Google Maps sono urgenze: chi cerca non confronta, deve risolvere oggi.", "19 % der Zahnarzt-Suchen auf Google Maps sind Notfälle: Wer sucht, vergleicht nicht, sondern muss heute lösen.", "19 % des recherches de dentiste sur Google Maps sont des urgences : celui qui cherche ne compare pas, il doit résoudre aujourd'hui."],
+    cuesta: ["Si tu web no contesta, el paciente con dolor llama al siguiente de la lista.", "Si el teu web no contesta, el pacient amb dolor truca al següent de la llista.", "If your website doesn't answer, the patient in pain calls the next one on the list.", "Se il tuo sito non risponde, il paziente con dolore chiama il prossimo in lista.", "Wenn deine Website nicht antwortet, ruft der Patient mit Schmerzen den Nächsten auf der Liste an.", "Si ton site ne répond pas, le patient qui souffre appelle le suivant sur la liste."],
+  },
+  {
+    n: "02",
+    t: ["El paciente busca antes de venir", "El pacient busca abans de venir", "Patients search before they come", "Il paziente cerca prima di venire", "Patienten suchen, bevor sie kommen", "Le patient cherche avant de venir"],
+    pasa: ["El 40% de los españoles busca en internet el tratamiento dental antes de ir a la clínica.", "El 40% dels espanyols busca a internet el tractament dental abans d'anar a la clínica.", "40% of Spaniards search online for their dental treatment before going to the clinic.", "Il 40% degli spagnoli cerca su internet il trattamento dentale prima di andare in clinica.", "40 % der Spanier suchen vor dem Klinikbesuch online nach ihrer Zahnbehandlung.", "40 % des Espagnols cherchent en ligne leur traitement dentaire avant d'aller en clinique."],
+    cuesta: ["Lo que encuentran — o no — decide si tu teléfono suena. O el de tu competencia.", "El que troben — o no — decideix si el teu telèfon sona. O el de la teva competència.", "What they find — or don't — decides whether your phone rings. Or your competitor's.", "Quello che trovano — o no — decide se squilla il tuo telefono. O quello del tuo concorrente.", "Was sie finden — oder nicht — entscheidet, ob dein Telefon klingelt. Oder das deines Wettbewerbers.", "Ce qu'ils trouvent — ou pas — décide si ton téléphone sonne. Ou celui de ton concurrent."],
+  },
+  {
+    n: "03",
+    t: ["La web que falla justo en el móvil", "El web que falla just al mòbil", "The website that fails on mobile", "Il sito che fallisce proprio sul mobile", "Die Website, die genau am Handy scheitert", "Le site qui échoue justement sur mobile"],
+    pasa: ["El 100% de las clínicas dentales auditadas falla en los botones táctiles de móvil. Score medio: 71,6/100.", "El 100% de les clíniques dentals auditades falla en els botons tàctils de mòbil. Puntuació mitjana: 71,6/100.", "100% of audited dental clinics fail on mobile touch targets. Average score: 71.6/100.", "Il 100% delle cliniche dentistiche verificate fallisce sui pulsanti touch del mobile. Punteggio medio: 71,6/100.", "100 % der geprüften Zahnarztpraxen scheitern an den Touch-Zielen am Handy. Durchschnitt: 71,6/100.", "100 % des cliniques dentaires auditées échouent sur les cibles tactiles du mobile. Score moyen : 71,6/100."],
+    cuesta: ["Tus pacientes te buscan desde el móvil. Si la cita no se toca con un dedo, se va al de al lado.", "Els teus pacients et busquen des del mòbil. Si la cita no es toca amb un dit, se'n va al del costat.", "Your patients look for you on their phone. If the appointment can't be booked with one finger, it goes next door.", "I tuoi pazienti ti cercano dal telefono. Se l'appuntamento non si prenota con un dito, va dal vicino.", "Deine Patienten suchen dich am Handy. Wenn sich der Termin nicht mit einem Finger buchen lässt, geht er zum Nachbarn.", "Tes patients te cherchent depuis leur mobile. Si le rendez-vous ne se prend pas d'un doigt, il va chez le voisin."],
+  },
+] as const;
+
+const FUENTES: { t: Tup6; url: string }[] = [
+  {
+    t: [
+      "Censo de 11.145 clínicas dentales en España y auditoría técnica (GGC, 2026)",
+      "Cens de 11.145 clíniques dentals a Espanya i auditoria tècnica (GGC, 2026)",
+      "Census of 11,145 dental clinics in Spain and technical audit (GGC, 2026)",
+      "Censimento di 11.145 cliniche dentistiche in Spagna e audit tecnico (GGC, 2026)",
+      "Zensus von 11.145 Zahnarztpraxen in Spanien und technisches Audit (GGC, 2026)",
+      "Recensement de 11 145 cliniques dentaires en Espagne et audit technique (GGC, 2026)",
+    ],
+    url: "https://www.globalgrowth.consulting/datos/clinicas-dentales",
+  },
+  {
+    t: [
+      "Solo el 52% de la población va al dentista de forma periódica (Proclinic/INE + Consejo General de Dentistas)",
+      "Només el 52% de la població va al dentista de forma periòdica (Proclinic/INE + Consell General de Dentistes)",
+      "Only 52% of the population visits the dentist regularly (Proclinic/INE + General Council of Dentists)",
+      "Solo il 52% della popolazione va dal dentista regolarmente (Proclinic/INE + Consiglio Generale dei Dentisti)",
+      "Nur 52 % der Bevölkerung gehen regelmäßig zum Zahnarzt (Proclinic/INE + Generalrat der Zahnärzte)",
+      "Seuls 52 % de la population vont régulièrement chez le dentiste (Proclinic/INE + Conseil général des dentistes)",
+    ],
+    url: "https://isanidad.com/290305/abundancia-de-dentistas-pero-escasez-de-pacientes-en-espana-segun-un-informe-de-proclinic-group/",
+  },
+  {
+    t: [
+      "El 40% busca en internet el tratamiento dental antes de ir (Estudio Sanitas)",
+      "El 40% busca a internet el tractament dental abans d'anar (Estudi Sanitas)",
+      "40% search online for dental treatment before going (Sanitas study)",
+      "Il 40% cerca su internet il trattamento dentale prima di andare (studio Sanitas)",
+      "40 % suchen vorher online nach der Zahnbehandlung (Sanitas-Studie)",
+      "40 % cherchent en ligne le traitement dentaire avant d'y aller (étude Sanitas)",
+    ],
+    url: "https://www.clinicadentalsimon.com/40-los-espanoles-busca-informacion-internet-tratamiento-dental-se-va-realizar/",
+  },
+  {
+    t: [
+      "El 19% de las búsquedas de dentista en Maps son urgencias; responder reseñas distingue al top 10 (estudio de 100 clínicas)",
+      "El 19% de les cerques de dentista a Maps són urgències; respondre ressenyes distingeix el top 10 (estudi de 100 clíniques)",
+      "19% of dentist searches on Maps are emergencies; replying to reviews sets the top 10 apart (study of 100 clinics)",
+      "Il 19% delle ricerche di dentista su Maps sono urgenze; rispondere alle recensioni distingue la top 10 (studio di 100 cliniche)",
+      "19 % der Zahnarzt-Suchen auf Maps sind Notfälle; das Beantworten von Bewertungen hebt die Top 10 ab (Studie von 100 Praxen)",
+      "19 % des recherches de dentiste sur Maps sont des urgences ; répondre aux avis distingue le top 10 (étude de 100 cliniques)",
+    ],
+    url: "https://cronicaglobal.elespanol.com/recomendados/20260316/significa-aparecer-google-maps-clinicas-dentales-demuestra/1003742741803_0.html",
+  },
+];
+
+export default function Dental() {
+  const lang = useLang();
+  return (
+    <section id="dental" className="px-6 py-24 md:px-12 md:py-40">
+      <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
+        <span className="lbl text-ochre">{tr(lang, "n.01b — Para clínicas dentales", "n.01b — Per a clíniques dentals", "n.01b — For dental clinics", "n.01b — Per cliniche dentistiche", "n.01b — Für Zahnarztpraxen", "n.01b — Pour les cliniques dentaires")}</span>
+        <span className="lbl hidden text-mute md:block">{tr(lang,
+          "el nicho, con datos — no opiniones",
+          "el nínxol, amb dades — no opinions",
+          "the niche, with data — not opinions",
+          "la nicchia, con dati — non opinioni",
+          "die Nische, mit Daten — nicht Meinungen",
+          "le créneau, avec des données — pas des opinions")}</span>
+      </div>
+
+      <h2 className="font-sans font-medium text-h2">
+        <WordReveal as="span" text={tr(lang, "Tu clínica compite", "La teva clínica competeix", "Your clinic competes", "La tua clinica compete", "Deine Praxis konkurriert", "Ta clinique concurrence")} className="block" />
+        <em className="font-serif italic">
+          <WordReveal as="span" text={tr(lang, "con 11.000 más.", "amb 11.000 més.", "with 11,000 others.", "con altre 11.000.", "mit 11.000 anderen.", "avec 11 000 autres.")} delay={0.18} />
+        </em>
+      </h2>
+
+      <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-2 md:gap-16">
+        <Reveal>
+          <p className="max-w-md font-mono text-[13.5px] leading-relaxed text-mute">
+            {tr(lang,
+              "En España hay 11.145 clínicas dentales y el 97,8% tiene web. Pero casi todas fallan en lo mismo: el paciente con dolor llama a las 23h, busca en Google antes de venir, y desde el móvil no puede pedir cita con un dedo. El estándar del sector es bajo — cumplirlo es un diferenciador vacante.",
+              "A Espanya hi ha 11.145 clíniques dentals i el 97,8% té web. Però gairebé totes fallen en el mateix: el pacient amb dolor truca a les 23h, busca a Google abans de venir, i des del mòbil no pot demanar cita amb un dit. L'estàndard del sector és baix — complir-lo és un diferenciador vacant.",
+              "Spain has 11,145 dental clinics and 97.8% have a website. But almost all fail at the same things: the patient in pain calls at 11pm, searches Google before coming, and can't book an appointment with one finger on mobile. The sector's standard is low — meeting it is an open differentiator.",
+              "In Spagna ci sono 11.145 cliniche dentistiche e il 97,8% ha un sito. Ma quasi tutte falliscono sulle stesse cose: il paziente con dolore chiama alle 23, cerca su Google prima di venire, e dal telefono non può prenotare con un dito. Lo standard del settore è basso — rispettarlo è un differenziatore libero.",
+              "In Spanien gibt es 11.145 Zahnarztpraxen und 97,8 % haben eine Website. Aber fast alle scheitern am Gleichen: Der Patient mit Schmerzen ruft um 23 Uhr an, sucht vorher bei Google und kann am Handy keinen Termin mit einem Finger buchen. Der Standard der Branche ist niedrig — ihn zu erfüllen ist ein freies Unterscheidungsmerkmal.",
+              "En Espagne, il y a 11 145 cliniques dentaires et 97,8 % ont un site. Mais presque toutes échouent sur les mêmes points : le patient qui souffre appelle à 23 h, cherche sur Google avant de venir, et ne peut pas prendre rendez-vous d'un doigt sur mobile. Le standard du secteur est bas — le respecter est un différenciateur vacant.")}
+          </p>
+        </Reveal>
+
+        <div className="space-y-8">
+          {PASOS.map((p) => (
+            <Reveal key={p.n}>
+              <div className="grid grid-cols-12 gap-x-4 border-b border-ink/12 pb-6">
+                <span className="lbl col-span-2 pt-1 text-ochre md:col-span-1">{p.n}</span>
+                <div className="col-span-10 md:col-span-11">
+                  <p className="font-sans text-lg font-medium leading-snug md:text-xl">{pick6(lang, p.t)}</p>
+                  <p className="mt-2 font-mono text-[12.5px] leading-relaxed text-ink/85 dark:text-nink/90">
+                    <span className="text-ochre">{tr(lang, "lo que pasa · ", "què passa · ", "what happens · ", "cosa succede · ", "was passiert · ", "ce qui se passe · ")}</span>
+                    {pick6(lang, p.pasa)}
+                  </p>
+                  <p className="mt-1 font-mono text-[12.5px] leading-relaxed text-ink/85 dark:text-nink/90">
+                    <span className="text-ochre">{tr(lang, "lo que cuesta · ", "què costa · ", "what it costs · ", "cosa costa · ", "was es kostet · ", "ce que ça coûte · ")}</span>
+                    {pick6(lang, p.cuesta)}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      <Reveal className="mt-16 max-w-2xl border-l-2 border-ochre pl-5 md:mt-20">
+        <p className="font-mono text-[13.5px] leading-relaxed text-ink/90 dark:text-nink/95">
+          {tr(lang,
+            "Aquí se arregla: botón de cita online que se toca con un dedo, asistente que contesta a las 23h, ficha de Google trabajada y web rápida de verdad — medida con la herramienta pública de Google, delante de ti. El 80% de las clínicas del top 10 responde a sus reseñas; la presencia se trabaja, no se compra.",
+            "Aquí s'arregla: botó de cita online que es toca amb un dit, assistent que contesta a les 23h, fitxa de Google treballada i web ràpid de veritat — mesurat amb l'eina pública de Google, davant teu. El 80% de les clíniques del top 10 respon a les seves ressenyes; la presència es treballa, no es compra.",
+            "That's what I fix: a booking button you tap with one finger, an assistant that answers at 11pm, a worked Google profile and a genuinely fast website — measured with Google's public tool, in front of you. 80% of top-10 clinics reply to their reviews; presence is worked, not bought.",
+            "È qui che si sistema: pulsante di prenotazione che si tocca con un dito, assistente che risponde alle 23, scheda Google curata e sito davvero veloce — misurato con lo strumento pubblico di Google, davanti a te. L'80% delle cliniche della top 10 risponde alle recensioni; la presenza si lavora, non si compra.",
+            "Das richte ich: Termin-Button für einen Finger, Assistent, der um 23 Uhr antwortet, gepflegtes Google-Profil und eine wirklich schnelle Website — gemessen mit dem öffentlichen Tool von Google, vor deinen Augen. 80 % der Top-10-Praxen beantworten ihre Bewertungen; Präsenz wird erarbeitet, nicht gekauft.",
+            "C'est là que je le répare : un bouton de rendez-vous qui se touche d'un doigt, un assistant qui répond à 23 h, une fiche Google travaillée et un site vraiment rapide — mesuré avec l'outil public de Google, sous tes yeux. 80 % des cliniques du top 10 répondent à leurs avis ; la présence se travaille, elle ne s'achète pas.")}
+        </p>
+      </Reveal>
+
+      <Reveal className="mt-14">
+        <p className="lbl text-ochre">{tr(lang, "las fuentes — compruébalo todo", "les fonts — comprova-ho tot", "the sources — check everything", "le fonti — controlla tutto", "die Quellen — prüf alles nach", "les sources — vérifie tout")}</p>
+        <ul className="mt-6 grid gap-x-10 gap-y-3 md:grid-cols-2">
+          {FUENTES.map((f) => (
+            <li key={f.url} className="font-mono text-[12.5px] leading-relaxed">
+              <a
+                href={f.url}
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                className="text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:text-ochre hover:decoration-ochre dark:text-nink dark:decoration-nink/30"
+              >
+                {pick6(lang, f.t)} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 font-mono text-[12px] leading-relaxed text-mute">
+          {tr(lang,
+            "Datos verificados el 14 de agosto de 2026. Cada cifra con su fuente; si algo cambia, se corrige con la fecha al lado. Sin humo también en el nicho.",
+            "Dades verificades el 14 d'agost de 2026. Cada xifra amb la seva font; si alguna cosa canvia, es corregeix amb la data al costat. Sense fum també al nínxol.",
+            "Data verified on 14 August 2026. Every figure with its source; if something changes, it gets fixed with the date next to it. No smoke in the niche either.",
+            "Dati verificati il 14 agosto 2026. Ogni cifra con la sua fonte; se qualcosa cambia, si corregge con la data accanto. Niente fumo nemmeno nella nicchia.",
+            "Daten geprüft am 14. August 2026. Jede Zahl mit Quelle; ändert sich etwas, wird es mit Datum daneben korrigiert. Auch in der Nische kein Hype.",
+            "Données vérifiées le 14 août 2026. Chaque chiffre avec sa source ; si quelque chose change, on corrige avec la date à côté. Pas de fumée non plus dans le créneau.")}
+        </p>
+      </Reveal>
+    </section>
+  );
+}

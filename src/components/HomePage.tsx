@@ -6,6 +6,7 @@ import { Preloader, SmoothScroll, CursorFX } from "@/components/fx";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Velocidad from "@/components/Velocidad";
+import Dental from "@/components/Dental";
 import Intermezzo from "@/components/Intermezzo";
 import Coste from "@/components/Coste";
 import Motor from "@/components/Motor";
@@ -158,6 +159,8 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
         {/* v3.72 (Gerard): la primera impresión — la inseguridad de
             cualquier web, justo después del hero */}
         <Velocidad />
+        {/* v3.86 (Gerard): el nicho con datos — clínicas dentales */}
+        <Dental />
         <Intermezzo />
         <Coste />
         <Motor />
