@@ -31,6 +31,7 @@ create table if not exists public.leads (
   -- gestión de comunicaciones
   baja boolean not null default false,
   email_enviado_at timestamptz,
+  newsletter_enviado_at timestamptz, -- v3.90: última newsletter enviada
   email_intentos integer not null default 0
 );
 
