@@ -8,7 +8,7 @@ export const PREGUNTAS_CA = [
   },
   {
     q: "El meu negoci no és a Barcelona; treballes amb mi?",
-    a: "El taller és a Barcelona i treballo per a tota Catalunya — Barcelona, Girona, Tarragona i Lleida: òptiques de Cardedeu, constructores de Girona, clíniques de l'Eixample. La web no té codi postal: si encaixes amb la manera de treballar, tant fa el poble o la ciutat, es treballa igual d'a prop (i el cafè, quan toca, en persona).",
+    a: "El taller és a Barcelona i treballo per a tota Catalunya — Barcelona, Girona, Tarragona i Lleida: òptiques de Cardedeu, constructores de Barcelona, clíniques de l'Eixample. La web no té codi postal: si encaixes amb la manera de treballar, tant fa el poble o la ciutat, es treballa igual d'a prop (i el cafè, quan toca, en persona).",
   },
   {
     q: "Què és el diagnòstic gratuït?",
@@ -40,7 +40,7 @@ export const PREGUNTAS_CA = [
   },
   {
     q: "Fas webs per al meu sector (restaurant, clínica, botiga…)?",
-    a: "Sí — el taller treballa per a negocis locals de Catalunya de tots els oficis. Els casos públics parlen: una òptica de Cardedeu amb SEO local i assistent en quatre idiomes, una constructora de Girona (Arnamar) amb IA que dibuixa la teva reforma abans de signar-la. Si tens un restaurant: carta i reserves sense comissió per cobert a la teva pròpia web. Si tens una clínica: cites que arriben soles també a les 23:47. Si tens una botiga: aparador que ven quan el físic tanca. El diagnòstic gratuït adapta les preguntes i els exemples al teu sector — prova'l.",
+    a: "Sí — el taller treballa per a negocis locals de Catalunya de tots els oficis. Els casos públics parlen: una òptica de Cardedeu amb SEO local i assistent en quatre idiomes, una constructora de Barcelona (Arnamar) amb IA que dibuixa la teva reforma abans de signar-la. Si tens un restaurant: carta i reserves sense comissió per cobert a la teva pròpia web. Si tens una clínica: cites que arriben soles també a les 23:47. Si tens una botiga: aparador que ven quan el físic tanca. El diagnòstic gratuït adapta les preguntes i els exemples al teu sector — prova'l.",
   },
   {
     q: "Com aconsegueixo que el ChatGPT o el Gemini recomanin el meu negoci?",

@@ -8,7 +8,7 @@ export const PREGUNTAS_EN = [
   },
   {
     q: "My business isn't in Barcelona — will you work with me?",
-    a: "The workshop is in Barcelona and I work across Catalonia — Barcelona, Girona, Tarragona and Lleida: opticians in Cardedeu, builders in Girona, clinics in the Eixample. The web has no postcode: if we're a good fit in how we work, the town or city doesn't matter, we work just as closely (and coffee, when it's time, in person).",
+    a: "The workshop is in Barcelona and I work across Catalonia — Barcelona, Girona, Tarragona and Lleida: opticians in Cardedeu, builders in Barcelona, clinics in the Eixample. The web has no postcode: if we're a good fit in how we work, the town or city doesn't matter, we work just as closely (and coffee, when it's time, in person).",
   },
   {
     q: "What is the free diagnosis?",
@@ -40,7 +40,7 @@ export const PREGUNTAS_EN = [
   },
   {
     q: "Do you build websites for my sector (restaurant, clinic, shop…)?",
-    a: "Yes — the workshop builds for local businesses of every trade across Catalonia. The public case files speak for themselves: an optician in Cardedeu with local SEO and an assistant in four languages, a builder in Girona (Arnamar) with AI that draws your renovation before you sign it. Restaurant: menu and bookings with no per-diner commission, on your own website. Clinic: appointments that arrive by themselves, even at 11:47pm. Shop: a window display that sells when the physical one is closed. The free diagnosis adapts its questions and examples to your sector — try it at /en/test.",
+    a: "Yes — the workshop builds for local businesses of every trade across Catalonia. The public case files speak for themselves: an optician in Cardedeu with local SEO and an assistant in four languages, a builder in Barcelona (Arnamar) with AI that draws your renovation before you sign it. Restaurant: menu and bookings with no per-diner commission, on your own website. Clinic: appointments that arrive by themselves, even at 11:47pm. Shop: a window display that sells when the physical one is closed. The free diagnosis adapts its questions and examples to your sector — try it at /en/test.",
   },
   {
     q: "How do I get ChatGPT or Gemini to recommend my business?",

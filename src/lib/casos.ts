@@ -62,7 +62,7 @@ export const CASOS: Caso[] = [
     solucion:
       "Una web inmersiva de verdad, con asistente en cuatro idiomas y pensada para que les encuentren en su zona: quien busca óptica en Cardedeu o el Vallès Oriental les encuentra a ellos, no al primero de Google Maps.",
     beneficio: "En cristiano: la web está bien hecha por dentro y fácil de encontrar — la encuentra quien la busca, carga al instante y atiende sola. Eso son clientes que entran por la puerta sin depender solo del boca a boca.",
-    url: "https://quatre40optics.com",
+    url: "https://quatre40optics.com/es",
     // v3.20: fuera el ×3 de visitas — era un dato «contado por la propia óptica»,
     // no reproducible por un tercero (Gerard: «huele a humo, verifícalo»). Lo que
     // SÍ puede comprobar cualquiera: la medición Lighthouse enlazada abajo.
@@ -92,7 +92,7 @@ export const CASOS: Caso[] = [
     slug: "arnamar",
     name: "Arnamar",
     sector: "Reformas e interiorismo",
-    lugar: "Girona",
+    lugar: "Barcelona",
     año: "2025",
     resultado: "El cliente ve su reforma antes de pagarla",
     problema:
@@ -100,6 +100,7 @@ export const CASOS: Caso[] = [
     solucion:
       "IA generativa que dibuja la reforma sobre la foto de tu propia casa. El “antes” se convierte en “después”, y la indecisión en firma.",
     beneficio: "En cristiano: el cliente ve su reforma dibujada sobre la foto de su casa antes de pagar. La duda desaparece y el presupuesto deja de morir en un cajón.",
+    url: "https://www.arnamar.com",
     // v3.20: fuera el stat retórico («0 pagando a ciegas» era método, no dato).
     // Ahora un hecho comprobable del propio encargo.
     stat: { n: "foto → firma", label: "el cliente ve su reforma dibujada sobre la foto de su casa antes de decidir" },

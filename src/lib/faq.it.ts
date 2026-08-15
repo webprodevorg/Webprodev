@@ -8,7 +8,7 @@ export const PREGUNTAS_IT = [
   },
   {
     q: "La mia attività non è a Barcellona: lavori con me?",
-    a: "Il laboratorio è a Barcellona e lavoro per tutta la Catalogna — Barcellona, Girona, Tarragona e Lleida: ottici di Cardedeu, imprese edili di Girona, cliniche dell'Eixample. Il web non ha codice postale: se c'è sintonia nel modo di lavorare, il paese o la città non contano, si lavora altrettanto da vicino (e il caffè, quando capita, di persona).",
+    a: "Il laboratorio è a Barcellona e lavoro per tutta la Catalogna — Barcellona, Girona, Tarragona e Lleida: ottici di Cardedeu, imprese edili di Barcellona, cliniche dell'Eixample. Il web non ha codice postale: se c'è sintonia nel modo di lavorare, il paese o la città non contano, si lavora altrettanto da vicino (e il caffè, quando capita, di persona).",
   },
   {
     q: "Cos'è la diagnosi gratuita?",
@@ -40,7 +40,7 @@ export const PREGUNTAS_IT = [
   },
   {
     q: "Fai siti per il mio settore (ristorante, clinica, negozio…)?",
-    a: "Sì — il laboratorio lavora per attività locali di tutti i mestieri in Catalogna. I casi pubblici parlano da soli: un ottico di Cardedeu con SEO locale e assistente in quattro lingue, un'impresa edile di Girona (Arnamar) con IA che disegna la tua ristrutturazione prima di firmarla. Ristorante: menù e prenotazioni senza commissione per coperto sul tuo sito. Clinica: appuntamenti che arrivano da soli anche alle 23:47. Negozio: una vetrina che vende quando quella fisica è chiusa. La diagnosi gratuita adatta domande ed esempi al tuo settore — provala su /it/test.",
+    a: "Sì — il laboratorio lavora per attività locali di tutti i mestieri in Catalogna. I casi pubblici parlano da soli: un ottico di Cardedeu con SEO locale e assistente in quattro lingue, un'impresa edile di Barcellona (Arnamar) con IA che disegna la tua ristrutturazione prima di firmarla. Ristorante: menù e prenotazioni senza commissione per coperto sul tuo sito. Clinica: appuntamenti che arrivano da soli anche alle 23:47. Negozio: una vetrina che vende quando quella fisica è chiusa. La diagnosi gratuita adatta domande ed esempi al tuo settore — provala su /it/test.",
   },
   {
     q: "Come faccio a farmi consigliare da ChatGPT o Gemini?",

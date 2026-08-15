@@ -8,7 +8,7 @@ export const PREGUNTAS_DE = [
   },
   {
     q: "Mein Betrieb ist nicht in Barcelona — arbeitest du mit mir?",
-    a: "Die Werkstatt ist in Barcelona und ich arbeite für ganz Katalonien — Barcelona, Girona, Tarragona und Lleida: Optiker in Cardedeu, Baufirmen in Girona, Kliniken im Eixample. Das Web hat keine Postleitzahl: Wenn die Arbeitsweise passt, sind Dorf oder Stadt egal, wir arbeiten genauso nah (und den Kaffee gibt es, wenn es passt, persönlich).",
+    a: "Die Werkstatt ist in Barcelona und ich arbeite für ganz Katalonien — Barcelona, Girona, Tarragona und Lleida: Optiker in Cardedeu, Baufirmen in Barcelona, Kliniken im Eixample. Das Web hat keine Postleitzahl: Wenn die Arbeitsweise passt, sind Dorf oder Stadt egal, wir arbeiten genauso nah (und den Kaffee gibt es, wenn es passt, persönlich).",
   },
   {
     q: "Was ist die kostenlose Diagnose?",
@@ -40,7 +40,7 @@ export const PREGUNTAS_DE = [
   },
   {
     q: "Baust du Websites für meine Branche (Restaurant, Klinik, Laden…)?",
-    a: "Ja — die Werkstatt arbeitet für lokale Betriebe aller Gewerke in Katalonien. Die öffentlichen Akten sprechen für sich: ein Optiker in Cardedeu mit lokalem SEO und Assistent in vier Sprachen, eine Baufirma in Girona (Arnamar) mit KI, die deine Renovierung vor der Unterschrift zeichnet. Restaurant: Karte und Reservierungen ohne Provision pro Gedeck auf deiner eigenen Website. Klinik: Termine, die von selbst ankommen — auch um 23:47 Uhr. Laden: ein Schaufenster, das verkauft, wenn das physische geschlossen ist. Die kostenlose Diagnose passt Fragen und Beispiele an deine Branche an — probiere sie unter /de/test.",
+    a: "Ja — die Werkstatt arbeitet für lokale Betriebe aller Gewerke in Katalonien. Die öffentlichen Akten sprechen für sich: ein Optiker in Cardedeu mit lokalem SEO und Assistent in vier Sprachen, eine Baufirma in Barcelona (Arnamar) mit KI, die deine Renovierung vor der Unterschrift zeichnet. Restaurant: Karte und Reservierungen ohne Provision pro Gedeck auf deiner eigenen Website. Klinik: Termine, die von selbst ankommen — auch um 23:47 Uhr. Laden: ein Schaufenster, das verkauft, wenn das physische geschlossen ist. Die kostenlose Diagnose passt Fragen und Beispiele an deine Branche an — probiere sie unter /de/test.",
   },
   {
     q: "Wie schaffe ich es, dass ChatGPT oder Gemini meinen Betrieb empfiehlt?",

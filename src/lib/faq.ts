@@ -26,7 +26,7 @@ export const PREGUNTAS = [
   },
   {
     q: "¿Mi negocio no está en Barcelona; trabajas conmigo?",
-    a: "El taller está en Barcelona y trabajo para toda Catalunya — Barcelona, Girona, Tarragona y Lleida: ópticas de Cardedeu, constructoras de Girona, clínicas del Eixample. La web no tiene código postal: si encajas con la forma de trabajar, da igual el pueblo o la ciudad, se trabaja igual de cerca (y el café, cuando toca, en persona).",
+    a: "El taller está en Barcelona y trabajo para toda Catalunya — Barcelona, Girona, Tarragona y Lleida: ópticas de Cardedeu, constructoras de Barcelona, clínicas del Eixample. La web no tiene código postal: si encajas con la forma de trabajar, da igual el pueblo o la ciudad, se trabaja igual de cerca (y el café, cuando toca, en persona).",
   },
   {
     q: "¿Qué es el diagnóstico gratuito?",
@@ -58,7 +58,7 @@ export const PREGUNTAS = [
   },
   {
     q: "¿Haces webs para mi sector (restaurante, clínica, tienda…)?",
-    a: "Sí — el taller trabaja para negocios locales de Catalunya de todos los oficios. Los casos públicos hablan: una óptica de Cardedeu con SEO local y asistente en cuatro idiomas, una constructora de Girona (Arnamar) con IA que dibuja tu reforma antes de firmarla. Si eres restaurante: carta y reservas sin comisión por cubierto en tu propia web. Si eres clínica: citas que llegan solas también a las 23:47. Si eres tienda: escaparate que vende cuando el físico cierra. El diagnóstico gratuito adapta sus preguntas y ejemplos a tu sector — pruébalo en /test.",
+    a: "Sí — el taller trabaja para negocios locales de Catalunya de todos los oficios. Los casos públicos hablan: una óptica de Cardedeu con SEO local y asistente en cuatro idiomas, una constructora de Barcelona (Arnamar) con IA que dibuja tu reforma antes de firmarla. Si eres restaurante: carta y reservas sin comisión por cubierto en tu propia web. Si eres clínica: citas que llegan solas también a las 23:47. Si eres tienda: escaparate que vende cuando el físico cierra. El diagnóstico gratuito adapta sus preguntas y ejemplos a tu sector — pruébalo en /test.",
   },
   {
     q: "¿Cómo consigo que ChatGPT o Gemini recomienden mi negocio?",

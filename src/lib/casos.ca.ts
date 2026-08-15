@@ -16,7 +16,7 @@ export const CASOS_CA: Caso[] = [
     solucion:
       "Una web immersiva de debò, amb assistent en quatre idiomes i pensada perquè els trobin a la seva zona: qui busca òptica a Cardedeu o al Vallès Oriental els troba a ells, no al primer de Google Maps.",
     beneficio: "En cristià: la web està ben feta per dins i fàcil de trobar — la troba qui la busca, carrega a l'instant i atén sola. Això són clients que entren per la porta sense dependre només del boca-orella.",
-    url: "https://quatre40optics.com",
+    url: "https://quatre40optics.com/es",
     stat: { n: "100×2", label: "ben feta per dins i fàcil de trobar, segons el mesurador públic de Google — mesurament enllaçat, comprova-ho" },
     chips: ["Web immersiva", "feta perquè la trobin a la seva zona", "Boca a boca → cercador"],
     cover: "/img/optica-cardedeu-cover.jpg",
@@ -43,7 +43,7 @@ export const CASOS_CA: Caso[] = [
     slug: "arnamar",
     name: "Arnamar",
     sector: "Reformes i interiorisme",
-    lugar: "Girona",
+    lugar: "Barcelona",
     año: "2025",
     resultado: "El client veu la seva reforma abans de pagar-la",
     problema:
@@ -51,6 +51,7 @@ export const CASOS_CA: Caso[] = [
     solucion:
       "IA generativa que dibuixa la reforma sobre la foto de casa teva. L'«abans» es converteix en «després», i la indecisió en signatura.",
     beneficio: "En cristià: el client ve la seva reforma dibuixada sobre la foto de casa seva abans de pagar. El dubte desapareix i el pressupost deixa de morir en un calaix.",
+    url: "https://www.arnamar.com",
     stat: { n: "foto → signatura", label: "el client veu la seva reforma dibuixada sobre la foto de casa seva abans de decidir" },
     chips: ["IA generativa", "Visualització de reformes", "Menys pressupostos morts"],
     cover: "/img/arnamar-cover.jpg",

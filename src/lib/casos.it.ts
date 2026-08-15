@@ -15,7 +15,7 @@ export const CASOS_IT: Caso[] = [
     solucion:
       "Un sito davvero immersivo, con assistente in quattro lingue e pensato per farsi trovare in zona: chi cerca un'ottica a Cardedeu o nel Vallès Oriental trova loro, non il primo di Google Maps.",
     beneficio: "In parole povere: il sito è ben fatto dentro e facile da trovare — lo trova chi lo cerca, carica all'istante e risponde da solo. Sono clienti che entrano dalla porta senza dipendere solo dal passaparola.",
-    url: "https://quatre40optics.com",
+    url: "https://quatre40optics.com/es",
     stat: { n: "100×2", label: "ben fatto dentro e facile da trovare, secondo il misuratore pubblico di Google — misurazione linkata, verificala" },
     chips: ["Sito immersivo", "pensato per farsi trovare in zona", "Passaparola → motore di ricerca"],
     cover: "/img/optica-cardedeu-cover.jpg",
@@ -42,7 +42,7 @@ export const CASOS_IT: Caso[] = [
     slug: "arnamar",
     name: "Arnamar",
     sector: "Ristrutturazioni e interior design",
-    lugar: "Girona",
+    lugar: "Barcelona",
     año: "2025",
     resultado: "Il cliente vede la sua ristrutturazione prima di pagarla",
     problema:
@@ -50,6 +50,7 @@ export const CASOS_IT: Caso[] = [
     solucion:
       "IA generativa che disegna la ristrutturazione sulla foto di casa tua. Il \u201cprima\u201d diventa \u201cdopo\u201d, e l'indecisione firma.",
     beneficio: "In parole povere: il cliente vede la sua ristrutturazione disegnata sulla foto di casa sua prima di pagare. Il dubbio sparisce e il preventivo smette di morire in un cassetto.",
+    url: "https://www.arnamar.com",
     stat: { n: "foto → firma", label: "il cliente vede la sua ristrutturazione disegnata sulla foto di casa prima di decidere" },
     chips: ["IA generativa", "Visualizzazione ristrutturazioni", "Meno preventivi morti"],
     cover: "/img/arnamar-cover.jpg",
