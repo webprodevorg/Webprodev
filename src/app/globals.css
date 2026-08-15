@@ -10,7 +10,7 @@
   --ink: 26 23 19;        /* #1A1713 */
   --mute: 90 81 68;       /* #5A5144 — 7.4:1 sobre paper (v3.71) */
   --ochre: 110 87 58;     /* #6E573A — 6.5:1 sobre paper (v3.71) */
-  --gold: 110 80 40;      /* #6E5028 — 6.8:1 sobre paper (v3.93.3: margen holgado) */
+  --gold: 138 100 47;     /* #8A642F — 5.05:1 sobre paper: el dorado de siempre, legible (v3.93.5) */
 
   /* ── Skin del chat (Aurora) — papel en claro, noche en oscuro ── */
   --chat-bg: 250 249 246;
@@ -22,7 +22,7 @@
      Antes: opacity 0.13 ≈ 1.3:1 → suspenso de contraste. Ahora es un
      color sólido con ≥4.5:1 sobre su fondo: el efecto lee igual (va del
      gris cálido al tinta pleno) pero es legible de principio a fin. ── */
-  --fill-lo: #5F5647; /* = ash sobre paper: 6.3:1 (v3.93.3: margen holgado) */
+  --fill-lo: #6f6454; /* = ash sobre paper: 5.46:1 — el de siempre, AA (v3.93.5) */
 }
 
 html.dark {
