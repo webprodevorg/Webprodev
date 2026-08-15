@@ -1,10 +1,8 @@
 "use client";
-import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useState } from "react";
-import { AuroraGL, OriginButton, Ulink, WordReveal } from "./fx";
+import { AuroraGL, OriginButton, WordReveal } from "./fx";
 import { AGENDA } from "@/lib/agenda";
-import { useLang, useLocalized } from "@/lib/useLang";
+import { useLang } from "@/lib/useLang";
 import { tr, DATE_LOCALE } from "@/lib/i18n";
 
 function TallerClock({ loc = "es-ES" }: { loc?: string }) {
@@ -29,7 +27,6 @@ function TallerClock({ loc = "es-ES" }: { loc?: string }) {
 
 export default function Contacto() {
   const lang = useLang();
-  const L = useLocalized();
   return (
     <section id="contacto" className="night-fallback relative overflow-clip bg-night text-nink">
       <div className="absolute inset-0">
@@ -92,27 +89,6 @@ export default function Contacto() {
           </div>
         </div>
 
-        <footer className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-nink/18 pt-6">
-          <p className="lbl flex items-center gap-3 text-ash">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <Image src="/img/wpd-mark.png" alt="" width={96} height={96} sizes="24px" className="h-6 w-6 rounded-[6px]" />
-            © 2026 WebProDev · Barcelona — {tr(lang, "para toda Catalunya", "per a tota Catalunya", "serving all of Catalonia", "per tutta la Catalogna", "für ganz Katalonien", "pour toute la Catalogne")}
-          </p>
-          <p className="lbl hidden text-ash md:block">{tr(lang, "Sin plantillas, sin becarios, sin humo.", "Sense plantilles, sense becaris, sense fum.", "No templates, no interns, no hype.", "Niente template, niente stagisti, niente fumo.", "Keine Templates, keine Praktikanten, kein Hype.", "Pas de templates, pas de stagiaires, pas de fumée.")}</p>
-          <p className="font-serif italic text-brassl">Fet a mà a Barcelona.</p>
-          <Ulink href="#taller" className="lbl text-ash">
-            {tr(lang, "volver arriba ↑", "tornar a dalt ↑", "back to top ↑", "torna su ↑", "nach oben ↑", "retour en haut ↑")}
-          </Ulink>
-        </footer>
-        <nav aria-label={tr(lang, "Información legal", "Informació legal", "Legal information", "Informazioni legali", "Rechtliche Informationen", "Informations légales")} className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2">
-          <Link href={L("/legal/aviso-legal")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "aviso legal", "avís legal", "legal notice", "note legali", "Impressum", "mentions légales")}</Link>
-          {/* v3.56: enlace interno a la página pilar local (batalla SEO:
-              «diseño web Cardedeu») — desde la misma zona de la home que
-              habla de presencia local. */}
-          <Link href={L("/diseno-web-cardedeu")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "diseño web en Cardedeu", "disseny web a Cardedeu", "web design in Cardedeu", "web design a Cardedeu", "Webdesign in Cardedeu", "création web à Cardedeu")}</Link>
-          <Link href={L("/legal/privacidad")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "privacidad", "privacitat", "privacy", "privacy", "Datenschutz", "confidentialité")}</Link>
-          <Link href={L("/legal/cookies")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">cookies</Link>
-        </nav>
       </div>
     </section>
   );

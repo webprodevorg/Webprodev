@@ -13,11 +13,11 @@ import { tr, DATE_LOCALE } from "@/lib/i18n";
 /* Portada editorial cuando el artículo no trae foto: bloque de tinta por
    categoría + palabra serif. Cero stock, cero IA de decoración. */
 const TINTA: Record<string, string> = {
-  Negocio: "bg-ink text-paper", Negoci: "bg-ink text-paper", Business: "bg-ink text-paper",
-  Dinero: "bg-[#3A554B] text-paper", Diners: "bg-[#3A554B] text-paper", Money: "bg-[#3A554B] text-paper", Soldi: "bg-[#3A554B] text-paper", Geld: "bg-[#3A554B] text-paper", Argent: "bg-[#3A554B] text-paper",
-  Posicionamiento: "bg-[#4A3B5C] text-paper", Posicionament: "bg-[#4A3B5C] text-paper", Positioning: "bg-[#4A3B5C] text-paper", Posizionamento: "bg-[#4A3B5C] text-paper", Positionierung: "bg-[#4A3B5C] text-paper", Positionnement: "bg-[#4A3B5C] text-paper",
-  "IA aplicada": "bg-night text-atlantic", "Applied AI": "bg-night text-atlantic", "IA applicata": "bg-night text-atlantic", "Angewandte KI": "bg-night text-atlantic", "IA appliquée": "bg-night text-atlantic",
-  Ingeniería: "bg-[#5C4630] text-paper", Enginyeria: "bg-[#5C4630] text-paper", Engineering: "bg-[#5C4630] text-paper", Ingegneria: "bg-[#5C4630] text-paper", Ingénierie: "bg-[#5C4630] text-paper",
+  Negocio: "bg-[#1A1713] text-[#FAF9F6]", Negoci: "bg-[#1A1713] text-[#FAF9F6]", Business: "bg-[#1A1713] text-[#FAF9F6]",
+  Dinero: "bg-[#3A554B] text-[#FAF9F6]", Diners: "bg-[#3A554B] text-[#FAF9F6]", Money: "bg-[#3A554B] text-[#FAF9F6]", Soldi: "bg-[#3A554B] text-[#FAF9F6]", Geld: "bg-[#3A554B] text-[#FAF9F6]", Argent: "bg-[#3A554B] text-[#FAF9F6]",
+  Posicionamiento: "bg-[#4A3B5C] text-[#FAF9F6]", Posicionament: "bg-[#4A3B5C] text-[#FAF9F6]", Positioning: "bg-[#4A3B5C] text-[#FAF9F6]", Posizionamento: "bg-[#4A3B5C] text-[#FAF9F6]", Positionierung: "bg-[#4A3B5C] text-[#FAF9F6]", Positionnement: "bg-[#4A3B5C] text-[#FAF9F6]",
+  "IA aplicada": "bg-[#0C0A10] text-[#57E6C4]", "Applied AI": "bg-[#0C0A10] text-[#57E6C4]", "IA applicata": "bg-[#0C0A10] text-[#57E6C4]", "Angewandte KI": "bg-[#0C0A10] text-[#57E6C4]", "IA appliquée": "bg-[#0C0A10] text-[#57E6C4]",
+  Ingeniería: "bg-[#5C4630] text-[#FAF9F6]", Enginyeria: "bg-[#5C4630] text-[#FAF9F6]", Engineering: "bg-[#5C4630] text-[#FAF9F6]", Ingegneria: "bg-[#5C4630] text-[#FAF9F6]", Ingénierie: "bg-[#5C4630] text-[#FAF9F6]",
 };
 const PALABRA: Record<string, string> = {
   Negocio: "clientes.", Negoci: "clients.", Business: "customers.",
@@ -60,7 +60,7 @@ function Proximas({ proximos }: { proximos: ReturnType<typeof articulosProgramad
     // antes de hidratar: solo cabecera (sin spoilers ni parpadeos)
     return (
       <div className="mt-20 border-t border-ink/18 pt-10">
-        <span className="lbl text-mute">{tr(lang, "programadas — se publican solas · el tema se desvela 24 h antes", "programades — es publiquen soles · el tema es desvetlla 24 h abans", "scheduled — they publish themselves · the topic is revealed 24 h before", "programmati — si pubblicano da soli · il tema si svela 24 h prima", "geplant — sie erscheinen von selbst · das Thema wird 24 h vorher enthüllt", "programmés — ils se publient tout seuls · le sujet se dévoile 24 h avant")}</span>
+        <span className="lbl text-mute">{tr(lang, "próximas entregas · cada martes, puntual", "properes entregues · cada dimarts, puntual", "upcoming issues · every Tuesday, on time", "prossime uscite · ogni martedì, puntuali", "kommende Ausgaben · jeden Dienstag, pünktlich", "prochaines parutions · chaque mardi, à l\'heure")}</span>
       </div>
     );
   }
@@ -76,7 +76,7 @@ function Proximas({ proximos }: { proximos: ReturnType<typeof articulosProgramad
 
   return (
     <div className="mt-20 border-t border-ink/18 pt-10">
-      <span className="lbl text-mute">{tr(lang, "programadas — se publican solas · el tema se desvela 24 h antes", "programades — es publiquen soles · el tema es desvetlla 24 h abans", "scheduled — they publish themselves · the topic is revealed 24 h before", "programmati — si pubblicano da soli · il tema si svela 24 h prima", "geplant — sie erscheinen von selbst · das Thema wird 24 h vorher enthüllt", "programmés — ils se publient tout seuls · le sujet se dévoile 24 h avant")}</span>
+      <span className="lbl text-mute">{tr(lang, "próximas entregas · cada martes, puntual", "properes entregues · cada dimarts, puntual", "upcoming issues · every Tuesday, on time", "prossime uscite · ogni martedì, puntuali", "kommende Ausgaben · jeden Dienstag, pünktlich", "prochaines parutions · chaque mardi, à l\'heure")}</span>
 
       {/* la siguiente: con cuenta atrás si faltan 2 días o menos */}
       <div className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2">

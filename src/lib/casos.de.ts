@@ -14,6 +14,8 @@ export const CASOS_DE: Caso[] = [
       "Sie lebten von Mundpropaganda: Die Website war eine tote Visitenkarte, die niemanden durch die Tür brachte.",
     solucion:
       "Eine wirklich immersive Website, mit einem Assistenten in vier Sprachen und gebaut, um in der Gegend gefunden zu werden: Wer in Cardedeu oder im Vallès Oriental einen Optiker sucht, findet sie — nicht den Ersten bei Google Maps.",
+    beneficio: "In klaren Worten: Die Website ist innen gut gemacht und leicht zu finden — wer sucht, findet sie, sie lädt sofort und antwortet von selbst. Das sind Kunden, die zur Tür reinkommen, ohne nur auf Mundpropaganda zu setzen.",
+    url: "https://quatre40optics.com",
     stat: { n: "100×2", label: "innen gut gemacht und leicht zu finden, laut Googles öffentlichem Messwerkzeug — Messung verlinkt, prüf es selbst" },
     chips: ["Immersive Website", "gebaut, um in der Gegend gefunden zu werden", "Mundpropaganda → Suchmaschine"],
     cover: "/img/optica-cardedeu-cover.jpg",
@@ -47,6 +49,7 @@ export const CASOS_DE: Caso[] = [
       "Niemand zahlt eine Renovierung blind: Ohne sie zu sehen, friert der Zweifel die Entscheidung ein und das Angebot stirbt in einer Schublade.",
     solucion:
       "Generative KI, die die Renovierung auf das Foto deines eigenen Hauses zeichnet. Das \u201eVorher\u201c wird zum \u201eNachher\u201c, und die Unentschlossenheit zur Unterschrift.",
+    beneficio: "In klaren Worten: Der Kunde sieht seine Renovierung auf das Foto seines eigenen Hauses gezeichnet, bevor er zahlt. Der Zweifel verschwindet und das Angebot stirbt nicht mehr in der Schublade.",
     stat: { n: "Foto → Unterschrift", label: "der Kunde sieht seine Renovierung auf dem Foto seines Hauses gezeichnet, bevor er entscheidet" },
     chips: ["Generative KI", "Renovierungs-Visualisierung", "Weniger tote Angebote"],
     cover: "/img/arnamar-cover.jpg",

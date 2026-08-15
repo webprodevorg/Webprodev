@@ -30,17 +30,8 @@ const PIEZAS: readonly Pieza[] = [
     poster: "/img/pieza-anuncio-poster.jpg",
     formato: ["demo · anuncio", "demo · anunci", "demo · ad", "demo · annuncio", "demo · Anzeige", "demo · pub"],
     titulo: ["El dueño en la playa; la tienda, abierta.", "El propietari a la platja; la botiga, oberta.", "The owner at the beach; the shop, open.", "Il titolare in spiaggia; il negozio, aperto.", "Der Inhaber am Strand; das Geschäft, geöffnet.", "Le patron à la plage ; la boutique, ouverte."],
-    desc: ["Demo de estudio (31 jul 2026): guion, generación y montaje en el taller. Así se ve un anuncio sin rodaje.", "Demo d'estudi (31 jul 2026): guió, generació i muntatge al taller. Així es veu un anunci sense rodatge.", "Studio demo (31 Jul 2026): script, generation and editing done in the studio. This is what an ad without a shoot looks like.", "Demo di studio (31 lug 2026): sceneggiatura, generazione e montaggio nello studio. Così si presenta un annuncio senza riprese.", "Studio-Demo (31. Juli 2026): Skript, Generierung und Schnitt im Studio. So sieht eine Anzeige ohne Dreh aus.", "Démo de studio (31 juil. 2026) : script, génération et montage à l'atelier. Voilà à quoi ressemble une pub sans tournage."],
+    desc: ["Muestra para una óptica, para sus redes: guion, generación y montaje en el taller. Así se ve un anuncio sin rodaje.", "Mostra per a una òptica, per a les seves xarxes: guió, generació i muntatge al taller. Així es veu un anunci sense rodatge.", "A sample for an optician\'s, for their social media: script, generation and editing done in the studio. This is what an ad without a shoot looks like.", "Dimostrazione per un\'ottica, per i suoi social: sceneggiatura, generazione e montaggio nello studio. Così si presenta un annuncio senza riprese.", "Muster für einen Optiker, für seine sozialen Kanäle: Skript, Generierung und Schnitt im Studio. So sieht eine Anzeige ohne Dreh aus.", "Échantillon pour un opticien, pour ses réseaux : script, génération et montage à l\'atelier. Voilà à quoi ressemble une pub sans tournage."],
     fig: ["fig.03 — demo del taller, ilustrada con IA", "fig.03 — demo del taller, il·lustrada amb IA", "fig.03 — studio demo, illustrated with AI", "fig.03 — demo dello studio, illustrata con IA", "fig.03 — Studio-Demo, mit KI illustriert", "fig.03 — démo de l'atelier, illustrée par IA"],
-  },
-  {
-    src: "/video/pieza-tendencia.mp4",
-    conAudio: true,
-    poster: "/img/pieza-tendencia-poster.jpg",
-    formato: ["demo · personaje", "demo · personatge", "demo · character", "demo · personaggio", "demo · Figur", "demo · personnage"],
-    titulo: ["Una viajera de camino, móvil en mano.", "Una viatgera de camí, mòbil a la mà.", "A traveller on her way, phone in hand.", "Una viaggiatrice in cammino, telefono in mano.", "Eine Reisende unterwegs, Handy in der Hand.", "Une voyageuse en chemin, téléphone en main."],
-    desc: ["Demo de estudio: personaje y escena generados con IA. Sirve para probar un formato antes de gastar en producción.", "Demo d'estudi: personatge i escena generats amb IA. Serveix per provar un format abans de gastar en producció.", "Studio demo: character and scene generated with AI. Useful for testing a format before spending on production.", "Demo di studio: personaggio e scena generati con IA. Serve a provare un formato prima di spendere in produzione.", "Studio-Demo: Figur und Szene mit KI erzeugt. Gut, um ein Format zu testen, bevor man Geld in Produktion steckt.", "Démo de studio : personnage et scène générés par IA. Ça sert à tester un format avant de dépenser en production."],
-    fig: ["fig.04 — demo del taller, ilustrada con IA", "fig.04 — demo del taller, il·lustrada amb IA", "fig.04 — studio demo, illustrated with AI", "fig.04 — demo dello studio, illustrata con IA", "fig.04 — Studio-Demo, mit KI illustriert", "fig.04 — démo de l'atelier, illustrée par IA"],
   },
 ];
 
@@ -96,12 +87,12 @@ export default function SalaMontaje() {
       </div>
       <p className="mt-8 border-l border-nink/24 pl-5 font-mono text-[13px] leading-relaxed text-ash">
         {tr(lang,
-          "Son piezas de estudio del taller, no encargos: enseñan el acabado — con sonido opcional al tocarlas. La tuya saldría con tu marca, tu tono y tu barrio — y la etiqueta IA, siempre.",
-          "Són peces d'estudi del taller, no encàrrecs: ensenyen l'acabat — amb so opcional en tocar-les. La teva sortiria amb la teva marca, el teu to i el teu barri — i l'etiqueta IA, sempre.",
-          "These are studio pieces made by the studio, not commissions: they show the finish — with optional sound when you tap. Yours would carry your brand, your tone and your neighbourhood — and the AI label, always.",
-          "Sono pezzi di studio dello studio, non incarichi: mostrano la finitura — con audio opzionale al tocco. Il tuo uscirebbe con il tuo brand, il tuo tono e il tuo quartiere — e l'etichetta IA, sempre.",
-          "Das sind Studio-Stücke aus dem Studio, keine Aufträge: Sie zeigen das Finish — mit optionalem Ton bei Berührung. Deins käme mit deiner Marke, deinem Ton und deinem Viertel heraus — und dem KI-Label, immer.",
-          "Ce sont des pièces de studio de l'atelier, pas des commandes : elles montrent la finition — avec le son en option au toucher. La tienne sortirait avec ta marque, ton ton et ton quartier — et l'étiquette IA, toujours.")}
+          "Es una muestra del taller para una óptica, no un encargo: enseña el acabado — con sonido opcional al tocarla. La tuya saldría con tu marca, tu tono y tu barrio — y la etiqueta IA, siempre.",
+          "És una mostra del taller per a una òptica, no un encàrrec: ensenya l\'acabat — amb so opcional en tocar-la. La teva sortiria amb la teva marca, el teu to i el teu barri — i l'etiqueta IA, sempre.",
+          "It\'s a sample from the workshop for an optician\'s, not a commission: it shows the finish — with optional sound when you tap. Yours would carry your brand, your tone and your neighbourhood — and the AI label, always.",
+          "È una dimostrazione del laboratorio per un\'ottica, non un incarico: mostra la finitura — con audio opzionale al tocco. Il tuo uscirebbe con il tuo brand, il tuo tono e il tuo quartiere — e l'etichetta IA, sempre.",
+          "Es ist ein Muster aus der Werkstatt für einen Optiker, kein Auftrag: Es zeigt das Finish — mit optionalem Ton bei Berührung. Deins käme mit deiner Marke, deinem Ton und deinem Viertel heraus — und dem KI-Label, immer.",
+          "C\'est un échantillon de l\'atelier pour un opticien, pas une commande : il montre la finition — avec le son en option au toucher. La tienne sortirait avec ta marque, ton ton et ton quartier — et l'étiquette IA, toujours.")}
       </p>
     </div>
   );

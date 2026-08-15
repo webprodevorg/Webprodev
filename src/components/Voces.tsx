@@ -41,18 +41,6 @@ export default function Voces() {
           </em>
         </h2>
 
-        <Reveal className="mt-10">
-          <p className="max-w-xl font-mono text-[13.5px] leading-relaxed text-ash">
-            {tr(lang,
-              "Miro qué formatos están funcionando para las clínicas dentales y los traigo a tu casa: tu marca, tu tono, tu mensaje. Vídeo generado con IA de última generación y montado como pieza de estudio — sin cámara de cine ni un equipo de seis personas cobrándote el día.",
-              "Miro quins formats estan funcionant per a les clíniques dentals i els porto a casa teva: la teva marca, el teu to, el teu missatge. Vídeo generat amb IA d'última generació i muntat com a peça d'estudi — sense càmera de cinema ni un equip de sis persones cobrant-te el dia.",
-              "I watch which formats are working for dental clinics and I bring them home: your brand, your tone, your message. Video generated with latest-generation AI and cut like a studio piece — no cinema camera, no six-person crew billing you by the day.",
-              "Guardo quali formati funzionano per le cliniche dentistiche e li porto a casa tua: il tuo brand, il tuo tono, il tuo messaggio. Video generato con IA di ultima generazione e montato come un pezzo da studio — senza cinepresa né una troupe di sei persone che ti fattura la giornata.",
-              "Ich schaue, welche Formate für Zahnarztpraxen funktionieren, und hole sie zu dir: deine Marke, dein Ton, deine Botschaft. Video, mit KI der neuesten Generation erzeugt und geschnitten wie ein Studiostück — ohne Kinokamera und ohne Sechs-Personen-Team, das dir den Tag berechnet.",
-              "Je regarde quels formats fonctionnent pour les cliniques dentaires et je les ramène chez toi : ta marque, ton ton, ton message. Vidéo générée avec une IA de dernière génération et montée comme une pièce de studio — sans caméra de cinéma ni équipe de six personnes qui te facture la journée.")}
-          </p>
-        </Reveal>
-
         <div className="mt-16 grid gap-14 md:mt-24 md:grid-cols-2 md:gap-16">
           {/* proceso */}
           <div>
@@ -127,12 +115,7 @@ export default function Voces() {
             </h3>
             <p className="mt-5 max-w-md font-mono text-[13px] leading-relaxed text-ash">
               {tr(lang,
-                "Esta pieza salió del taller esta semana: es IA y lo pone — dentro de la propia publicación — porque la confianza no se pide, se demuestra. Cuando la pieza sea la tuya, saldrá tu marca, tu tono y tu barrio. Nunca una marca ajena.",
-                "Aquesta peça va sortir del taller aquesta setmana: és IA i ho posa — dins de la mateixa publicació — perquè la confiança no es demana, es demostra. Quan la peça sigui la teva, hi sortirà la teva marca, el teu to i el teu barri. Mai una marca aliena.",
-                "This piece left the studio this week: it's AI and it says so — inside the post itself — because trust is not requested, it's shown. When the piece is yours, it will carry your brand, your tone and your neighbourhood. Never someone else's brand.",
-                "Questo pezzo è uscito dallo studio questa settimana: è IA e lo dice — dentro il post stesso — perché la fiducia non si chiede, si dimostra. Quando il pezzo sarà il tuo, ci saranno il tuo brand, il tuo tono e il tuo quartiere. Mai il marchio di un altro.",
-                "Dieses Stück ist diese Woche aus dem Studio gekommen: es ist KI und sagt es auch — direkt im Beitrag — weil man Vertrauen nicht erbittet, sondern beweist. Wenn das Stück deins ist, trägt es deine Marke, deinen Ton und dein Viertel. Nie eine fremde Marke.",
-                "Cette pièce est sortie de l'atelier cette semaine : c'est de l'IA et c'est écrit — dans la publication même — parce que la confiance ne se demande pas, elle se prouve. Quand la pièce sera la tienne, elle portera ta marque, ton ton et ton quartier. Jamais celle d'un autre.")}
+                "Esta pieza es una muestra que hicimos para una óptica, para sus redes sociales: es IA y lo pone — dentro de la propia publicación — porque la confianza no se pide, se demuestra. Cuando la pieza sea la tuya, saldrá tu marca, tu tono y tu barrio. Nunca una marca ajena.", "Aquesta peça és una mostra que vam fer per a una òptica, per a les seves xarxes: és IA i ho posa — dins de la mateixa publicació — perquè la confiança no es demana, es demostra. Quan la peça sigui la teva, hi sortirà la teva marca, el teu to i el teu barri. Mai una marca aliena.", "This piece is a sample we made for an optician's, for their social media: it's AI and it says so — inside the post itself — because trust is not requested, it's shown. When the piece is yours, it will carry your brand, your tone and your neighbourhood. Never someone else's brand.", "Questo pezzo è una dimostrazione che abbiamo fatto per un'ottica, per i suoi social: è IA e lo dice — dentro il post stesso — perché la fiducia non si chiede, si dimostra. Quando il pezzo sarà il tuo, ci saranno il tuo brand, il tuo tono e il tuo quartiere. Mai il marchio di un altro.", "Dieses Stück ist ein Muster, das wir für einen Optiker gemacht haben, für seine sozialen Kanäle: Es ist KI und sagt es auch — direkt im Beitrag — weil man Vertrauen nicht erbittet, sondern beweist. Wenn das Stück deins ist, trägt es deine Marke, deinen Ton und dein Viertel. Nie eine fremde Marke.", "Cette pièce est un échantillon que nous avons fait pour un opticien, pour ses réseaux sociaux : c'est de l'IA et c'est écrit — dans la publication même — parce que la confiance ne se demande pas, elle se prouve. Quand la pièce sera la tienne, elle portera ta marque, ton ton et ton quartier. Jamais celle d'un autre.")}
             </p>
           </Reveal>
           <Reveal delay={0.12}>
@@ -145,12 +128,7 @@ export default function Voces() {
 
         <Fill
           text={tr(lang,
-            "El objetivo no son vistas. Es una comunidad que convierte: gente que te reconoce, vuelve, y cuando necesita lo tuyo no busca en Google — te escribe.",
-            "L'objectiu no són visites. És una comunitat que converteix: gent que et reconeix, torna, i quan necessita allò teu no busca a Google — t'escriu.",
-            "The goal isn't views. It's a community that converts: people who recognise you, come back, and when they need what you do they don't search Google — they write to you.",
-            "L'obiettivo non sono le visite. È una community che converte: gente che ti riconosce, torna, e quando ha bisogno di ciò che fai non cerca su Google — ti scrive.",
-            "Das Ziel sind nicht Aufrufe. Es ist eine Community, die konvertiert: Leute, die dich erkennen, wiederkommen und dir schreiben, wenn sie das brauchen, was du anbietest, statt bei Google zu suchen.",
-            "L'objectif, ce ne sont pas les vues. C'est une communauté qui convertit : des gens qui te reconnaissent, reviennent, et quand ils ont besoin de ce que tu fais, ils ne cherchent pas sur Google — ils t'écrivent.")}
+            "El objetivo no son vistas. Es la fidelización: que te reconozcan, que vuelvan, y que cuando necesiten su próxima cita no busquen en Google — te escriban.", "L'objectiu no són visites. És la fidelització: que et reconeguin, que tornin, i que quan necessitin la propera cita no busquin a Google — t'escriguin.", "The goal isn't views. It's loyalty: people who recognise you, come back, and when they need their next appointment they don't search Google — they write to you.", "L'obiettivo non sono le visite. È la fidelizzazione: che ti riconoscano, tornino, e quando hanno bisogno del prossimo appuntamento non cerchino su Google — ti scrivano.", "Das Ziel sind nicht Aufrufe. Es ist Bindung: dass man dich erkennt, wiederkommt und dir schreibt, wenn der nächste Termin ansteht, statt bei Google zu suchen.", "L'objectif, ce ne sont pas les vues. C'est la fidélisation : qu'on te reconnaisse, qu'on revienne, et que pour le prochain rendez-vous on ne cherche pas sur Google — on t'écrive.")}
           className="mx-auto mt-28 max-w-4xl text-center font-sans font-medium text-h2 md:mt-40"
         />
       </div>

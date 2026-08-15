@@ -58,7 +58,7 @@ function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
         aria-label={etiqueta}
         onClick={onAbrir}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAbrir(); } }}
-        className={`group relative cursor-zoom-in overflow-hidden rounded-xl border border-white/18 ${ASPECT} bg-white/5 outline-none focus-visible:ring-2 focus-visible:ring-ochre`}
+        className={`group relative cursor-zoom-in overflow-hidden rounded-xl border border-white/30 ${ASPECT} bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-ochre`}
       >
         <video ref={vref} muted loop playsInline preload="none"
           src={p.video}
@@ -88,7 +88,7 @@ function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
       aria-label={etiqueta}
       onClick={onAbrir}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onAbrir(); } }}
-      className={`group relative cursor-zoom-in overflow-hidden rounded-xl border border-white/18 ${ASPECT} bg-white/5 outline-none focus-visible:ring-2 focus-visible:ring-ochre`}
+      className={`group relative cursor-zoom-in overflow-hidden rounded-xl border border-white/30 ${ASPECT} bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-ochre`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={p.src!} alt={pie} loading="lazy" decoding="async"

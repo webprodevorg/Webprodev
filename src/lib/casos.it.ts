@@ -14,6 +14,8 @@ export const CASOS_IT: Caso[] = [
       "Vivevano di passaparola: il sito era un biglietto da visita morto che non portava nessuno in negozio.",
     solucion:
       "Un sito davvero immersivo, con assistente in quattro lingue e pensato per farsi trovare in zona: chi cerca un'ottica a Cardedeu o nel Vallès Oriental trova loro, non il primo di Google Maps.",
+    beneficio: "In parole povere: il sito è ben fatto dentro e facile da trovare — lo trova chi lo cerca, carica all'istante e risponde da solo. Sono clienti che entrano dalla porta senza dipendere solo dal passaparola.",
+    url: "https://quatre40optics.com",
     stat: { n: "100×2", label: "ben fatto dentro e facile da trovare, secondo il misuratore pubblico di Google — misurazione linkata, verificala" },
     chips: ["Sito immersivo", "pensato per farsi trovare in zona", "Passaparola → motore di ricerca"],
     cover: "/img/optica-cardedeu-cover.jpg",
@@ -47,6 +49,7 @@ export const CASOS_IT: Caso[] = [
       "Nessuno paga una ristrutturazione alla cieca: senza vederla, il dubbio congela la decisione e il preventivo muore in un cassetto.",
     solucion:
       "IA generativa che disegna la ristrutturazione sulla foto di casa tua. Il \u201cprima\u201d diventa \u201cdopo\u201d, e l'indecisione firma.",
+    beneficio: "In parole povere: il cliente vede la sua ristrutturazione disegnata sulla foto di casa sua prima di pagare. Il dubbio sparisce e il preventivo smette di morire in un cassetto.",
     stat: { n: "foto → firma", label: "il cliente vede la sua ristrutturazione disegnata sulla foto di casa prima di decidere" },
     chips: ["IA generativa", "Visualizzazione ristrutturazioni", "Meno preventivi morti"],
     cover: "/img/arnamar-cover.jpg",

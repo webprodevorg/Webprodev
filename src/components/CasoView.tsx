@@ -154,6 +154,16 @@ export default function CasoView({
           <p className="lbl text-ochre">{tr(lang, "el número", "el número", "the number", "il numero", "die Zahl", "le chiffre")}</p>
           <p className="mt-3 font-serif italic text-4xl leading-none text-ink">{caso.stat.n}</p>
           <p className="lbl mt-2 text-mute">{caso.stat.label}</p>
+          {caso.url && (
+            <a
+              href={caso.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lbl mt-2 inline-block text-ochre underline decoration-ochre/30 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink/40"
+            >
+              {caso.url.replace("https://", "")} ↗
+            </a>
+          )}
         </div>
         <div className="bg-paper p-6">
           <p className="lbl text-ochre">{caso.psi
@@ -204,7 +214,7 @@ export default function CasoView({
         <section className="border-t border-ink/18 px-6 py-20 md:px-12 md:py-28">
           <Cap n="04" t={tr(lang, "lo que había ↔ lo que hay", "el que hi havia ↔ el que hi ha", "what there was ↔ what there is", "com'era ↔ com'è", "was war ↔ was ist", "ce qu'il y avait ↔ ce qu'il y a")}
             sub={tr(lang, "mueve el cursor o el dedo para comparar", "mou el cursor o el dit per comparar", "move the cursor or your finger to compare", "muovi il cursore o il dito per confrontare", "bewege den Cursor oder den Finger zum Vergleichen", "bouge le curseur ou le doigt pour comparer")} />
-          <div className="mt-12">
+          <div className="mx-auto mt-12 max-w-2xl">
             <BeforeAfter
               antes={caso.antes}
               despues={caso.despues ?? caso.cover}
@@ -241,27 +251,21 @@ export default function CasoView({
         </section>
       )}
 
-      {/* entregables */}
+      {/* entregables — en cristiano (v3.93, Gerard): qué se entregó y para
+          qué le sirve al dueño, no etiquetas técnicas */}
       <section className="border-t border-ink/18 px-6 py-20 md:px-12 md:py-28">
-        <Cap n="06" t={tr(lang, "lo que se entregó", "el que es va lliurar", "what was delivered", "cosa è stato consegnato", "was geliefert wurde", "ce qui a été livré")} />
-        <div className="mt-12">
-          {caso.chips.map((c, i) => (
-            <div key={c} className="grid grid-cols-12 items-baseline gap-y-1 border-t border-ink/18 py-4 last:border-b">
-              <span className="lbl col-span-12 text-mute md:col-span-2">e.{String(i + 1).padStart(2, "0")}</span>
-              <span className="col-span-12 font-mono text-[13px] uppercase tracking-[0.18em] text-ink md:col-span-9">{c}</span>
-            </div>
+        <Cap n="06" t={tr(lang, "lo que se entregó — y para qué te sirve", "el que es va lliurar — i per a què et serveix", "what was delivered — and what it does for you", "cosa è stato consegnato — e a cosa ti serve", "was geliefert wurde — und was es dir bringt", "ce qui a été livré — et à quoi ça te sert")} />
+        {caso.beneficio && (
+          <p className="mt-8 max-w-2xl font-sans text-xl font-medium leading-snug text-ink md:text-2xl">
+            {caso.beneficio}
+          </p>
+        )}
+        <div className="mt-8 flex flex-wrap gap-2">
+          {caso.chips.map((c) => (
+            <span key={c} className="lbl rounded-full border border-ink/25 px-3 py-1.5 text-mute">{c}</span>
           ))}
         </div>
       </section>
-
-      {/* fig.02 — detalle */}
-      <Reveal as="figure" className="border-t border-ink/18 px-6 py-20 md:px-12 md:py-28">
-        <Cap n="07" t={tr(lang, "el detalle", "el detall", "the detail", "il dettaglio", "das Detail", "le détail")} />
-        <div className="mt-12 overflow-clip">
-          <Image src={caso.detail} alt={`${caso.name} — ${tr(lang, "detalle", "detall", "detail", "dettaglio", "Detail", "détail")}`} width={1312} height={816} sizes="(min-width: 768px) 88vw, 100vw" className="w-full object-cover" />
-        </div>
-        <figcaption className="lbl mt-3 text-mute">{tr(lang, "fig.02 — detalle", "fig.02 — detall", "fig.02 — detail", "fig.02 — dettaglio", "fig.02 — Detail", "fig.02 — détail")}</figcaption>
-      </Reveal>
 
       {/* fig.03 — metraje del proyecto (si existe) */}
       {caso.video && (

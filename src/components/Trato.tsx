@@ -40,32 +40,32 @@ const COMBOS_ES: Combo[] = [
     meta: "arranque rebajado · yo la cuido · 1er mes gratis",
     para: "Para quien quiere olvidarse de la web y tenerla siempre al día, sin llamar a nadie más. Pagas 400€ y no ves otra factura hasta el mes 2 — para ti es como pagar solo el arranque.",
     lineas: [["Arranque completo", "400€"], ["Primer mes de mantenimiento", "gratis"], ["Mantenimiento (desde el mes 2)", "100€/mes"]],
-    entra: ["Hosting y seguridad", "Hasta 2 cambios pequeños al mes", "Soporte por WhatsApp"],
+    entra: ["Hosting y seguridad", "Hasta 2 cambios pequeños al mes", "Soporte por WhatsApp", "Recomendación para empezar: asistente con 300 mensajes/mes incluidos"],
     noentra: ["Rediseños", "Funciones nuevas (se cotizan aparte)"],
   },
   {
     idx: "C",
     name: "Web + voces",
     price: "desde 250€/mes",
-    meta: "el más pedido: C2",
+    meta: "recomendado: C2",
     para: "Para el negocio que quiere que le escuchen cada semana, no solo cuando hay oferta.",
     lineas: [
       ["C1 — 2 vídeos/mes + web cuidada", "300€/mes"],
       ["C2 — 3 vídeos/mes (tendencia · tipo cliente real · podcast) + web cuidada", "400€/mes"],
       ["C4 — solo los 2 vídeos, sin web", "250€/mes"],
     ],
-    entra: ["Todo lo de Web viva", "Los vídeos de tu paquete"],
+    entra: ["Todo lo de Web viva", "Los vídeos de tu paquete", "Recomendación para empezar: asistente con 300 mensajes/mes incluidos"],
     noentra: ["Vídeos fuera del paquete", "Guiones con briefing largo (se cotiza)"],
   },
   {
-    idx: "D",
-    name: "Un mes para probarme",
-    price: "90€",
-    meta: "una pieza · sin compromiso",
-    para: "Para escépticos sanos. Un vídeo o una mejora concreta, entregada a tu nombre. Si no sirve, no vuelves a saber de mí.",
-    lineas: [["Un vídeo o una mejora definida", "90€"]],
-    entra: ["Una pieza cerrada antes de empezar", "Entregada dentro del mes"],
-    noentra: ["Nada recurrente — si te convence: A, B o C"],
+    idx: "E",
+    name: "A tu manera",
+    price: "a medida",
+    meta: "cuéntame qué necesitas y te lo presupuesto",
+    para: "¿No encajas en ningún combo? Cuéntame qué necesitas por WhatsApp y te digo qué haría y cuánto cuesta — sin compromiso y en cristiano.",
+    lineas: [["Presupuesto personalizado, cerrado por escrito", "según lo que necesites"]],
+    entra: ["Lo que tu negocio pida", "Precio cerrado antes de empezar"],
+    noentra: ["Nada escondido — todo se habla antes"],
   },
 ];
 
@@ -91,14 +91,14 @@ const COMBOS_CA: Combo[] = [
     meta: "engegada rebaixada · jo la cuido · 1r mes gratis",
     para: "Per a qui vol oblidar-se de la web i tenir-la sempre al dia, sense trucar ningú més. Pagues 400€ i no veus cap altra factura fins al mes 2 — per a tu és com pagar només l'engegada.",
     lineas: [["Engegada completa", "400€"], ["Primer mes de manteniment", "gratis"], ["Manteniment (des del mes 2)", "100€/mes"]],
-    entra: ["Allotjament i seguretat", "Fins a 2 canvis petits al mes", "Suport per WhatsApp"],
+    entra: ["Allotjament i seguretat", "Fins a 2 canvis petits al mes", "Suport per WhatsApp", "Recomanació per començar: assistent amb 300 missatges/mes inclosos"],
     noentra: ["Redissenys", "Funcions noves (es pressuposten a part)"],
   },
   {
     idx: "C",
     name: "Web + veus",
     price: "des de 250€/mes",
-    meta: "el més demanat: C2",
+    meta: "recomanat: C2",
     para: "Per al negoci que vol que l'escoltin cada setmana, no només quan hi ha oferta.",
     lineas: [
       ["C1 — 2 vídeos/mes + web cuidada", "300€/mes"],
@@ -109,14 +109,14 @@ const COMBOS_CA: Combo[] = [
     noentra: ["Vídeos fora del paquet", "Guións amb briefing llarg (es pressuposta)"],
   },
   {
-    idx: "D",
-    name: "Un mes per provar-me",
-    price: "90€",
-    meta: "una peça · sense compromís",
-    para: "Per a escèptics sans. Un vídeo o una millora concreta, lliurada al teu nom. Si no serveix, no tornaràs a saber de mi.",
-    lineas: [["Un vídeo o una millora definida", "90€"]],
-    entra: ["Una peça tancada abans de començar", "Lliurada dins del mes"],
-    noentra: ["Res recurrent — si et convenç: A, B o C"],
+    idx: "E",
+    name: "A la teva manera",
+    price: "a mida",
+    meta: "explica'm què necessites i te'l pressuposto",
+    para: "No encaixes en cap combo? Explica'm què necessites per WhatsApp i et dic què faria i quant costa — sense compromís i en cristià.",
+    lineas: [["Pressupost personalitzat, tancat per escrit", "segons el que necessitis"]],
+    entra: ["El que el teu negoci demani", "Preu tancat abans de començar"],
+    noentra: ["Res amagat — tot es parla abans"],
   },
 ];
 
@@ -143,14 +143,14 @@ const COMBOS_EN: Combo[] = [
     meta: "reduced setup · I take care of it · 1st month free",
     para: "For those who want to forget about the website and always have it up to date, without calling anyone else. You pay €400 and don't see another invoice until month 2 — for you it's like paying only the setup.",
     lineas: [["Full setup", "€400"], ["First maintenance month", "free"], ["Maintenance (from month 2)", "€100/month"]],
-    entra: ["Hosting and security", "Up to 2 small changes a month", "WhatsApp support"],
+    entra: ["Hosting and security", "Up to 2 small changes a month", "WhatsApp support", "Recommendation to start: assistant with 300 messages/month included"],
     noentra: ["Redesigns", "New features (quoted separately)"],
   },
   {
     idx: "C",
     name: "Website + voices",
     price: "from €250/month",
-    meta: "most requested: C2",
+    meta: "recommended: C2",
     para: "For the business that wants to be heard every week, not just when there's a sale.",
     lineas: [
       ["C1 — 2 videos/month + cared-for website", "€300/month"],
@@ -161,14 +161,14 @@ const COMBOS_EN: Combo[] = [
     noentra: ["Videos outside the package", "Scripts with a long briefing (quoted)"],
   },
   {
-    idx: "D",
-    name: "One month to try me",
-    price: "€90",
-    meta: "one piece · no strings",
-    para: "For healthy sceptics. One video or one specific improvement, delivered under your name. If it's no good, you'll never hear from me again.",
-    lineas: [["One video or one defined improvement", "€90"]],
-    entra: ["One piece closed before we start", "Delivered within the month"],
-    noentra: ["Nothing recurring — if it convinces you: A, B or C"],
+    idx: "E",
+    name: "Your way",
+    price: "custom",
+    meta: "tell me what you need and I'll quote it",
+    para: "Don't fit any combo? Tell me what you need on WhatsApp and I'll tell you what I'd do and what it costs — no strings, in plain words.",
+    lineas: [["Custom quote, closed in writing", "depends on what you need"]],
+    entra: ["Whatever your business needs", "Fixed price before we start"],
+    noentra: ["Nothing hidden — everything is discussed first"],
   },
 ];
 
@@ -194,14 +194,14 @@ const COMBOS_IT: Combo[] = [
     meta: "avvio scontato · lo curo io · 1º mese gratis",
     para: "Per chi vuole dimenticarsi del sito e averlo sempre aggiornato, senza chiamare nessun altro. Paghi 400 € e non vedi un'altra fattura fino al mese 2 — per te è come pagare solo l'avvio.",
     lineas: [["Avvio completo", "400 €"], ["Primo mese di manutenzione", "gratis"], ["Manutenzione (dal mese 2)", "100 €/mese"]],
-    entra: ["Hosting e sicurezza", "Fino a 2 piccole modifiche al mese", "Supporto via WhatsApp"],
+    entra: ["Hosting e sicurezza", "Fino a 2 piccole modifiche al mese", "Supporto via WhatsApp", "Consiglio per iniziare: assistente con 300 messaggi/mese inclusi"],
     noentra: ["Restyling", "Nuove funzioni (preventivabili a parte)"],
   },
   {
     idx: "C",
     name: "Sito + voci",
     price: "da 250 €/mese",
-    meta: "il più richiesto: C2",
+    meta: "consigliato: C2",
     para: "Per l'attività che vuole farsi sentire ogni settimana, non solo quando c'è l'offerta.",
     lineas: [
       ["C1 — 2 video/mese + sito curato", "300 €/mese"],
@@ -212,14 +212,14 @@ const COMBOS_IT: Combo[] = [
     noentra: ["Video fuori dal pacchetto", "Script con briefing lungo (preventivabile)"],
   },
   {
-    idx: "D",
-    name: "Un mese per provarmi",
-    price: "90 €",
-    meta: "un pezzo · nessun vincolo",
-    para: "Per scettici sani. Un video o un miglioramento concreto, consegnato a tuo nome. Se non serve, non risentirai più parlare di me.",
-    lineas: [["Un video o un miglioramento definito", "90 €"]],
-    entra: ["Un pezzo chiuso prima di iniziare", "Consegnato entro il mese"],
-    noentra: ["Niente di ricorrente — se ti convince: A, B o C"],
+    idx: "E",
+    name: "A modo tuo",
+    price: "su misura",
+    meta: "dimmi cosa ti serve e te lo preventivo",
+    para: "Non rientri in nessun combo? Raccontami cosa ti serve su WhatsApp e ti dico cosa farei e quanto costa — senza impegno e in parole semplici.",
+    lineas: [["Preventivo personalizzato, chiuso per iscritto", "in base alle tue esigenze"]],
+    entra: ["Quello che serve alla tua attività", "Prezzo chiuso prima di iniziare"],
+    noentra: ["Niente di nascosto — tutto si discute prima"],
   },
 ];
 
@@ -245,14 +245,14 @@ const COMBOS_DE: Combo[] = [
     meta: "vergünstigter Start · ich kümmere mich · 1. Monat gratis",
     para: "Für alle, die die Website vergessen wollen und sie trotzdem immer aktuell haben, ohne noch jemanden anzurufen. Du zahlst 400 € und siehst bis Monat 2 keine weitere Rechnung — für dich ist es, als zahltest du nur den Start.",
     lineas: [["Kompletter Start", "400 €"], ["Erster Pflegemonat", "gratis"], ["Pflege (ab Monat 2)", "100 €/Monat"]],
-    entra: ["Hosting und Sicherheit", "Bis zu 2 kleine Änderungen im Monat", "WhatsApp-Support"],
+    entra: ["Hosting und Sicherheit", "Bis zu 2 kleine Änderungen im Monat", "WhatsApp-Support", "Empfehlung zum Start: Assistent mit 300 Nachrichten/Monat inklusive"],
     noentra: ["Redesigns", "Neue Funktionen (separat kalkuliert)"],
   },
   {
     idx: "C",
     name: "Website + Stimmen",
     price: "ab 250 €/Monat",
-    meta: "am häufigsten gewählt: C2",
+    meta: "empfohlen: C2",
     para: "Für den Betrieb, der jede Woche gehört werden will, nicht nur beim Angebot.",
     lineas: [
       ["C1 — 2 Videos/Monat + gepflegte Website", "300 €/Monat"],
@@ -263,14 +263,14 @@ const COMBOS_DE: Combo[] = [
     noentra: ["Videos außerhalb des Pakets", "Skripte mit langem Briefing (kalkulierbar)"],
   },
   {
-    idx: "D",
-    name: "Ein Monat zum Ausprobieren",
-    price: "90 €",
-    meta: "ein Stück · unverbindlich",
-    para: "Für gesunde Skeptiker:innen. Ein Video oder eine konkrete Verbesserung, geliefert auf deinen Namen. Wenn es nichts bringt, hörst du nie wieder von mir.",
-    lineas: [["Ein Video oder eine definierte Verbesserung", "90 €"]],
-    entra: ["Ein Stück, vor Beginn festgelegt", "Innerhalb des Monats geliefert"],
-    noentra: ["Nichts Wiederkehrendes — wenn es überzeugt: A, B oder C"],
+    idx: "E",
+    name: "Ganz nach dir",
+    price: "nach Maß",
+    meta: "sag mir, was du brauchst, und ich kalkuliere es",
+    para: "Passt kein Combo? Erzähl mir auf WhatsApp, was du brauchst, und ich sage dir, was ich tun würde und was es kostet — unverbindlich und in klaren Worten.",
+    lineas: [["Individuelles Angebot, schriftlich festgelegt", "je nachdem, was du brauchst"]],
+    entra: ["Was dein Betrieb braucht", "Festpreis vor Beginn"],
+    noentra: ["Nichts versteckt — alles wird vorher besprochen"],
   },
 ];
 
@@ -296,14 +296,14 @@ const COMBOS_FR: Combo[] = [
     meta: "démarrage réduit · je m'en occupe · 1er mois offert",
     para: "Pour ceux qui veulent oublier leur site tout en l'ayant toujours à jour, sans appeler personne d'autre. Tu paies 400 € et tu ne vois pas d'autre facture avant le mois 2 — pour toi, c'est comme ne payer que le démarrage.",
     lineas: [["Démarrage complet", "400 €"], ["Premier mois de maintenance", "offert"], ["Maintenance (à partir du mois 2)", "100 €/mois"]],
-    entra: ["Hébergement et sécurité", "Jusqu'à 2 petites modifications par mois", "Support par WhatsApp"],
+    entra: ["Hébergement et sécurité", "Jusqu'à 2 petites modifications par mois", "Support par WhatsApp", "Recommandation pour démarrer : assistant avec 300 messages/mois inclus"],
     noentra: ["Refontes", "Nouvelles fonctions (devis à part)"],
   },
   {
     idx: "C",
     name: "Site + voix",
     price: "à partir de 250 €/mois",
-    meta: "le plus demandé : C2",
+    meta: "recommandé : C2",
     para: "Pour le commerce qui veut être entendu chaque semaine, pas seulement quand il y a une promo.",
     lineas: [
       ["C1 — 2 vidéos/mois + site entretenu", "300 €/mois"],
@@ -314,14 +314,14 @@ const COMBOS_FR: Combo[] = [
     noentra: ["Vidéos hors forfait", "Scripts avec briefing long (sur devis)"],
   },
   {
-    idx: "D",
-    name: "Un mois pour m'essayer",
-    price: "90 €",
-    meta: "une pièce · sans engagement",
-    para: "Pour les sceptiques sains. Une vidéo ou une amélioration concrète, livrée à ton nom. Si ça ne sert pas, tu n'entendras plus parler de moi.",
-    lineas: [["Une vidéo ou une amélioration définie", "90 €"]],
-    entra: ["Une pièce fermée avant de commencer", "Livrée dans le mois"],
-    noentra: ["Rien de récurrent — si ça te convainc : A, B ou C"],
+    idx: "E",
+    name: "À ta façon",
+    price: "sur mesure",
+    meta: "dis-moi ce qu'il te faut et je te le devis",
+    para: "Aucun forfait ne te va ? Raconte-moi ce qu'il te faut sur WhatsApp et je te dis ce que je ferais et combien ça coûte — sans engagement et en mots simples.",
+    lineas: [["Devis personnalisé, ferme par écrit", "selon tes besoins"]],
+    entra: ["Ce que ton commerce demande", "Prix ferme avant de commencer"],
+    noentra: ["Rien de caché — tout se discute avant"],
   },
 ];
 
@@ -343,7 +343,8 @@ const CONDICIONES_ES: string[] = [
   "Combo B: el primer mes de mantenimiento es gratis; la primera factura llega en el mes 2.",
   "Combo C1: sin setup aparte (300€/mes), y el primer mes a 150€ (50% dto.); desde el mes 2, su precio real.",
   "Treinta días sin pago → el servicio se pausa. Sin drama ni letra pequeña.",
-  "Combo D con web: la web y tu primer vídeo se entregan juntos — tu mes de prueba empieza cuando lo tienes en la mano, no cuando firmamos.",
+  "Asistente con límite fijo: 300 mensajes/mes incluidos. Si te los pasas, se cotiza aparte — y te aviso antes, no después.",
+  "¿No sabes qué necesitas? Cuéntamelo por WhatsApp: te lo presupuesto en 24 h, sin compromiso.",
   "¿Dudas con algún punto? Pregunta antes de firmar: te lo explico con ejemplos de tu negocio, en cristiano.",
 ];
 
@@ -356,7 +357,8 @@ const CONDICIONES_CA: string[] = [
   "Combo B: el primer mes de manteniment és gratis; la primera factura arriba al mes 2.",
   "Combo C1: sense setup a part (300€/mes), i el primer mes a 150€ (50% dte.); des del mes 2, el seu preu real.",
   "Trenta dies sense pagament → el servei es pausa. Sense drama ni lletra petita.",
-  "Combo D amb web: la web i el teu primer vídeo es lliuren junts — el teu mes de prova comença quan ho tens a la mà, no quan signem.",
+  "Assistent amb límit fix: 300 missatges/mes inclosos. Si te'ls passes, es pressuposta a part — i t'aviso abans, no després.",
+  "No saps què necessites? Explica-m'ho per WhatsApp: te'l pressuposto en 24 h, sense compromís.",
   "Dubtes amb algun punt? Pregunta abans de signar: t'ho explico amb exemples del teu negoci, en cristià.",
 ];
 
@@ -369,7 +371,8 @@ const CONDICIONES_EN: string[] = [
   "Combo B: the first maintenance month is free; the first invoice arrives in month 2.",
   "Combo C1: no separate setup (€300/month), and the first month at €150 (50% off); from month 2, its real price.",
   "Thirty days without payment → the service pauses. No drama, no fine print.",
-  "Combo D with website: the website and your first video are delivered together — your trial month starts when you have it in hand, not when we sign.",
+  "Assistant with a fixed cap: 300 messages/month included. If you go over, it's quoted separately — and I tell you first, not after.",
+  "Not sure what you need? Tell me on WhatsApp: I'll quote it within 24 h, no strings.",
   "Unsure about any point? Ask before signing: I'll explain it with examples from your business, in plain words.",
 ];
 
@@ -382,7 +385,8 @@ const CONDICIONES_IT: string[] = [
   "Combo B: il primo mese di manutenzione è gratis; la prima fattura arriva al mese 2.",
   "Combo C1: senza setup a parte (300 €/mese), e il primo mese a 150 € (50% sconto); dal mese 2, il suo prezzo reale.",
   "Trenta giorni senza pagamento → il servizio si mette in pausa. Niente drammi né clausole nascoste.",
-  "Combo D con sito: il sito e il tuo primo video si consegnano insieme — il tuo mese di prova inizia quando ce l'hai in mano, non quando firmiamo.",
+  "Assistente con limite fisso: 300 messaggi/mese inclusi. Se li superi, si preventiva a parte — e te lo dico prima, non dopo.",
+  "Non sai cosa ti serve? Raccontamelo su WhatsApp: te lo preventivo entro 24 ore, senza impegno.",
   "Dubbi su qualche punto? Chiedi prima di firmare: te lo spiego con esempi della tua attività, in parole semplici.",
 ];
 
@@ -395,7 +399,8 @@ const CONDICIONES_DE: string[] = [
   "Combo B: Der erste Pflegemonat ist gratis; die erste Rechnung kommt in Monat 2.",
   "Combo C1: Ohne separates Setup (300 €/Monat), und der erste Monat für 150 € (50 % Rabatt); ab Monat 2 der echte Preis.",
   "Dreißig Tage ohne Zahlung → der Service pausiert. Kein Drama, kein Kleingedrucktes.",
-  "Combo D mit Website: Website und dein erstes Video werden zusammen geliefert — dein Probemonat beginnt, wenn du es in der Hand hast, nicht wenn wir unterschreiben.",
+  "Assistent mit festem Limit: 300 Nachrichten/Monat inklusive. Wenn du drüberliegst, wird es separat kalkuliert — und ich sage es dir vorher, nicht hinterher.",
+  "Du weißt nicht, was du brauchst? Schreib mir auf WhatsApp: Ich kalkuliere es innerhalb von 24 Stunden, unverbindlich.",
   "Unsicher bei einem Punkt? Frag vor dem Unterschreiben: Ich erkläre es dir an Beispielen aus deinem Betrieb, in klaren Worten.",
 ];
 
@@ -408,7 +413,8 @@ const CONDICIONES_FR: string[] = [
   "Combo B : le premier mois de maintenance est offert ; la première facture arrive au mois 2.",
   "Combo C1 : sans setup à part (300 €/mois), et le premier mois à 150 € (-50 %) ; à partir du mois 2, son vrai prix.",
   "Trente jours sans paiement → le service se met en pause. Pas de drame ni de clauses cachées.",
-  "Combo D avec site : le site et ta première vidéo sont livrés ensemble — ton mois d'essai commence quand tu l'as en main, pas quand on signe.",
+  "Assistant avec un plafond fixe : 300 messages/mois inclus. Si tu dépasses, c'est devisé à part — et je te le dis avant, pas après.",
+  "Tu ne sais pas ce qu'il te faut ? Écris-moi sur WhatsApp : je te le devis sous 24 h, sans engagement.",
   "Un doute sur un point ? Demande avant de signer : je te l'explique avec des exemples de ton commerce, en mots simples.",
 ];
 
@@ -424,6 +430,17 @@ const WA_NUM = "34674979752";
 
 function waMensaje(lang: Parameters<typeof tr>[0], c: Combo, nombre: string): string {
   const n = nombre.trim().replace(/\s+/g, " ").slice(0, 60);
+  // combo E (a medida): mensaje abierto, sin precios — se cuenta lo que se necesita
+  if (c.idx === "E") {
+    const cuerpoE = tr(lang,
+      `Hola Gerard, vengo de webprodev.eu y quería contarte lo que necesito para que me hagas un presupuesto a medida. ¿Cuándo te viene bien?`,
+      `Hola Gerard, vinc de webprodev.eu i volia explicar-te què necessito perquè em facis un pressupost a mida. Quan et va bé?`,
+      `Hi Gerard, I'm writing from webprodev.eu and I wanted to tell you what I need so you can give me a custom quote. When works for you?`,
+      `Ciao Gerard, scrivo da webprodev.eu e volevo raccontarti cosa mi serve perché tu mi faccia un preventivo su misura. Quando ti va bene?`,
+      `Hallo Gerard, ich schreibe von webprodev.eu und wollte dir erzählen, was ich brauche, damit du mir ein Angebot nach Maß machst. Wann passt es dir?`,
+      `Bonjour Gerard, j'écris depuis webprodev.eu et je voulais te raconter ce qu'il me faut pour que tu me fasses un devis sur mesure. Quand est-ce que ça te va ?`);
+    return `https://wa.me/${WA_NUM}?text=${encodeURIComponent(cuerpoE)}`;
+  }
   const cuerpo = n
     ? tr(lang,
         `Hola Gerard, me llamo ${n}. Vengo de webprodev.eu y me interesa el combo ${c.idx} — ${c.name} (${c.price}). Me gustaría hablarlo contigo antes de decidir nada. ¿Cuándo te viene bien?`,
@@ -439,6 +456,19 @@ function waMensaje(lang: Parameters<typeof tr>[0], c: Combo, nombre: string): st
         `Ciao Gerard, scrivo da webprodev.eu e mi interessa il combo ${c.idx} — ${c.name} (${c.price}). Mi piacerebbe parlarne con te prima di decidere. Quando ti va bene?`,
         `Hallo Gerard, ich schreibe von webprodev.eu und interessiere mich für Combo ${c.idx} — ${c.name} (${c.price}). Ich würde gerne mit dir darüber sprechen, bevor ich mich entscheide. Wann passt es dir?`,
         `Bonjour Gerard, j'écris depuis webprodev.eu et le combo ${c.idx} — ${c.name} (${c.price}) m'intéresse. J'aimerais en parler avec toi avant de me décider. Quand est-ce que ça te va ?`);
+  return `https://wa.me/${WA_NUM}?text=${encodeURIComponent(cuerpo)}`;
+}
+
+/** v3.93 (Gerard): cada línea de precio de los combos A y C lleva su propio
+    enlace — sin ambigüedad sobre qué opción se está preguntando. */
+function waMensajeLinea(lang: Parameters<typeof tr>[0], c: Combo, linea: readonly [string, string]): string {
+  const cuerpo = tr(lang,
+    `Hola Gerard, vengo de webprodev.eu y me interesa «${linea[0]}» (${linea[1]}) del combo ${c.idx}. ¿Cuándo te viene bien?`,
+    `Hola Gerard, vinc de webprodev.eu i m'interessa «${linea[0]}» (${linea[1]}) del combo ${c.idx}. Quan et va bé?`,
+    `Hi Gerard, I'm writing from webprodev.eu and I'm interested in "${linea[0]}" (${linea[1]}) from combo ${c.idx}. When works for you?`,
+    `Ciao Gerard, scrivo da webprodev.eu e mi interessa «${linea[0]}» (${linea[1]}) del combo ${c.idx}. Quando ti va bene?`,
+    `Hallo Gerard, ich schreibe von webprodev.eu und interessiere mich für „${linea[0]}" (${linea[1]}) aus Combo ${c.idx}. Wann passt es dir?`,
+    `Bonjour Gerard, j'écris depuis webprodev.eu et le « ${linea[0]} » (${linea[1]}) du combo ${c.idx} m'intéresse. Quand est-ce que ça te va ?`);
   return `https://wa.me/${WA_NUM}?text=${encodeURIComponent(cuerpo)}`;
 }
 
@@ -512,8 +542,8 @@ export default function Trato() {
             v: tr(lang, "desde 300€/mes", "des de 300€/mes", "from €300/month", "da 300 €/mese", "ab 300 €/Monat", "dès 300 €/mois"),
           },
           {
-            k: tr(lang, "Prueba", "Prova", "Trial", "Prova", "Probe", "Essai"),
-            v: tr(lang, "90€, sin compromiso", "90€, sense compromís", "€90, no strings", "90 €, senza impegno", "90 €, unverbindlich", "90 €, sans engagement"),
+            k: tr(lang, "A tu manera", "A la teva manera", "Your way", "A modo tuo", "Ganz nach dir", "À ta façon"),
+            v: tr(lang, "a medida — cuéntame qué necesitas", "a mida — explica'm què necessites", "custom — tell me what you need", "su misura — dimmi cosa ti serve", "nach Maß — sag mir, was du brauchst", "sur mesure — dis-moi ce qu'il te faut"),
           },
         ].map((r) => (
           <div key={r.k} className="border border-ink/18 bg-paper px-5 py-4 dark:border-nink/18 dark:bg-night">
@@ -532,12 +562,12 @@ export default function Trato() {
             data-nota={
               c.idx === "B"
                 ? tr(lang,
-                    "arranque 400€ y 100€/mes desde el mes 2; primer mes de mantenimiento gratis",
-                    "engegada 400€ i 100€/mes des del mes 2; primer mes de manteniment gratis",
-                    "€400 setup and €100/month from month 2; first maintenance month free",
-                    "avvio 400 € e 100 €/mese dal mese 2; primo mese di manutenzione gratis",
-                    "400 € Start und 100 €/Monat ab Monat 2; erster Pflegemonat gratis",
-                    "démarrage 400 € et 100 €/mois dès le mois 2 ; premier mois de maintenance offert")
+                    "arranque 400€ y 100€/mes desde el mes 2; primer mes de mantenimiento gratis; rescate de la web: 2–3 mensualidades, escrito",
+                    "engegada 400€ i 100€/mes des del mes 2; primer mes de manteniment gratis; rescat de la web: 2–3 mensualitats, per escrit",
+                    "€400 setup and €100/month from month 2; first maintenance month free; website buyout: 2–3 monthly fees, in writing",
+                    "avvio 400 € e 100 €/mese dal mese 2; primo mese di manutenzione gratis; riscatto del sito: 2–3 mensilità, per iscritto",
+                    "400 € Start und 100 €/Monat ab Monat 2; erster Pflegemonat gratis; Ablöse der Website: 2–3 Monatsraten, schriftlich",
+                    "démarrage 400 € et 100 €/mois dès le mois 2 ; premier mois de maintenance offert ; rachat du site : 2-3 mensualités, par écrit")
                 : c.idx === "C"
                   ? tr(lang,
                       "mensualidad según plan, sin permanencia; rescate de la web: 2–3 mensualidades",
@@ -558,12 +588,12 @@ export default function Trato() {
                 <p className="mt-4 max-w-[280px] font-mono text-[13px] leading-relaxed text-ink">
                   {c.idx === "B"
                     ? tr(lang,
-                        "condiciones a la vista: 400€ de arranque y 100€/mes desde el mes 2 (el primer mes entra gratis).",
-                        "condicions a la vista: 400€ d'engegada i 100€/mes des del mes 2 (el primer mes hi entra gratis).",
-                        "terms in plain sight: €400 setup and €100/month from month 2 (the first month is on us).",
-                        "condizioni in chiaro: 400 € di avvio e 100 €/mese dal mese 2 (il primo mese è incluso).",
-                        "Bedingungen offen: 400 € Start und 100 €/Monat ab Monat 2 (der erste Monat ist inklusive).",
-                        "conditions en clair : 400 € de démarrage puis 100 €/mois dès le mois 2 (le premier mois est offert).")
+                        "condiciones a la vista: 400€ de arranque y 100€/mes desde el mes 2 (el primer mes entra gratis). La web se rescata por 2–3 mensualidades, escrito — jamás de rehén.",
+                        "condicions a la vista: 400€ d'engegada i 100€/mes des del mes 2 (el primer mes hi entra gratis). La web es rescata per 2–3 mensualitats, per escrit — mai ostatge.",
+                        "terms in plain sight: €400 setup and €100/month from month 2 (the first month is on us). The website can be bought out for 2–3 monthly fees, in writing — never a hostage.",
+                        "condizioni in chiaro: 400 € di avvio e 100 €/mese dal mese 2 (il primo mese è incluso). Il sito si riscatta con 2–3 mensilità, per iscritto — mai ostaggio.",
+                        "Bedingungen offen: 400 € Start und 100 €/Monat ab Monat 2 (der erste Monat ist inklusive). Die Website löst du für 2–3 Monatsraten aus — schriftlich, nie eine Geisel.",
+                        "conditions en clair : 400 € de démarrage puis 100 €/mois dès le mois 2 (le premier mois est offert). Le site se rachète pour 2-3 mensualités, par écrit — jamais en otage.")
                     : tr(lang,
                         "condiciones a la vista: mensualidad según el plan, sin permanencia. La web se rescata por 2–3 mensualidades, escrito.",
                         "condicions a la vista: mensualitat segons el pla, sense permanència. La web es rescata per 2–3 mensualitats, per escrit.",
@@ -583,7 +613,7 @@ export default function Trato() {
                 {tr(lang, "hablar de este combo ↗", "parlar d'aquest combo ↗", "talk about this combo ↗", "parla di questo combo ↗", "über dieses Combo sprechen ↗", "parler de ce combo ↗")}
               </button>
               <p className="mt-2 max-w-[240px] font-mono text-[11.5px] leading-snug text-mute">
-                {tr(lang, "no es un pago — se abre WhatsApp para hablarlo", "no és un pagament — s'obre WhatsApp per parlar-ne", "not a payment — it opens WhatsApp to talk it over", "non è un pagamento — apre WhatsApp per parlarne", "keine Zahlung — öffnet WhatsApp zum Reden", "pas un paiement — ouvre WhatsApp pour en parler")}
+                {tr(lang, "hablemos primero — sin compromiso", "parlem primer — sense compromís", "let's talk first — no strings", "parliamone prima — senza impegno", "erst reden — unverbindlich", "parlons d'abord — sans engagement")}
               </p>
             </div>
 
@@ -593,7 +623,15 @@ export default function Trato() {
                 {c.lineas.map((l, i) => (
                   <div key={i} className="flex items-baseline justify-between gap-4 border-b border-ink/10 pb-2.5">
                     <dt className="font-mono text-[13px] leading-relaxed text-ink">{l[0]}</dt>
-                    <dd className="whitespace-nowrap font-sans font-medium text-ink">{l[1]}</dd>
+                    <dd className="flex items-baseline gap-3 whitespace-nowrap">
+                      <span className="font-sans font-medium text-ink">{l[1]}</span>
+                      {(c.idx === "A" || c.idx === "C") && (
+                        <a href={waMensajeLinea(lang, c, l)} target="_blank" rel="noopener noreferrer"
+                          className="lbl text-ochre transition-colors hover:text-ink">
+                          {tr(lang, "preguntar ↗", "preguntar ↗", "ask ↗", "chiedere ↗", "fragen ↗", "demander ↗")}
+                        </a>
+                      )}
+                    </dd>
                   </div>
                 ))}
               </dl>

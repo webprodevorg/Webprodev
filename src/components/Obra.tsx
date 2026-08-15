@@ -37,7 +37,7 @@ export default function Obra() {
 
       <WordReveal
         as="h2"
-        text={tr(lang, "Pruebas, no promesas.", "Proves, no promeses.", "Proof, not promises.", "Prove, non promesse.", "Belege, keine Versprechen.", "Des preuves, pas des promesses.")}
+        text={tr(lang, "Hecho en el taller, medido en la calle.", "Fet al taller, mesurat al carrer.", "Made in the workshop, measured on the street.", "Fatto in officina, misurato per strada.", "In der Werkstatt gemacht, auf der Straße gemessen.", "Fait à l\'atelier, mesuré dans la rue.")}
         className="mb-16 font-sans font-medium text-h2 md:mb-24"
       />
 
@@ -75,17 +75,7 @@ export default function Obra() {
       </ul>
       <div aria-hidden className="border-t border-ink/18" />
 
-      {/* statement que se enciende con el scroll */}
-      <Fill
-        text={tr(lang,
-          "Dos negocios de aquí. Cero plantillas. Cero humo. Resultados que se cuentan en visitas y en llamadas.",
-          "Dos negocis d'aquí. Zero plantilles. Zero fum. Resultats que es compten en visites i en trucades.",
-          "Two businesses from here. Zero templates. Zero hype. Results you can count in visits and calls.",
-          "Due attività di qui. Zero template. Zero fumo. Risultati che si contano in visite e telefonate.",
-          "Zwei Betriebe von hier. Null Templates. Null Hype. Ergebnisse, die man in Besuchen und Anrufen zählt.",
-          "Deux commerces d'ici. Zéro template. Zéro fumée. Des résultats qui se comptent en visites et en appels.")}
-        className="mx-auto mt-28 max-w-4xl text-center font-sans font-medium text-h2 md:mt-40"
-      />
+      
 
       {/* imagen flotante que sigue el puntero (solo desktop)
           v3.11: solo existe en el DOM cuando hay caso activo — antes se

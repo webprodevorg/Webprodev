@@ -13,14 +13,13 @@ import Motor from "@/components/Motor";
 import Voces from "@/components/Voces";
 import Obra from "@/components/Obra";
 import Galeria from "@/components/Galeria";
-import CasoEstrella from "@/components/CasoEstrella";
 import Trato from "@/components/Trato";
 import Metodo from "@/components/Metodo";
-import StackTaller from "@/components/StackTaller";
 import Herramientas from "@/components/Herramientas";
 import Faq from "@/components/Faq";
 import Bitacora from "@/components/Bitacora";
 import Contacto from "@/components/Contacto";
+import FooterLegal from "@/components/FooterLegal";
 import DockLazy from "@/components/DockLazy";
 import { getPreguntas } from "@/lib/faq";
 import { tr, type Lang } from "@/lib/i18n";
@@ -166,19 +165,15 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
         <Motor />
         <Voces />
         <Obra />
-<CasoEstrella />
-          <Galeria />
-          <Trato />
+        <Trato />
         <Metodo />
-        {/* v3.49 (Gerard): el muro de «clientes inventados» de las agencias,
-            pero honesto — herramientas REALES del taller, nombradas en texto
-            (uso referencial legal; sus logos solo con permiso) y la frase que
-            ninguna agencia firma: no son clientes, pagamos por ellas. */}
-        <StackTaller />
-        <Herramientas />
+                <Herramientas />
         <Faq />
         <Bitacora />
         <Contacto />
+        {/* v3.93 (Gerard): la pared del taller cierra la página y el pie legal la remata */}
+        <Galeria />
+        <FooterLegal />
       </main>
       <DockLazy />
     </>
