@@ -29,12 +29,15 @@ export async function enviarCorreo(to: string, subject: string, text: string, fr
     calculadora llega bonito (HTML) y legible (texto) a la vez.
     v3.73: `from` por propósito (presupuesto@ / news@ / hola@). */
 /** Envío con cuerpo HTML (visual) + texto plano.
-    v3.80: devuelve { ok, error } para poder diagnosticar rechazos reales. */
-export async function enviarCorreoHtml(to: string, subject: string, html: string, text: string, from?: string): Promise<{ ok: boolean; error?: string }> {
+    v3.80: devuelve { ok, error } para poder diagnosticar rechazos reales.
+    v3.94: `attachments` opcional ([{ content: base64, filename }]) — para
+    mandarle a Gerard el audio del plan por correo. */
+export async function enviarCorreoHtml(to: string, subject: string, html: string, text: string, from?: string, attachments?: { content: string; filename: string }[]): Promise<{ ok: boolean; error?: string }> {
   if (!RESEND_KEY) return { ok: false, error: "RESEND_API_KEY vacía" };
   try {
     const body: Record<string, unknown> = { from: from ?? RESEND_FROM, to: [to], subject, text };
     if (html.trim()) body.html = html;
+    if (attachments?.length) body.attachments = attachments;
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_KEY}` },

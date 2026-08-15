@@ -29,6 +29,10 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   eslint: { ignoreDuringBuilds: true },
+  // v3.94: msedge-tts trae su propio `ws` — si Next lo bundlea, choca con
+  // su versión (b.mask is not a function). Fuera del bundle: se requiere
+  // desde node_modules en runtime.
+  serverExternalPackages: ["msedge-tts", "ws"],
   images: {
     // v3.11: next/image optimiza (AVIF primero, WebP de respaldo) y cachea
     // un mes en el navegador. Todo local: cero CDNs externas.

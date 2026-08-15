@@ -11,6 +11,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead, upsertLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
+import { sintetiza } from "@/lib/tts";
+import { guionPlan } from "@/lib/guion";
+import { avisaGerardAudio } from "@/lib/audioGerard";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -394,5 +397,28 @@ export async function POST(req: NextRequest) {
     console.warn(`[plan] envío fallido ${email} · RESEND_FROM=${process.env.RESEND_FROM ?? "(default presupuesto@webprodev.eu)"} · ${res.error}`);
     return NextResponse.json({ ok: true, enviado: false, detalle: res.error ?? "Resend rechazó el envío" });
   }
-  return NextResponse.json({ ok: true, enviado: true });
+
+  // v3.94 (Gerard): el audio del plan + la ficha del lead, a SU correo,
+  // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
+  let audioGerard = false;
+  try {
+    const guion = guionPlan(lang, nombre, resultado);
+    const audio = await sintetiza(guion, lang);
+    if (audio) {
+      audioGerard = await avisaGerardAudio({
+        origen: "calculadora",
+        nombre,
+        email,
+        telefono,
+        lang,
+        respuestas,
+        mensajeLibre,
+        plan: `${String(resultado.combo ?? "")} — ${String(resultado.comboNombre ?? "")}`,
+        precio: `${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${String(resultado.mensual)}` : ""}`,
+      }, audio, guion);
+    }
+  } catch (e) {
+    console.warn("[plan] audio a Gerard falló:", e instanceof Error ? e.message.slice(0, 120) : e);
+  }
+  return NextResponse.json({ ok: true, enviado: true, audio_gerard: audioGerard });
 }

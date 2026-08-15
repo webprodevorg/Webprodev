@@ -6,6 +6,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
+import { sintetiza } from "@/lib/tts";
+import { guionDiagnostico } from "@/lib/guion";
+import { avisaGerardAudio } from "@/lib/audioGerard";
 import { CAT_LABEL, type Informe } from "@/lib/audit";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -246,5 +249,27 @@ export async function POST(req: NextRequest) {
   if (!res.ok) {
     return NextResponse.json({ ok: true, enviado: false, detalle: res.error ?? "Resend rechazó el envío" });
   }
-  return NextResponse.json({ ok: true, enviado: true });
+
+  // v3.94 (Gerard): el audio del diagnóstico + la ficha, a SU correo,
+  // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
+  let audioGerard = false;
+  try {
+    const guion = guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global);
+    const audio = await sintetiza(guion, lang);
+    if (audio) {
+      audioGerard = await avisaGerardAudio({
+        origen: "diagnostico",
+        nombre,
+        email,
+        telefono,
+        lang,
+        dominio: informe.finalUrl || informe.dominio || "",
+        score: informe.scores.global,
+        resumen: informe.ia?.resumen ?? null,
+      }, audio, guion);
+    }
+  } catch (e) {
+    console.warn("[report] audio a Gerard falló:", e instanceof Error ? e.message.slice(0, 120) : e);
+  }
+  return NextResponse.json({ ok: true, enviado: true, audio_gerard: audioGerard });
 }
