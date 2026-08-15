@@ -66,7 +66,7 @@ export const CASOS: Caso[] = [
     // v3.20: fuera el ×3 de visitas — era un dato «contado por la propia óptica»,
     // no reproducible por un tercero (Gerard: «huele a humo, verifícalo»). Lo que
     // SÍ puede comprobar cualquiera: la medición Lighthouse enlazada abajo.
-    stat: { n: "100×2", label: "dos notas máximas (100/100) del medidor público de Google — enlace para comprobarlo" },
+    stat: { n: "95/100", label: "nota media de Google, sobre 100 — con dos máximos (100) en lo que más importa: que te encuentren y que funcione bien en el móvil. Enlace para comprobarlo." },
     chips: ["Web inmersiva", "hecha para que la encuentren en su zona", "Boca a boca → buscador"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",

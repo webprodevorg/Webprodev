@@ -16,7 +16,7 @@ export const CASOS_EN: Caso[] = [
       "A truly immersive website, with an assistant in four languages and built to be found locally: anyone searching for an optician in Cardedeu or the Vallès Oriental finds them, not the first result on Google Maps.",
     beneficio: "In plain words: the website is well-built inside and easy to find — people who search find it, it loads instantly and answers on its own. That's customers walking through the door without relying only on word of mouth.",
     url: "https://quatre40optics.com/es",
-    stat: { n: "100×2", label: "two top scores (100/100) on Google's public meter — link to check it" },
+    stat: { n: "95/100", label: "average Google score, out of 100 — with two perfect scores (100) in what matters most: being found and working well on mobile. Link to check it." },
     chips: ["Immersive website", "built to be found locally", "Word of mouth → search engine"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",

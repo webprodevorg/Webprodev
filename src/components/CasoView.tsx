@@ -165,19 +165,7 @@ export default function CasoView({
             </a>
           )}
         </div>
-        <div className="bg-paper p-6">
-          <p className="lbl text-ochre">{caso.psi
-            ? tr(lang, "medido", "mesurat", "measured", "misurato", "gemessen", "mesuré")
-            : tr(lang, "año", "any", "year", "anno", "Jahr", "année")}</p>
-          {caso.psi ? (
-            <>
-              <p className="mt-3 font-sans text-4xl font-medium leading-none text-ink">{caso.psi.score}<span className="text-lg text-mute">/100</span></p>
-              <p className="lbl mt-2 text-mute">{tr(lang, "puntuación de Google (100 = lo máximo)", "puntuació de Google (100 = el màxim)", "Google score (100 = the max)", "punteggio di Google (100 = il massimo)", "Google-Wertung (100 = das Maximum)", "score de Google (100 = le maximum)")} · {caso.psi.fecha}</p>
-            </>
-          ) : (
-            <p className="mt-3 font-sans text-4xl font-medium leading-none text-ink">{caso.año}</p>
-          )}
-        </div>
+
         <div className="col-span-2 bg-paper p-6 md:col-span-1">
           <p className="lbl text-ochre">{tr(lang, "qué incluye", "què inclou", "what's included", "cosa include", "was enthalten ist", "ce qui est inclus")}</p>
           <p className="mt-3 font-sans text-4xl font-medium leading-none text-ink">{caso.chips.length}</p>

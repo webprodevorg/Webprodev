@@ -16,7 +16,7 @@ export const CASOS_IT: Caso[] = [
       "Un sito davvero immersivo, con assistente in quattro lingue e pensato per farsi trovare in zona: chi cerca un'ottica a Cardedeu o nel Vallès Oriental trova loro, non il primo di Google Maps.",
     beneficio: "In parole povere: il sito è funziona senza intoppi e facile da trovare — lo trova chi lo cerca, carica all'istante e risponde da solo. Sono clienti che entrano dalla porta senza dipendere solo dal passaparola.",
     url: "https://quatre40optics.com/es",
-    stat: { n: "100×2", label: "due punteggi massimi (100/100) del misuratore pubblico di Google — link per verificarlo" },
+    stat: { n: "95/100", label: "punteggio medio di Google, su 100 — con due massimi (100) in ciò che conta di più: farsi trovare e funzionare bene sul telefono. Link per verificarlo." },
     chips: ["Sito immersivo", "pensato per farsi trovare in zona", "Passaparola → motore di ricerca"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",
