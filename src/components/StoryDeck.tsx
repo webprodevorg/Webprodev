@@ -119,7 +119,7 @@ export default function StoryDeck() {
       </div>
 
       <figcaption className="mt-3 flex items-baseline justify-between gap-3 font-mono text-[12.5px] text-ash">
-        <span>{tr(lang, "fig. 01 — piezas de muestra, producidas en este taller", "fig. 01 — peces de mostra, produïdes en aquest taller", "fig. 01 — sample pieces, produced in this studio", "fig. 01 — pezzi di esempio, prodotti in questo studio", "fig. 01 — Musterstücke, produziert in diesem Studio", "fig. 01 — pièces d'exemple, produites dans cet atelier")}</span>
+        <span>{tr(lang, "fig. 01 — piezas de muestra hechas aquí: suenan naturales, sin estudio de grabación", "fig. 01 — peces de mostra fetes aquí: sonen naturals, sense estudi de gravació", "fig. 01 — sample pieces made here: they sound natural, no recording studio", "fig. 01 — pezzi di esempio fatti qui: suonano naturali, senza studio di registrazione", "fig. 01 — Musterstücke aus dieser Werkstatt: klingen natürlich, ohne Aufnahmestudio", "fig. 01 — pièces d'exemple faites ici : elles sonnent naturelles, sans studio d'enregistrement")}</span>
         <span className="text-atlantic/80">{pick6(lang, STORIES[idx].nota)}</span>
       </figcaption>
     </figure>

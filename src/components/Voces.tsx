@@ -8,12 +8,67 @@ import InstaPost from "./InstaPost";
 import SalaMontaje from "./SalaMontaje";
 
 const PROCESO = [
-  { n: "01", t: ["La tendencia", "La tendència", "The trend", "Il trend", "Der Trend", "La tendance"], d: ["Cada semana miro qué sonidos y formatos están tirando para clínicas dentales: urgencias, citas, confianza…", "Cada setmana miro quins sons i formats estan tirant al teu nínxol: clíniques dentals, òptiques, comerç…", "Every week I check which sounds and formats are pulling in your niche: dental clinics, opticians, retail…", "Ogni settimana guardo quali suoni e formati tirano nella tua nicchia: cliniche dentistiche, ottici, commercio…", "Jede Woche schaue ich, welche Sounds und Formate in deiner Nische ziehen: Zahnarztpraxen, Optiker, Handel…", "Chaque semaine je regarde quels sons et formats marchent dans ta niche : cliniques dentaires, opticiens, commerces…"] },
-  { n: "02", t: ["El guion", "El guió", "The script", "La sceneggiatura", "Das Skript", "Le script"], d: ["Corto, con tu voz y tu barrio dentro. Nada de plantillas de internauta.", "Curt, amb la teva veu i el teu barri dins. Res de plantilles d'internauta.", "Short, with your voice and your neighbourhood in it. No internet templates.", "Breve, con la tua voce e il tuo quartiere dentro. Niente template da internauta.", "Kurz, mit deiner Stimme und deinem Viertel darin. Keine Internet-Templates.", "Court, avec ta voix et ton quartier dedans. Pas de templates d'internaute."] },
-  { n: "03", t: ["La generación", "La generació", "The generation", "La generazione", "Die Generierung", "La génération"], d: ["IA de última generación. Calidad de rodaje — sin rodaje.", "IA d'última generació. Qualitat de rodatge — sense rodatge.", "Latest-generation AI. Shoot quality — without the shoot.", "IA di ultima generazione. Qualità da riprese — senza riprese.", "KI der neuesten Generation. Drehqualität — ohne Dreh.", "IA de dernière génération. Qualité de tournage — sans tournage."] },
-  { n: "04", t: ["El montaje", "El muntatge", "The edit", "Il montaggio", "Der Schnitt", "Le montage"], d: ["Texto, marca, subtítulos, ritmo: la capa que separa «un vídeo de IA» de una pieza con tu nombre.", "Text, marca, subtítols, ritme: la capa que separa «un vídeo d'IA» d'una peça amb el teu nom.", "Text, branding, subtitles, rhythm: the layer that separates «an AI video» from a piece with your name on it.", "Testo, marca, sottotitoli, ritmo: lo strato che separa «un video di IA» da un pezzo con il tuo nome.", "Text, Marke, Untertitel, Rhythmus: die Schicht, die «ein KI-Video» von einem Stück mit deinem Namen trennt.", "Texte, marque, sous-titres, rythme : la couche qui sépare « une vidéo IA » d'une pièce à ton nom."] },
-  { n: "05", t: ["La entrega", "El lliurament", "The delivery", "La consegna", "Die Übergabe", "La livraison"], d: ["Listo para publicar. O publicado, si llevo yo la cuenta.", "A punt per publicar. O publicat, si porto jo el compte.", "Ready to post. Or posted, if I run the account.", "Pronto da pubblicare. O pubblicato, se gestisco io l'account.", "Fertig zum Posten. Oder gepostet, wenn ich den Account führe.", "Prêt à publier. Ou publié, si je gère le compte."] },
-] as const;
+  {
+    n: "01",
+    t: ["La tendencia", "La tendència", "The trend", "Il trend", "Der Trend", "La tendance"],
+    d: [
+      "Cada semana miro qué está funcionando en redes para clínicas dentales: qué tipo de vídeo engancha, qué formato está de moda para urgencias, citas o generar confianza. Y lo adapto a tu clínica — no copio a nadie.",
+      "Cada setmana miro què està funcionant a les xarxes per a clíniques dentals: quin tipus de vídeo enganxa, quin format està de moda per a urgències, cites o generar confiança. I ho adapto a la teva clínica — no copio ningú.",
+      "Every week I check what's working on social media for dental clinics: which kind of video grabs attention, which format is trending for emergencies, bookings or building trust. And I adapt it to your clinic — I don't copy anyone.",
+      "Ogni settimana guardo cosa funziona sui social per le cliniche dentistiche: che tipo di video cattura l'attenzione, che formato va di moda per urgenze, appuntamenti o fiducia. E lo adatto alla tua clinica — non copio nessuno.",
+      "Jede Woche schaue ich, was in den sozialen Medien für Zahnarztpraxen funktioniert: welche Art von Video Aufmerksamkeit bekommt, welches Format für Notfälle, Termine oder Vertrauen gerade angesagt ist. Und ich passe es an deine Praxis an — ich kopiere niemanden.",
+      "Chaque semaine, je regarde ce qui fonctionne sur les réseaux pour les cliniques dentaires : quel type de vidéo accroche, quel format est à la mode pour les urgences, les rendez-vous ou la confiance. Et je l'adapte à ta clinique — je ne copie personne.",
+    ],
+  },
+  {
+    n: "02",
+    t: ["El guion", "El guió", "The script", "La sceneggiatura", "Das Skript", "Le script"],
+    d: [
+      "Escribo lo que se dice en el vídeo: corto, directo y con tu nombre y tu zona dentro. Nada de frases de plantilla que suenan a anuncio genérico — se habla de tu clínica y de tus pacientes.",
+      "Escric el que es diu al vídeo: curt, directe i amb el teu nom i la teva zona a dins. Res de frases de plantilla que sonen a anunci genèric — es parla de la teva clínica i dels teus pacients.",
+      "I write what's said in the video: short, direct, with your name and your area in it. No template lines that sound like a generic ad — it talks about your clinic and your patients.",
+      "Scrivo quello che si dice nel video: breve, diretto, con il tuo nome e la tua zona dentro. Niente frasi da template che suonano come una pubblicità generica — si parla della tua clinica e dei tuoi pazienti.",
+      "Ich schreibe, was im Video gesagt wird: kurz, direkt, mit deinem Namen und deiner Gegend darin. Keine Vorlagen-Sätze, die wie eine generische Anzeige klingen — es geht um deine Praxis und deine Patienten.",
+      "J'écris ce qui se dit dans la vidéo : court, direct, avec ton nom et ton quartier dedans. Pas de phrases de template qui sonnent comme une pub générique — on parle de ta clinique et de tes patients.",
+    ],
+  },
+  {
+    n: "03",
+    t: ["La generación", "La generació", "The generation", "La generazione", "Die Generierung", "La génération"],
+    d: [
+      "El vídeo se genera con IA de última generación: se ve como un anuncio de verdad, pero sin cámara, sin actores y sin un equipo de rodaje cobrándote el día.",
+      "El vídeo es genera amb IA d'última generació: es veu com un anunci de veritat, però sense càmera, sense actors i sense un equip de rodatge cobrant-te el dia.",
+      "The video is generated with state-of-the-art AI: it looks like a real ad, but without a camera, without actors and without a filming crew billing you for the day.",
+      "Il video è generato con IA di ultima generazione: sembra una vera pubblicità, ma senza macchina da presa, senza attori e senza una troupe che ti fattura la giornata.",
+      "Das Video wird mit modernster KI erzeugt: Es sieht aus wie eine echte Anzeige, aber ohne Kamera, ohne Schauspieler und ohne Filmteam, das dir den Tag berechnet.",
+      "La vidéo est générée avec une IA de dernière génération : elle ressemble à une vraie pub, mais sans caméra, sans acteurs et sans équipe de tournage qui te facture la journée.",
+    ],
+  },
+  {
+    n: "04",
+    t: ["El montaje", "El muntatge", "The edit", "Il montaggio", "Der Schnitt", "Le montage"],
+    d: [
+      "Lo monto como una pieza de estudio: tu nombre, tu marca, subtítulos y ritmo. Esa es la diferencia entre un vídeo que parece de IA y uno que parece hecho para ti.",
+      "El munto com una peça d'estudi: el teu nom, la teva marca, subtítols i ritme. Aquesta és la diferència entre un vídeo que sembla d'IA i un que sembla fet per a tu.",
+      "I edit it like a studio piece: your name, your brand, subtitles and rhythm. That's the difference between a video that looks AI-made and one that looks made for you.",
+      "Lo monto come un pezzo da studio: il tuo nome, il tuo brand, sottotitoli e ritmo. Questa è la differenza tra un video che sembra fatto dall'IA e uno che sembra fatto per te.",
+      "Ich schneide es wie ein Studiostück: dein Name, deine Marke, Untertitel und Rhythmus. Das ist der Unterschied zwischen einem Video, das nach KI aussieht, und einem, das nach dir aussieht.",
+      "Je le monte comme une pièce de studio : ton nom, ta marque, sous-titres et rythme. C'est la différence entre une vidéo qui semble faite par l'IA et une qui semble faite pour toi.",
+    ],
+  },
+  {
+    n: "05",
+    t: ["La entrega", "El lliurament", "The delivery", "La consegna", "Die Übergabe", "La livraison"],
+    d: [
+      "Te lo dejo listo para publicar. Y si quieres, lo publico yo: programado en tus redes, a la hora en que tus pacientes están mirando el móvil.",
+      "Te'l deixo a punt per publicar. I si vols, el publico jo: programat a les teves xarxes, a l'hora en què els teus pacients miren el mòbil.",
+      "I leave it ready to post. And if you want, I post it myself: scheduled on your socials, at the time your patients are looking at their phones.",
+      "Te lo lascio pronto da pubblicare. E se vuoi, lo pubblico io: programmato sui tuoi social, all'ora in cui i tuoi pazienti guardano il telefono.",
+      "Ich hinterlasse es fertig zum Posten. Und wenn du willst, poste ich es selbst: geplant auf deinen Kanälen, zu der Zeit, zu der deine Patienten aufs Handy schauen.",
+      "Je te le laisse prêt à publier. Et si tu veux, je le publie moi-même : programmé sur tes réseaux, à l'heure où tes patients regardent leur téléphone.",
+    ],
+  },
+];
 
 const TIPOS = [
   { n: "01", t: ["Tendencia", "Tendència", "Trend", "Trend", "Trend", "Tendance"], d: ["El formato que funciona ESTA semana, con tu negocio dentro antes de que muera.", "El format que funciona AQUESTA setmana, amb el teu negoci dins abans que s'esgoti.", "The format that works THIS week, with your business inside before it dies.", "Il formato che funziona QUESTA settimana, con la tua attività dentro prima che muoia.", "Das Format, das DIESE Woche funktioniert, mit deinem Betrieb darin, bevor es stirbt.", "Le format qui marche CETTE semaine, avec ton commerce dedans avant qu'il ne meure."] },
@@ -63,24 +118,24 @@ export default function Voces() {
             <StoryDeck />
             <p className="mt-8 border-l border-nink/24 pl-5 font-mono text-[13px] leading-relaxed text-ash">
               <span className="text-atlantic">{tr(lang, "Nota honesta:", "Nota honesta:", "Honest note:", "Nota onesta:", "Ehrliche Anmerkung:", "Note honnête :")}</span> {tr(lang,
-              "ninguna visita está garantizada. La consistencia es la estrategia; el viral es un accidente que s'aprofita, no un plan.",
-              "cap visita no està garantida. La constància és l'estratègia; el viral és un accident que s'aprofita, no un pla.",
-              "no views are guaranteed. Consistency is the strategy; going viral is an accident you take advantage of, not a plan.",
-              "nessuna visita è garantita. La costanza è la strategia; il virale è un incidente da sfruttare, non un piano.",
-              "keine Aufrufe sind garantiert. Konstanz ist die Strategie; viral zu gehen ist ein Zufall, den man nutzt, kein Plan.",
-              "aucune vue n'est garantie. La constance est la stratégie ; le viral est un accident dont on profite, pas un plan.")}
+              "ningún vídeo garantiza hacerse viral. Lo que funciona es la constancia: salir cada semana para que te reconozcan, y que cuando necesiten dentista te recuerden a ti. El viral, si llega, es un extra — no un plan.",
+              "cap vídeo garanteix fer-se viral. El que funciona és la constància: sortir cada setmana perquè et reconeguin, i que quan necessitin dentista et recordin a tu. El viral, si arriba, és un extra — no un pla.",
+              "no video guarantees going viral. What works is consistency: showing up every week so people recognise you, and when they need a dentist they remember you. Going viral, if it happens, is a bonus — not a plan.",
+              "nessun video garantisce di diventare virale. Quello che funziona è la costanza: uscire ogni settimana perché ti riconoscano, e quando serve un dentista si ricordino di te. Il virale, se arriva, è un extra — non un piano.",
+              "kein Video garantiert viral zu gehen. Was funktioniert, ist Beständigkeit: jede Woche präsent zu sein, damit man dich erkennt — und wenn jemand einen Zahnarzt braucht, an dich denkt. Viral zu gehen, wenn es passiert, ist ein Bonus — kein Plan.",
+              "aucune vidéo ne garantit de devenir virale. Ce qui marche, c'est la constance : sortir chaque semaine pour qu'on te reconnaisse, et quand on a besoin d'un dentiste, qu'on pense à toi. Le viral, s'il vient, c'est un bonus — pas un plan.")}
             </p>
             {/* v3.33 (Gerard): la guía vive FUERA de la landing; desde aquí,
                 un solo enlace sutil. */}
             <p className="mt-6">
               <Link href={L("/por-que-redes")} className="group lbl text-atlantic transition-colors hover:text-nink">
                 {tr(lang,
-                  "por qué la constancia le gana a la prisa — la guía, sin humo",
-                  "per què la constància guanya la pressa — la guia, sense fum",
-                  "why consistency beats hurry — the guide, no smoke",
-                  "perché la costanza batte la fretta — la guida, senza fumo",
-                  "warum Konstanz die Eile schlägt — der Leitfaden, ohne Nebel",
-                  "pourquoi la constance bat la hâte — le guide, sans fumée")}{" "}
+                  "por qué la constancia funciona mejor que la prisa — la guía, sin humo",
+                  "per què la constància funciona millor que la pressa — la guia, sense fum",
+                  "why consistency works better than rushing — the guide, no smoke",
+                  "perché la costanza funziona meglio della fretta — la guida, senza fumo",
+                  "warum Beständigkeit besser funktioniert als Eile — der Leitfaden, ohne Nebel",
+                  "pourquoi la constance fonctionne mieux que la hâte — le guide, sans fumée")}{" "}
                 <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
               </Link>
             </p>
