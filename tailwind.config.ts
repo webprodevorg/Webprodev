@@ -1,6 +1,12 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  // v3.93.4 (Gerard): el tema lo manda la WEB (clase .dark en <html>, vía
+  // JS_INIT + ThemeToggle), NO el sistema operativo. Sin esto, Tailwind
+  // generaba las utilidades dark:* con @media (prefers-color-scheme) y un
+  // visitante con el sistema en oscuro y la web en claro recibía textos
+  // blancos sobre fondos blancos (y al revés).
+  darkMode: "class",
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
