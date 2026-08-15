@@ -9,14 +9,14 @@ export const CASOS_EN: Caso[] = [
     sector: "Optician\u2019s",
     lugar: "Cardedeu (Vallès Oriental)",
     año: "2025",
-    resultado: "Measured on the live website: two top marks from Google's meter",
+    resultado: "They find it on Google, it loads instantly and answers on its own"",
     problema:
       "They lived off word of mouth: the website was a dead business card that brought nobody through the door.",
     solucion:
       "A truly immersive website, with an assistant in four languages and built to be found locally: anyone searching for an optician in Cardedeu or the Vallès Oriental finds them, not the first result on Google Maps.",
     beneficio: "In plain words: the website is well-built inside and easy to find — people who search find it, it loads instantly and answers on its own. That's customers walking through the door without relying only on word of mouth.",
     url: "https://quatre40optics.com/es",
-    stat: { n: "100×2", label: "well-made inside and easy to find, by Google's public meter — measurement linked, check it yourself" },
+    stat: { n: "100×2", label: "two top scores (100/100) on Google's public meter — link to check it"" },
     chips: ["Immersive website", "built to be found locally", "Word of mouth → search engine"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",
@@ -33,8 +33,8 @@ export const CASOS_EN: Caso[] = [
       verifyUrl: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fquatre40optics.com",
       cats: [
         { label: "easy for everyone to use", score: 86 },
-        { label: "well-made inside", score: 100 },
-        { label: "easy to find on Google", score: 100 },
+        { label: "works without hiccups", score: 100 },
+        { label: "shows up on Google", score: 100 },
       ],
     },
   },

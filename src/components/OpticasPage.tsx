@@ -24,12 +24,12 @@ export default function OpticasPage({ lang }: { lang: Lang }) {
     {
       q: tr(lang, "¿Cuándo veo algo funcionando?", "Quan veig alguna cosa funcionant?", "When do I see something working?", "Quando vedo qualcosa funzionare?", "Wann sehe ich etwas Funktionierendes?", "Quand est-ce que je vois quelque chose fonctionner ?"),
       a: tr(lang,
-        "Antes de pagar la segunda mitad. Trabajo por hitos: 50 % al empezar y 50 % cuando la ves publicada y medida. El plazo se cierra por escrito en el presupuesto.",
-        "Abans de pagar la segona meitat. Treballo per fites: 50 % en començar i 50 % quan la veus publicada i mesurada. El termini es tanca per escrit al pressupost.",
-        "Before you pay the second half. I work by milestones: 50% at the start and 50% when you see it live and measured. The deadline is closed in writing in the quote.",
-        "Prima di pagare la seconda metà. Lavoro a traguardi: 50% all'inizio e 50% quando la vedi pubblicata e misurata. I tempi si chiudono per iscritto nel preventivo.",
-        "Bevor du die zweite Hälfte zahlst. Ich arbeite mit Meilensteinen: 50% am Anfang, 50% wenn du sie veröffentlicht und gemessen siehst. Der Termin wird schriftlich im Angebot festgehalten.",
-        "Avant de payer la seconde moitié. Je travaille par jalons : 50 % au début et 50 % quand tu la vois publiée et mesurée. Le délai est fixé par écrit dans le devis."),
+        "Precio cerrado por escrito antes de empezar. El plazo se cierra en el presupuesto, sin sorpresas.",
+        "Preu tancat per escrit abans de començar. El termini es tanca al pressupost, sense sorpreses.",
+        "Fixed price in writing before we start. The deadline is set in the quote, no surprises.",
+        "Prezzo chiuso per iscritto prima di iniziare. I tempi si chiudono nel preventivo, senza sorprese.",
+        "Festpreis schriftlich vor Beginn. Der Termin wird im Angebot festgehalten, ohne Überraschungen.",
+        "Prix ferme par écrit avant de commencer. Le délai est fixé dans le devis, sans surprises."),
     },
     {
       q: tr(lang, "¿Trabajas fuera de Barcelona?", "Treballes fora de Barcelona?", "Do you work outside Barcelona?", "Lavori fuori Barcellona?", "Arbeitest du außerhalb Barcelonas?", "Tu travailles en dehors de Barcelone ?"),

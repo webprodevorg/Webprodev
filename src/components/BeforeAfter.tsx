@@ -118,14 +118,14 @@ export default function BeforeAfter({
       onPointerCancel={() => { activo.current = false; fijar(REPOSO); }}
       onPointerLeave={() => { if (!activo.current) fijar(REPOSO); }}
       onKeyDown={onKey}
-      className="relative aspect-[16/10] w-full cursor-ew-resize select-none overflow-hidden rounded-xl bg-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brassl"
+      className="relative aspect-[16/10] w-full cursor-ew-resize md:aspect-[21/10] select-none overflow-hidden rounded-xl bg-night focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brassl"
     >
       {/* DESPUÉS (fondo completo) */}
-      <Image src={despues} alt={altDespues} fill sizes="(min-width: 768px) 66vw, 100vw" draggable={false} className="object-cover" />
+      <Image src={despues} alt={altDespues} fill sizes="(min-width: 768px) 90vw, 100vw" draggable={false} className="object-cover" />
 
       {/* ANTES (capa completa recortada con clip-path — sin width, sin crash) */}
       <div ref={capa} aria-hidden className="absolute inset-0 will-change-[clip-path]">
-        <Image src={antes} alt="" fill sizes="(min-width: 768px) 66vw, 100vw" draggable={false} className="object-cover" />
+        <Image src={antes} alt="" fill sizes="(min-width: 768px) 90vw, 100vw" draggable={false} className="object-cover" />
       </div>
 
       {/* línea divisoria + marca que persigue al cursor */}

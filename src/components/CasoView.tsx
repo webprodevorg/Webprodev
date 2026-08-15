@@ -172,16 +172,16 @@ export default function CasoView({
           {caso.psi ? (
             <>
               <p className="mt-3 font-sans text-4xl font-medium leading-none text-ink">{caso.psi.score}<span className="text-lg text-mute">/100</span></p>
-              <p className="lbl mt-2 text-mute">{tr(lang, "el medidor de Google", "el mesurador de Google", "Google’s meter", "il misuratore di Google", "Googles Messwerkzeug", "la jauge de Google")} · {caso.psi.fecha}</p>
+              <p className="lbl mt-2 text-mute">{tr(lang, "puntuación de Google (100 = lo máximo)", "puntuació de Google (100 = el màxim)", "Google score (100 = the max)", "punteggio di Google (100 = il massimo)", "Google-Wertung (100 = das Maximum)", "score de Google (100 = le maximum)")} · {caso.psi.fecha}</p>
             </>
           ) : (
             <p className="mt-3 font-sans text-4xl font-medium leading-none text-ink">{caso.año}</p>
           )}
         </div>
         <div className="col-span-2 bg-paper p-6 md:col-span-1">
-          <p className="lbl text-ochre">{tr(lang, "alcance", "abast", "scope", "ambito", "Umfang", "ampleur")}</p>
+          <p className="lbl text-ochre">{tr(lang, "qué incluye", "què inclou", "what's included", "cosa include", "was enthalten ist", "ce qui est inclus")}</p>
           <p className="mt-3 font-sans text-4xl font-medium leading-none text-ink">{caso.chips.length}</p>
-          <p className="lbl mt-2 text-mute">{tr(lang, "entregables · " + caso.lugar, "lliurables · " + caso.lugar, "deliverables · " + caso.lugar, "consegne · " + caso.lugar, "Lieferungen · " + caso.lugar, "livrables · " + caso.lugar)}</p>
+          <p className="lbl mt-2 text-mute">{tr(lang, "servicios · " + caso.lugar, "serveis · " + caso.lugar, "services · " + caso.lugar, "servizi · " + caso.lugar, "Leistungen · " + caso.lugar, "services · " + caso.lugar)}</p>
         </div>
       </section>
 
@@ -202,11 +202,6 @@ export default function CasoView({
         <Cap n="03" t={tr(lang, "el número que importa", "el número que importa", "the number that matters", "il numero che conta", "die Zahl, die zählt", "le chiffre qui compte")} />
         <p className="mt-4 font-serif italic leading-none text-ink text-[clamp(5rem,16vw,15rem)]">{caso.stat.n}</p>
         <p className="lbl mt-4 max-w-md text-ochre">{caso.stat.label}</p>
-        {caso.slug === "optica-cardedeu" && (
-          <Link href={L("/sectores/opticas")} className="group lbl mt-6 inline-block text-ochre transition-colors hover:text-ink">
-            {tr(lang, "¿tienes una óptica? esto es para ti", "tens una òptica? això és per a tu", "run an optician's? this is for you", "hai un'ottica? questo è per te", "Du hast ein Optikergeschäft? Das ist für dich", "vous avez un magasin d'optique ? ceci est pour vous")} <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
-          </Link>
-        )}
       </section>
 
       {/* comparador antes/después — solo si hay captura real de la web vieja */}

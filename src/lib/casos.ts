@@ -56,17 +56,17 @@ export const CASOS: Caso[] = [
     sector: "Óptica",
     lugar: "Cardedeu (Vallès Oriental)",
     año: "2025",
-    resultado: "Medido en la web publicada: dos notas máximas del medidor de Google",
+    resultado: "La encuentran en Google, carga al instante y atiende sola"",
     problema:
       "Vivían del boca a boca: la web era una tarjeta de visita muerta que no traía a nadie por la puerta.",
     solucion:
       "Una web inmersiva de verdad, con asistente en cuatro idiomas y pensada para que les encuentren en su zona: quien busca óptica en Cardedeu o el Vallès Oriental les encuentra a ellos, no al primero de Google Maps.",
-    beneficio: "En cristiano: la web está bien hecha por dentro y fácil de encontrar — la encuentra quien la busca, carga al instante y atiende sola. Eso son clientes que entran por la puerta sin depender solo del boca a boca.",
+    beneficio: "En cristiano: la web está funciona sin fallos y fácil de encontrar — la encuentra quien la busca, carga al instante y atiende sola. Eso son clientes que entran por la puerta sin depender solo del boca a boca.",
     url: "https://quatre40optics.com/es",
     // v3.20: fuera el ×3 de visitas — era un dato «contado por la propia óptica»,
     // no reproducible por un tercero (Gerard: «huele a humo, verifícalo»). Lo que
     // SÍ puede comprobar cualquiera: la medición Lighthouse enlazada abajo.
-    stat: { n: "100×2", label: "bien hecha por dentro y fácil de encontrar, según el medidor público de Google — medición enlazada, compruébalo" },
+    stat: { n: "100×2", label: "dos notas máximas (100/100) del medidor público de Google — enlace para comprobarlo"" },
     chips: ["Web inmersiva", "hecha para que la encuentren en su zona", "Boca a boca → buscador"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",
@@ -82,9 +82,9 @@ export const CASOS: Caso[] = [
       fecha: "6 ago 2026",
       verifyUrl: "https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fquatre40optics.com",
       cats: [
-        { label: "fácil de usar para todos", score: 86 },
-        { label: "bien hecha por dentro", score: 100 },
-        { label: "fácil de encontrar en Google", score: 100 },
+        { label: "se usa bien en el móvil", score: 86 },
+        { label: "funciona sin fallos", score: 100 },
+        { label: "aparece en Google", score: 100 },
       ],
     },
   },

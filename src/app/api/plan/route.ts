@@ -149,7 +149,7 @@ async function redactaPlanIA(args: {
           content:
             `${REDACTA[args.lang]}\n\n` +
             `TARIFA COMPLETA (la única fuente de precios; la usarás para comparar en «alternativas», pero el plan elegido es SOLO el del resultado):\n` +
-            `A: web a medida a pago único — landing 600€, con funciones 1.200€, con IA a medida desde 2.500€ (50% al empezar, 50% al entregar).\n` +
+            `A: web a medida a pago único — landing 600€, con funciones 1.200€, con IA a medida desde 2.500€ .\n` +
             `B: web + mantenimiento — 400€ de arranque + 100€/mes (hosting, seguridad, soporte WhatsApp, 2 cambios pequeños/mes; primer mes gratis).\n` +
             `C1: web + 2 vídeos/mes — 300€/mes (primer mes a 150€), arranque 400€.\n` +
             `C2: web + 3 vídeos/mes — 400€/mes, arranque 400€.\n` +
@@ -171,7 +171,7 @@ async function redactaPlanIA(args: {
             `→ saludo: "Hola Marta, soy Gerard. He visto lo que has calculado y te lo cuento en plata."\n` +
             `→ intro: "El C1 es la web a medida con el asistente que propone citas 24/7 (en tu caso, clínica dental: los pacientes no esperan a que abras), más 2 vídeos al mes para redes. Incluye la web entera: diseño, código, citas online, SEO local y los dos vídeos mensuales — y yo me encargo de que todo siga vivo."\n` +
             `→ alternativas: "¿Por qué este y no otro? Más barato sería el B (400€ + 100€/mes): te hace la web y la cuida, pero sin vídeos ni asistente — si en tu caso los vídeos no aportan, ese es un acierto y te lo diría. Más caro, el C2 (400€/mes): añade un tercer vídeo mensual, que solo merece la pena cuando la constancia manda mucho. Para lo que me contaste — que la web no os convierte y os encuentran por Google — el C1 es donde el dinero trabaja: cita online + asistente + presencia semanal."\n` +
-            `→ pasos: ["Escríbeme por WhatsApp y te preparo el presupuesto cerrado", "Lo firmamos y arrancamos (50% al empezar)", "En 7 días laborables la web está viva y el primer vídeo, en marcha"]\n` +
+            `→ pasos: ["Escríbeme por WhatsApp y te preparo el presupuesto cerrado", "Lo firmamos y arrancamos", "En 7 días laborables la web está viva y el primer vídeo, en marcha"]\n` +
             `→ lineas: ["El arranque de 400€ es la web entera a medida — diseño, código, citas online y el asistente que contesta a los pacientes por las noches.", "Los 300€/mes son la web viva: hosting, seguridad y soporte por WhatsApp, más 2 vídeos al mes para redes.", "Y el primer mes te sale a 150€, porque el primer mes de C1 lo hacemos a mitad."]\n` +
             `→ cierre: "Sin humo: si al final no te cuadra, me lo dices y tan contentos. Cualquier cosa, mi WhatsApp es +34 674 97 97 52. — Gerard"\n\n` +
             `Responde SOLO con un JSON con estas claves:\n` +
@@ -220,7 +220,7 @@ function planDeterminista(resultado: Record<string, unknown>, notas: string[]): 
     lineas: lineas.map((l) => `${String(l.concepto ?? "")}: ${String(l.precio ?? "")}.`),
     pasos: [
       "Escríbeme por WhatsApp y te preparo el presupuesto cerrado",
-      "Lo firmamos y arrancamos (50% al empezar, 50% al entregar)",
+      "Lo firmamos y arrancamos ",
       "En 7 días laborables está entregado",
     ],
     cierre: "Si al final no te cuadra, me lo dices y tan contentos. Mi WhatsApp: +34 674 97 97 52. — Gerard",

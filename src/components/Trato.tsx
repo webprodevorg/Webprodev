@@ -336,10 +336,10 @@ const COMBOS_FR: Combo[] = [
 //     Nada recurrente entra — hosting, dominio y la API de IA si la hay.
 const CONDICIONES_ES: string[] = [
   "La regla de oro: el código es de quien lo paga.",
-  "Combo A (pago único): código y diseño, tuyos para siempre con el pago final. Se cobra por hitos: 50% al empezar, 50% al entregar.",
+  "Combo A (pago único): código y diseño, tuyos para siempre con el pago final.",
   "El pago único compra lo que se compra una vez: código y diseño. Nada recurrente entra — hosting, dominio y, si la web usa IA, la API: van a tu nombre, o dentro del plan mensual y los llevo yo.",
   "Combos B y C (mensualidad): mientras el plan está activo yo alojo, mantengo y custodio el código. Por eso el arranque cuesta 400€ y no 1.200€.",
-  "Tu web jamás es rehén: rescate de 2–3 mensualidades y código, diseño y accesos son tuyos en 7 días laborables.",
+  "Si algún día quieres llevarte la web y cuidarla tú: pagas una única vez el equivalente a 2–3 mensualidades y en 7 días laborables te doy código, diseño y accesos.",
   "Combo B: el primer mes de mantenimiento es gratis; la primera factura llega en el mes 2.",
   "Combo C1: sin setup aparte (300€/mes), y el primer mes a 150€ (50% dto.); desde el mes 2, su precio real.",
   "Treinta días sin pago → el servicio se pausa. Sin drama ni letra pequeña.",
@@ -350,10 +350,10 @@ const CONDICIONES_ES: string[] = [
 
 const CONDICIONES_CA: string[] = [
   "La regla d'or: el codi és de qui el paga.",
-  "Combo A (pagament únic): codi i disseny, teus per sempre amb el pagament final. Es cobra per fites: 50% en començar, 50% en lliurar.",
+  "Combo A (pagament únic): codi i disseny, teus per sempre amb el pagament final.",
   "El pagament únic compra el que es compra una vegada: codi i disseny. Res de recurrent hi entra — allotjament, domini i, si la web fa servir IA, l'API: van al teu nom, o dins del pla mensual i els porto jo.",
   "Combos B i C (mensualitat): mentre el pla estigui actiu jo allotjo, mantinc i custodio el codi. Per això l'engegada costa 400€ i no 1.200€.",
-  "La teva web mai és ostatge: rescat de 2–3 mensualitats i codi, disseny i accessos són teus en 7 dies hàbils.",
+  "Si algun dia vols endur-te la web i cuidar-la tu: pagues una única vegada l'equivalent a 2–3 mensualitats i en 7 dies hàbils et dono codi, disseny i accessos.",
   "Combo B: el primer mes de manteniment és gratis; la primera factura arriba al mes 2.",
   "Combo C1: sense setup a part (300€/mes), i el primer mes a 150€ (50% dte.); des del mes 2, el seu preu real.",
   "Trenta dies sense pagament → el servei es pausa. Sense drama ni lletra petita.",
@@ -364,10 +364,10 @@ const CONDICIONES_CA: string[] = [
 
 const CONDICIONES_EN: string[] = [
   "The golden rule: the code belongs to whoever pays for it.",
-  "Combo A (one-off payment): code and design are yours forever on final payment. Billed by milestones: 50% on kickoff, 50% on delivery.",
+  "Combo A (one-off payment): code and design are yours forever on final payment.",
   "The one-off payment buys what you buy once: code and design. Nothing recurring is included — hosting, domain and, if the site uses AI, the API: those go under your name, or inside the monthly plan where I handle them.",
   "Combos B and C (monthly): while the plan is active I host, maintain and custody the code. That's why the setup costs €400 instead of €1,200.",
-  "Your website is never a hostage: a buyout of 2–3 monthly fees and code, design and accesses are yours within 7 working days.",
+  "If one day you want to take the website and look after it yourself: you pay once, the equivalent of 2–3 monthly fees, and within 7 working days you get the code, the design and the accesses.",
   "Combo B: the first maintenance month is free; the first invoice arrives in month 2.",
   "Combo C1: no separate setup (€300/month), and the first month at €150 (50% off); from month 2, its real price.",
   "Thirty days without payment → the service pauses. No drama, no fine print.",
@@ -378,10 +378,10 @@ const CONDICIONES_EN: string[] = [
 
 const CONDICIONES_IT: string[] = [
   "La regola d'oro: il codice è di chi lo paga.",
-  "Combo A (pagamento unico): codice e design tuoi per sempre al pagamento finale. Si fattura a traguardi: 50% all'inizio, 50% alla consegna.",
+  "Combo A (pagamento unico): codice e design tuoi per sempre al pagamento finale.",
   "Il pagamento unico compra ciò che si compra una volta: codice e design. Nulla di ricorrente è incluso — hosting, dominio e, se il sito usa IA, l'API: vanno a tuo nome, o dentro il piano mensile dove li gestisco io.",
   "Combo B e C (mensilità): finché il piano è attivo ospito, mantengo e custodisco io il codice. Per questo l'avvio costa 400 € e non 1.200 €.",
-  "Il tuo sito non è mai un ostaggio: riscatto di 2–3 mensilità e codice, design e accessi sono tuoi in 7 giorni lavorativi.",
+  "Se un giorno vuoi portarti via il sito e gestirlo tu: paghi una sola volta l'equivalente di 2–3 mensilità e in 7 giorni lavorativi ti do codice, design e accessi.",
   "Combo B: il primo mese di manutenzione è gratis; la prima fattura arriva al mese 2.",
   "Combo C1: senza setup a parte (300 €/mese), e il primo mese a 150 € (50% sconto); dal mese 2, il suo prezzo reale.",
   "Trenta giorni senza pagamento → il servizio si mette in pausa. Niente drammi né clausole nascoste.",
@@ -392,10 +392,10 @@ const CONDICIONES_IT: string[] = [
 
 const CONDICIONES_DE: string[] = [
   "Die goldene Regel: Der Code gehört dem, der ihn bezahlt.",
-  "Combo A (Einmalzahlung): Code und Design gehören mit der Schlusszahlung für immer dir. Abgerechnet wird in Meilensteinen: 50 % bei Start, 50 % bei Übergabe.",
+  "Combo A (Einmalzahlung): Code und Design gehören mit der Schlusszahlung für immer dir.",
   "Die Einmalzahlung kauft, was man einmal kauft: Code und Design. Nichts Laufendes ist enthalten — Hosting, Domain und, falls die Website KI nutzt, die API: Die laufen auf deinen Namen oder im Monatsplan, den ich für dich schultere.",
   "Combos B und C (monatlich): Solange der Plan aktiv ist, hoste, pflege und verwahre ich den Code. Darum kostet der Start 400 € statt 1.200 €.",
-  "Deine Website ist nie eine Geisel: Ablöse von 2–3 Monatsraten und Code, Design und Zugänge gehören dir in 7 Werktagen.",
+  "Wenn du die Website eines Tages mitnehmen und selbst pflegen willst: Du zahlst einmalig das Äquivalent von 2–3 Monatsraten und bekommst Code, Design und Zugänge in 7 Werktagen.",
   "Combo B: Der erste Pflegemonat ist gratis; die erste Rechnung kommt in Monat 2.",
   "Combo C1: Ohne separates Setup (300 €/Monat), und der erste Monat für 150 € (50 % Rabatt); ab Monat 2 der echte Preis.",
   "Dreißig Tage ohne Zahlung → der Service pausiert. Kein Drama, kein Kleingedrucktes.",
@@ -406,10 +406,10 @@ const CONDICIONES_DE: string[] = [
 
 const CONDICIONES_FR: string[] = [
   "La règle d'or : le code appartient à qui le paie.",
-  "Combo A (paiement unique) : code et design à toi pour toujours au paiement final. Facturé par jalons : 50 % au démarrage, 50 % à la livraison.",
+  "Combo A (paiement unique) : code et design à toi pour toujours au paiement final.",
   "Le paiement unique achète ce qui s'achète une fois : code et design. Rien de récurrent n'est inclus — hébergement, domaine et, si le site utilise l'IA, l'API : ils sont à ton nom, ou dans le forfait mensuel où je les gère pour toi.",
   "Combos B et C (mensualité) : tant que le forfait est actif, j'héberge, j'entretiens et je garde le code. C'est pour ça que le démarrage coûte 400 € et pas 1 200 €.",
-  "Ton site n'est jamais un otage : rachat de 2-3 mensualités et code, design et accès sont à toi sous 7 jours ouvrés.",
+  "Si un jour tu veux emporter le site et t'en occuper toi-même : tu paies une seule fois l'équivalent de 2-3 mensualités et sous 7 jours ouvrés je te donne code, design et accès.",
   "Combo B : le premier mois de maintenance est offert ; la première facture arrive au mois 2.",
   "Combo C1 : sans setup à part (300 €/mois), et le premier mois à 150 € (-50 %) ; à partir du mois 2, son vrai prix.",
   "Trente jours sans paiement → le service se met en pause. Pas de drame ni de clauses cachées.",
@@ -517,12 +517,12 @@ export default function Trato() {
 
       <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
         {tr(lang,
-          "El 50% arranca el trabajo, el 50% restante al entregar. Hitos cerrados, no improvisados. Y la propiedad, sin trampa: pago único → el código es tuyo para siempre; mensualidad → lo custodio yo mientras el plan esté activo, y te lo llevas cuando quieras con un rescate fijo. Jamás de rehén.",
-          "El 50% engega el treball, el 50% restant en lliurar. Fites tancades, no improvisades. I la propietat, sense trampa: pagament únic → el codi és teu per sempre; mensualitat → el custodio jo mentre el pla estigui actiu, i te l'emportes quan vulguis amb un rescat fix. Mai ostatge.",
-          "50% kicks off the work, the remaining 50% on delivery. Closed milestones, not improvised. And ownership, no tricks: one-off payment → the code is yours forever; monthly → I custody it while the plan is active, and you take it with you whenever you want for a fixed buyout. Never a hostage.",
-          "Il 50% avvia il lavoro, il restante 50% alla consegna. Traguardi chiusi, non improvvisati. E la proprietà, senza trucchi: pagamento unico → il codice è tuo per sempre; mensilità → lo custodisco io finché il piano è attivo, e te lo porti via quando vuoi con un riscatto fisso. Mai ostaggio.",
-          "50 % starten die Arbeit, die restlichen 50 % bei Übergabe. Feste Meilensteine, nicht improvisiert. Und das Eigentum, ohne Tricks: Einmalzahlung → der Code gehört für immer dir; monatlich → ich verwahre ihn, solange der Plan läuft, und du nimmst ihn jederzeit mit — für eine feste Ablöse. Niemals eine Geisel.",
-          "50 % démarrent le travail, les 50 % restants à la livraison. Jalons fermes, pas improvisés. Et la propriété, sans piège : paiement unique → le code est à toi pour toujours ; mensualité → je le garde tant que le forfait est actif, et tu repars avec quand tu veux pour un rachat fixe. Jamais en otage.")}
+          "Precio cerrado por escrito antes de empezar. Sin letra pequeña, sin sorpresas. Y la propiedad, sin trampa: pago único → el código es tuyo para siempre; mensualidad → lo custodio yo mientras el plan esté activo, y te lo llevas cuando quieras. Jamás de rehén.",
+          "Preu tancat per escrit abans de començar. Sense lletra petita, sense ensurts. I la propietat, sense trampa: pagament únic → el codi és teu per sempre; mensualitat → el custodio jo mentre el pla estigui actiu, i te l'emportes quan vulguis. Mai ostatge.",
+          "Fixed price in writing before we start. No fine print, no surprises. And ownership, no tricks: one-off payment → the code is yours forever; monthly → I take care of it while the plan is active, and you take it with you whenever you want. Never a hostage.",
+          "Prezzo chiuso per iscritto prima di iniziare. Niente lettere piccole, niente sorprese. E la proprietà, senza trucchi: pagamento unico → il codice è tuo per sempre; mensilità → lo custodisco io finché il piano è attivo, e te lo porti via quando vuoi. Mai ostaggio.",
+          "Festpreis schriftlich vor Beginn. Kein Kleingedrucktes, keine Überraschungen. Und das Eigentum, ohne Tricks: Einmalzahlung → der Code gehört für immer dir; monatlich → ich verwahre ihn, solange der Plan läuft, und du nimmst ihn jederzeit mit. Niemals eine Geisel.",
+          "Prix ferme par écrit avant de commencer. Pas de petites lignes, pas de surprises. Et la propriété, sans piège : paiement unique → le code est à toi pour toujours ; mensualité → je le garde tant que le forfait est actif, et tu repars avec quand tu veux. Jamais en otage.")}
       </p>
 
       {/* v3.88 (auditoría): de un vistazo — la oferta en 4 líneas antes del
@@ -562,20 +562,20 @@ export default function Trato() {
             data-nota={
               c.idx === "B"
                 ? tr(lang,
-                    "arranque 400€ y 100€/mes desde el mes 2; primer mes de mantenimiento gratis; rescate de la web: 2–3 mensualidades, escrito",
-                    "engegada 400€ i 100€/mes des del mes 2; primer mes de manteniment gratis; rescat de la web: 2–3 mensualitats, per escrit",
-                    "€400 setup and €100/month from month 2; first maintenance month free; website buyout: 2–3 monthly fees, in writing",
-                    "avvio 400 € e 100 €/mese dal mese 2; primo mese di manutenzione gratis; riscatto del sito: 2–3 mensilità, per iscritto",
-                    "400 € Start und 100 €/Monat ab Monat 2; erster Pflegemonat gratis; Ablöse der Website: 2–3 Monatsraten, schriftlich",
-                    "démarrage 400 € et 100 €/mois dès le mois 2 ; premier mois de maintenance offert ; rachat du site : 2-3 mensualités, par écrit")
+                    "400€ de arranque y 100€/mes desde el mes 2 (primer mes gratis). Mientras pagas, la web es tuya y yo la cuido; si quieres llevártela y cuidarla tú, se paga una vez el equivalente a 2–3 meses y te la llevas entera",
+                    "400€ d'engegada i 100€/mes des del mes 2 (primer mes gratis). Mentre pagues, la web és teva i jo la cuido; si te la vols endur i cuidar-la tu, es paga una vegada l'equivalent a 2–3 mesos i te l'emportes sencera",
+                    "€400 setup and €100/month from month 2 (first month free). While you pay, the website is yours and I take care of it; if you want to take it and look after it yourself, you pay once the equivalent of 2–3 months and it's all yours",
+                    "400 € di avvio e 100 €/mese dal mese 2 (primo mese gratis). Mentre paghi, il sito è tuo e lo curo io; se vuoi portartelo via e gestirlo tu, paghi una volta l'equivalente di 2–3 mesi e te lo porti intero",
+                    "400 € Start und 100 €/Monat ab Monat 2 (erster Monat gratis). Solange du zahlst, gehört dir die Website und ich pflege sie; wenn du sie mitnehmen und selbst pflegen willst, zahlst du einmal das Äquivalent von 2–3 Monaten und sie gehört dir komplett",
+                    "400 € de démarrage puis 100 €/mois dès le mois 2 (premier mois offert). Tant que tu paies, le site est à toi et je m'en occupe ; si tu veux l'emporter et t'en occuper toi-même, tu paies une fois l'équivalent de 2-3 mois et il est entièrement à toi")
                 : c.idx === "C"
                   ? tr(lang,
-                      "mensualidad según plan, sin permanencia; rescate de la web: 2–3 mensualidades",
-                      "mensualitat segons pla, sense permanència; rescat de la web: 2–3 mensualitats",
-                      "monthly fee per plan, no lock-in; website buyout: 2–3 monthly fees",
-                      "mensilità secondo piano, senza vincoli; riscatto del sito: 2–3 mensilità",
-                      "Monatsbeitrag je nach Plan, keine Mindestlaufzeit; Ablöse der Website: 2–3 Monatsraten",
-                      "mensualité selon le forfait, sans engagement ; rachat du site : 2-3 mensualités")
+                      "Mensualidad según el plan, sin permanencia. Mientras pagas, la web es tuya y yo la cuido; si quieres llevártela y cuidarla tú, se paga una vez el equivalente a 2–3 meses y te la llevas entera",
+                      "Mensualitat segons el pla, sense permanència. Mentre pagues, la web és teva i jo la cuido; si te la vols endur i cuidar-la tu, es paga una vegada l'equivalent a 2–3 mesos i te l'emportes sencera",
+                      "Monthly fee per plan, no lock-in. While you pay, the website is yours and I take care of it; if you want to take it and look after it yourself, you pay once the equivalent of 2–3 months and it's all yours",
+                      "Mensilità secondo il piano, senza vincoli. Mentre paghi, il sito è tuo e lo curo io; se vuoi portartelo via e gestirlo tu, paghi una volta l'equivalente di 2–3 mesi e te lo porti intero",
+                      "Monatsbeitrag je nach Plan, keine Mindestlaufzeit. Solange du zahlst, gehört dir die Website und ich pflege sie; wenn du sie mitnehmen und selbst pflegen willst, zahlst du einmal das Äquivalent von 2–3 Monaten und sie gehört dir komplett",
+                      "Mensualité selon le forfait, sans engagement. Tant que tu paies, le site est à toi et je m'en occupe ; si tu veux l'emporter et t'en occuper toi-même, tu paies une fois l'équivalent de 2-3 mois et il est entièrement à toi")
                   : undefined
             }
             className="grid grid-cols-12 gap-x-6 gap-y-8 border-t border-ink/18 py-12 last:border-b md:py-16">
@@ -588,19 +588,19 @@ export default function Trato() {
                 <p className="mt-4 max-w-[280px] font-mono text-[13px] leading-relaxed text-ink">
                   {c.idx === "B"
                     ? tr(lang,
-                        "condiciones a la vista: 400€ de arranque y 100€/mes desde el mes 2 (el primer mes entra gratis). La web se rescata por 2–3 mensualidades, escrito — jamás de rehén.",
-                        "condicions a la vista: 400€ d'engegada i 100€/mes des del mes 2 (el primer mes hi entra gratis). La web es rescata per 2–3 mensualitats, per escrit — mai ostatge.",
-                        "terms in plain sight: €400 setup and €100/month from month 2 (the first month is on us). The website can be bought out for 2–3 monthly fees, in writing — never a hostage.",
-                        "condizioni in chiaro: 400 € di avvio e 100 €/mese dal mese 2 (il primo mese è incluso). Il sito si riscatta con 2–3 mensilità, per iscritto — mai ostaggio.",
-                        "Bedingungen offen: 400 € Start und 100 €/Monat ab Monat 2 (der erste Monat ist inklusive). Die Website löst du für 2–3 Monatsraten aus — schriftlich, nie eine Geisel.",
-                        "conditions en clair : 400 € de démarrage puis 100 €/mois dès le mois 2 (le premier mois est offert). Le site se rachète pour 2-3 mensualités, par écrit — jamais en otage.")
+                        "condiciones a la vista: 400€ de arranque y 100€/mes desde el mes 2 (el primer mes entra gratis). Mientras pagas, la web es tuya y yo la cuido; si quieres llevártela y cuidarla tú, se paga una vez el equivalente a 2–3 meses. Jamás de rehén.",
+                        "condicions a la vista: 400€ d'engegada i 100€/mes des del mes 2 (el primer mes hi entra gratis). Mentre pagues, la web és teva i jo la cuido; si te la vols endur i cuidar-la tu, es paga una vegada l'equivalent a 2–3 mesos. Mai ostatge.",
+                        "terms in plain sight: €400 setup and €100/month from month 2 (the first month is on us). While you pay, the website is yours and I take care of it; if you want to take it and look after it yourself, you pay once the equivalent of 2–3 months. Never a hostage.",
+                        "condizioni in chiaro: 400 € di avvio e 100 €/mese dal mese 2 (il primo mese è incluso). Mentre paghi, il sito è tuo e lo curo io; se vuoi portartelo via e gestirlo tu, paghi una volta l'equivalente di 2–3 mesi. Mai ostaggio.",
+                        "Bedingungen offen: 400 € Start und 100 €/Monat ab Monat 2 (der erste Monat ist inklusive). Solange du zahlst, gehört dir die Website und ich pflege sie; wenn du sie mitnehmen und selbst pflegen willst, zahlst du einmal das Äquivalent von 2–3 Monaten. Nie eine Geisel.",
+                        "conditions en clair : 400 € de démarrage puis 100 €/mois dès le mois 2 (le premier mois est offert). Tant que tu paies, le site est à toi et je m'en occupe ; si tu veux l'emporter et t'en occuper toi-même, tu paies une fois l'équivalent de 2-3 mois. Jamais en otage.")
                     : tr(lang,
-                        "condiciones a la vista: mensualidad según el plan, sin permanencia. La web se rescata por 2–3 mensualidades, escrito.",
-                        "condicions a la vista: mensualitat segons el pla, sense permanència. La web es rescata per 2–3 mensualitats, per escrit.",
-                        "terms in plain sight: monthly fee per plan, no lock-in. The website can be bought out for 2–3 monthly fees, in writing.",
-                        "condizioni in chiaro: mensilità secondo il piano, senza vincoli. Il sito si riscatta con 2–3 mensilità, per iscritto.",
-                        "Bedingungen offen: Monatsbeitrag je nach Plan, keine Bindung. Die Website löst du für 2–3 Monatsraten aus — schriftlich.",
-                        "conditions en clair : mensualité selon le forfait, sans engagement. Le site se rachète pour 2-3 mensualités, par écrit.")}
+                        "condiciones a la vista: mensualidad según el plan, sin permanencia. Mientras pagas, la web es tuya y yo la cuido; si quieres llevártela y cuidarla tú, se paga una vez el equivalente a 2–3 meses.",
+                        "condicions a la vista: mensualitat segons el pla, sense permanència. Mentre pagues, la web és teva i jo la cuido; si te la vols endur i cuidar-la tu, es paga una vegada l'equivalent a 2–3 mesos.",
+                        "terms in plain sight: monthly fee per plan, no lock-in. While you pay, the website is yours and I take care of it; if you want to take it and look after it yourself, you pay once the equivalent of 2–3 months.",
+                        "condizioni in chiaro: mensilità secondo il piano, senza vincoli. Mentre paghi, il sito è tuo e lo curo io; se vuoi portartelo via e gestirlo tu, paghi una volta l'equivalente di 2–3 mesi.",
+                        "Bedingungen offen: Monatsbeitrag je nach Plan, keine Bindung. Solange du zahlst, gehört dir die Website und ich pflege sie; wenn du sie mitnehmen und selbst pflegen willst, zahlst du einmal das Äquivalent von 2–3 Monaten.",
+                        "conditions en clair : mensualité selon le forfait, sans engagement. Tant que tu paies, le site est à toi et je m'en occupe ; si tu veux l'emporter et t'en occuper toi-même, tu paies une fois l'équivalent de 2-3 mois.")}
                 </p>
               )}
 
@@ -663,12 +663,12 @@ export default function Trato() {
           la promesa — pedido literal de Gerard (v3.28) */}
       <p className="mt-14 max-w-2xl border-l-2 border-ochre pl-5 font-mono text-[13.5px] leading-relaxed text-ink">
         {tr(lang,
-          "Las condiciones de B y C (si son mensuales: permanencia mínima o rescate) van escritas dentro, no escondidas — sin letra pequeña. Si una condición importa, se ve igual de grande que la promesa.",
-          "Les condicions de B i C (si són mensualitats: permanència mínima o rescat) van escrites dins, no amagades — sense lletra petita. Si una condició importa, es veu igual de gran que la promesa.",
-          "The terms of B and C (when monthly: minimum term or buyout) are written inside, not hidden — no fine print. If a condition matters, it's printed as large as the promise.",
-          "Le condizioni di B e C (se in abbonamento: durata minima o riscatto) sono scritte dentro, non nascoste — niente caratteri piccoli. Se una condizione conta, si vede grande quanto la promessa.",
-          "Die Bedingungen von B und C (bei Monatsplänen: Mindestlaufzeit oder Ablöse) stehen offen im Text, nicht versteckt — kein Kleingedrucktes. Wenn eine Bedingung zählt, steht sie so groß da wie das Versprechen.",
-          "Les conditions de B et C (quand c'est mensuel : durée minimum ou rachat) sont écrites dans le texte, pas cachées — pas de petites lignes. Si une condition compte, elle s'affiche aussi gros que la promesse.")}
+          "Las condiciones de B y C van escritas dentro, no escondidas — sin letra pequeña. Si una condición importa, se ve igual de grande que la promesa.",
+          "Les condicions de B i C van escrites dins, no amagades — sense lletra petita. Si una condició importa, es veu igual de gran que la promesa.",
+          "The terms of B and C are written inside, not hidden — no fine print. If a condition matters, it's printed as large as the promise.",
+          "Le condizioni di B e C sono scritte dentro, non nascoste — niente caratteri piccoli. Se una condizione conta, si vede grande quanto la promessa.",
+          "Die Bedingungen von B und C stehen offen im Text, nicht versteckt — kein Kleingedrucktes. Wenn eine Bedingung zählt, steht sie so groß da wie das Versprechen.",
+          "Les conditions de B et C sont écrites dans le texte, pas cachées — pas de petites lignes. Si une condition compte, elle s'affiche aussi gros que la promesse.")}
       </p>
 
       {/* la letra no-pequeña */}

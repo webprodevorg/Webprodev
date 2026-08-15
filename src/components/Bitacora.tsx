@@ -78,48 +78,54 @@ function Proximas({ proximos }: { proximos: ReturnType<typeof articulosProgramad
     <div className="mt-20 border-t border-ink/18 pt-10">
       <span className="lbl text-mute">{tr(lang, "próximas entregas · cada martes, puntual", "properes entregues · cada dimarts, puntual", "upcoming issues · every Tuesday, on time", "prossime uscite · ogni martedì, puntuali", "kommende Ausgaben · jeden Dienstag, pünktlich", "prochaines parutions · chaque mardi, à l\'heure")}</span>
 
-      {/* la siguiente: con cuenta atrás si faltan 2 días o menos */}
-      <div className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        {cuenta ? (
-          <span className="lbl rounded-full border border-ochre/50 px-3.5 py-2 tabular-nums text-ochre" role="timer" aria-live="off">
-            {dd > 0 ? `${dd}d ` : ""}{String(hh).padStart(2, "0")}:{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
-          </span>
-        ) : (
-          <span className="font-mono text-[13px] tabular-nums text-ochre">{fmtFecha(publicacionTs(primera))}</span>
-        )}
-        {desvelado ? (
-          <>
-            <span className="font-sans text-base font-medium text-ink md:text-lg">{primera.titulo}</span>
-            <span className="lbl text-mute">{primera.categoria}</span>
-          </>
-        ) : (
-          <span className="font-sans text-base font-medium text-mute italic md:text-lg">
-            {tr(lang, "tema por desvelar ⌛", "tema per desvetllar ⌛", "topic under wraps ⌛", "tema da svelare ⌛", "Thema unter Verschluss ⌛", "sujet sous scellés ⌛")}
-          </span>
-        )}
-        {cuenta && !desvelado && (
-          <span className="lbl text-mute">
-            {tr(lang,
-              `el tema, el ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
-              `el tema, el ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
-              `the topic, on ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
-              `il tema, il ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
-              `das Thema, am ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
-              `le sujet, le ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`)}
-          </span>
-        )}
+      {/* la siguiente entrega — destacada (v3.93.9, formato editorial) */}
+      <div className="mt-10 grid gap-6 border-t border-ink/18 pt-10 md:grid-cols-[auto_1fr] md:gap-12">
+        <div className="md:min-w-[260px]">
+          <p className="lbl text-ochre">{tr(lang, "próxima entrega", "propera entrega", "next issue", "prossima uscita", "nächste Ausgabe", "prochaine parution")}</p>
+          <p className="mt-3 font-serif text-5xl italic leading-none text-ink md:text-6xl">{fmtFecha(publicacionTs(primera))}</p>
+          {cuenta && (
+            <p className="lbl mt-4 inline-block rounded-full border border-ochre/50 px-3.5 py-2 tabular-nums text-ochre" role="timer" aria-live="off">
+              {dd > 0 ? `${dd}d ` : ""}{String(hh).padStart(2, "0")}:{String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
+            </p>
+          )}
+        </div>
+        <div className="border-l border-ink/12 pl-6 md:pl-10">
+          {desvelado ? (
+            <>
+              <h3 className="font-sans text-2xl font-medium leading-snug text-ink md:text-3xl">{primera.titulo}</h3>
+              <span className="lbl mt-3 inline-block rounded-full border border-ink/20 px-3 py-1 text-mute">{primera.categoria}</span>
+            </>
+          ) : (
+            <>
+              <p className="font-serif text-2xl italic leading-snug text-mute md:text-3xl">
+                {tr(lang, "Tema por desvelar", "Tema per desvetllar", "Topic under wraps", "Tema da svelare", "Thema unter Verschluss", "Sujet sous scellés")}
+              </p>
+              {cuenta && (
+                <p className="lbl mt-3 text-mute">
+                  {tr(lang,
+                    `se desvela el ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
+                    `es desvetlla el ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
+                    `revealed on ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
+                    `si svela il ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`,
+                    `wird am ${fmtFecha(publicacionTs(primera) - DESVELO_MS)} enthüllt`,
+                    `se dévoile le ${fmtFecha(publicacionTs(primera) - DESVELO_MS)}`)}
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
-      {/* las que vienen detrás: fecha + categoría, tema guardado */}
+      {/* las que vienen detrás */}
       {resto.length > 0 && (
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-8">
           {resto.slice(0, 2).map((a) => (
-            <li key={a.slug} className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+            <li key={a.slug} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-ink/12 py-4">
               <span className="font-mono text-[13px] tabular-nums text-ochre">
                 {new Date(`${a.fechaISO}T12:00:00`).toLocaleDateString(DATE_LOCALE[lang], { day: "numeric", month: "short" })}
               </span>
-              <span className="font-sans text-base font-medium text-mute italic md:text-lg">
-                {tr(lang, "tema por desvelar ⌛", "tema per desvetllar ⌛", "topic under wraps ⌛", "tema da svelare ⌛", "Thema unter Verschluss ⌛", "sujet sous scellés ⌛")}
+              <span className="font-serif text-lg italic text-mute">
+                {tr(lang, "Tema por desvelar", "Tema per desvetllar", "Topic under wraps", "Tema da svelare", "Thema unter Verschluss", "Sujet sous scellés")}
               </span>
               <span className="lbl text-mute">{a.categoria}</span>
             </li>
