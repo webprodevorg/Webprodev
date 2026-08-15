@@ -220,7 +220,7 @@ export const BITACORA: Articulo[] = [
         { l: "mantenimiento · mercado", v: 0.1, n: "30–100€/mes" },
         { l: "mantenimiento · taller", v: 0.1, n: "100€/mes", mio: true },
       ]},
-      { tipo: "callout", titulo: "Precio cerrado, por escrito, antes de empezar.", texto: "50% al arrancar y 50% al entregar. Estoy en la parte baja del mercado no por calidad sino por costes: no hay agencia, ni comerciales, ni oficina con futbolín que pagar entre todos. Y el mantenimiento incluye hosting, seguridad y soporte por WhatsApp." },
+      { tipo: "callout", titulo: "Precio cerrado, por escrito, antes de empezar.", texto: "Precio cerrado por escrito antes de empezar, sin sorpresas. Estoy en la parte baja del mercado no por calidad sino por costes: no hay agencia, ni comerciales, ni oficina con futbolín que pagar entre todos. Y el mantenimiento incluye hosting, seguridad y soporte por WhatsApp." },
       { tipo: "cita", texto: "Desconfía de quien no publica sus precios: la mayoría de las veces significa que el precio depende de cuánto cree que puedes pagar." },
       { tipo: "check", titulo: "qué encarece un presupuesto de verdad — y qué no debería", items: [
         { ok: true, fuerte: "Muchas páginas distintas", resto: "no es lo mismo una que quince." },
