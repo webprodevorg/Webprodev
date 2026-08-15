@@ -231,7 +231,14 @@ export default function CasoView({
       {/* sello de rendimiento — solo si hay medición REAL fechada */}
       {caso.psi && (
         <section className="border-t border-ink/18 px-6 py-20 md:px-12 md:py-28">
-          <Cap n="05" t={tr(lang, "la velocidad también se mide", "la velocitat també es mesura", "speed is measured too", "anche la velocità si misura", "Geschwindigkeit wird auch gemessen", "la vitesse se mesure aussi")} />
+          <Cap n="05" t={tr(lang, "la velocidad también se mide", "la velocitat també es mesura", "speed is measured too", "anche la velocità si misura", "Geschwindigkeit wird auch gemessen", "la vitesse se mesure aussi")}
+            sub={tr(lang,
+              "En cristiano: la web carga al instante en el móvil — el que busca no espera, y el que no espera no se va. Los números de abajo son la prueba, con enlace para comprobarlo tú mismo.",
+              "En cristià: la web carrega a l'instant al mòbil — el que busca no espera, i el que no espera no se'n va. Els números de sota són la prova, amb enllaç per comprovar-ho tu mateix.",
+              "In plain words: the website loads instantly on mobile — people who search don't wait, and people who don't wait don't leave. The numbers below are the proof, with a link to check it yourself.",
+              "In parole povere: il sito carica all'istante sul telefono — chi cerca non aspetta, e chi non aspetta non se ne va. I numeri sotto sono la prova, con link per verificarlo tu stesso.",
+              "In klaren Worten: Die Website lädt auf dem Handy sofort — wer sucht, wartet nicht, und wer nicht wartet, geht nicht. Die Zahlen unten sind der Beweis, mit Link zum Selbstprüfen.",
+              "En clair : le site charge instantanément sur mobile — celui qui cherche n'attend pas, et celui qui n'attend pas ne s'en va pas. Les chiffres ci-dessous sont la preuve, avec un lien pour vérifier toi-même.")} />
           <div className="mt-12">
             <PsiBadge
               lang={lang}

@@ -33,6 +33,26 @@ const PIEZAS: readonly Pieza[] = [
     desc: ["Muestra para una óptica, para sus redes: guion, generación y montaje en el taller. Así se ve un anuncio sin rodaje.", "Mostra per a una òptica, per a les seves xarxes: guió, generació i muntatge al taller. Així es veu un anunci sense rodatge.", "A sample for an optician\'s, for their social media: script, generation and editing done in the studio. This is what an ad without a shoot looks like.", "Dimostrazione per un\'ottica, per i suoi social: sceneggiatura, generazione e montaggio nello studio. Così si presenta un annuncio senza riprese.", "Muster für einen Optiker, für seine sozialen Kanäle: Skript, Generierung und Schnitt im Studio. So sieht eine Anzeige ohne Dreh aus.", "Échantillon pour un opticien, pour ses réseaux : script, génération et montage à l\'atelier. Voilà à quoi ressemble une pub sans tournage."],
     fig: ["fig.03 — demo del taller, ilustrada con IA", "fig.03 — demo del taller, il·lustrada amb IA", "fig.03 — studio demo, illustrated with AI", "fig.03 — demo dello studio, illustrata con IA", "fig.03 — Studio-Demo, mit KI illustriert", "fig.03 — démo de l'atelier, illustrée par IA"],
   },
+  /* v3.93.7 (Gerard): la sala de montaje también enseña las piezas de la
+     óptica — el tráiler de marca y la web en movimiento. */
+  {
+    src: "/video/caso-trailer.mp4",
+    conAudio: true,
+    poster: "/img/caso-trailer-poster.jpg",
+    formato: ["muestra · óptica", "mostra · òptica", "sample · optician's", "campione · ottica", "Muster · Optiker", "échantillon · opticien"],
+    titulo: ["El tráiler de marca", "El tràiler de marca", "The brand trailer", "Il trailer di marca", "Der Marken-Trailer", "La bande-annonce de marque"],
+    desc: ["Muestra para una óptica, para sus redes: campaña ilustrada con IA y montada a mano en el taller.", "Mostra per a una òptica, per a les seves xarxes: campanya il·lustrada amb IA i muntada a mà al taller.", "A sample for an optician's, for their social media: an AI-illustrated campaign hand-edited in the workshop.", "Dimostrazione per un'ottica, per i suoi social: campagna illustrata con IA e montata a mano nel laboratorio.", "Muster für einen Optiker, für seine sozialen Kanäle: KI-illustrierte Kampagne, in der Werkstatt von Hand geschnitten.", "Échantillon pour un opticien, pour ses réseaux : campagne illustrée par IA et montée à la main à l'atelier."],
+    fig: ["fig.04 — muestra del taller para una óptica, con IA", "fig.04 — mostra del taller per a una òptica, amb IA", "fig.04 — workshop sample for an optician's, with AI", "fig.04 — dimostrazione del laboratorio per un'ottica, con IA", "fig.04 — Werkstatt-Muster für einen Optiker, mit KI", "fig.04 — échantillon de l'atelier pour un opticien, avec IA"],
+  },
+  {
+    src: "/video/caso-optica-cardedeu.mp4",
+    conAudio: true,
+    poster: "/img/caso-optica-cardedeu-poster.jpg",
+    formato: ["muestra · óptica", "mostra · òptica", "sample · optician's", "campione · ottica", "Muster · Optiker", "échantillon · opticien"],
+    titulo: ["Una web de óptica, en movimiento", "Una web d'òptica, en moviment", "An optician's website, in motion", "Il sito di un'ottica, in movimento", "Die Website eines Optikers, in Bewegung", "Le site d'un opticien, en mouvement"],
+    desc: ["Muestra para una óptica: su web en movimiento, ilustrada con IA y montada a mano.", "Mostra per a una òptica: la seva web en moviment, il·lustrada amb IA i muntada a mà.", "A sample for an optician's: their website in motion, AI-illustrated and hand-edited.", "Dimostrazione per un'ottica: il suo sito in movimento, illustrato con IA e montato a mano.", "Muster für einen Optiker: seine Website in Bewegung, mit KI illustriert und von Hand geschnitten.", "Échantillon pour un opticien : son site en mouvement, illustré par IA et monté à la main."],
+    fig: ["fig.05 — muestra del taller para una óptica, con IA", "fig.05 — mostra del taller per a una òptica, amb IA", "fig.05 — workshop sample for an optician's, with AI", "fig.05 — dimostrazione del laboratorio per un'ottica, con IA", "fig.05 — Werkstatt-Muster für einen Optiker, mit KI", "fig.05 — échantillon de l'atelier pour un opticien, avec IA"],
+  },
 ];
 
 function PiezaCard({ p, lang }: { p: Pieza; lang: Lang }) {
