@@ -68,7 +68,7 @@ const PROCESO = [
       "Je te le laisse prêt à publier. Et si tu veux, je le publie moi-même : programmé sur tes réseaux, à l'heure où tes patients regardent leur téléphone.",
     ],
   },
-];
+] as const;
 
 const TIPOS = [
   { n: "01", t: ["Tendencia", "Tendència", "Trend", "Trend", "Trend", "Tendance"], d: ["El formato que funciona ESTA semana, con tu negocio dentro antes de que muera.", "El format que funciona AQUESTA setmana, amb el teu negoci dins abans que s'esgoti.", "The format that works THIS week, with your business inside before it dies.", "Il formato che funziona QUESTA settimana, con la tua attività dentro prima che muoia.", "Das Format, das DIESE Woche funktioniert, mit deinem Betrieb darin, bevor es stirbt.", "Le format qui marche CETTE semaine, avec ton commerce dedans avant qu'il ne meure."] },
