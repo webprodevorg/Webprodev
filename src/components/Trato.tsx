@@ -58,7 +58,7 @@ const COMBOS_ES: Combo[] = [
     noentra: ["Vídeos fuera del paquete", "Guiones con briefing largo (se cotiza)"],
   },
   {
-    idx: "E",
+    idx: "D",
     name: "A tu manera",
     price: "a medida",
     meta: "cuéntame qué necesitas y te lo presupuesto",
@@ -109,7 +109,7 @@ const COMBOS_CA: Combo[] = [
     noentra: ["Vídeos fora del paquet", "Guións amb briefing llarg (es pressuposta)"],
   },
   {
-    idx: "E",
+    idx: "D",
     name: "A la teva manera",
     price: "a mida",
     meta: "explica'm què necessites i te'l pressuposto",
@@ -161,7 +161,7 @@ const COMBOS_EN: Combo[] = [
     noentra: ["Videos outside the package", "Scripts with a long briefing (quoted)"],
   },
   {
-    idx: "E",
+    idx: "D",
     name: "Your way",
     price: "custom",
     meta: "tell me what you need and I'll quote it",
@@ -212,7 +212,7 @@ const COMBOS_IT: Combo[] = [
     noentra: ["Video fuori dal pacchetto", "Script con briefing lungo (preventivabile)"],
   },
   {
-    idx: "E",
+    idx: "D",
     name: "A modo tuo",
     price: "su misura",
     meta: "dimmi cosa ti serve e te lo preventivo",
@@ -263,7 +263,7 @@ const COMBOS_DE: Combo[] = [
     noentra: ["Videos außerhalb des Pakets", "Skripte mit langem Briefing (kalkulierbar)"],
   },
   {
-    idx: "E",
+    idx: "D",
     name: "Ganz nach dir",
     price: "nach Maß",
     meta: "sag mir, was du brauchst, und ich kalkuliere es",
@@ -314,7 +314,7 @@ const COMBOS_FR: Combo[] = [
     noentra: ["Vidéos hors forfait", "Scripts avec briefing long (sur devis)"],
   },
   {
-    idx: "E",
+    idx: "D",
     name: "À ta façon",
     price: "sur mesure",
     meta: "dis-moi ce qu'il te faut et je te le devis",
@@ -430,8 +430,8 @@ const WA_NUM = "34674979752";
 
 function waMensaje(lang: Parameters<typeof tr>[0], c: Combo, nombre: string): string {
   const n = nombre.trim().replace(/\s+/g, " ").slice(0, 60);
-  // combo E (a medida): mensaje abierto, sin precios — se cuenta lo que se necesita
-  if (c.idx === "E") {
+  // combo D (a medida): mensaje abierto, sin precios — se cuenta lo que se necesita
+  if (c.idx === "D") {
     const cuerpoE = tr(lang,
       `Hola Gerard, vengo de webprodev.eu y quería contarte lo que necesito para que me hagas un presupuesto a medida. ¿Cuándo te viene bien?`,
       `Hola Gerard, vinc de webprodev.eu i volia explicar-te què necessito perquè em facis un pressupost a mida. Quan et va bé?`,

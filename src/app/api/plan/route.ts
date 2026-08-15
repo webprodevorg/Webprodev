@@ -154,7 +154,7 @@ async function redactaPlanIA(args: {
             `C1: web + 2 vídeos/mes — 300€/mes (primer mes a 150€), arranque 400€.\n` +
             `C2: web + 3 vídeos/mes — 400€/mes, arranque 400€.\n` +
             `C4: solo 2 vídeos/mes, sin web — 250€/mes.\n` +
-            `D: prueba suelta (un vídeo o una mejora) — 90€.\n\n` +
+            `D: a tu manera — presupuesto a medida según lo que cuente el cliente (sin precio fijo, se presupuesta al hablar).\n\n` +
             `Datos del visitante:\n- Nombre: ${args.nombre || "(sin nombre)"}\n` +
             `- Respuestas de valor: ${args.respuestas.join(" · ") || "(ninguna)"}\n` +
             (args.mensajeLibre

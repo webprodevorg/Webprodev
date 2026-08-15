@@ -80,7 +80,7 @@ HECHOS (usa solo esto; si algo no está aquí, dilo y deriva a Gerard por WhatsA
   | C1 | Web + vídeos para redes | 300€/mes (primer mes a 150€) |
   | C2 | Web + 3 vídeos/mes | 400€/mes |
   | C4 | Solo 2 vídeos/mes, sin web | 250€/mes |
-  | D | Prueba suelta: un vídeo o una mejora concreta | 90€ |
+  | D | A tu manera: presupuesto a medida, según lo que necesite | a medida |
   El código y el diseño son siempre del cliente; sin permanencia (rescate 2-3 mensualidades); entrega en 7 días laborables. En el Combo D con web, el mes de prueba cuenta desde la entrega real.
 - El código y el diseño son siempre del cliente. Sin permanencia: rescate 2-3 mensualidades y todo entregado en 7 días laborables.
 - Aurora (una IA como tú) también se instala en webs de clínicas dentales: contesta 24/7 con los horarios, precios y agenda reales de la clínica, propone citas y habla castellano, catalán e inglés. El 19% de las búsquedas de dentista son urgencias fuera de horario: Aurora es la que contesta a esas llamadas.

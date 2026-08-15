@@ -42,7 +42,6 @@ export const TARIFA = {
   bArranque: 400,
   bMes: 100,
   c1: 300, c2: 400, c4: 250,
-  d: 90,
   c1PrimerMes: 150, // v3.12: 50% dto. sobre 300€ (antes 200€) — orden de Gerard
 } as const;
 
@@ -51,20 +50,21 @@ const eur = (n: number) => `${n.toLocaleString("es-ES")}€`;
 export function calcular(s: Seleccion, lang: Lang = "es"): ResultadoCalc | null {
   if (s.web === null) return null;
 
-  // ── Sin web: el mundo de los vídeos y la prueba ──
+  // ── Sin web: el mundo de los vídeos y «a tu manera» ──
   if (s.web === "no") {
     if (s.videos === null) return null;
     if (s.videos === "no") {
+      // v3.93.5 (Gerard): sin web y sin vídeos → no hay plan cerrado que
+      // ofrecer; el combo D es «A tu manera»: presupuesto a medida.
       return {
         combo: "D",
-        comboNombre: tr(lang, "Un mes para probarme", "Un mes per provar-me", "One month to try me out", "Un mese per provarmi", "Ein Monat zum Ausprobieren", "Un mois pour m'essayer"),
-        lineas: [{ concepto: tr(lang, "Una pieza cerrada (un vídeo o una mejora concreta)", "Una peça tancada (un vídeo o una millora concreta)", "One closed piece (a video or a concrete improvement)", "Un pezzo chiuso (un video o un miglioramento concreto)", "Ein abgeschlossenes Stück (ein Video oder eine konkrete Verbesserung)", "Une pièce fermée (une vidéo ou une amélioration concrète)"), precio: eur(TARIFA.d) }],
-        setup: eur(TARIFA.d), mensual: null,
+        comboNombre: tr(lang, "A tu manera", "A la teva manera", "Your way", "A modo tuo", "Ganz nach dir", "À ta façon"),
+        lineas: [{ concepto: tr(lang, "Presupuesto personalizado, cerrado por escrito", "Pressupost personalitzat, tancat per escrit", "Custom quote, closed in writing", "Preventivo personalizzato, chiuso per iscritto", "Individuelles Angebot, schriftlich festgelegt", "Devis personnalisé, ferme par écrit"), precio: tr(lang, "según lo que necesites", "segons el que necessitis", "depends on what you need", "in base alle tue esigenze", "je nachdem, was du brauchst", "selon tes besoins") }],
+        setup: tr(lang, "a medida", "a mida", "custom", "su misura", "nach Maß", "sur mesure"), mensual: null,
         notas: [
-          tr(lang, "Sin compromiso de nada más: si te convence, hablamos de A, B o C; si no, no vuelves a saber de mí.", "Sense compromís de res més: si et convenç, parlem d'A, B o C; si no, no tornaràs a saber de mi.", "No strings attached: if it convinces you, we talk about A, B or C; if not, you'll never hear from me again.", "Nessun impegno oltre: se ti convince, parliamo di A, B o C; altrimenti non sentirai più parlare di me.", "Keine weiteren Verpflichtungen: Wenn es dich überzeugt, reden wir über A, B oder C; wenn nicht, hörst du nie wieder von mir.", "Sans engagement de rien d'autre : si ça te convainc, on parle de A, B ou C ; sinon, tu n'entendras plus parler de moi."),
-          tr(lang, "Entregada dentro del mes, a tu nombre.", "Lliurada dins del mes, al teu nom.", "Delivered within the month, in your name.", "Consegnato entro il mese, a tuo nome.", "Geliefert innerhalb des Monats, auf deinen Namen.", "Livrée dans le mois, à ton nom."),
+          tr(lang, "¿No encajas en ningún plan? Cuéntame qué necesitas por WhatsApp y te lo presupuesto en 24 h, sin compromiso.", "No encaixes en cap pla? Explica'm què necessites per WhatsApp i te'l pressuposto en 24 h, sense compromís.", "Don't fit any plan? Tell me what you need on WhatsApp and I'll quote it within 24 h, no strings.", "Non rientri in nessun piano? Raccontami cosa ti serve su WhatsApp e te lo preventivo entro 24 ore, senza impegno.", "Passt kein Plan? Erzähl mir auf WhatsApp, was du brauchst, und ich kalkuliere es innerhalb von 24 Stunden, unverbindlich.", "Aucun forfait ne te va ? Raconte-moi ce qu'il te faut sur WhatsApp et je te le devis sous 24 h, sans engagement."),
         ],
-        waResumen: tr(lang, `Me interesa la prueba suelta de ${eur(TARIFA.d)} (combo D)`, `M'interessa la prova solta de ${eur(TARIFA.d)} (combo D)`, `I'm interested in the standalone ${eur(TARIFA.d)} trial (combo D)`, `Mi interessa la prova singola da ${eur(TARIFA.d)} (combo D)`, `Mich interessiert die einzelne Probe für ${eur(TARIFA.d)} (Combo D)`, `L'essai unique à ${eur(TARIFA.d)} m'intéresse (combo D)`),
+        waResumen: tr(lang, `Hola Gerard, vengo de webprodev.eu y quería contarte lo que necesito para que me hagas un presupuesto a medida. ¿Cuándo te viene bien?`, `Hola Gerard, vinc de webprodev.eu i volia explicar-te què necessito perquè em facis un pressupost a mida. Quan et va bé?`, `Hi Gerard, I'm writing from webprodev.eu and I wanted to tell you what I need so you can give me a custom quote. When works for you?`, `Ciao Gerard, scrivo da webprodev.eu e volevo raccontarti cosa mi serve perché tu mi faccia un preventivo su misura. Quando ti va bene?`, `Hallo Gerard, ich schreibe von webprodev.eu und wollte dir erzählen, was ich brauche, damit du mir ein Angebot nach Maß machst. Wann passt es dir?`, `Bonjour Gerard, j'écris depuis webprodev.eu et je voulais te raconter ce qu'il me faut pour que tu me fasses un devis sur mesure. Quand est-ce que ça te va ?`),
       };
     }
     if (s.videos === "dos") {
