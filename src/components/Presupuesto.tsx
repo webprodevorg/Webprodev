@@ -473,6 +473,33 @@ export default function Presupuesto() {
                 `Wir haben es an ${email} geschickt: die Aufschlüsselung, die Bedingungen deines Combos und das Warum hinter jedem Punkt — auf dich zugeschnitten. Schau in dein Postfach (und in den Spam). Wenn du darüber sprechen willst, hier ist das WhatsApp.`,
                 `Nous te l'avons envoyé à ${email} : le détail, les conditions de ton combo et le pourquoi de chaque chose, écrit sur mesure pour toi. Vérifie ta boîte (et les spams, au cas où). Si tu veux en parler, voici le WhatsApp.`)}
             </p>
+            <div className="mt-7 max-w-xl rounded-2xl border border-gold/40 bg-paper/60 p-5 dark:border-nink dark:bg-night/60">
+              <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-ochre">
+                {tr(lang, "Tu plan también por WhatsApp", "El teu pla també per WhatsApp", "Your plan on WhatsApp too", "Il tuo piano anche su WhatsApp", "Dein Plan auch per WhatsApp", "Ton plan aussi sur WhatsApp")}
+              </p>
+              <p className="mt-2 font-mono text-[13.5px] leading-relaxed text-mute">
+                {tr(lang,
+                  "¿Prefieres oírlo? Escríbeme por WhatsApp y te lo mando hablado al momento, con tu nombre y todo.",
+                  "¿Prefereixes sentir-lo? Escriu-me per WhatsApp i te l'envio parlat a l'instant, amb el teu nom i tot.",
+                  "Prefer to hear it? Message me on WhatsApp and I'll send it to you spoken, with your name and all.",
+                  "Preferisci ascoltarlo? Scrivimi su WhatsApp e te lo mando parlato subito, con il tuo nome e tutto.",
+                  "Lieber hören? Schreib mir auf WhatsApp und ich schicke es dir sofort als Sprachnachricht, mit deinem Namen und allem.",
+                  "Tu préfères l'entendre ? Écris-moi sur WhatsApp et je te l'envoie en audio, avec ton nom et tout.")}
+              </p>
+              <a
+                href={"https://wa.me/34674979752?text=" + encodeURIComponent(
+                  tr(lang,
+                    `Hola Gerard, soy ${nombre || "un cliente"}. Acabo de calcular mi plan en tu web. ¿Me lo mandas por WhatsApp?`,
+                    `Hola Gerard, soc ${nombre || "un client"}. Acabo de calcular el meu pla a la teva web. Me'l pots enviar per WhatsApp?`,
+                    `Hi Gerard, I'm ${nombre || "a client"}. I just calculated my plan on your website. Can you send it to me on WhatsApp?`,
+                    `Ciao Gerard, sono ${nombre || "un cliente"}. Ho appena calcolato il mio piano sul tuo sito. Me lo mandi su WhatsApp?`,
+                    `Hallo Gerard, ich bin ${nombre || "ein Kunde"}. Ich habe gerade meinen Plan auf deiner Website berechnet. Kannst du ihn mir per WhatsApp schicken?`,
+                    `Salut Gerard, je suis ${nombre || "un client"}. Je viens de calculer mon plan sur ton site. Tu peux me l'envoyer sur WhatsApp ?`))}
+                target="_blank" rel="noopener noreferrer"
+                className="mt-4 inline-block rounded-full border border-ink bg-ink px-6 py-3 font-mono text-[13px] text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night dark:hover:bg-nink/85">
+                {tr(lang, "Quiero mi plan por WhatsApp", "Vull el meu pla per WhatsApp", "Send me my plan on WhatsApp", "Voglio il mio piano su WhatsApp", "Ich will meinen Plan per WhatsApp", "Envoie-moi mon plan sur WhatsApp")}
+              </a>
+            </div>
             <div className="mt-8 flex flex-wrap gap-6">
               <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer"
                 className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night">

@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
+import { waNormalizaTelefono } from "@/lib/whatsapp";
 import { CAT_LABEL, type Informe } from "@/lib/audit";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -213,6 +214,11 @@ export async function POST(req: NextRequest) {
           secciones: informe.ia?.secciones ?? null,
           plan: informe.ia?.plan ?? null,
         },
+        // v3.92 (WhatsApp automático): teléfono E.164 + resumen para el webhook
+        wa_telefono: waNormalizaTelefono(telefono) ?? "",
+        wa_resumen:
+          `Hola ${nombre || "vecino"}, soy Gerard de WebProDev. Tu web (${informe.dominio || "esa web"}) mide ${informe.scores.global}/100 en el diagnóstico del taller. ` +
+          `Te he mandado el informe completo por correo. Si quieres lo hablamos por aquí. — Gerard`,
       }).catch(() => {});
     }
   }
