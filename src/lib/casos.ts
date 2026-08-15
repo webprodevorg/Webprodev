@@ -56,7 +56,7 @@ export const CASOS: Caso[] = [
     sector: "Óptica",
     lugar: "Cardedeu (Vallès Oriental)",
     año: "2025",
-    resultado: "La encuentran en Google, carga al instante y atiende sola"",
+    resultado: "La encuentran en Google, carga al instante y atiende sola",
     problema:
       "Vivían del boca a boca: la web era una tarjeta de visita muerta que no traía a nadie por la puerta.",
     solucion:
@@ -66,7 +66,7 @@ export const CASOS: Caso[] = [
     // v3.20: fuera el ×3 de visitas — era un dato «contado por la propia óptica»,
     // no reproducible por un tercero (Gerard: «huele a humo, verifícalo»). Lo que
     // SÍ puede comprobar cualquiera: la medición Lighthouse enlazada abajo.
-    stat: { n: "100×2", label: "dos notas máximas (100/100) del medidor público de Google — enlace para comprobarlo"" },
+    stat: { n: "100×2", label: "dos notas máximas (100/100) del medidor público de Google — enlace para comprobarlo" },
     chips: ["Web inmersiva", "hecha para que la encuentren en su zona", "Boca a boca → buscador"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",

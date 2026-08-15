@@ -9,14 +9,14 @@ export const CASOS_FR: Caso[] = [
     sector: "Magasin d'optique",
     lugar: "Cardedeu (Vallès Oriental)",
     año: "2025",
-    resultado: "On la trouve sur Google, elle charge instantanément et répond toute seule"",
+    resultado: "On la trouve sur Google, elle charge instantanément et répond toute seule",
     problema:
       "Ils vivaient du bouche à oreille : le site était une carte de visite morte qui ne faisait entrer personne.",
     solucion:
       "Un site vraiment immersif, avec un assistant en quatre langues et pensé pour être trouvé dans le coin : qui cherche un opticien à Cardedeu ou dans le Vallès Oriental les trouve eux, pas le premier de Google Maps.",
     beneficio: "En clair : le site est fonctionne sans accroc et facile à trouver — celui qui cherche le trouve, il charge instantanément et répond tout seul. Ce sont des clients qui entrent par la porte sans dépendre seulement du bouche-à-oreille.",
     url: "https://quatre40optics.com/es",
-    stat: { n: "100×2", label: "deux notes maximales (100/100) à la jauge publique de Google — lien pour vérifier"" },
+    stat: { n: "100×2", label: "deux notes maximales (100/100) à la jauge publique de Google — lien pour vérifier" },
     chips: ["Site immersif", "pensé pour être trouvé dans le coin", "Bouche à oreille → moteur de recherche"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",

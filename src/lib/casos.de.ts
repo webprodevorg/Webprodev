@@ -9,14 +9,14 @@ export const CASOS_DE: Caso[] = [
     sector: "Optikergeschäft",
     lugar: "Cardedeu (Vallès Oriental)",
     año: "2025",
-    resultado: "Man findet sie bei Google, sie lädt sofort und antwortet von selbst"",
+    resultado: "Man findet sie bei Google, sie lädt sofort und antwortet von selbst",
     problema:
       "Sie lebten von Mundpropaganda: Die Website war eine tote Visitenkarte, die niemanden durch die Tür brachte.",
     solucion:
       "Eine wirklich immersive Website, mit einem Assistenten in vier Sprachen und gebaut, um in der Gegend gefunden zu werden: Wer in Cardedeu oder im Vallès Oriental einen Optiker sucht, findet sie — nicht den Ersten bei Google Maps.",
     beneficio: "In klaren Worten: Die Website ist funktioniert ohne Hänger und leicht zu finden — wer sucht, findet sie, sie lädt sofort und antwortet von selbst. Das sind Kunden, die zur Tür reinkommen, ohne nur auf Mundpropaganda zu setzen.",
     url: "https://quatre40optics.com/es",
-    stat: { n: "100×2", label: "zwei Höchstwerte (100/100) in Googles öffentlichem Messwerkzeug — Link zum Prüfen"" },
+    stat: { n: "100×2", label: "zwei Höchstwerte (100/100) in Googles öffentlichem Messwerkzeug — Link zum Prüfen" },
     chips: ["Immersive Website", "gebaut, um in der Gegend gefunden zu werden", "Mundpropaganda → Suchmaschine"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",

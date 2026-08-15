@@ -10,14 +10,14 @@ export const CASOS_CA: Caso[] = [
     sector: "Òptica",
     lugar: "Cardedeu (Vallès Oriental)",
     año: "2025",
-    resultado: "La troben a Google, carrega a l'instant i atén sola"",
+    resultado: "La troben a Google, carrega a l'instant i atén sola",
     problema:
       "Vivien del boca a boca: la web era una targeta de visita morta que no portava ningú per la porta.",
     solucion:
       "Una web immersiva de debò, amb assistent en quatre idiomes i pensada perquè els trobin a la seva zona: qui busca òptica a Cardedeu o al Vallès Oriental els troba a ells, no al primer de Google Maps.",
     beneficio: "En cristià: la web està funciona sense fallades i fàcil de trobar — la troba qui la busca, carrega a l'instant i atén sola. Això són clients que entren per la porta sense dependre només del boca-orella.",
     url: "https://quatre40optics.com/es",
-    stat: { n: "100×2", label: "dues notes màximes (100/100) del mesurador públic de Google — enllaç per comprovar-ho"" },
+    stat: { n: "100×2", label: "dues notes màximes (100/100) del mesurador públic de Google — enllaç per comprovar-ho" },
     chips: ["Web immersiva", "feta perquè la trobin a la seva zona", "Boca a boca → cercador"],
     cover: "/img/optica-cardedeu-cover.jpg",
     detail: "/img/optica-cardedeu-detail.avif",
