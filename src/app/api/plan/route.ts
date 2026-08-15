@@ -11,7 +11,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead, upsertLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
-import { waNormalizaTelefono } from "@/lib/whatsapp";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -369,7 +368,6 @@ export async function POST(req: NextRequest) {
 
   // 4) Guardar el plan en el lead (para el correo semanal contextual)
   if (leadId) {
-    const telE164 = waNormalizaTelefono(telefono);
     await updateLead(leadId, {
       perfil: String(resultado.combo ?? "calc"),
       marcas: respuestas,
@@ -389,12 +387,6 @@ export async function POST(req: NextRequest) {
         email_alternativas: p.alternativas,
         email_lineas: p.lineas,
       },
-      // v3.92 (WhatsApp automático): teléfono E.164 para el webhook y el
-      // resumen que se envía por WhatsApp si el visitante confirma con 1 toque.
-      wa_telefono: telE164 ?? "",
-      wa_resumen:
-        `Hola ${nombre || "vecino"}, soy Gerard de WebProDev. Tu plan ${String(resultado.combo ?? "")} (${String(resultado.comboNombre ?? "")}): ${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${String(resultado.mensual)}` : ""}. ` +
-        `Te he mandado el detalle completo por correo. Si te encaja, lo cerramos por aquí. — Gerard`,
     }).catch(() => {});
   }
 

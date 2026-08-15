@@ -110,41 +110,6 @@ export async function updateLead(id: string, patch: Record<string, unknown>): Pr
   }
 }
 
-/** v3.92: busca un lead por teléfono (E.164 normalizado) para el webhook de
-    WhatsApp: cuando el visitante manda el primer mensaje, localizamos su
-    lead y le respondemos con el audio/resumen del plan. */
-export async function getLeadPorTelefono(telefono: string): Promise<Record<string, unknown> | null> {
-  if (!supabaseOn()) return null;
-  try {
-    const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/leads?wa_telefono=eq.${encodeURIComponent(telefono)}&baja=not.is.true&limit=1&order=created_at.desc`,
-      { headers: headers(), signal: AbortSignal.timeout(10_000), cache: "no-store" },
-    );
-    if (!r.ok) return null;
-    const j = (await r.json()) as Record<string, unknown>[];
-    return j?.[0] ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/** v3.92: busca un lead por email (para guardar el audio generado en el
-    navegador del visitante, asociado a su lead). */
-export async function getLeadPorEmail(email: string): Promise<Record<string, unknown> | null> {
-  if (!supabaseOn()) return null;
-  try {
-    const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/leads?email=eq.${encodeURIComponent(email)}&limit=1&order=created_at.desc`,
-      { headers: headers(), signal: AbortSignal.timeout(10_000), cache: "no-store" },
-    );
-    if (!r.ok) return null;
-    const j = (await r.json()) as Record<string, unknown>[];
-    return j?.[0] ?? null;
-  } catch {
-    return null;
-  }
-}
-
 /** Baja de comunicaciones (unsubscribe). */
 export async function bajaPorEmail(email: string): Promise<boolean> {
   if (!supabaseOn()) return false;

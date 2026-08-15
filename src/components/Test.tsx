@@ -638,33 +638,6 @@ export default function Test() {
                 `Deine Diagnose ist unterwegs an ${emailDiag} (schau auch in den Spam, für alle Fälle). Wenn du darüber sprechen willst, hier ist das direkte WhatsApp.`,
                 `Ton diagnostic est en route vers ${emailDiag} (regarde aussi les spams, au cas où). Si tu veux en parler, voici le WhatsApp direct.`)}
             </p>
-            <div className="mt-7 max-w-xl rounded-2xl border border-gold/40 bg-paper/60 p-5 dark:border-nink dark:bg-night/60">
-              <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-ochre">
-                {tr(lang, "Tu diagnóstico también por WhatsApp", "El teu diagnòstic també per WhatsApp", "Your diagnostic on WhatsApp too", "La tua diagnosi anche su WhatsApp", "Deine Diagnose auch per WhatsApp", "Ton diagnostic aussi sur WhatsApp")}
-              </p>
-              <p className="mt-2 font-mono text-[13.5px] leading-relaxed text-mute">
-                {tr(lang,
-                  "¿Prefieres oírlo? Escríbeme por WhatsApp y te lo mando hablado al momento, con tu nombre y todo.",
-                  "¿Prefereixes sentir-lo? Escriu-me per WhatsApp i te l'envio parlat a l'instant, amb el teu nom i tot.",
-                  "Prefer to hear it? Message me on WhatsApp and I'll send it to you spoken, with your name and all.",
-                  "Preferisci ascoltarlo? Scrivimi su WhatsApp e te lo mando parlato subito, con il tuo nome e tutto.",
-                  "Lieber hören? Schreib mir auf WhatsApp und ich schicke es dir sofort als Sprachnachricht, mit deinem Namen und allem.",
-                  "Tu préfères l'entendre ? Écris-moi sur WhatsApp et je te l'envoie en audio, avec ton nom et tout.")}
-              </p>
-              <a
-                href={"https://wa.me/34674979752?text=" + encodeURIComponent(
-                  tr(lang,
-                    `Hola Gerard, soy ${nombre || "un cliente"}. Acabo de hacer el diagnóstico de mi web. ¿Me lo mandas por WhatsApp?`,
-                    `Hola Gerard, soc ${nombre || "un client"}. Acabo de fer el diagnòstic de la meva web. Me'l pots enviar per WhatsApp?`,
-                    `Hi Gerard, I'm ${nombre || "a client"}. I just ran the diagnostic of my website. Can you send it to me on WhatsApp?`,
-                    `Ciao Gerard, sono ${nombre || "un cliente"}. Ho appena fatto la diagnosi del mio sito. Me la mandi su WhatsApp?`,
-                    `Hallo Gerard, ich bin ${nombre || "ein Kunde"}. Ich habe gerade die Diagnose meiner Website gemacht. Kannst du sie mir per WhatsApp schicken?`,
-                    `Salut Gerard, je suis ${nombre || "un client"}. Je viens de faire le diagnostic de mon site. Tu peux me l'envoyer sur WhatsApp ?`))}
-                target="_blank" rel="noopener noreferrer"
-                className="mt-4 inline-block rounded-full border border-ink bg-ink px-6 py-3 font-mono text-[13px] text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night dark:hover:bg-nink/85">
-                {tr(lang, "Quiero mi diagnóstico por WhatsApp", "Vull el meu diagnòstic per WhatsApp", "Send me my diagnostic on WhatsApp", "Voglio la mia diagnosi su WhatsApp", "Ich will meine Diagnose per WhatsApp", "Envoie-moi mon diagnostic sur WhatsApp")}
-              </a>
-            </div>
             <div className="mt-8 flex flex-wrap gap-6">
               <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer"
                 className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night">
