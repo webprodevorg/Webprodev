@@ -18,6 +18,11 @@ export const EL_MODELOS = ["eleven_v3"] as const;
 export const EL_VOCES: Record<string, string> = {
   "Christopher — británico (widget)": "G17SuINrv2H9FC6nvetn",
   "Alberto Rodríguez — español (lib)": "l1zE9xgNpUTaQCZzpNJa",
+  "Tony — español peninsular (lib)": "851ejYcv2BoNPjrkw93G",
+  "Cristina — español peninsular (lib)": "dNjJKg63Fr5AXwIdkATa",
+  "Raquel — español peninsular (lib)": "1eHrpOW5l98cxiSRjbzJ",
+  "Sara Martin — español peninsular (lib)": "gD1IexrzCvsXPHUuT0s3",
+  "Kaori — friendly (lib)": "G3EZ8O36A0x9lmeOtr0f",
   "Alberto calm storyteller — español (lib)": "PFT8NrCPtO9yltPvubes",
   "James — husky (widget)": "EkK5I93UQWFDigLMpZcX",
   "Alex — social (widget)": "yl2ZDV1MzN4HbQJbMihG",

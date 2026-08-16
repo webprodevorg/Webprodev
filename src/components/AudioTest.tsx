@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { tokenHCaptcha, generaAudioEleven, EL_VOCES } from "@/lib/elevenClient";
 
 const TEXTO_TAGS =
-  "Hola Marta, soy Gerard, de WebProDev. [smiles] He visto lo que has calculado… y te he preparado el plan C1. Te lo he dejado explicado con calma en tu correo. [chuckles] Si te encaja, escríbeme y lo cerramos sin compromiso.";
+  "Hola Marta, soy Gerard, de WebProDev. [clears throat] Mmm… he visto lo que has calculado… y te he preparado el plan C1. Te lo he dejado explicado con calma en tu correo. Mira… si te encaja, escríbeme y lo cerramos sin compromiso.";
 const TEXTO_LIMPIO = TEXTO_TAGS.replace(/\[[a-z][a-z ]*\]/gi, " ").replace(/\s{2,}/g, " ").trim();
 
 type Paso = { n: string; estado: "ok" | "error" | "info"; detalle: string };
@@ -97,7 +97,7 @@ export default function AudioTest() {
       <p className="lbl text-ochre">prueba técnica · no indexada</p>
       <h1 className="mt-3 font-sans text-3xl font-medium">¿Funciona el truco de ElevenLabs desde esta web?</h1>
       <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-        v3.94.21 — audio tags de v3 en el guion (comparador on/off).
+        v3.94.22 — voces españolas de biblioteca + muletillas humanas (mmm, ehem, mira…).
       </p>
       <label className="mt-6 block font-mono text-[13px] text-mute">Voz:
         <select
