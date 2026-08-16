@@ -41,17 +41,17 @@ export async function tokenHCaptcha(timeoutMs = 20000): Promise<string | null> {
 
 /** Genera el audio de ElevenLabs (flujo anónimo) a partir de un token.
     Prueba cada modelo de EL_MODELOS (el más avanzado primero).
-    Devuelve el Blob MP3, o null si fallan todos. */
-export async function generaAudioEleven(texto: string, lang: string, token: string): Promise<Blob | null> {
+    Devuelve el Blob MP3 y QUÉ modelo lo generó (o null/null si fallan todos). */
+export async function generaAudioEleven(texto: string, lang: string, token: string): Promise<{ blob: Blob | null; modelo: string | null }> {
   for (const modelo of EL_MODELOS) {
     try {
       const blob = await generaConModelo(texto, lang, token, modelo);
-      if (blob) return blob;
+      if (blob) return { blob, modelo };
     } catch {
       // probar el siguiente modelo
     }
   }
-  return null;
+  return { blob: null, modelo: null };
 }
 
 async function generaConModelo(texto: string, lang: string, token: string, modelo: string): Promise<Blob | null> {

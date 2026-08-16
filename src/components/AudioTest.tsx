@@ -58,7 +58,7 @@ export default function AudioTest() {
     add({ n: "2", estado: "ok", detalle: "Token obtenido: " + token.slice(0, 30) + "…" });
 
     add({ n: "3", estado: "info", detalle: "Generando audio con voz Christopher…" });
-    const blob = await generaAudioEleven(TEXTO, "es", token);
+    const { blob, modelo } = await generaAudioEleven(TEXTO, "es", token);
     if (!blob) {
       add({ n: "3", estado: "error", detalle: "el endpoint no devolvió audio_base64" });
       setProbando(false);
@@ -79,7 +79,7 @@ export default function AudioTest() {
       setBuffer(audio);
       const d = audio.duration.toFixed(1);
       setDur(d + " s");
-      add({ n: "3", estado: "ok", detalle: `AUDIO GENERADO (${blob.size} bytes) · MP3 válido (magic: ${hex.slice(0, 14)}…) · ${d} s · ${audio.sampleRate} Hz` });
+      add({ n: "3", estado: "ok", detalle: `AUDIO GENERADO (${blob.size} bytes) · modelo: ${modelo ?? "?"} · ${d} s · ${audio.sampleRate} Hz · magic: ${hex.slice(0, 14)}…` });
       add({ n: "4", estado: "ok", detalle: "Listo: pulsa Reproducir o Descargar." });
     } catch (e) {
       add({ n: "3", estado: "error", detalle: "el navegador no decodificó el MP3: " + (e instanceof Error ? e.message.slice(0, 120) : String(e)) });
@@ -92,7 +92,7 @@ export default function AudioTest() {
       <p className="lbl text-ochre">prueba técnica · no indexada</p>
       <h1 className="mt-3 font-sans text-3xl font-medium">¿Funciona el truco de ElevenLabs desde esta web?</h1>
       <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-        v3.94.9 — modelo más avanzado (eleven_v4 → eleven_v3) · español · reproductor Web Audio API.
+        v3.94.10 — muestra qué modelo genera (eleven_v4 → eleven_v3).
       </p>
       <button
         onClick={probar}
