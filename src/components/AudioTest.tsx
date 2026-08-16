@@ -15,6 +15,33 @@ export default function AudioTest() {
 
   const add = (p: Paso) => setPasos((x) => [...x, p]);
 
+  // Diagnóstico: magic bytes + intentar decodificar con el navegador
+  const diagnostica = async (blob: Blob): Promise<string> => {
+    try {
+      const buf = await blob.arrayBuffer();
+      const bytes = new Uint8Array(buf.slice(0, 24));
+      const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join(" ");
+      try {
+        const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+        const ctx = new Ctx();
+        const audio = await ctx.decodeAudioData(buf.slice(0));
+        const src = ctx.createBufferSource();
+        src.buffer = audio;
+        src.connect(ctx.destination);
+        src.start();
+        const dur = audio.duration.toFixed(1);
+        add({ n: "4", estado: "ok", detalle: `Decodificado: ${dur} s · ${audio.numberOfChannels} can · ${audio.sampleRate} Hz · magic: ${hex.slice(0, 30)}…` });
+        return dur + " s (reproduciendo)";
+      } catch (e) {
+        add({ n: "4", estado: "error", detalle: `NO decodifica: ${e instanceof Error ? e.message.slice(0, 120) : String(e)} · magic: ${hex.slice(0, 30)}…` });
+        return "no decodifica";
+      }
+    } catch {
+      add({ n: "4", estado: "error", detalle: "no pude leer el blob" });
+      return "error";
+    }
+  };
+
   const probar = async () => {
     setProbando(true);
     setPasos([]);
@@ -40,7 +67,7 @@ export default function AudioTest() {
     }
     const url = URL.createObjectURL(blob);
     setAudioUrl(url);
-    add({ n: "3", estado: "ok", detalle: `AUDIO GENERADO (${blob.size} bytes). Escúchalo abajo.` });
+    add({ n: "3", estado: "ok", detalle: `AUDIO GENERADO (${blob.size} bytes). Diagnóstico: ${await diagnostica(blob)}` });
     setProbando(false);
   };
 
@@ -49,7 +76,7 @@ export default function AudioTest() {
       <p className="lbl text-ochre">prueba técnica · no indexada</p>
       <h1 className="mt-3 font-sans text-3xl font-medium">¿Funciona el truco de ElevenLabs desde esta web?</h1>
       <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-        v3.94.5 — ahora se parsea el stream JSON del endpoint (audio_base64), igual que el widget.
+        v3.94.6 — con voice_settings + diagnóstico del formato (magic bytes + decodeAudioData).
       </p>
       <button
         onClick={probar}

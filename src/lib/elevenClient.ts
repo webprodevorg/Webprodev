@@ -50,6 +50,7 @@ export async function generaAudioEleven(texto: string, lang: string, token: stri
         body: JSON.stringify({
           text: texto.slice(0, 900),
           model_id: EL_MODELO,
+          voice_settings: { speed: 1 },
           language_code: lang,
           hcaptcha_token: token,
         }),
