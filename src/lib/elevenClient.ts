@@ -7,8 +7,12 @@
 // y modelo más avanzado (eleven_v4 → eleven_v3), con indicador de ambos.
 export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
 
-// v3.94.16: vuelta al sistema que funcionaba — solo v4→v3 (Christopher)
-export const EL_MODELOS = ["eleven_v4", "eleven_v3"] as const;
+// v3.94.17: EXACTAMENTE lo que funcionaba en v3.94.8 — UN solo modelo
+// (eleven_v3) y UN solo intento por token. El token hCaptcha es de un
+// solo uso: probar v4 primero (401, no autorizado) QUEMA el token y v3
+// fallaba después con el mismo token (authentication_error). Por eso
+// funcionaba en .8 y no después.
+export const EL_MODELOS = ["eleven_v3"] as const;
 
 /** v3.94.15: solo las voces del WIDGET (las únicas que autoriza el flujo
     anónimo; las de la biblioteca dan 401). Christopher por defecto — la
@@ -60,18 +64,16 @@ export async function generaAudioEleven(
   token: string,
   vozId: string,
 ): Promise<{ blob: Blob | null; modelo: string | null; voz: string; error?: string }> {
-  let errores: string[] = [];
-  for (const modelo of EL_MODELOS) {
-    try {
-      const blob = await generaConModelo(texto, lang, token, vozId, modelo);
-      if (blob) return { blob, modelo, voz: vozId };
-      errores.push(`${modelo}: 200 sin audio`);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message.slice(0, 60) : String(e);
-      errores.push(`${modelo}: ${msg}`);
-    }
+  // un solo intento (v3): el token NO se reutiliza
+  const modelo = EL_MODELOS[0];
+  try {
+    const blob = await generaConModelo(texto, lang, token, vozId, modelo);
+    if (blob) return { blob, modelo, voz: vozId };
+    return { blob: null, modelo: null, voz: vozId, error: `${modelo}: 200 sin audio` };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message.slice(0, 120) : String(e);
+    return { blob: null, modelo: null, voz: vozId, error: `${modelo}: ${msg}` };
   }
-  return { blob: null, modelo: null, voz: vozId, error: errores.join(" · ") };
 }
 
 async function generaConModelo(texto: string, lang: string, token: string, vozId: string, modelo: string): Promise<Blob | null> {
