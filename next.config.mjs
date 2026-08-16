@@ -4,12 +4,13 @@ const CSP = [
   "default-src 'self'",
   // 'unsafe-eval' SOLO en desarrollo: next dev/react-refresh lo necesitan; producción queda blindada
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://js.hcaptcha.com`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  // v3.94.3: hCaptcha necesita sus dominios (iframe del reto, assets y API)
+  "style-src 'self' 'unsafe-inline' https://newassets.hcaptcha.com",
+  "img-src 'self' data: https://*.hcaptcha.com",
   "font-src 'self' data:",
-  // v3.94.1 (prueba truco ElevenLabs): connect a su endpoint anónimo solo
-  // para /audio-test; si el truco no funciona, se revierte.
-  "connect-src 'self' https://api.elevenlabs.io",
+  // v3.94.1/3: connect a ElevenLabs (prueba del truco en /audio-test) y a hCaptcha
+  "connect-src 'self' https://api.elevenlabs.io https://*.hcaptcha.com https://api.hcaptcha.com",
+  "frame-src https://newassets.hcaptcha.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
