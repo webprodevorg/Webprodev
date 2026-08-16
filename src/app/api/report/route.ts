@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
 import { sintetiza } from "@/lib/tts";
-import { guionDiagnostico, sinTags } from "@/lib/guion";
+import { guionIA, guionDiagnostico, sinTags } from "@/lib/guionIA";
 import { avisaGerardAudio } from "@/lib/audioGerard";
 import { CAT_LABEL, type Informe } from "@/lib/audit";
 import { LANGS, type Lang } from "@/lib/i18n";
@@ -254,8 +254,15 @@ export async function POST(req: NextRequest) {
   // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
   let audioGerard = false;
   try {
-    const guion = sinTags(guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global))
-    const audio = await sintetiza(guion, lang);
+    // v3.94.23: guion IA (GLM-5.2) con fallback determinista
+    let guion = await guionIA({
+      lang, origen: "diagnostico", nombre,
+      dominio: informe.dominio ?? "", score: informe.scores.global,
+      resumen: informe.ia?.resumen ?? null,
+    });
+    if (!guion) guion = guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global);
+    const guionAudio = sinTags(guion);
+    const audio = await sintetiza(guionAudio, lang);
     if (audio) {
       audioGerard = await avisaGerardAudio({
         origen: "diagnostico",
@@ -266,7 +273,7 @@ export async function POST(req: NextRequest) {
         dominio: informe.finalUrl || informe.dominio || "",
         score: informe.scores.global,
         resumen: informe.ia?.resumen ?? null,
-      }, audio, guion);
+      }, audio, guionAudio);
     }
   } catch (e) {
     console.warn("[report] audio a Gerard falló:", e instanceof Error ? e.message.slice(0, 120) : e);

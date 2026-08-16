@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead, upsertLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
 import { sintetiza } from "@/lib/tts";
-import { guionPlan, sinTags } from "@/lib/guion";
+import { guionIA, guionPlan, sinTags } from "@/lib/guionIA";
 import { avisaGerardAudio } from "@/lib/audioGerard";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
@@ -402,8 +402,12 @@ export async function POST(req: NextRequest) {
   // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
   let audioGerard = false;
   try {
-    const guion = sinTags(guionPlan(lang, nombre, resultado))
-    const audio = await sintetiza(guion, lang);
+    // v3.94.23 (Gerard): el copy lo escribe la IA (GLM-5.2) con tono
+    // artesano, muletillas y tags de Eleven v3; fallback determinista.
+    let guion = await guionIA({ lang, origen: "calculadora", nombre, resultado, respuestas, mensajeLibre });
+    if (!guion) guion = guionPlan(lang, nombre, resultado);
+    const guionAudio = sinTags(guion); // Edge no entiende tags → limpio
+    const audio = await sintetiza(guionAudio, lang);
     if (audio) {
       audioGerard = await avisaGerardAudio({
         origen: "calculadora",
@@ -415,7 +419,7 @@ export async function POST(req: NextRequest) {
         mensajeLibre,
         plan: `${String(resultado.combo ?? "")} — ${String(resultado.comboNombre ?? "")}`,
         precio: `${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${String(resultado.mensual)}` : ""}`,
-      }, audio, guion);
+      }, audio, guionAudio);
     }
   } catch (e) {
     console.warn("[plan] audio a Gerard falló:", e instanceof Error ? e.message.slice(0, 120) : e);
