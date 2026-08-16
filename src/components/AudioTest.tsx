@@ -92,7 +92,7 @@ export default function AudioTest() {
       <p className="lbl text-ochre">prueba técnica · no indexada</p>
       <h1 className="mt-3 font-sans text-3xl font-medium">¿Funciona el truco de ElevenLabs desde esta web?</h1>
       <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-        v3.94.8 — reproductor con Web Audio API (el &lt;audio&gt; nativo daba 0 s) + descarga.
+        v3.94.9 — modelo más avanzado (eleven_v4 → eleven_v3) · español · reproductor Web Audio API.
       </p>
       <button
         onClick={probar}

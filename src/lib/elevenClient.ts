@@ -39,53 +39,62 @@ export async function tokenHCaptcha(timeoutMs = 20000): Promise<string | null> {
 }
 
 /** Genera el audio de ElevenLabs (flujo anónimo) a partir de un token.
-    Devuelve el Blob MP3, o null si falla. */
+    Prueba cada modelo de EL_MODELOS (el más avanzado primero).
+    Devuelve el Blob MP3, o null si fallan todos. */
 export async function generaAudioEleven(texto: string, lang: string, token: string): Promise<Blob | null> {
-  try {
-    const r = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${EL_VOZ}/stream/with-timestamps/anonymous`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: texto.slice(0, 900),
-          model_id: EL_MODELO,
-          voice_settings: { speed: 1 },
-          language_code: lang,
-          hcaptcha_token: token,
-        }),
-      },
-    );
-    if (!r.ok) {
-      const det = (await r.text()).slice(0, 300);
-      throw new Error(`HTTP ${r.status}: ${det}`);
+  for (const modelo of EL_MODELOS) {
+    try {
+      const blob = await generaConModelo(texto, lang, token, modelo);
+      if (blob) return blob;
+    } catch {
+      // probar el siguiente modelo
     }
-    // La respuesta es un stream de objetos JSON: acumulamos los audio_base64
-    const textoResp = await r.text();
-    const trozos: Uint8Array[] = [];
-    let buf = "";
-    // mismo algoritmo que el widget: acumular hasta "}" y parsear
-    for (const ch of textoResp) {
-      buf += ch;
-      if (ch === "}") {
-        try {
-          const obj = JSON.parse(buf);
-          if (typeof obj.audio_base64 === "string" && obj.audio_base64) {
-            trozos.push(Uint8Array.from(atob(obj.audio_base64), (c) => c.charCodeAt(0)));
-          }
-          buf = "";
-        } catch {
-          // JSON incompleto o multilínea: seguir acumulando
+  }
+  return null;
+}
+
+async function generaConModelo(texto: string, lang: string, token: string, modelo: string): Promise<Blob | null> {
+  const r = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${EL_VOZ}/stream/with-timestamps/anonymous`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: texto.slice(0, 900),
+        model_id: modelo,
+        voice_settings: { speed: 1 },
+        language_code: lang,
+        hcaptcha_token: token,
+      }),
+    },
+  );
+  if (!r.ok) {
+    const det = (await r.text()).slice(0, 300);
+    throw new Error(`HTTP ${r.status}: ${det}`);
+  }
+  // La respuesta es un stream de objetos JSON: acumulamos los audio_base64
+  const textoResp = await r.text();
+  const trozos: Uint8Array[] = [];
+  let buf = "";
+  // mismo algoritmo que el widget: acumular hasta "}" y parsear
+  for (const ch of textoResp) {
+    buf += ch;
+    if (ch === "}") {
+      try {
+        const obj = JSON.parse(buf);
+        if (typeof obj.audio_base64 === "string" && obj.audio_base64) {
+          trozos.push(Uint8Array.from(atob(obj.audio_base64), (c) => c.charCodeAt(0)));
         }
+        buf = "";
+      } catch {
+        // JSON incompleto o multilínea: seguir acumulando
       }
     }
-    if (trozos.length === 0) return null;
-    const total = trozos.reduce((a, b) => a + b.length, 0);
-    const out = new Uint8Array(total);
-    let off = 0;
-    for (const t of trozos) { out.set(t, off); off += t.length; }
-    return new Blob([out], { type: "audio/mpeg" });
-  } catch {
-    return null;
   }
+  if (trozos.length === 0) return null;
+  const total = trozos.reduce((a, b) => a + b.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const t of trozos) { out.set(t, off); off += t.length; }
+  return new Blob([out], { type: "audio/mpeg" });
 }
