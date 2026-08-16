@@ -52,11 +52,18 @@ export default function AudioTest() {
       cont.id = "cap-tmp";
       document.body.appendChild(cont);
       const wid = (window as any).hcaptcha.render(cont, { sitekey: SITEKEY, size: "invisible" });
-      const token = await Promise.race([
+      const tok = await Promise.race([
         (window as any).hcaptcha.execute(wid, { async: true }),
         new Promise((_, rej) => setTimeout(() => rej(new Error("timeout 20s (hCaptcha no responde — IP bloqueada o hostname no permitido)")), 20000)),
       ]);
       cont.remove();
+      // v3.94.4: con {async:true} hCaptcha devuelve {response, key} — el token es `response`
+      const token = typeof tok === "string" ? tok : (tok?.response ?? "");
+      if (!token) {
+        add({ n: "2", estado: "error", detalle: "hCaptcha no devolvió token: " + JSON.stringify(tok).slice(0, 120) });
+        setProbando(false);
+        return;
+      }
       add({ n: "2", estado: "ok", detalle: "Token obtenido: " + String(token).slice(0, 30) + "…" });
 
       // 3) llamar al endpoint anónimo
