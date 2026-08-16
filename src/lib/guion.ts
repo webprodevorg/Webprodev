@@ -17,7 +17,7 @@ export function guionPlan(lang: Lang, nombre: string, r: ResultadoCalc | Record<
     saludo +
     " " +
     tr(lang,
-      `soy Gerard, de WebProDev. He visto lo que has calculado y te he preparado el plan ${combo} — ${comboNombre} — por ${setup}${mensual}. Te lo he dejado explicado con calma en tu correo. Si te encaja, escríbeme y lo cerramos sin compromiso.`,
+      `soy Gerard, de WebProDev. He visto lo que has calculado… y te he preparado el plan ${combo} — ${comboNombre} — por ${setup}${mensual}. Te lo he dejado explicado con calma en tu correo. Si te encaja, escríbeme y lo cerramos sin compromiso.`,
       `soc Gerard, de WebProDev. He vist el que has calculat i t'he preparat el pla ${combo} — ${comboNombre} — per ${setup}${mensual}. Te l'he deixat explicat amb calma al teu correu. Si et quadra, escriu-me i ho tanquem sense compromís.`,
       `it's Gerard from WebProDev. I saw what you calculated and I've put together plan ${combo} — ${comboNombre} — for ${setup}${mensual}. I've explained it all calmly in your email. If it works for you, write to me and we'll close it, no strings.`,
       `sono Gerard, di WebProDev. Ho visto cosa hai calcolato e ti ho preparato il piano ${combo} — ${comboNombre} — per ${setup}${mensual}. Ti ho lasciato tutto spiegato con calma nella tua email. Se ti va bene, scrivimi e lo chiudiamo senza impegno.`,
@@ -33,7 +33,7 @@ export function guionDiagnostico(lang: Lang, nombre: string, dominio: string, sc
     saludo +
     " " +
     tr(lang,
-      `soy Gerard, de WebProDev. He analizado tu web ${dominio || "y te he puesto nota"}: un ${score} sobre 100. Te he mandado el informe por correo, con lo que yo haría y en cristiano. Si quieres, escríbeme y te lo cuento sin compromiso.`,
+      `soy Gerard, de WebProDev. He analizado tu web ${dominio || "y te he puesto nota"}… un ${score} sobre 100. Te he mandado el informe por correo, con lo que yo haría y en cristiano. Si quieres, escríbeme y te lo cuento sin compromiso.`,
       `soc Gerard, de WebProDev. He analitzat el teu web ${dominio || "i t'he posat nota"}: un ${score} sobre 100. T'he enviat l'informe per correu, amb el que jo faria i en cristià. Si vols, escriu-me i t'ho explico sense compromís.`,
       `it's Gerard from WebProDev. I analysed your website ${dominio || "and gave it a score"}: ${score} out of 100. I've sent you the report by email, with what I would do, in plain words. If you want, write to me and I'll walk you through it, no strings.`,
       `sono Gerard, di WebProDev. Ho analizzato il tuo sito ${dominio || "e ti ho dato un voto"}: ${score} su 100. Ti ho inviato il rapporto via email, con quello che farei io, in parole semplici. Se vuoi, scrivimi e te lo spiego senza impegno.`,

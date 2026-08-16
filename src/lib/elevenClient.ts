@@ -7,10 +7,10 @@
 // y modelo más avanzado (eleven_v4 → eleven_v3), con indicador de ambos.
 export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
 
-// v3.94.18: probar el modelo más nuevo (eleven_v4) con token FRESCO; si
-// no está autorizado (401), se pide OTRO token nuevo y se prueba v3.
-// Regla aprendida en v3.94.17: el token hCaptcha es de un solo uso.
-export const EL_MODELOS = ["eleven_v4", "eleven_v3"] as const;
+// v3.94.19: SOLO eleven_v3 — es el modelo TTS más avanzado de ElevenLabs
+// (salió de Alpha el 2 feb 2026; NO existe eleven_v4, por eso daba 401).
+// Un solo intento por token (el token hCaptcha es de un solo uso).
+export const EL_MODELOS = ["eleven_v3"] as const;
 
 /** v3.94.15: solo las voces del WIDGET (las únicas que autoriza el flujo
     anónimo; las de la biblioteca dan 401). Christopher por defecto — la
