@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { articulosPublicados } from "@/lib/bitacora";
 import { NEWSLETTER, articulosParaNewsletter } from "@/lib/newsletter";
+import { bloquePersonalLead } from "@/lib/newsletterPersonal";
 import { enviarCorreoHtml } from "@/lib/email";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
@@ -65,7 +66,7 @@ async function redactaIntroIA(articulos: { titulo: string; intro: string }[], no
 }
 
 /* ── HTML del boletín (estilo de la casa) ── */
-function htmlBoletin(args: { intro: string; articulos: { slug: string; titulo: string; intro: string }[]; novedades: { t: string; d: string }[]; consejo: string }): string {
+function htmlBoletin(args: { intro: string; articulos: { slug: string; titulo: string; intro: string }[]; novedades: { t: string; d: string }[]; consejo: string; personal?: string }): string {
   const arts = args.articulos
     .map(
       (a) =>
@@ -96,6 +97,8 @@ function htmlBoletin(args: { intro: string; articulos: { slug: string; titulo: s
       </td></tr>
       <tr><td style="padding:12px 34px 30px">
         <p style="margin:0 0 18px;font-size:15.5px;line-height:1.7;color:#2A2620">${esc(args.intro)}</p>
+
+        ${args.personal ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 6px">${args.personal}</table>` : ""}
 
         ${arts ? `<p style="margin:22px 0 4px;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#7E6547">De la bitácora</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${arts}</table>` : ""}
@@ -172,7 +175,7 @@ export async function GET(req: NextRequest) {
   const H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
   const hace7 = new Date(Date.now() - 7 * 86400000).toISOString();
   const r = await fetch(
-    `${SUPABASE_URL}/rest/v1/leads?baja=eq.false&consent=eq.true&or=(${encodeURIComponent(`newsletter_enviado_at.is.null,newsletter_enviado_at.lt.${hace7}`)})&select=id,email,lang&limit=100`,
+    `${SUPABASE_URL}/rest/v1/leads?baja=eq.false&consent=eq.true&or=(${encodeURIComponent(`newsletter_enviado_at.is.null,newsletter_enviado_at.lt.${hace7}`)})&select=id,email,lang,nombre,perfil,marcas,informe,scores,nota_test,web_url&limit=100`,
     { headers: H, signal: AbortSignal.timeout(15_000), cache: "no-store" },
   );
   if (!r.ok) return NextResponse.json({ ok: false, error: `supabase ${r.status}` }, { status: 502 });
@@ -181,9 +184,15 @@ export async function GET(req: NextRequest) {
   let ok = 0, fail = 0;
   for (const lead of leads) {
     if (!RE_EMAIL.test(lead.email)) { fail++; continue; }
-    const htmlLead = html.replaceAll("%EMAIL%", encodeURIComponent(lead.email));
-    const textoLead = texto + encodeURIComponent(lead.email);
-    const res = await enviarCorreoHtml(lead.email, asunto, htmlLead, textoLead);
+    // v3.94.25 (Gerard): bloque PERSONALIZADO por lead — su diagnóstico o su
+    // plan, el dato de la competencia y la cuenta del valor percibido.
+    const pers = bloquePersonalLead(lead, (lead.lang as Lang) ?? "es");
+    const asuntoLead = pers.asunto ?? asunto;
+    const htmlLead = htmlBoletin({
+      intro, articulos, novedades: NEWSLETTER.novedades, consejo, personal: pers.html,
+    }).replaceAll("%EMAIL%", encodeURIComponent(lead.email));
+    const textoLead = texto + pers.texto + "\nBaja en un clic: https://webprodev.eu/api/leads/unsubscribe?email=" + encodeURIComponent(lead.email);
+    const res = await enviarCorreoHtml(lead.email, asuntoLead, htmlLead, textoLead);
     if (res.ok) {
       await fetch(`${SUPABASE_URL}/rest/v1/leads?id=eq.${encodeURIComponent(lead.id)}`, {
         method: "PATCH",
