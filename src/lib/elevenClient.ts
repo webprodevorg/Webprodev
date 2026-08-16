@@ -1,13 +1,23 @@
 "use client";
-// ══ elevenClient — el truco de ElevenLabs desde el navegador (v3.94.5) ══
+// ══ elevenClient — el truco de ElevenLabs desde el navegador (v3.94.11) ══
 // El endpoint anónimo /stream/with-timestamps/anonymous NO devuelve un MP3:
-// devuelve un stream de objetos JSON, cada uno con `audio_base64` (y
-// timestamps). Se acumulan los trozos y se concatena el MP3 real (así lo
-// hace el widget de la landing — replicado aquí).
+// devuelve un stream de objetos JSON con `audio_base64`. Se acumulan los
+// trozos y se concatena el MP3 real (como hace el widget de la landing).
+// v3.94.11: selector de voces (españolas de la biblioteca + las del widget)
+// y modelo más avanzado (eleven_v4 → eleven_v3), con indicador de ambos.
 export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
-export const EL_VOZ = "G17SuINrv2H9FC6nvetn"; // Christopher (British Storyteller)
-// v3.94.9: el modelo MÁS avanzado primero (eleven_v4), fallback a eleven_v3
+
 export const EL_MODELOS = ["eleven_v4", "eleven_v3"] as const;
+
+/** Voces candidatas: nombre → voice_id. Las españolas primero. */
+export const EL_VOCES: Record<string, string> = {
+  "Eli — español (biblioteca)": "XrExE9yKIg1WjnnlVkGX",
+  "Fin — español (biblioteca)": "g5CIjZEefAphXNn7FtKG",
+  "Voz española neutra (biblioteca)": "80lPKtzJMPh1vjYMUgwe",
+  "Christopher — británico (widget)": "G17SuINrv2H9FC6nvetn",
+  "Alex — social (widget)": "yl2ZDV1MzN4HbQJbMihG",
+  "Jon — support (widget)": "MFZUKuGQUsGJPQjTS4wC",
+};
 
 /** Resuelve el hCaptcha invisible con el sitekey de ElevenLabs.
     Devuelve el token string, o null si falla. */
@@ -39,24 +49,29 @@ export async function tokenHCaptcha(timeoutMs = 20000): Promise<string | null> {
   }
 }
 
-/** Genera el audio de ElevenLabs (flujo anónimo) a partir de un token.
-    Prueba cada modelo de EL_MODELOS (el más avanzado primero).
-    Devuelve el Blob MP3 y QUÉ modelo lo generó (o null/null si fallan todos). */
-export async function generaAudioEleven(texto: string, lang: string, token: string): Promise<{ blob: Blob | null; modelo: string | null }> {
+/** Genera el audio de ElevenLabs (flujo anónimo) con la voz y el idioma
+    dados. Prueba cada modelo (el más avanzado primero).
+    Devuelve el Blob MP3, el modelo y la voz usados. */
+export async function generaAudioEleven(
+  texto: string,
+  lang: string,
+  token: string,
+  vozId: string,
+): Promise<{ blob: Blob | null; modelo: string | null; voz: string }> {
   for (const modelo of EL_MODELOS) {
     try {
-      const blob = await generaConModelo(texto, lang, token, modelo);
-      if (blob) return { blob, modelo };
+      const blob = await generaConModelo(texto, lang, token, vozId, modelo);
+      if (blob) return { blob, modelo, voz: vozId };
     } catch {
       // probar el siguiente modelo
     }
   }
-  return { blob: null, modelo: null };
+  return { blob: null, modelo: null, voz: vozId };
 }
 
-async function generaConModelo(texto: string, lang: string, token: string, modelo: string): Promise<Blob | null> {
+async function generaConModelo(texto: string, lang: string, token: string, vozId: string, modelo: string): Promise<Blob | null> {
   const r = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${EL_VOZ}/stream/with-timestamps/anonymous`,
+    `https://api.elevenlabs.io/v1/text-to-speech/${vozId}/stream/with-timestamps/anonymous`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

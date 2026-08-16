@@ -3,7 +3,7 @@
 // El <audio> nativo con blob daba 0 s; la reproducción fiable es Web Audio
 // API (decodeAudioData → bufferSource), que ya decodifica el MP3 (ID3, 48kHz).
 import { useRef, useState } from "react";
-import { tokenHCaptcha, generaAudioEleven } from "@/lib/elevenClient";
+import { tokenHCaptcha, generaAudioEleven, EL_VOCES } from "@/lib/elevenClient";
 
 const TEXTO = "Hola Marta, soy Gerard, de WebProDev. Esta es la prueba de voz de ElevenLabs desde mi propia web.";
 
@@ -16,6 +16,7 @@ export default function AudioTest() {
   const [buffer, setBuffer] = useState<AudioBuffer | null>(null);
   const [dur, setDur] = useState<string | null>(null);
   const [reproduciendo, setReproduciendo] = useState(false);
+  const [vozSel, setVozSel] = useState<string>(Object.keys(EL_VOCES)[0]);
   const ctxRef = useRef<AudioContext | null>(null);
   const srcRef = useRef<AudioBufferSourceNode | null>(null);
 
@@ -58,7 +59,7 @@ export default function AudioTest() {
     add({ n: "2", estado: "ok", detalle: "Token obtenido: " + token.slice(0, 30) + "…" });
 
     add({ n: "3", estado: "info", detalle: "Generando audio con voz Christopher…" });
-    const { blob, modelo } = await generaAudioEleven(TEXTO, "es", token);
+    const { blob, modelo, voz } = await generaAudioEleven(TEXTO, "es", token, EL_VOCES[vozSel]);
     if (!blob) {
       add({ n: "3", estado: "error", detalle: "el endpoint no devolvió audio_base64" });
       setProbando(false);
@@ -79,7 +80,7 @@ export default function AudioTest() {
       setBuffer(audio);
       const d = audio.duration.toFixed(1);
       setDur(d + " s");
-      add({ n: "3", estado: "ok", detalle: `AUDIO GENERADO (${blob.size} bytes) · modelo: ${modelo ?? "?"} · ${d} s · ${audio.sampleRate} Hz · magic: ${hex.slice(0, 14)}…` });
+      add({ n: "3", estado: "ok", detalle: `AUDIO GENERADO · voz: ${vozSel} · modelo: ${modelo ?? "?"} · ${d} s · ${audio.sampleRate} Hz` });
       add({ n: "4", estado: "ok", detalle: "Listo: pulsa Reproducir o Descargar." });
     } catch (e) {
       add({ n: "3", estado: "error", detalle: "el navegador no decodificó el MP3: " + (e instanceof Error ? e.message.slice(0, 120) : String(e)) });
@@ -92,8 +93,19 @@ export default function AudioTest() {
       <p className="lbl text-ochre">prueba técnica · no indexada</p>
       <h1 className="mt-3 font-sans text-3xl font-medium">¿Funciona el truco de ElevenLabs desde esta web?</h1>
       <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-        v3.94.10 — muestra qué modelo genera (eleven_v4 → eleven_v3).
+        v3.94.11 — elige voz (españolas de la biblioteca o del widget) · modelo v4→v3.
       </p>
+      <label className="mt-6 block font-mono text-[13px] text-mute">Voz:
+        <select
+          value={vozSel}
+          onChange={(e) => setVozSel(e.target.value)}
+          className="mt-1 block w-full max-w-md rounded-lg border border-ink/30 bg-paper px-3 py-2 font-sans text-sm text-ink"
+        >
+          {Object.keys(EL_VOCES).map((v) => (
+            <option key={v} value={v}>{v}</option>
+          ))}
+        </select>
+      </label>
       <button
         onClick={probar}
         disabled={probando}
