@@ -7,17 +7,8 @@
 // y modelo más avanzado (eleven_v4 → eleven_v3), con indicador de ambos.
 export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
 
-export const EL_MODELOS = [
-  "eleven_v4",
-  "eleven_v3",
-  "eleven_multilingual_v2",
-  "eleven_turbo_v2_5",
-  "eleven_flash_v2_5",
-  "eleven_multilingual_v1",
-  "eleven_monolingual_v1",
-  "eleven_v2",
-  "eleven_v1",
-] as const;
+// v3.94.16: vuelta al sistema que funcionaba — solo v4→v3 (Christopher)
+export const EL_MODELOS = ["eleven_v4", "eleven_v3"] as const;
 
 /** v3.94.15: solo las voces del WIDGET (las únicas que autoriza el flujo
     anónimo; las de la biblioteca dan 401). Christopher por defecto — la
