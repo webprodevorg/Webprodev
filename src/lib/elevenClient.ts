@@ -12,11 +12,13 @@ export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
 // Un solo intento por token (el token hCaptcha es de un solo uso).
 export const EL_MODELOS = ["eleven_v3"] as const;
 
-/** v3.94.15: solo las voces del WIDGET (las únicas que autoriza el flujo
-    anónimo; las de la biblioteca dan 401). Christopher por defecto — la
-    que ya funcionó generando audio real. */
+/** v3.94.20: Christopher (widget, la que funciona) + voces ESPAÑOLAS de la
+    biblioteca (Alberto Rodríguez y Alberto calm storyteller — IDs verificados)
+    para probar si el flujo anónimo las acepta. */
 export const EL_VOCES: Record<string, string> = {
   "Christopher — británico (widget)": "G17SuINrv2H9FC6nvetn",
+  "Alberto Rodríguez — español (lib)": "l1zE9xgNpUTaQCZzpNJa",
+  "Alberto calm storyteller — español (lib)": "PFT8NrCPtO9yltPvubes",
   "James — husky (widget)": "EkK5I93UQWFDigLMpZcX",
   "Alex — social (widget)": "yl2ZDV1MzN4HbQJbMihG",
   "Jon — support (widget)": "MFZUKuGQUsGJPQjTS4wC",
