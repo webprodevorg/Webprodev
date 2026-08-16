@@ -3,11 +3,13 @@ const isDev = process.env.NODE_ENV !== "production";
 const CSP = [
   "default-src 'self'",
   // 'unsafe-eval' SOLO en desarrollo: next dev/react-refresh lo necesitan; producción queda blindada
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://js.hcaptcha.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  // v3.94.1 (prueba truco ElevenLabs): connect a su endpoint anónimo solo
+  // para /audio-test; si el truco no funciona, se revierte.
+  "connect-src 'self' https://api.elevenlabs.io",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
