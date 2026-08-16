@@ -93,7 +93,7 @@ export default function AudioTest() {
       <p className="lbl text-ochre">prueba técnica · no indexada</p>
       <h1 className="mt-3 font-sans text-3xl font-medium">¿Funciona el truco de ElevenLabs desde esta web?</h1>
       <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-        v3.94.17 — restaurado exacto: Christopher + eleven_v3 + un solo intento por token (como en v3.94.8).
+        v3.94.18 — prueba v4 con token fresco; si no está autorizado, token nuevo y v3.
       </p>
       <label className="mt-6 block font-mono text-[13px] text-mute">Voz:
         <select
