@@ -51,22 +51,24 @@ export async function tokenHCaptcha(timeoutMs = 20000): Promise<string | null> {
 
 /** Genera el audio de ElevenLabs (flujo anónimo) con la voz y el idioma
     dados. Prueba cada modelo (el más avanzado primero).
-    Devuelve el Blob MP3, el modelo y la voz usados. */
+    Devuelve el Blob MP3, el modelo, la voz y el error real si falla. */
 export async function generaAudioEleven(
   texto: string,
   lang: string,
   token: string,
   vozId: string,
-): Promise<{ blob: Blob | null; modelo: string | null; voz: string }> {
+): Promise<{ blob: Blob | null; modelo: string | null; voz: string; error?: string }> {
+  let ultimoError = "sin respuesta";
   for (const modelo of EL_MODELOS) {
     try {
       const blob = await generaConModelo(texto, lang, token, vozId, modelo);
       if (blob) return { blob, modelo, voz: vozId };
-    } catch {
-      // probar el siguiente modelo
+      ultimoError = `HTTP 200 pero sin audio_base64 (modelo ${modelo})`;
+    } catch (e) {
+      ultimoError = e instanceof Error ? e.message : String(e);
     }
   }
-  return { blob: null, modelo: null, voz: vozId };
+  return { blob: null, modelo: null, voz: vozId, error: ultimoError };
 }
 
 async function generaConModelo(texto: string, lang: string, token: string, vozId: string, modelo: string): Promise<Blob | null> {

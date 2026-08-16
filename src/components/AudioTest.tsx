@@ -58,10 +58,10 @@ export default function AudioTest() {
     add({ n: "1", estado: "ok", detalle: "hCaptcha cargado." });
     add({ n: "2", estado: "ok", detalle: "Token obtenido: " + token.slice(0, 30) + "…" });
 
-    add({ n: "3", estado: "info", detalle: "Generando audio con voz Christopher…" });
-    const { blob, modelo, voz } = await generaAudioEleven(TEXTO, "es", token, EL_VOCES[vozSel]);
+    add({ n: "3", estado: "info", detalle: `Generando audio con voz: ${vozSel}…` });
+    const { blob, modelo, voz, error } = await generaAudioEleven(TEXTO, "es", token, EL_VOCES[vozSel]);
     if (!blob) {
-      add({ n: "3", estado: "error", detalle: "el endpoint no devolvió audio_base64" });
+      add({ n: "3", estado: "error", detalle: `FALLO: ${error ?? "sin detalle"}` });
       setProbando(false);
       return;
     }
