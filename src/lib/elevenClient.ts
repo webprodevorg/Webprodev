@@ -19,14 +19,15 @@ export const EL_MODELOS = [
   "eleven_v1",
 ] as const;
 
-/** Voces candidatas: nombre → voice_id. Las españolas primero. */
+/** v3.94.15: solo las voces del WIDGET (las únicas que autoriza el flujo
+    anónimo; las de la biblioteca dan 401). Christopher por defecto — la
+    que ya funcionó generando audio real. */
 export const EL_VOCES: Record<string, string> = {
-  "Eli — español (biblioteca)": "XrExE9yKIg1WjnnlVkGX",
-  "Fin — español (biblioteca)": "g5CIjZEefAphXNn7FtKG",
-  "Voz española neutra (biblioteca)": "80lPKtzJMPh1vjYMUgwe",
   "Christopher — británico (widget)": "G17SuINrv2H9FC6nvetn",
+  "James — husky (widget)": "EkK5I93UQWFDigLMpZcX",
   "Alex — social (widget)": "yl2ZDV1MzN4HbQJbMihG",
   "Jon — support (widget)": "MFZUKuGQUsGJPQjTS4wC",
+  "Adam — dark (widget)": "IRHApOXLvnW57QJPQH2P",
 };
 
 /** Resuelve el hCaptcha invisible con el sitekey de ElevenLabs.
