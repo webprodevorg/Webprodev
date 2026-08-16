@@ -5,7 +5,9 @@
 import { useRef, useState } from "react";
 import { tokenHCaptcha, generaAudioEleven, EL_VOCES } from "@/lib/elevenClient";
 
-const TEXTO = "Hola Marta, soy Gerard, de WebProDev. Esta es la prueba de voz de ElevenLabs desde mi propia web.";
+const TEXTO_TAGS =
+  "Hola Marta, soy Gerard, de WebProDev. [smiles] He visto lo que has calculado… y te he preparado el plan C1. Te lo he dejado explicado con calma en tu correo. [chuckles] Si te encaja, escríbeme y lo cerramos sin compromiso.";
+const TEXTO_LIMPIO = TEXTO_TAGS.replace(/\[[a-z][a-z ]*\]/gi, " ").replace(/\s{2,}/g, " ").trim();
 
 type Paso = { n: string; estado: "ok" | "error" | "info"; detalle: string };
 
@@ -17,6 +19,7 @@ export default function AudioTest() {
   const [dur, setDur] = useState<string | null>(null);
   const [reproduciendo, setReproduciendo] = useState(false);
   const [vozSel, setVozSel] = useState<string>(Object.keys(EL_VOCES)[0]);
+  const [conTags, setConTags] = useState(true);
   const ctxRef = useRef<AudioContext | null>(null);
   const srcRef = useRef<AudioBufferSourceNode | null>(null);
 
@@ -59,6 +62,7 @@ export default function AudioTest() {
     add({ n: "2", estado: "ok", detalle: "Token obtenido: " + token.slice(0, 30) + "…" });
 
     add({ n: "3", estado: "info", detalle: `Generando audio con voz: ${vozSel}…` });
+    const TEXTO = conTags ? TEXTO_TAGS : TEXTO_LIMPIO;
     const { blob, modelo, voz, error } = await generaAudioEleven(TEXTO, "es", token, EL_VOCES[vozSel]);
     if (!blob) {
       add({ n: "3", estado: "error", detalle: `FALLO: ${error ?? "sin detalle"}` });
@@ -93,7 +97,7 @@ export default function AudioTest() {
       <p className="lbl text-ochre">prueba técnica · no indexada</p>
       <h1 className="mt-3 font-sans text-3xl font-medium">¿Funciona el truco de ElevenLabs desde esta web?</h1>
       <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-        v3.94.20 — probamos las voces españolas de la biblioteca (Alberto Rodríguez…).
+        v3.94.21 — audio tags de v3 en el guion (comparador on/off).
       </p>
       <label className="mt-6 block font-mono text-[13px] text-mute">Voz:
         <select
@@ -105,6 +109,10 @@ export default function AudioTest() {
             <option key={v} value={v}>{v}</option>
           ))}
         </select>
+      </label>
+      <label className="mt-4 flex items-center gap-2 font-mono text-[13px] text-mute">
+        <input type="checkbox" checked={conTags} onChange={(e) => setConTags(e.target.checked)} className="h-4 w-4" />
+        Audio tags de v3 ([smiles], [chuckles]…)
       </label>
       <button
         onClick={probar}

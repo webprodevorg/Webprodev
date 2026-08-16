@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
 import { sintetiza } from "@/lib/tts";
-import { guionDiagnostico } from "@/lib/guion";
+import { guionDiagnostico, sinTags } from "@/lib/guion";
 import { avisaGerardAudio } from "@/lib/audioGerard";
 import { CAT_LABEL, type Informe } from "@/lib/audit";
 import { LANGS, type Lang } from "@/lib/i18n";
@@ -254,7 +254,7 @@ export async function POST(req: NextRequest) {
   // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
   let audioGerard = false;
   try {
-    const guion = guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global);
+    const guion = sinTags(guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global))
     const audio = await sintetiza(guion, lang);
     if (audio) {
       audioGerard = await avisaGerardAudio({

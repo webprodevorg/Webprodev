@@ -12,7 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead, upsertLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
 import { sintetiza } from "@/lib/tts";
-import { guionPlan } from "@/lib/guion";
+import { guionPlan, sinTags } from "@/lib/guion";
 import { avisaGerardAudio } from "@/lib/audioGerard";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
@@ -402,7 +402,7 @@ export async function POST(req: NextRequest) {
   // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
   let audioGerard = false;
   try {
-    const guion = guionPlan(lang, nombre, resultado);
+    const guion = sinTags(guionPlan(lang, nombre, resultado))
     const audio = await sintetiza(guion, lang);
     if (audio) {
       audioGerard = await avisaGerardAudio({
