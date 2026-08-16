@@ -15,6 +15,7 @@ import { PERFIL_PLATA_IT } from "@/lib/test.it";
 import { PERFIL_PLATA_DE } from "@/lib/test.de";
 import { PERFIL_PLATA_FR } from "@/lib/test.fr";
 import { useLang, useLocalized } from "@/lib/useLang";
+import { tokenHCaptcha, generaAudioEleven, EL_VOZ_DEFECTO, blobToBase64 } from "@/lib/elevenClient";
 import { tr, type Lang } from "@/lib/i18n";
 
 /* ── El diagnóstico — test + radiografía juntos ──────────────────────────
@@ -198,6 +199,45 @@ export default function Test() {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j?.ok) throw new Error("envio fallido");
       setFase("enviado");
+
+      // v3.94.24 (Gerard): audio de ElevenLabs en el navegador (truco
+      // hCaptcha) con el guion IA; fallback Edge si falla. En segundo plano.
+      const guion = typeof j?.guion === "string" ? j.guion : "";
+      if (guion) {
+        (async () => {
+          const datos = {
+            email: em,
+            nombre: est.nombre || nombre,
+            telefono: telDiag.trim(),
+            lang,
+            origen: "diagnostico",
+            dominio: informe?.finalUrl || informe?.dominio || "",
+            score: informe?.scores?.global,
+            resumen: informe?.ia?.resumen ?? null,
+            guion,
+          };
+          try {
+            const token = await tokenHCaptcha(20000);
+            if (!token) throw new Error("sin token hCaptcha");
+            const { blob } = await generaAudioEleven(guion, lang, token, EL_VOZ_DEFECTO[lang] ?? EL_VOZ_DEFECTO.es);
+            if (!blob) throw new Error("sin audio ElevenLabs");
+            const b64 = await blobToBase64(blob);
+            await fetch("/api/audio/eleven", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...datos, audio_b64: b64 }),
+            });
+          } catch {
+            try {
+              await fetch("/api/audio/fallback", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(datos),
+              });
+            } catch { /* el correo del diagnóstico al cliente ya está garantizado */ }
+          }
+        })();
+      }
     } catch {
       setDiagError(tr(lang,
         "El envío no ha podido salir ahora. Inténtalo en un momento o escríbeme por WhatsApp y te lo preparo a mano.",

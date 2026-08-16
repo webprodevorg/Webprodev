@@ -6,9 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
-import { sintetiza } from "@/lib/tts";
-import { guionIA, guionDiagnostico, sinTags } from "@/lib/guionIA";
-import { avisaGerardAudio } from "@/lib/audioGerard";
+import { guionIA, guionDiagnostico } from "@/lib/guionIA";
 import { CAT_LABEL, type Informe } from "@/lib/audit";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -250,33 +248,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, enviado: false, detalle: res.error ?? "Resend rechazó el envío" });
   }
 
-  // v3.94 (Gerard): el audio del diagnóstico + la ficha, a SU correo,
-  // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
-  let audioGerard = false;
+  // v3.94.24: el audio a Gerard lo genera el NAVEGADOR del visitante con
+  // ElevenLabs (guion IA) y lo sube a /api/audio/eleven; aquí solo se
+  // devuelve el guion (fallback determinista si la IA falla).
+  let guion = "";
   try {
-    // v3.94.23: guion IA (GLM-5.2) con fallback determinista
-    let guion = await guionIA({
-      lang, origen: "diagnostico", nombre,
-      dominio: informe.dominio ?? "", score: informe.scores.global,
-      resumen: informe.ia?.resumen ?? null,
-    });
-    if (!guion) guion = guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global);
-    const guionAudio = sinTags(guion);
-    const audio = await sintetiza(guionAudio, lang);
-    if (audio) {
-      audioGerard = await avisaGerardAudio({
-        origen: "diagnostico",
-        nombre,
-        email,
-        telefono,
-        lang,
-        dominio: informe.finalUrl || informe.dominio || "",
-        score: informe.scores.global,
+    guion =
+      (await guionIA({
+        lang, origen: "diagnostico", nombre,
+        dominio: informe.dominio ?? "", score: informe.scores.global,
         resumen: informe.ia?.resumen ?? null,
-      }, audio, guionAudio);
-    }
+      })) ??
+      guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global);
   } catch (e) {
-    console.warn("[report] audio a Gerard falló:", e instanceof Error ? e.message.slice(0, 120) : e);
+    console.warn("[report] guion falló:", e instanceof Error ? e.message.slice(0, 120) : e);
+    guion = guionDiagnostico(lang, nombre, informe.dominio ?? "", informe.scores.global);
   }
-  return NextResponse.json({ ok: true, enviado: true, audio_gerard: audioGerard });
+  return NextResponse.json({ ok: true, enviado: true, guion });
 }

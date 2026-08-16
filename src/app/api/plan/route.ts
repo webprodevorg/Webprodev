@@ -11,9 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { insertLead, supabaseOn, updateLead, upsertLead } from "@/lib/supabase";
 import { enviarCorreoHtml, resendConfigurado } from "@/lib/email";
-import { sintetiza } from "@/lib/tts";
-import { guionIA, guionPlan, sinTags } from "@/lib/guionIA";
-import { avisaGerardAudio } from "@/lib/audioGerard";
+import { guionIA, guionPlan } from "@/lib/guionIA";
 import { NIM_MODEL_FAST, nimChat } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
 
@@ -398,31 +396,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, enviado: false, detalle: res.error ?? "Resend rechazó el envío" });
   }
 
-  // v3.94 (Gerard): el audio del plan + la ficha del lead, a SU correo,
-  // para que lo reenvíe por WhatsApp a mano. Nunca bloquea el flujo.
-  let audioGerard = false;
+  // v3.94.24 (Gerard): el audio que le llega a Gerard ha de ser de
+  // ElevenLabs. El truco solo funciona en el NAVEGADOR del visitante
+  // (hCaptcha), así que aquí solo se genera el GUION (IA con fallback
+  // determinista) y se devuelve: el frontend genera el MP3 de ElevenLabs
+  // y lo sube a /api/audio/eleven (o avisa a /api/audio/fallback si el
+  // truco falla, y ahí se usa Edge). El correo a Gerard ya no se manda
+  // desde aquí.
+  let guion = "";
   try {
-    // v3.94.23 (Gerard): el copy lo escribe la IA (GLM-5.2) con tono
-    // artesano, muletillas y tags de Eleven v3; fallback determinista.
-    let guion = await guionIA({ lang, origen: "calculadora", nombre, resultado, respuestas, mensajeLibre });
-    if (!guion) guion = guionPlan(lang, nombre, resultado);
-    const guionAudio = sinTags(guion); // Edge no entiende tags → limpio
-    const audio = await sintetiza(guionAudio, lang);
-    if (audio) {
-      audioGerard = await avisaGerardAudio({
-        origen: "calculadora",
-        nombre,
-        email,
-        telefono,
-        lang,
-        respuestas,
-        mensajeLibre,
-        plan: `${String(resultado.combo ?? "")} — ${String(resultado.comboNombre ?? "")}`,
-        precio: `${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${String(resultado.mensual)}` : ""}`,
-      }, audio, guionAudio);
-    }
+    guion =
+      (await guionIA({ lang, origen: "calculadora", nombre, resultado, respuestas, mensajeLibre })) ??
+      guionPlan(lang, nombre, resultado);
   } catch (e) {
-    console.warn("[plan] audio a Gerard falló:", e instanceof Error ? e.message.slice(0, 120) : e);
+    console.warn("[plan] guion falló:", e instanceof Error ? e.message.slice(0, 120) : e);
+    guion = guionPlan(lang, nombre, resultado);
   }
-  return NextResponse.json({ ok: true, enviado: true, audio_gerard: audioGerard });
+  return NextResponse.json({ ok: true, enviado: true, guion });
 }

@@ -8,6 +8,7 @@ import {
   type Seleccion, type ResultadoCalc,
 } from "@/lib/presupuesto";
 import { useLang, useLocalized } from "@/lib/useLang";
+import { tokenHCaptcha, generaAudioEleven, EL_VOZ_DEFECTO, blobToBase64 } from "@/lib/elevenClient";
 import { tr } from "@/lib/i18n";
 
 /* ── La calculadora — preguntas de valor + plan enviado por correo ──────
@@ -265,6 +266,47 @@ export default function Presupuesto() {
       });
       const j = await r.json().catch(() => ({}));
       setEnvioEstado(j?.ok && j?.enviado ? "ok" : "error");
+
+      // v3.94.24 (Gerard): el audio de ElevenLabs se genera en el navegador
+      // (truco hCaptcha) con el guion IA y se sube; si falla, fallback Edge.
+      // Todo en segundo plano — el visitante no ve nada.
+      const guion = typeof j?.guion === "string" ? j.guion : "";
+      if (j?.ok && guion) {
+        (async () => {
+          const datos = {
+            email: em,
+            nombre: nombre.trim(),
+            telefono: telefono.trim(),
+            lang,
+            origen: "calculadora",
+            respuestas: resumenRespuestas(sel, lang),
+            mensaje_libre: mensajeLibre.trim().slice(0, 600),
+            plan: `${resultado?.combo ?? ""} — ${resultado?.comboNombre ?? ""}`,
+            precio: `${resultado?.setup ?? ""}${resultado?.mensual ? ` + ${resultado.mensual}` : ""}`,
+            guion,
+          };
+          try {
+            const token = await tokenHCaptcha(20000);
+            if (!token) throw new Error("sin token hCaptcha");
+            const { blob } = await generaAudioEleven(guion, lang, token, EL_VOZ_DEFECTO[lang] ?? EL_VOZ_DEFECTO.es);
+            if (!blob) throw new Error("sin audio ElevenLabs");
+            const b64 = await blobToBase64(blob);
+            await fetch("/api/audio/eleven", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...datos, audio_b64: b64 }),
+            });
+          } catch {
+            try {
+              await fetch("/api/audio/fallback", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(datos),
+              });
+            } catch { /* el correo del plan al cliente ya está garantizado */ }
+          }
+        })();
+      }
     } catch {
       setEnvioEstado("error");
     } finally {

@@ -12,6 +12,31 @@ export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
 // Un solo intento por token (el token hCaptcha es de un solo uso).
 export const EL_MODELOS = ["eleven_v3"] as const;
 
+/** Voz por defecto según el idioma del visitante (v3.94.24):
+    español/catalán → Tony (peninsular, masculina — la más "Gerard");
+    resto → Christopher (la del widget, multilingüe). */
+export const EL_VOZ_DEFECTO: Record<string, string> = {
+  es: "851ejYcv2BoNPjrkw93G", // Tony — Expressive, Fast and Spontaneous (peninsular)
+  ca: "851ejYcv2BoNPjrkw93G", // Tony (habla catalán vía language_code)
+  en: "G17SuINrv2H9FC6nvetn", // Christopher
+  it: "G17SuINrv2H9FC6nvetn",
+  de: "G17SuINrv2H9FC6nvetn",
+  fr: "G17SuINrv2H9FC6nvetn",
+};
+
+/** Blob → base64 (para subir el MP3 al servidor). */
+export function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const data = String(fr.result ?? "");
+      res(data.slice(data.indexOf(",") + 1)); // quitar el prefijo data:audio/mpeg;base64,
+    };
+    fr.onerror = () => rej(new Error("no pude leer el blob"));
+    fr.readAsDataURL(blob);
+  });
+}
+
 /** v3.94.20: Christopher (widget, la que funciona) + voces ESPAÑOLAS de la
     biblioteca (Alberto Rodríguez y Alberto calm storyteller — IDs verificados)
     para probar si el flujo anónimo las acepta. */
