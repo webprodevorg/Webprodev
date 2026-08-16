@@ -6,7 +6,7 @@
 // hace el widget de la landing — replicado aquí).
 export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
 export const EL_VOZ = "G17SuINrv2H9FC6nvetn"; // Christopher (British Storyteller)
-export const EL_MODELO = "eleven_flash_v2_5";
+export const EL_MODELO = "eleven_v3"; // v3.94.7: el modelo del widget de la landing (flash_v2_5 daba audio no decodificable)
 
 /** Resuelve el hCaptcha invisible con el sitekey de ElevenLabs.
     Devuelve el token string, o null si falla. */
