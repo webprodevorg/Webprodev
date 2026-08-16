@@ -58,17 +58,18 @@ export async function generaAudioEleven(
   token: string,
   vozId: string,
 ): Promise<{ blob: Blob | null; modelo: string | null; voz: string; error?: string }> {
-  let ultimoError = "sin respuesta";
+  let errores: string[] = [];
   for (const modelo of EL_MODELOS) {
     try {
       const blob = await generaConModelo(texto, lang, token, vozId, modelo);
       if (blob) return { blob, modelo, voz: vozId };
-      ultimoError = `HTTP 200 pero sin audio_base64 (modelo ${modelo})`;
+      errores.push(`${modelo}: 200 sin audio`);
     } catch (e) {
-      ultimoError = e instanceof Error ? e.message : String(e);
+      const msg = e instanceof Error ? e.message.slice(0, 60) : String(e);
+      errores.push(`${modelo}: ${msg}`);
     }
   }
-  return { blob: null, modelo: null, voz: vozId, error: ultimoError };
+  return { blob: null, modelo: null, voz: vozId, error: errores.join(" · ") };
 }
 
 async function generaConModelo(texto: string, lang: string, token: string, vozId: string, modelo: string): Promise<Blob | null> {
