@@ -84,7 +84,7 @@ export default function Voces() {
     <section id="voces" className="night-fallback relative overflow-clip bg-night text-nink">
       <div className="relative z-10 px-6 py-24 md:px-12 md:py-40">
         <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-nink/18 pb-6 md:mb-20">
-          <span className="lbl text-atlantic">{tr(lang, "n.03 — Las voces", "n.03 — Les veus", "n.03 — The voices", "n.03 — Le voci", "n.03 — Die Stimmen", "n.03 — Les voix")}</span>
+          <span className="lbl text-atlantic">{tr(lang, "n.03 — Vídeo para tus redes, cada semana", "n.03 — Vídeo per a les teves xarxes, cada setmana", "n.03 — Video for your socials, every week", "n.03 — Video per i tuoi social, ogni settimana", "n.03 — Video für deine Kanäle, jede Woche", "n.03 — Vidéo pour tes réseaux, chaque semaine")}</span>
           <span className="lbl hidden text-ash md:block">{tr(lang, "vídeo para tus redes, cada semana", "vídeo per a les teves xarxes, cada setmana", "video for your socials, every week", "video per i tuoi social, ogni settimana", "Video für deine Kanäle, jede Woche", "vidéo pour tes réseaux, chaque semaine")}</span>
           <span className="lbl hidden text-ash md:block">{tr(lang, "contenido · comunidad · sin cámara de cine", "contingut · comunitat · sense càmera de cinema", "content · community · no cinema camera", "contenuti · community · senza cinepresa", "Content · Community · ohne Kinokamera", "contenu · communauté · sans caméra de cinéma")}</span>
         </div>

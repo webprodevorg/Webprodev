@@ -3,10 +3,10 @@ import Nav from "@/components/Nav";
 import LegalStrip from "@/components/LegalStrip";
 import { tr, withLang, type Lang } from "@/lib/i18n";
 
-/* /sectores/clinicas-dentales — landing pilar del nicho (v3.87, Gerard).
-   Toda la web se especializa en clínicas dentales; los primeros clientes
-   (óptica, reformas) se mantienen como prueba real de oficio. Solo datos
-   con fuente; cero humo. */
+/* /sectores/clinicas-dentales — landing pilar del nicho (v3.87, Gerard;
+   v3.94.30 ampliada a 9 bloques según la auditoría 2.3). Solo datos con
+   fuente; cero humo. La prueba de oficio (óptica, reformas) se enmarca en
+   una línea, sin disculpas. */
 
 export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
   const L = (p: string) => withLang(lang, p);
@@ -15,22 +15,22 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
     {
       q: tr(lang, "¿Cuánto cuesta la web de una clínica dental?", "Quant costa la web d'una clínica dental?", "How much does a dental clinic website cost?", "Quanto costa il sito di una clinica dentale?", "Was kostet die Website einer Zahnarztpraxis?", "Combien coûte le site d'une clinique dentaire ?"),
       a: tr(lang,
-        "Landing a medida desde 600 €; web completa con funciones (citas online, chatbot con tus precios y agenda, SEO local) 1.200 €; con IA a medida desde 2.500 €. Precio cerrado por escrito antes de empezar.",
-        "Landing a mida des de 600 €; web completa amb funcions (cites online, xatbot amb els teus preus i agenda, SEO local) 1.200 €; amb IA a mida des de 2.500 €. Preu tancat per escrit abans de començar.",
-        "Custom landing from €600; full website with features (online bookings, chatbot with your prices and diary, local SEO) €1,200; custom AI from €2,500. Closed price in writing before starting.",
-        "Landing su misura da 600 €; sito completo con funzioni (prenotazioni online, chatbot con i tuoi prezzi e l'agenda, SEO locale) 1.200 €; con IA su misura da 2.500 €. Prezzo chiuso per iscritto prima di iniziare.",
-        "Maßgeschneiderte Landing ab 600 €; komplette Website mit Funktionen (Online-Termine, Chatbot mit deinen Preisen und deinem Kalender, lokales SEO) 1.200 €; mit KI nach Maß ab 2.500 €. Festpreis schriftlich vor Beginn.",
-        "Landing sur mesure à partir de 600 € ; site complet avec fonctions (rendez-vous en ligne, chatbot avec tes prix et ton agenda, SEO local) 1.200 € ; avec IA sur mesure dès 2.500 €. Prix ferme par écrit avant de commencer."),
+        "La web de la clínica, 1.200 € a pago único (citas online, asistente 24/7, SEO local, ficha de Google; tuya para siempre; 90/100 o no la pagas). Con mantenimiento: 400 € de arranque + 100 €/mes. Con vídeos para redes: 400 €/mes. Precio cerrado por escrito antes de empezar.",
+        "La web de la clínica, 1.200 € a pagament únic (cites online, assistent 24/7, SEO local, fitxa de Google; teva per sempre; 90/100 o no la pagues). Amb manteniment: 400 € d'engegada + 100 €/mes. Amb vídeos per a xarxes: 400 €/mes. Preu tancat per escrit abans de començar.",
+        "The clinic's website, €1,200 one-off (online bookings, 24/7 assistant, local SEO, Google profile; yours forever; 90/100 or you don't pay). With care: €400 setup + €100/month. With social videos: €400/month. Fixed price in writing before we start.",
+        "Il sito della clinica, 1.200 € a pagamento unico (prenotazioni online, assistente 24/7, SEO locale, scheda Google; tuo per sempre; 90/100 o non lo paghi). Con manutenzione: 400 € di avvio + 100 €/mese. Con video per i social: 400 €/mese. Prezzo chiuso per iscritto prima di iniziare.",
+        "Die Praxis-Website, 1.200 € einmalig (Online-Termine, 24/7-Assistent, lokales SEO, Google-Profil; gehört für immer dir; 90/100 oder du zahlst nicht). Mit Pflege: 400 € Start + 100 €/Monat. Mit Social-Videos: 400 €/Monat. Festpreis schriftlich vor Beginn.",
+        "Le site de la clinique, 1 200 € en paiement unique (réservation en ligne, assistant 24 h/24, SEO local, fiche Google ; à toi pour toujours ; 90/100 ou tu ne paies pas). Avec maintenance : 400 € de démarrage + 100 €/mois. Avec vidéos réseaux : 400 €/mois. Prix ferme par écrit avant de commencer."),
     },
     {
       q: tr(lang, "¿Cuándo veo algo funcionando?", "Quan veig alguna cosa funcionant?", "When do I see something working?", "Quando vedo qualcosa funzionare?", "Wann sehe ich etwas Funktionierendes?", "Quand est-ce que je vois quelque chose fonctionner ?"),
       a: tr(lang,
         "La web está en marcha en 7 días laborables desde que arrancamos — y el plazo se cierra por escrito en el presupuesto, sin sorpresas.",
-        "Preu tancat per escrit abans de començar. El termini es tanca al pressupost, sense sorpreses.",
-        "Fixed price in writing before we start. The deadline is set in the quote, no surprises.",
-        "Prezzo chiuso per iscritto prima di iniziare. I tempi si chiudono nel preventivo, senza sorprese.",
-        "Festpreis schriftlich vor Beginn. Der Termin wird im Angebot festgehalten, ohne Überraschungen.",
-        "Prix ferme par écrit avant de commencer. Le délai est fixé dans le devis, sans surprises."),
+        "El web està en marxa en 7 dies hàbils des que arrenquem — i el termini es tanca per escrit al pressupost, sense sorpreses.",
+        "The website is live within 7 working days of starting — and the deadline is set in writing in the quote, no surprises.",
+        "Il sito è attivo entro 7 giorni lavorativi dall'avvio — e i tempi sono chiusi per iscritto nel preventivo, senza sorprese.",
+        "Die Website ist innerhalb von 7 Werktagen nach Start live — und der Termin steht schriftlich im Angebot, keine Überraschungen.",
+        "Le site est en ligne sous 7 jours ouvrés après le démarrage — et le délai est fixé par écrit dans le devis, sans surprises."),
     },
     {
       q: tr(lang, "¿Trabajas en mi ciudad?", "Treballes a la meva ciutat?", "Do you work in my city?", "Lavori nella mia città?", "Arbeitest du in meiner Stadt?", "Tu travailles dans ma ville ?"),
@@ -45,35 +45,86 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
     {
       q: tr(lang, "¿Qué casos reales puedes enseñarme?", "Quins casos reals em pots ensenyar?", "What real cases can you show me?", "Quali casi reali puoi mostrarmi?", "Welche echten Fälle kannst du mir zeigen?", "Quels cas réels peux-tu me montrer ?"),
       a: tr(lang,
-        "Los primeros clientes del taller, con sus mediciones enlazadas: una óptica de Cardedeu (95/100 en la herramienta pública de Google) y una constructora de Barcelona. Ahora el taller se especializa solo en clínicas dentales: esos casos demuestran el oficio; el nicho nuevo es la especialización.",
-        "Els primers clients del taller, amb les seves mesures enllaçades: una òptica de Cardedeu (95/100 a l'eina pública de Google) i una constructora de Barcelona. Ara el taller s'especialitza només en clíniques dentals: aquests casos demostren l'ofici; el nínxol nou és l'especialització.",
-        "The studio's first clients, with their measurements linked: an optician's in Cardedeu (95/100 on Google's public tool) and a construction company in Barcelona. The studio now specialises only in dental clinics: those cases prove the craft; the new niche is the specialisation.",
-        "I primi clienti del laboratorio, con le loro misurazioni linkate: un'ottica a Cardedeu (95/100 nello strumento pubblico di Google) e una ditta edile a Barcellona. Ora il laboratorio si specializza solo in cliniche dentistiche: questi casi dimostrano il mestiere; la nuova nicchia è la specializzazione.",
-        "Die ersten Kunden des Studios, mit verlinkten Messungen: ein Optiker in Cardedeu (95/100 im öffentlichen Google-Tool) und ein Bauunternehmen in Barcelona. Jetzt spezialisiert sich das Studio nur noch auf Zahnarztpraxen: Diese Fälle beweisen das Handwerk; die neue Nische ist die Spezialisierung.",
-        "Les premiers clients de l'atelier, avec leurs mesures liées : un opticien à Cardedeu (95/100 sur l'outil public de Google) et une entreprise de construction à Barcelone. L'atelier se spécialise désormais uniquement dans les cliniques dentaires : ces cas prouvent le savoir-faire ; le nouveau créneau, c'est la spécialisation."),
+        "Una óptica de Cardedeu con la web medida (95/100 en la herramienta pública de Google, medición enlazada) y una constructora de Barcelona. No son clínicas dentales — el taller se especializó después — pero demuestran el oficio con números que puedes comprobar.",
+        "Una òptica de Cardedeu amb el web mesurat (95/100 a l'eina pública de Google, mesurament enllaçat) i una constructora de Barcelona. No són clíniques dentals — el taller es va especialitzar després — però demostren l'ofici amb números que pots comprovar.",
+        "An optician's in Cardedeu with a measured website (95/100 on Google's public tool, linked measurement) and a construction company in Barcelona. They aren't dental clinics — the studio specialised afterwards — but they prove the craft with numbers you can check.",
+        "Un'ottica a Cardedeu con il sito misurato (95/100 sullo strumento pubblico di Google, misurazione linkata) e una ditta edile a Barcellona. Non sono cliniche dentistiche — il laboratorio si è specializzato dopo — ma dimostrano il mestiere con numeri verificabili.",
+        "Ein Optiker in Cardedeu mit gemessener Website (95/100 in Googles öffentlichem Tool, verlinkte Messung) und ein Bauunternehmen in Barcelona. Keine Zahnarztpraxen — das Studio hat sich danach spezialisiert — aber sie beweisen das Handwerk mit prüfbaren Zahlen.",
+        "Un opticien à Cardedeu avec un site mesuré (95/100 sur l'outil public de Google, mesure liée) et une entreprise de construction à Barcelone. Ce ne sont pas des cliniques dentaires — l'atelier s'est spécialisé après — mais ils prouvent le savoir-faire avec des chiffres vérifiables."),
     },
   ];
 
+  const PASOS = [
+    tr(lang, "Me cuentas tu clínica y lo que necesitas (por WhatsApp, 5 minutos)", "M'expliques la teva clínica i el que necessites (per WhatsApp, 5 minuts)", "You tell me about your clinic and what you need (WhatsApp, 5 minutes)", "Mi racconti la tua clinica e cosa ti serve (WhatsApp, 5 minuti)", "Du erzählst mir von deiner Praxis und deinem Bedarf (WhatsApp, 5 Minuten)", "Tu me parles de ta clinique et de tes besoins (WhatsApp, 5 minutes)"),
+    tr(lang, "Precio y plazo por escrito, antes de nada", "Preu i termini per escrit, abans de res", "Price and deadline in writing, before anything", "Prezzo e tempi per iscritto, prima di tutto", "Preis und Termin schriftlich, vor allem anderen", "Prix et délai par écrit, avant tout"),
+    tr(lang, "Construyo la web: citas online, asistente con tus datos, SEO local", "Construeixo el web: cites online, assistent amb les teves dades, SEO local", "I build the website: online bookings, assistant with your data, local SEO", "Costruisco il sito: prenotazioni online, assistente con i tuoi dati, SEO locale", "Ich baue die Website: Online-Termine, Assistent mit deinen Daten, lokales SEO", "Je construis le site : réservation en ligne, assistant avec tes données, SEO local"),
+    tr(lang, "En 7 días laborables la mides tú en PageSpeed Insights: 90+ o no la pagas", "En 7 dies hàbils la mesures tu a PageSpeed Insights: 90+ o no la pagues", "Within 7 working days you measure it yourself in PageSpeed Insights: 90+ or you don't pay", "Entro 7 giorni lavorativi la misuri tu in PageSpeed Insights: 90+ o non paghi", "Innerhalb von 7 Werktagen misst du selbst in PageSpeed Insights: 90+ oder du zahlst nicht", "Sous 7 jours ouvrés, tu la mesures toi-même dans PageSpeed Insights : 90+ ou tu ne paies pas"),
+    tr(lang, "Si quieres, la cuido: hosting, seguridad, cambios e informe mensual de citas", "Si vols, la cuido: allotjament, seguretat, canvis i informe mensual de cites", "If you want, I take care of it: hosting, security, changes and a monthly bookings report", "Se vuoi, me ne occupo: hosting, sicurezza, modifiche e report mensile delle prenotazioni", "Wenn du willst, pflege ich sie: Hosting, Sicherheit, Änderungen und Monatsbericht der Termine", "Si tu veux, je m'en occupe : hébergement, sécurité, modifications et rapport mensuel des rendez-vous"),
+  ];
+
+  const PLANES = [
+    { n: "A", t: tr(lang, "La web de la clínica", "La web de la clínica", "The clinic's website", "Il sito della clinica", "Die Website der Praxis", "Le site de la clinique"), p: "1.200 €", d: tr(lang, "Pago único. Citas online, asistente 24/7 con tus precios y agenda, SEO local, ficha de Google. Tuya para siempre. 90/100 o no la pagas.", "Pagament únic. Cites online, assistent 24/7 amb els teus preus i agenda, SEO local, fitxa de Google. Teva per sempre. 90/100 o no la pagues.", "One-off. Online bookings, 24/7 assistant with your prices and schedule, local SEO, Google profile. Yours forever. 90/100 or you don't pay.", "Pagamento unico. Prenotazioni online, assistente 24/7 con prezzi e agenda, SEO locale, scheda Google. Tuo per sempre. 90/100 o non lo paghi.", "Einmalig. Online-Termine, 24/7-Assistent mit Preisen und Kalender, lokales SEO, Google-Profil. Für immer dein. 90/100 oder du zahlst nicht.", "Paiement unique. Rendez-vous en ligne, assistant 24 h/24 avec prix et agenda, SEO local, fiche Google. À toi pour toujours. 90/100 ou tu ne paies pas.") },
+    { n: "B", t: tr(lang, "La clínica, cuidada", "La clínica, cuidada", "The cared-for clinic", "La clinica, curata", "Die gepflegte Praxis", "La clinique, entretenue"), p: "400 € + 100 €/mes", d: tr(lang, "Todo el plan A + hosting, seguridad, cambios de contenido e informe mensual de citas. Primer mes gratis, sin permanencia.", "Tot el pla A + allotjament, seguretat, canvis de contingut i informe mensual de cites. Primer mes gratis, sense permanència.", "Everything in plan A + hosting, security, content changes and a monthly bookings report. First month free, no lock-in.", "Tutto il piano A + hosting, sicurezza, modifiche ai contenuti e report mensile delle prenotazioni. Primo mese gratis, senza vincoli.", "Alles aus Plan A + Hosting, Sicherheit, Inhaltsänderungen und Monatsbericht der Termine. Erster Monat gratis, keine Bindung.", "Tout le plan A + hébergement, sécurité, modifications de contenu et rapport mensuel des rendez-vous. Premier mois offert, sans engagement.") },
+    { n: "C", t: tr(lang, "La clínica y sus redes", "La clínica i les seves xarxes", "The clinic and its socials", "La clinica e i suoi social", "Die Praxis und ihre Kanäle", "La clinique et ses réseaux"), p: "400 €/mes", d: tr(lang, "Todo el plan B + 3 vídeos verticales al mes para tus redes, con tu tono y tu barrio.", "Tot el pla B + 3 vídeos verticals al mes per a les teves xarxes, amb el teu to i el teu barri.", "Everything in plan B + 3 vertical videos a month for your socials, with your tone and your neighbourhood.", "Tutto il piano B + 3 video verticali al mese per i tuoi social, con il tuo tono e il tuo quartiere.", "Alles aus Plan B + 3 vertikale Videos im Monat für deine Kanäle, mit deinem Ton und deinem Viertel.", "Tout le plan B + 3 vidéos verticales par mois pour tes réseaux, avec ton ton et ton quartier.") },
+  ];
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Nav base="/" />
       <main id="contenido" className="px-6 pb-28 pt-32 md:px-12 md:pt-44">
+        {/* 1 · Hero */}
         <p className="lbl text-ochre">{tr(lang, "sector · clínicas dentales", "sector · clíniques dentals", "sector · dental clinics", "settore · cliniche dentistiche", "Branche · Zahnarztpraxen", "secteur · cliniques dentaires")}</p>
         <h1 className="mt-6 font-sans font-medium text-h2">
           {tr(lang, "La web de tu clínica,", "El web de la teva clínica,", "Your clinic's website,", "Il sito della tua clinica,", "Die Website deiner Praxis,", "Le site de ta clinique,")}{" "}
-          <em className="font-serif italic">{tr(lang, "hecha a mano.", "fet a mà.", "handmade.", "fatto a mano.", "von Hand gemacht.", "fait main.")}</em>
+          <em className="font-serif italic">{tr(lang, "contestando a las 23:47.", "contestant a les 23:47.", "answering at 11:47 pm.", "che risponde alle 23:47.", "das um 23:47 Uhr antwortet.", "qui répond à 23 h 47.")}</em>
         </h1>
         <p className="mt-6 max-w-2xl font-mono text-[13.5px] leading-relaxed text-mute">
           {tr(lang,
-            "Webs a medida para clínicas dentales: citas online que se tocan con un dedo, asistente que contesta a las 23h, SEO local por ciudad y datos estructurados para que Google y las IA te encuentren. Sin plantillas, con precio cerrado por escrito y medido con la herramienta pública de Google.",
-            "Webs a mida per a clíniques dentals: cites online que es toquen amb un dit, assistent que contesta a les 23h, SEO local per ciutat i dades estructurades perquè Google i les IA et trobin. Sense plantilles, amb preu tancat per escrit i mesurat amb l'eina pública de Google.",
-            "Custom websites for dental clinics: online bookings you tap with one finger, an assistant that answers at 11pm, local SEO by city and structured data so Google and the AIs find you. No templates, fixed price in writing, measured with Google's public tool.",
-            "Siti su misura per cliniche dentistiche: prenotazioni online che si toccano con un dito, assistente che risponde alle 23, SEO locale per città e dati strutturati perché Google e le IA ti trovino. Niente modelli, prezzo chiuso per iscritto e misurato con lo strumento pubblico di Google.",
-            "Maßgeschneiderte Websites für Zahnarztpraxen: Online-Termine mit einem Finger, Assistent, der um 23 Uhr antwortet, lokales SEO pro Stadt und strukturierte Daten, damit Google und die KIs dich finden. Keine Vorlagen, Festpreis schriftlich, gemessen mit dem öffentlichen Google-Tool.",
-            "Des sites sur mesure pour les cliniques dentaires : rendez-vous en ligne d'un doigt, assistant qui répond à 23 h, SEO local par ville et données structurées pour que Google et les IA te trouvent. Ni gabarits, prix ferme par écrit et mesuré avec l'outil public de Google.")}
+            "Webs a medida para clínicas dentales: citas online que se tocan con un dedo, asistente que contesta a las 23h, SEO local por ciudad y datos estructurados para que Google y las IA te encuentren. 1.200 €, precio cerrado por escrito, 7 días laborables, 90/100 o no la pagas.",
+            "Webs a mida per a clíniques dentals: cites online que es toquen amb un dit, assistent que contesta a les 23h, SEO local per ciutat i dades estructurades perquè Google i les IA et trobin. 1.200 €, preu tancat per escrit, 7 dies hàbils, 90/100 o no la pagues.",
+            "Custom websites for dental clinics: online bookings you tap with one finger, an assistant that answers at 11pm, local SEO by city and structured data so Google and the AIs find you. €1,200, fixed price in writing, 7 working days, 90/100 or you don't pay.",
+            "Siti su misura per cliniche dentistiche: prenotazioni online che si toccano con un dito, assistente che risponde alle 23, SEO locale per città e dati strutturati perché Google e le IA ti trovino. 1.200 €, prezzo chiuso per iscritto, 7 giorni lavorativi, 90/100 o non lo paghi.",
+            "Maßgeschneiderte Websites für Zahnarztpraxen: Online-Termine mit einem Finger, Assistent, der um 23 Uhr antwortet, lokales SEO pro Stadt und strukturierte Daten, damit Google und die KIs dich finden. 1.200 €, Festpreis schriftlich, 7 Werktage, 90/100 oder du zahlst nicht.",
+            "Des sites sur mesure pour les cliniques dentaires : rendez-vous en ligne d'un doigt, assistant qui répond à 23 h, SEO local par ville et données structurées pour que Google et les IA te trouvent. 1 200 €, prix ferme par écrit, 7 jours ouvrés, 90/100 ou tu ne paies pas.")}
         </p>
 
-        {/* servicios específicos del nicho */}
+        {/* 2 · El problema → la solución */}
+        <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-14">
+          <div>
+            <p className="lbl text-ochre">{tr(lang, "el problema", "el problema", "the problem", "il problema", "das Problem", "le problème")}</p>
+            <p className="mt-4 font-sans text-xl font-medium leading-snug">
+              {tr(lang,
+                "En Cataluña hay 3.675 clínicas dentales autorizadas y casi todas fallan en lo mismo: el paciente con dolor llama a las 23h y nadie contesta; el 40% busca antes en Google y no te encuentra; y pedir cita desde el móvil no se puede hacer con un dedo.",
+                "A Catalunya hi ha 3.675 clíniques dentals autoritzades i gairebé totes fallen en el mateix: el pacient amb dolor truca a les 23h i ningú contesta; el 40% busca abans a Google i no et troba; i demanar cita des del mòbil no es pot fer amb un dit.",
+                "Catalonia has 3,675 authorised dental clinics and almost all fail at the same things: the patient in pain calls at 11pm and nobody answers; 40% search Google first and don't find you; and booking from a phone can't be done with one finger.",
+                "In Catalogna ci sono 3.675 cliniche dentistiche autorizzate e quasi tutte falliscono sulle stesse cose: il paziente con dolore chiama alle 23 e nessuno risponde; il 40% cerca prima su Google e non ti trova; e prenotare dal telefono non si può fare con un dito.",
+                "In Katalonien gibt es 3.675 zugelassene Zahnarztpraxen und fast alle scheitern am Gleichen: Der Patient mit Schmerzen ruft um 23 Uhr an und niemand antwortet; 40 % suchen vorher bei Google und finden dich nicht; und vom Handy aus kann man nicht mit einem Finger buchen.",
+                "En Catalogne, il y a 3 675 cliniques dentaires autorisées et presque toutes échouent sur les mêmes points : le patient qui souffre appelle à 23 h et personne ne répond ; 40 % cherchent d'abord sur Google et ne te trouvent pas ; et prendre rendez-vous depuis le mobile ne se fait pas d'un doigt.")}
+            </p>
+          </div>
+          <div>
+            <p className="lbl text-ochre">{tr(lang, "la solución", "la solució", "the solution", "la soluzione", "die Lösung", "la solution")}</p>
+            <p className="mt-4 font-sans text-xl font-medium leading-snug">
+              {tr(lang,
+                "Una web que contesta a las 23h, se reserva con un dedo y te encuentra quien te busca. 1.200 € cerrados por escrito, en 7 días laborables, y si no saca 90/100 en la herramienta pública de Google no la pagas.",
+                "Un web que contesta a les 23h, es reserva amb un dit i et troba qui et busca. 1.200 € tancats per escrit, en 7 dies hàbils, i si no treu 90/100 a l'eina pública de Google no la pagues.",
+                "A website that answers at 11pm, books with one finger and is found by those who look for you. €1,200 closed in writing, in 7 working days, and if it doesn't score 90/100 on Google's public tool you don't pay.",
+                "Un sito che risponde alle 23, si prenota con un dito e ti fa trovare da chi ti cerca. 1.200 € chiusi per iscritto, in 7 giorni lavorativi, e se non prende 90/100 sullo strumento pubblico di Google non lo paghi.",
+                "Eine Website, die um 23 Uhr antwortet, mit einem Finger bucht und von Suchenden gefunden wird. 1.200 € schriftlich festgelegt, in 7 Werktagen, und erreicht sie nicht 90/100 in Googles öffentlichem Tool, zahlst du nicht.",
+                "Un site qui répond à 23 h, se réserve d'un doigt et se fait trouver par ceux qui te cherchent. 1 200 € fermes par écrit, en 7 jours ouvrés, et s'il n'obtient pas 90/100 à l'outil public de Google, tu ne paies pas.")}
+            </p>
+          </div>
+        </div>
+
+        {/* 3 · Qué incluye */}
         <div className="mt-16 grid gap-4 md:grid-cols-3">
           {[
             {
@@ -96,20 +147,69 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
           ))}
         </div>
 
-        {/* honestidad: primeros clientes */}
-        <div className="mt-16 border-l-2 border-ochre pl-5">
-          <p className="font-mono text-[13.5px] leading-relaxed text-ink/90 dark:text-nink/95">
-            {tr(lang,
-              "Los primeros clientes del taller (una óptica de Cardedeu, 95/100 medido, y una constructora de Barcelona) siguen en /#obra como prueba del oficio. Ahora el taller se especializa solo en clínicas dentales: el trabajo de antes demuestra cómo se hacen las cosas; el nicho nuevo es la especialización.",
-              "Els primers clients del taller (una òptica de Cardedeu, 95/100 mesurat, i una constructora de Barcelona) segueixen a /#obra com a prova de l'ofici. Ara el taller s'especialitza només en clíniques dentals: la feina d'abans demostra com es fan les coses; el nínxol nou és l'especialització.",
-              "The studio's first clients (an optician's in Cardedeu, measured 95/100, and a construction company in Barcelona) remain at /#obra as proof of the craft. The studio now specialises only in dental clinics: the earlier work shows how things are done; the new niche is the specialisation.",
-              "I primi clienti del laboratorio (un'ottica a Cardedeu, 95/100 misurato, e una ditta edile a Barcellona) restano su /#obra come prova del mestiere. Ora il laboratorio si specializza solo in cliniche dentistiche: il lavoro di prima dimostra come si fanno le cose; la nuova nicchia è la specializzazione.",
-              "Die ersten Kunden des Studios (ein Optiker in Cardedeu, gemessen 95/100, und ein Bauunternehmen in Barcelona) bleiben unter /#obra als Beweis des Handwerks. Jetzt spezialisiert sich das Studio nur noch auf Zahnarztpraxen: Die frühere Arbeit zeigt, wie Dinge gemacht werden; die neue Nische ist die Spezialisierung.",
-              "Les premiers clients de l'atelier (un opticien à Cardedeu, 95/100 mesuré, et une entreprise de construction à Barcelone) restent sur /#obra comme preuve du savoir-faire. L'atelier se spécialise désormais uniquement dans les cliniques dentaires : le travail d'avant montre comment on fait les choses ; le nouveau créneau, c'est la spécialisation.")}
+        {/* 4 · Cómo trabajo */}
+        <div className="mt-16">
+          <p className="lbl text-ochre">{tr(lang, "cómo trabajo", "com treballo", "how I work", "come lavoro", "wie ich arbeite", "comment je travaille")}</p>
+          <div className="mt-6">
+            {PASOS.map((p, i) => (
+              <div key={i} className="grid grid-cols-12 items-baseline gap-x-4 border-t border-ink/18 py-4 last:border-b dark:border-nink/18">
+                <span className="lbl col-span-1 text-ochre">{String(i + 1).padStart(2, "0")}</span>
+                <p className="col-span-11 font-mono text-[13.5px] leading-relaxed text-ink/90 dark:text-nink/90">{p}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 5 · Los planes */}
+        <div className="mt-16">
+          <p className="lbl text-ochre">{tr(lang, "los planes", "els plans", "the plans", "i piani", "die Pläne", "les plans")}</p>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {PLANES.map((pl) => (
+              <div key={pl.n} className="border border-ink/18 bg-paper p-6 dark:border-nink/18 dark:bg-night">
+                <span className="font-serif italic text-3xl text-gold">{pl.n}</span>
+                <p className="mt-2 font-sans text-lg font-medium">{pl.t}</p>
+                <p className="mt-1 font-sans text-xl font-medium">{pl.p}</p>
+                <p className="mt-3 font-mono text-[12.5px] leading-relaxed text-ink/85 dark:text-nink/90">{pl.d}</p>
+              </div>
+            ))}
+          </div>
+          <p className="lbl mt-4 text-mute">
+            {tr(lang, "¿Algo distinto? Cuéntamelo por WhatsApp y te digo si sé hacerlo o si no.", "Alguna cosa diferent? Explica-m'ho per WhatsApp i et dic si sé fer-ho o si no.", "Something different? Tell me on WhatsApp and I'll tell you if I can do it or not.", "Qualcosa di diverso? Raccontamelo su WhatsApp e ti dico se so farlo o no.", "Etwas anderes? Schreib mir auf WhatsApp und ich sage dir, ob ich es kann oder nicht.", "Quelque chose de différent ? Dis-le-moi sur WhatsApp et je te dirai si je sais le faire ou pas.")}
           </p>
         </div>
 
-        {/* FAQ */}
+        {/* 6 · Programa Fundador (breve) */}
+        <div className="mt-14 rounded-2xl border-2 border-gold/60 bg-paper p-6 dark:border-brassl/40 dark:bg-night">
+          <p className="lbl text-ochre">{tr(lang, "programa fundador · solo 3 plazas", "programa fundador · només 3 places", "founder program · only 3 spots", "programma fondatore · solo 3 posti", "Gründerprogramm · nur 3 Plätze", "programme fondateur · 3 places seulement")}</p>
+          <p className="mt-3 max-w-2xl font-mono text-[13.5px] leading-relaxed text-mute">
+            {tr(lang,
+              "Las 3 primeras clínicas, a 790€ en vez de 1.200€, a cambio de tu nombre, tu foto y la medición pública en esta web, y una reseña de Google cuando esté en marcha. Quedan 2 de 3.",
+              "Les 3 primeres clíniques, a 790€ en lloc de 1.200€, a canvi del teu nom, la teva foto i el mesurament públic en aquest web, i una ressenya de Google quan estigui en marxa. En queden 2 de 3.",
+              "The first 3 clinics, at €790 instead of €1,200, in exchange for your name, your photo and the public measurement on this website, and a Google review once it's live. 2 of 3 left.",
+              "Le prime 3 cliniche, a 790 € invece di 1.200 €, in cambio del tuo nome, la tua foto e la misurazione pubblica su questo sito, e una recensione Google quando sarà attivo. Restano 2 posti su 3.",
+              "Die ersten 3 Praxen: 790 € statt 1.200 €, im Austausch für deinen Namen, dein Foto und die öffentliche Messung auf dieser Website sowie eine Google-Bewertung, sobald sie läuft. Noch 2 von 3 Plätzen.",
+              "Les 3 premières cliniques, à 790 € au lieu de 1 200 €, en échange de ton nom, ta photo et la mesure publique sur ce site, et un avis Google une fois en ligne. Il reste 2 places sur 3.")}
+          </p>
+          <a href={"https://wa.me/34674979752?text=" + encodeURIComponent(tr(lang, "Quiero la plaza del Programa Fundador (790€). ¿Me cuentas cómo va?", "Vull la plaça del Programa Fundador (790€). M'expliques com va?", "I want the Founder Program spot (€790). How does it work?", "Voglio il posto del Programma Fondatore (790 €). Come funziona?", "Ich möchte den Gründerprogramm-Platz (790 €). Wie läuft es?", "Je veux la place du Programme Fondateur (790 €). Comment ça marche ?"))} target="_blank" rel="noopener noreferrer"
+            className="lbl mt-4 inline-block rounded-full bg-ink px-5 py-2.5 text-paper dark:bg-nink dark:text-night">
+            {tr(lang, "Quiero mi plaza ↗", "Vull la meva plaça ↗", "I want my spot ↗", "Voglio il mio posto ↗", "Ich will meinen Platz ↗", "Je veux ma place ↗")}
+          </a>
+        </div>
+
+        {/* 7 · Prueba de oficio — en una línea, sin disculpa */}
+        <div className="mt-16 border-l-2 border-ochre pl-5">
+          <p className="font-mono text-[13.5px] leading-relaxed text-ink/90 dark:text-nink/95">
+            {tr(lang,
+              "Prueba de oficio con números que puedes comprobar: una óptica de Cardedeu (95/100, medición enlazada) y una constructora de Barcelona. El taller se especializó en clínicas dentales después — el trabajo de antes demuestra cómo se hacen las cosas.",
+              "Prova d'ofici amb números que pots comprovar: una òptica de Cardedeu (95/100, mesurament enllaçat) i una constructora de Barcelona. El taller es va especialitzar en clíniques dentals després — la feina d'abans demostra com es fan les coses.",
+              "Proof of craft with numbers you can check: an optician's in Cardedeu (95/100, linked measurement) and a construction company in Barcelona. The studio specialised in dental clinics afterwards — the earlier work shows how things are done.",
+              "Prova del mestiere con numeri verificabili: un'ottica a Cardedeu (95/100, misurazione linkata) e una ditta edile a Barcellona. Il laboratorio si è specializzato in cliniche dentistiche dopo — il lavoro di prima dimostra come si fanno le cose.",
+              "Handwerksbeweis mit prüfbaren Zahlen: ein Optiker in Cardedeu (95/100, verlinkte Messung) und ein Bauunternehmen in Barcelona. Das Studio hat sich danach auf Zahnarztpraxen spezialisiert — die frühere Arbeit zeigt, wie Dinge gemacht werden.",
+              "Preuve du savoir-faire avec des chiffres vérifiables : un opticien à Cardedeu (95/100, mesure liée) et une entreprise de construction à Barcelone. L'atelier s'est spécialisé dans les cliniques dentaires après — le travail d'avant montre comment on fait les choses.")}
+          </p>
+        </div>
+
+        {/* 8 · FAQ */}
         <div className="mt-20">
           <p className="lbl text-ochre">{tr(lang, "preguntas frecuentes", "preguntes freqüents", "frequently asked questions", "domande frequenti", "häufige Fragen", "questions fréquentes")}</p>
           <div className="mt-8 space-y-8">
@@ -122,7 +222,7 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
           </div>
         </div>
 
-        {/* CTA */}
+        {/* 9 · CTA final */}
         <div className="mt-20">
           <Link href={L("/presupuesto")} className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night">
             {tr(lang, "Calcular el presupuesto de mi clínica →", "Calcular el pressupost de la meva clínica →", "Calculate my clinic's quote →", "Calcola il preventivo della mia clinica →", "Angebot für meine Praxis berechnen →", "Calculer le devis de ma clinique →")}

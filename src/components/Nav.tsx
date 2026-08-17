@@ -23,13 +23,12 @@ import { leePref, marcaPref, idiomaDispositivo, existeRuta, avisoRedir, guardaRe
    · ESC, clic fuera o elegir destino: se cierra. Scroll bloqueado. */
 
 const LINKS = [
-  { href: "#motor", es: "Motor", ca: "Motor", en: "Engine", it: "Motore", de: "Motor", fr: "Moteur", n: "01", img: "/img/metodo/m2.jpg" },
-  { href: "#voces", es: "Voces", ca: "Veus", en: "Voices", it: "Voci", de: "Stimmen", fr: "Voix", n: "02", img: "/img/metodo/m5.jpg" },
-  { href: "#obra", es: "Obra", ca: "Obra", en: "Work", it: "Lavori", de: "Arbeiten", fr: "Travaux", n: "03", img: "/img/optica-cardedeu-cover.jpg" },
-  { href: "#galeria", es: "La pared", ca: "La paret", en: "The wall", it: "La parete", de: "Die Wand", fr: "Le mur", n: "04", img: "/galeria/pared-laminas.jpg" },
-  { href: "#trato", es: "El trato", ca: "El tracte", en: "The deal", it: "Il patto", de: "Der Deal", fr: "Le pacte", n: "05", img: "/img/metodo/m1.jpg" },
-  { href: "#herramientas", es: "Herramientas", ca: "Eines", en: "Tools", it: "Strumenti", de: "Werkzeuge", fr: "Outils", n: "06", img: "/img/metodo/m3.jpg" },
-  { href: "#metodo", es: "El método", ca: "El mètode", en: "The method", it: "Il metodo", de: "Die Methode", fr: "La méthode", n: "07", img: "/img/metodo/m4.jpg" },
+  { href: "#motor", es: "Asistente 24/7", ca: "Assistent 24/7", en: "24/7 assistant", it: "Assistente 24/7", de: "24/7-Assistent", fr: "Assistant 24 h/24", n: "01", img: "/img/metodo/m2.jpg" },
+  { href: "#voces", es: "Vídeo para redes", ca: "Vídeo per a xarxes", en: "Video for socials", it: "Video per i social", de: "Video für Kanäle", fr: "Vidéo pour les réseaux", n: "02", img: "/img/metodo/m5.jpg" },
+  { href: "#obra", es: "Casos y resultados", ca: "Casos i resultats", en: "Cases & results", it: "Casi e risultati", de: "Fälle & Ergebnisse", fr: "Cas et résultats", n: "03", img: "/img/optica-cardedeu-cover.jpg" },
+  { href: "#trato", es: "Precios", ca: "Preus", en: "Pricing", it: "Prezzi", de: "Preise", fr: "Prix", n: "04", img: "/img/metodo/m1.jpg" },
+  { href: "#herramientas", es: "Diagnóstico gratis", ca: "Diagnòstic gratis", en: "Free diagnostic", it: "Diagnosi gratuita", de: "Kostenlose Diagnose", fr: "Diagnostic gratuit", n: "05", img: "/img/metodo/m3.jpg" },
+  { href: "#metodo", es: "Cómo trabajo", ca: "Com treballo", en: "How I work", it: "Come lavoro", de: "Wie ich arbeite", fr: "Comment je travaille", n: "06", img: "/img/metodo/m4.jpg" },
   { href: "#contacto", es: "Contacto", ca: "Contacte", en: "Contact", it: "Contatti", de: "Kontakt", fr: "Contact", n: "08", img: "/img/arnamar-cover.jpg" },
 ] as const;
 

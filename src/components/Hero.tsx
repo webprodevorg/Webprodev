@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { WordReveal, OriginButton } from "./fx";
 import { useLang, useLocalized } from "@/lib/useLang";
 import { tr } from "@/lib/i18n";
 
+// Hero — v3.94.30 (auditoría 3.1): resultado en vez de proceso, precio y
+// plazo arriba, garantía con número, un CTA principal (el diagnóstico).
 export default function Hero() {
   const lang = useLang();
   const L = useLocalized();
@@ -17,72 +18,64 @@ export default function Hero() {
       {/* meta superior */}
       <div className="relative z-10 flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
-          "Taller de webs para clínicas dentales · Barcelona, ES — 41.38°N, 2.17°E · para toda Catalunya",
-          "Taller de webs i IA · Barcelona, CAT — 41.38°N, 2.17°E · per a tota Catalunya",
-          "Website & AI studio · Barcelona, ES — 41.38°N, 2.17°E · serving all of Catalonia",
-          "Studio di siti web e IA · Barcellona, ES — 41.38°N, 2.17°E · per tutta la Catalogna",
-          "Website- & KI-Studio · Barcelona, ES — 41.38°N, 2.17°E · für ganz Katalonien",
-          "Atelier de sites web et IA · Barcelone, ES — 41.38°N, 2.17°E · pour toute la Catalogne")}</p>
+          "Clínicas dentales · Cardedeu, Vallès Oriental — para toda Catalunya",
+          "Clíniques dentals · Cardedeu, Vallès Oriental — per a tota Catalunya",
+          "Dental clinics · Cardedeu, Vallès Oriental — serving all of Catalonia",
+          "Cliniche dentistiche · Cardedeu, Vallès Oriental — per tutta la Catalogna",
+          "Zahnarztpraxen · Cardedeu, Vallès Oriental — für ganz Katalonien",
+          "Cliniques dentaires · Cardedeu, Vallès Oriental — pour toute la Catalogne")}</p>
         <p className="hidden max-w-[320px] text-right font-mono text-[13px] leading-relaxed text-mute md:block">
           {tr(lang,
-            "Estudio de páginas web para negocios que facturan menos de lo que querrían. Webs hechas a mano e IA que trabaja de verdad — sin plantillas de agencia, con trato de tú a tú. Que tu negocio se note en internet como se nota en la calle.",
-            "Estudi de pàgines web per a negocis que facturen menys del que voldrien. Webs fetes a mà i IA que treballa de veritat — sense plantilles d'agència, amb tracte de tu a tu. Que el teu negoci es noti a internet com es nota al carrer.",
-            "A website studio for businesses that bill less than they'd like to. Handmade websites and AI that actually works — no agency templates, a one-to-one treatment. Let your business show online the way it shows in real life.",
-            "Uno studio di siti web per attività che fatturano meno di quanto vorrebbero. Siti fatti a mano e IA che lavora davvero — niente template da agenzia, un rapporto uno a uno. Che la tua attività si veda online come si vede nella vita reale.",
-            "Ein Webstudio für Betriebe, die weniger umsetzen, als sie möchten. Handgemachte Websites und KI, die wirklich arbeitet — keine Agentur-Vorlagen, Betreuung von Mensch zu Mensch. Dein Geschäft soll im Netz so sichtbar sein wie im echten Leben.",
-            "Un studio de sites web pour des commerces qui facturent moins qu'ils ne le voudraient. Des sites faits main et une IA qui travaille vraiment — pas de gabarits d'agence, un rapport de personne à personne. Que ton activité se voie en ligne comme elle se voit dans la vraie vie.")}
+            "Hago webs para clínicas dentales que quieren citas, no adornos. Hechas a mano, con trato de artesano y el precio por escrito antes de empezar.",
+            "Faig webs per a clíniques dentals que volen cites, no adornos. Fetes a mà, amb tracte d'artesà i el preu per escrit abans de començar.",
+            "I build websites for dental clinics that want bookings, not decorations. Handmade, with an artisan's care and the price in writing before we start.",
+            "Faccio siti per cliniche dentistiche che vogliono prenotazioni, non addobbi. Fatti a mano, con la cura di un artigiano e il prezzo per iscritto prima di iniziare.",
+            "Ich baue Websites für Zahnarztpraxen, die Termine wollen, keine Deko. Handgemacht, mit der Sorgfalt eines Handwerkers und dem Preis schriftlich vor Beginn.",
+            "Je fais des sites pour des cliniques dentaires qui veulent des rendez-vous, pas des décorations. Faits main, avec le soin d'un artisan et le prix par écrit avant de commencer.")}
         </p>
       </div>
 
-      {/* titular */}
+      {/* titular — la propuesta del auditor (3.1) */}
       <div className="relative z-10 pb-8 md:pb-12">
         <h1 className="font-sans font-medium text-display">
-          <WordReveal as="span" text={tr(lang, "Páginas web para clínicas dentales,", "Pàgines web per a clíniques dentals,", "Websites for dental clinics,", "Siti web per cliniche dentistiche,", "Websites für Zahnarztpraxen,", "Des sites web pour cliniques dentaires,")} className="block" />
-          <span className="block">
-            <WordReveal as="span" text={tr(lang, "con trato de", "amb tracte d'", "with the care of an", "con la cura di un", "mit der Betreuung eines", "avec le soin d'un")} delay={0.2} className="mr-[0.28em]" />
-            <em className="font-serif italic">
-              <WordReveal as="span" text={tr(lang, "artesano.", "artesà.", "artisan.", "artigiano.", "Handwerkers.", "artisan.")} delay={0.3} />
-            </em>
-          </span>
+          <WordReveal as="span" text={tr(lang, "La web de tu clínica dental,", "La web de la teva clínica dental,", "Your dental clinic's website,", "Il sito della tua clinica dentale,", "Die Website deiner Zahnarztpraxis,", "Le site de ta clinique dentaire,")} className="block" />
+          <em className="font-serif italic">
+            <WordReveal as="span" text={tr(lang, "contestando a las 23:47.", "contestant a les 23:47.", "answering at 11:47 pm.", "che risponde alle 23:47.", "das um 23:47 Uhr antwortet.", "qui répond à 23 h 47.")} delay={0.2} />
+          </em>
         </h1>
 
-        {/* v3.33 (Gerard): «la frase me encanta, pero nadie sabe qué vendo
-            al entrar, y si no les interesa se van de primeras». La oferta,
-            en cristiano y sin humo, antes de cualquier botón. */}
         <p className="mt-8 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute md:text-[14px]">
           {tr(lang,
-            "Citas online, pacientes que llaman a las 23h y una empleada digital que atiende 24/7. Para clínicas dentales que se juegan la agenda cada día.",
-            "Cites online, pacients que truquen a les 23h i una empleada digital que atén 24/7. Per a clíniques dentals que es juguen l'agenda cada dia.",
-            "Online bookings, patients calling at 11pm and a digital employee that answers 24/7. For dental clinics that fight for their schedule every day.",
-            "Prenotazioni online, pazienti che chiamano alle 23 e una dipendente digitale che risponde 24/7. Per cliniche dentistiche che si giocano l'agenda ogni giorno.",
-            "Online-Termine, Patienten, die um 23 Uhr anrufen, und eine digitale Angestellte, die 24/7 antwortet. Für Zahnarztpraxen, die täglich um ihren Kalender kämpfen.",
-            "Rendez-vous en ligne, patients qui appellent à 23 h et une employée numérique qui répond 24 h/24. Pour les cliniques dentaires qui se battent chaque jour pour leur agenda.")}
+            "Citas online que se reservan con un dedo, un asistente que responde con TUS horarios y TUS precios mientras duermes, y SEO local de tu ciudad. 1.200 €, precio cerrado por escrito. Tres semanas. Si no saca 90/100 en la herramienta pública de Google, no la pagas.",
+            "Cites online que es reserven amb un dit, un assistent que respon amb ELS TEUS horaris i ELS TEUS preus mentre dorms, i SEO local de la teva ciutat. 1.200 €, preu tancat per escrit. Tres setmanes. Si no treu 90/100 a l'eina pública de Google, no la pagues.",
+            "One-tap online booking, an assistant that answers with YOUR hours and YOUR prices while you sleep, and local SEO for your city. €1,200, fixed price in writing. Three weeks. If it doesn't score 90/100 on Google's public tool, you don't pay.",
+            "Prenotazioni online con un dito, un assistente che risponde con I TUOI orari e I TUOI prezzi mentre dormi, e SEO locale della tua città. 1.200 €, prezzo chiuso per iscritto. Tre settimane. Se non prende 90/100 sullo strumento pubblico di Google, non lo paghi.",
+            "Online-Termine mit einem Finger, ein Assistent, der mit DEINEN Zeiten und DEINEN Preisen antwortet, während du schläfst, und lokales SEO für deine Stadt. 1.200 €, Festpreis schriftlich. Drei Wochen. Erreicht es nicht 90/100 in Googles öffentlichem Tool, zahlst du nicht.",
+            "Rendez-vous en ligne d'un doigt, un assistant qui répond avec TES horaires et TES prix pendant que tu dors, et SEO local de ta ville. 1 200 €, prix ferme par écrit. Trois semaines. S'il n'obtient pas 90/100 à l'outil public de Google, tu ne paies pas.")}
         </p>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/18 pt-8">
-          <OriginButton href="#obra" variant="solid">
-            {tr(lang, "Ver la obra", "Veure l'obra", "See the work", "Vedi i lavori", "Arbeiten ansehen", "Voir les travaux")}
+          <OriginButton href={L("/test")} variant="solid">
+            {tr(lang, "Ver qué le falta a la web de tu clínica", "Veure què li falta a la web de la teva clínica", "See what your clinic's website is missing", "Vedi cosa manca al sito della tua clinica", "Sehen, was deiner Praxis-Website fehlt", "Voir ce qui manque au site de ta clinique")}
           </OriginButton>
-          <a href="#contacto" className="group lbl text-ink">
-            {tr(lang, "Cuéntame tu caso", "Explica'm el teu cas", "Tell me your case", "Raccontami il tuo caso", "Erzähl mir von deinem Projekt", "Raconte-moi ton cas")}{" "}
-            <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
-          </a>
+          <p className="lbl text-mute">
+            {tr(lang, "gratis · 3 minutos · sin registro", "gratis · 3 minuts · sense registre", "free · 3 minutes · no sign-up", "gratis · 3 minuti · senza registrazione", "kostenlos · 3 Minuten · ohne Anmeldung", "gratuit · 3 minutes · sans inscription")}
+          </p>
           <a href="#trato" className="group lbl text-ink">
             {tr(lang, "ver precios", "veure preus", "see prices", "vedi prezzi", "Preise ansehen", "voir les prix")}{" "}
             <span className="inline-block transition-transform duration-500 group-hover:translate-y-1">↓</span>
           </a>
-          <Link href={L("/test")} className="group lbl text-ochre">
-            {tr(lang, "Pásale el diagnóstico a tu web", "Passa-li el diagnòstic a la teva web", "Run the diagnosis on your website", "Fai la diagnosi al tuo sito", "Stell deine Website auf den Prüfstand", "Fais passer le diagnostic à ton site")}{" "}
+          <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer" className="group lbl text-ochre">
+            {tr(lang, "WhatsApp directo", "WhatsApp directe", "Direct WhatsApp", "WhatsApp diretto", "Direktes WhatsApp", "WhatsApp direct")}{" "}
             <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">↗</span>
-          </Link>
-          {/* v3.27: pr para que el launcher de Aurora no se coma el final */}
+          </a>
           <p className="lbl ml-auto hidden pr-40 text-mute md:block">{tr(lang,
-            "Sin plantillas · sin plantilla de empleados",
-            "Sense plantilles · sense plantilla d'empleats",
-            "No templates · no payroll",
-            "Niente template · niente dipendenti",
-            "Keine Templates · keine Angestellten",
-            "Pas de templates · pas de salariés")}</p>
+            "Sin plantillas · precio cerrado · sin letra pequeña",
+            "Sense plantilles · preu tancat · sense lletra petita",
+            "No templates · fixed price · no fine print",
+            "Niente template · prezzo chiuso · niente lettere piccole",
+            "Keine Templates · Festpreis · kein Kleingedrucktes",
+            "Pas de templates · prix ferme · pas de petites lignes")}</p>
         </div>
       </div>
 

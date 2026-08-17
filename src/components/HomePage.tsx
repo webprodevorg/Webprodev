@@ -5,14 +5,9 @@
 import { Preloader, SmoothScroll, CursorFX } from "@/components/fx";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import Velocidad from "@/components/Velocidad";
 import Dental from "@/components/Dental";
-import Intermezzo from "@/components/Intermezzo";
-import Coste from "@/components/Coste";
 import Motor from "@/components/Motor";
-import Voces from "@/components/Voces";
 import Obra from "@/components/Obra";
-import Galeria from "@/components/Galeria";
 import Trato from "@/components/Trato";
 import Metodo from "@/components/Metodo";
 import Herramientas from "@/components/Herramientas";
@@ -145,25 +140,22 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
       <SmoothScroll />
       <Nav />
       <main id="contenido">
+        {/* v3.94.30 (auditoría 2.2): orden pensado para vender — el dolor
+            primero, lo que recibe, la prueba, los precios (arriba, no en la
+            9), cómo trabajo, herramientas, FAQ, contacto, y la bitácora al
+            final. Fuera de la home: Velocidad, el interludio de vídeo, Coste
+            (el precio ya está arriba), Voces (→ /video-para-clinicas) y la
+            pared (→ /el-taller). */}
         <Hero />
-        {/* v3.72 (Gerard): la primera impresión — la inseguridad de
-            cualquier web, justo después del hero */}
-        <Velocidad />
-        {/* v3.86 (Gerard): el nicho con datos — clínicas dentales */}
         <Dental />
-        <Intermezzo />
-        <Coste />
         <Motor />
-        <Voces />
         <Obra />
         <Trato />
         <Metodo />
-                <Herramientas />
+        <Herramientas />
         <Faq />
-        <Bitacora />
         <Contacto />
-        {/* v3.93 (Gerard): la pared del taller cierra la página */}
-        <Galeria />
+        <Bitacora />
       </main>
       {/* v3.94.27 (auditoría): el pie legal FUERA de <main> — los landmarks
           no pueden anidarse (contentinfo dentro de main) */}

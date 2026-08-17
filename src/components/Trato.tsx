@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Reveal, WordReveal } from "./fx";
-import { useLang } from "@/lib/useLang";
+import { useLang, useLocalized } from "@/lib/useLang";
 import { tr, pickL } from "@/lib/i18n";
 
 // v3.21: el escaparate de precios existe EXACTO en los dos idiomas.
@@ -450,31 +451,14 @@ function waMensajeLinea(lang: Parameters<typeof tr>[0], c: Combo, linea: readonl
 
 export default function Trato() {
   const lang = useLang();
+  const L = useLocalized();
   const combos = pickL(lang, { es: COMBOS_ES, ca: COMBOS_CA, en: COMBOS_EN, it: COMBOS_IT, de: COMBOS_DE, fr: COMBOS_FR });
   const condiciones = pickL(lang, { es: CONDICIONES_ES, ca: CONDICIONES_CA, en: CONDICIONES_EN, it: CONDICIONES_IT, de: CONDICIONES_DE, fr: CONDICIONES_FR });
-
-  const [cta, setCta] = useState<Combo | null>(null);
-  const [nombre, setNombre] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // tarjeta WhatsApp: ESC, scroll bloqueado, foco al nombre
-  useEffect(() => {
-    if (!cta) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setCta(null); };
-    window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    const t = setTimeout(() => inputRef.current?.focus(), 60);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-      clearTimeout(t);
-    };
-  }, [cta]);
 
   return (
     <section id="trato" className="px-6 py-24 md:px-12 md:py-40">
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
-        <span className="lbl text-ochre">{tr(lang, "n.05 — El trato", "n.05 — El tracte", "n.05 — The deal", "n.05 — Il patto", "n.05 — Der Deal", "n.05 — Le pacte")}</span>
+        <span className="lbl text-ochre">{tr(lang, "n.05 — Precios, sin letra pequeña", "n.05 — Preus, sense lletra petita", "n.05 — Pricing, no fine print", "n.05 — Prezzi, senza lettere piccole", "n.05 — Preise, kein Kleingedrucktes", "n.05 — Prix, sans petites lignes")}</span>
         <span className="lbl hidden text-mute md:block">{tr(lang,
           "precios cruzados con el mercado · julio 2026",
           "preus creuats amb el mercat · juliol 2026",
@@ -580,14 +564,17 @@ export default function Trato() {
                 </p>
               )}
 
-              {/* el botón que NO cobra: abre WhatsApp para hablarlo */}
-              <button
-                type="button"
-                onClick={() => { setNombre(""); setCta(c); }}
+              {/* v3.94.30 (auditoría 3.2): CTA rastreable — <a> directo a
+                  WhatsApp con texto específico, no un <button> sin href */}
+              <a
+                href={waMensaje(lang, c, "")}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${tr(lang, "Quiero esta —", "Vull aquest —", "I want this one —", "Voglio questo —", "Ich will diesen —", "Je veux celui-ci —")} ${c.name} (${c.price})`}
                 className="lbl mt-6 inline-flex items-center gap-2 rounded-full border border-ink/35 px-4 py-2.5 text-ink transition-colors hover:border-ink/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
-                {tr(lang, "hablar de este combo ↗", "parlar d'aquest combo ↗", "talk about this combo ↗", "parla di questo combo ↗", "über dieses Combo sprechen ↗", "parler de ce combo ↗")}
-              </button>
+                {tr(lang, "Quiero esta —", "Vull aquest —", "I want this one —", "Voglio questo —", "Ich will diesen —", "Je veux celui-ci —")} {c.name} ({c.price}) <span aria-hidden>↗</span>
+              </a>
               <p className="mt-2 max-w-[240px] font-mono text-[11.5px] leading-snug text-mute">
                 {tr(lang, "hablemos primero — sin compromiso", "parlem primer — sense compromís", "let's talk first — no strings", "parliamone prima — senza impegno", "erst reden — unverbindlich", "parlons d'abord — sans engagement")}
               </p>
@@ -673,6 +660,48 @@ export default function Trato() {
         </a>
       </div>
 
+      {/* v3.94.30 (auditoría 2.2): el vídeo para redes vive en su propia
+          página — se enlaza desde precios, sin diluir el mensaje dental */}
+      <p className="mt-6">
+        <Link href={L("/video-para-clinicas")} className="group lbl text-ochre transition-colors hover:text-ink">
+          {tr(lang, "ver qué es el servicio de vídeo para redes →", "veure què és el servei de vídeo per a xarxes →", "see what the social video service is →", "guarda cos'è il servizio video per i social →", "sieh dir an, was der Social-Video-Service ist →", "voir ce qu'est le service vidéo pour les réseaux →")}{" "}
+          <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
+        </Link>
+      </p>
+
+      {/* v3.94.30 — RIESGO CERO (auditoría 3.4): las garantías juntas,
+          cuantificadas, justo debajo de precios */}
+      <div className="mt-16 grid gap-px overflow-clip border border-ink/18 bg-ink/10 md:grid-cols-2 dark:border-nink/18 dark:bg-nink/10">
+        <div className="bg-paper p-7 md:p-9 dark:bg-night">
+          <p className="lbl text-ochre">{tr(lang, "riesgo cero", "risc zero", "zero risk", "rischio zero", "null Risiko", "risque zéro")}</p>
+          <h3 className="mt-3 font-sans text-2xl font-medium leading-snug md:text-3xl">
+            {tr(lang, "Lo que arriesgas: nada.", "El que arrisques: res.", "What you risk: nothing.", "Cosa rischi: niente.", "Was du riskierst: nichts.", "Ce que tu risques : rien.")}
+          </h3>
+        </div>
+        <ul className="bg-paper p-7 font-mono text-[13.5px] leading-relaxed text-ink md:p-9 dark:bg-night dark:text-nink">
+          <li className="mb-4">
+            <span className="text-ochre">{tr(lang, "90/100 o no la pagas. ", "90/100 o no la pagues. ", "90/100 or you don't pay. ", "90/100 o non lo paghi. ", "90/100 oder du zahlst nicht. ", "90/100 ou tu ne paies pas. ")}</span>
+            {tr(lang, "Si a las tres semanas tu web no saca 90 o más en móvil en PageSpeed Insights —la herramienta pública de Google, la mides tú— no me pagas el proyecto.", "Si a les tres setmanes el teu web no treu 90 o més en mòbil a PageSpeed Insights —l'eina pública de Google, la mesures tu— no em pagues el projecte.", "If after three weeks your website doesn't score 90+ on mobile in PageSpeed Insights —Google's public tool, you measure it yourself— you don't pay for the project.", "Se dopo tre settimane il tuo sito non prende 90+ su mobile in PageSpeed Insights —lo strumento pubblico di Google, lo misuri tu— non paghi il progetto.", "Erreicht deine Website nach drei Wochen nicht 90+ auf dem Handy in PageSpeed Insights —Googles öffentliches Tool, du misst selbst— zahlst du das Projekt nicht.", "Si après trois semaines ton site n'obtient pas 90+ sur mobile dans PageSpeed Insights —l'outil public de Google, tu le mesures toi-même— tu ne paies pas le projet.")}
+          </li>
+          <li className="mb-4">
+            <span className="text-ochre">{tr(lang, "Es tuya desde el primer día. ", "És teva des del primer dia. ", "It's yours from day one. ", "È tuo dal primo giorno. ", "Gehört dir ab dem ersten Tag. ", "Il est à toi dès le premier jour. ")}</span>
+            {tr(lang, "Código, diseño y accesos. No alquilas nada.", "Codi, disseny i accessos. No llogues res.", "Code, design and accesses. You rent nothing.", "Codice, design e accessi. Non affitti nulla.", "Code, Design und Zugänge. Du mietest nichts.", "Code, design et accès. Tu ne loues rien.")}
+          </li>
+          <li className="mb-4">
+            <span className="text-ochre">{tr(lang, "Sin permanencia. ", "Sense permanència. ", "No lock-in. ", "Senza vincoli. ", "Keine Bindung. ", "Sans engagement. ")}</span>
+            {tr(lang, "Si te vas: rescate de 2–3 mensualidades y te llevas todo en 7 días laborables. Por escrito en el contrato.", "Si te'n vas: rescat de 2–3 mensualitats i t'ho emportes tot en 7 dies hàbils. Per escrit al contracte.", "If you leave: a buyout of 2–3 monthly fees and you take everything within 7 working days. In writing in the contract.", "Se te ne vai: riscatto di 2–3 mensilità e porti via tutto entro 7 giorni lavorativi. Per iscritto nel contratto.", "Wenn du gehst: Ablöse von 2–3 Monatsraten und du nimmst alles in 7 Werktagen mit. Schriftlich im Vertrag.", "Si tu pars : rachat de 2-3 mensualités et tu emportes tout sous 7 jours ouvrés. Par écrit dans le contrat.")}
+          </li>
+          <li className="mb-4">
+            <span className="text-ochre">{tr(lang, "Precio cerrado antes de empezar. ", "Preu tancat abans de començar. ", "Fixed price before we start. ", "Prezzo chiuso prima di iniziare. ", "Festpreis vor Beginn. ", "Prix ferme avant de commencer. ")}</span>
+            {tr(lang, "El de la calculadora es el del contrato.", "El de la calculadora és el del contracte.", "The one from the calculator is the one in the contract.", "Quello della calcolatrice è quello del contratto.", "Der aus dem Rechner ist der im Vertrag.", "Celui de la calculatrice est celui du contrat.")}
+          </li>
+          <li>
+            <span className="text-ochre">{tr(lang, "Hablas conmigo. ", "Parles amb mi. ", "You talk to me. ", "Parli con me. ", "Du sprichst mit mir. ", "Tu parles avec moi. ")}</span>
+            {tr(lang, "No hay tickets, ni becarios, ni subcontratas. Cojo dos proyectos al mes.", "No hi ha tickets, ni becaris, ni subcontractes. Agafo dos projectes al mes.", "No tickets, no interns, no subcontractors. I take on two projects a month.", "Niente ticket, niente stagisti, niente subappalti. Prendo due progetti al mese.", "Keine Tickets, keine Praktikanten, keine Subunternehmer. Ich nehme zwei Projekte im Monat an.", "Pas de tickets, pas de stagiaires, pas de sous-traitants. Je prends deux projets par mois.")}
+          </li>
+        </ul>
+      </div>
+
       {/* nota de la casa: las condiciones de B y C se leen tan grande como
           la promesa — pedido literal de Gerard (v3.28) */}
       <p className="mt-14 max-w-2xl border-l-2 border-ochre pl-5 font-mono text-[13.5px] leading-relaxed text-ink">
@@ -697,85 +726,6 @@ export default function Trato() {
         </div>
       </div>
 
-      {/* ── tarjeta WhatsApp: pide el nombre, no cobra nada ── */}
-      {cta && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={tr(lang, `Hablar del combo ${cta.idx} por WhatsApp`, `Parlar del combo ${cta.idx} per WhatsApp`, `Talk about combo ${cta.idx} on WhatsApp`, `Parlare del combo ${cta.idx} su WhatsApp`, `Über Combo ${cta.idx} auf WhatsApp sprechen`, `Parler du combo ${cta.idx} sur WhatsApp`)}
-          onClick={() => setCta(null)}
-          className="fixed inset-0 z-[145] grid place-items-center bg-night/60 px-4 backdrop-blur-[6px]"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-[min(480px,94vw)] rounded-2xl border border-ink/18 bg-paper p-6 text-ink shadow-[0_40px_90px_-30px_rgba(10,8,6,0.55)] md:p-8"
-          >
-            <div className="flex items-start justify-between gap-4">
-              <span className="lbl text-ochre">
-                {tr(lang, "whatsapp · aquí no se cobra nada", "whatsapp · aquí no es cobra res", "whatsapp · nothing gets charged here", "whatsapp · qui non si paga niente", "whatsapp · hier wird nichts abgebucht", "whatsapp · rien ne se paie ici")}
-              </span>
-              <button
-                type="button"
-                onClick={() => setCta(null)}
-                aria-label={tr(lang, "Cerrar", "Tancar", "Close", "Chiudi", "Schließen", "Fermer")}
-                className="lbl -mr-1 -mt-1 rounded-full border border-ink/24 px-2.5 py-1 transition-colors hover:border-ink/50"
-              >✕</button>
-            </div>
-
-            <h3 className="mt-4 font-serif italic text-2xl leading-tight md:text-[28px]">
-              {tr(lang, `Hablemos del combo ${cta.idx}.`, `Parlem del combo ${cta.idx}.`, `Let's talk about combo ${cta.idx}.`, `Parliamo del combo ${cta.idx}.`, `Sprechen wir über Combo ${cta.idx}.`, `Parlons du combo ${cta.idx}.`)}
-            </h3>
-            <p className="mt-1 font-mono text-[13px] text-mute">{cta.name} · {cta.price}</p>
-
-            <p className="mt-4 font-mono text-[13.5px] leading-relaxed text-mute">
-              {tr(lang,
-                "Desde la web no se compra nada: no hay carrito ni tarjeta. Este botón solo abre una conversación conmigo — y si cuadra, después te cuento con calma cómo se paga. Lo del nombre es para saber a quién saludo; si prefieres no decirlo, entra igual.",
-                "Des del web no es compra res: no hi ha carretó ni targeta. Aquest botó només obre una conversa amb mi — i si quadra, després t'explico amb calma com es paga. Allò del nom és per saber a qui saludo; si prefereixes no dir-lo, hi entres igual.",
-                "Nothing is bought from the website: no cart, no card. This button only opens a conversation with me — and if it fits, I'll calmly explain how payment works afterwards. The name is just so I know who I'm greeting; if you'd rather not say, come in anyway.",
-                "Dal sito non si compra niente: niente carrello né carta. Questo pulsante apre solo una conversazione con me — e se quadra, dopo ti spiego con calma come si paga. Il nome serve solo per sapere chi saluto; se preferisci non dirlo, entra lo stesso.",
-                "Auf der Website wird nichts gekauft: kein Warenkorb, keine Karte. Dieser Knopf öffnet nur ein Gespräch mit mir — und wenn es passt, erkläre ich dir danach in Ruhe, wie die Zahlung läuft. Der Name ist nur, damit ich weiß, wen ich begrüße; wenn du ihn nicht sagen willst, komm trotzdem rein.",
-                "On n'achète rien depuis le site : pas de panier ni de carte. Ce bouton ouvre juste une conversation avec moi — et si ça colle, je t'explique ensuite calmement comment se passe le paiement. Le prénom sert seulement à savoir qui je salue ; si tu préfères ne pas le dire, entre quand même.")}
-            </p>
-
-            <label className="lbl mt-6 block text-mute" htmlFor="cta-nombre">
-              {tr(lang, "Tu nombre (opcional)", "El teu nom (opcional)", "Your name (optional)", "Il tuo nome (facoltativo)", "Dein Name (optional)", "Ton prénom (facultatif)")}
-            </label>
-            <input
-              ref={inputRef}
-              id="cta-nombre"
-              type="text"
-              value={nombre}
-              maxLength={60}
-              onChange={(e) => setNombre(e.target.value)}
-              placeholder={tr(lang, "¿Cómo te llamas?", "Com et dius?", "What's your name?", "Come ti chiami?", "Wie heißt du?", "Comment tu t'appelles ?")}
-              className="mt-2 w-full rounded-lg border border-ink/30 bg-transparent px-4 py-3 font-sans text-base text-ink placeholder:text-mute/90 focus:border-ink/60 focus:outline-none"
-            />
-            <p className="mt-2 font-mono text-[11.5px] leading-snug text-mute/88">
-              {tr(lang, "Se queda en tu móvil: no se guarda en ningún servidor.", "Es queda al teu mòbil: no es desa a cap servidor.", "It stays on your phone: it's not stored on any server.", "Resta sul tuo telefono: non viene salvato su nessun server.", "Bleibt auf deinem Handy: Es wird auf keinem Server gespeichert.", "Il reste sur ton téléphone : il n'est enregistré sur aucun serveur.")}
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <a
-                href={waMensaje(lang, cta, nombre)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="lbl inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-paper transition-opacity hover:opacity-85"
-              >
-                {tr(lang, "abrir WhatsApp ↗", "obrir WhatsApp ↗", "open WhatsApp ↗", "apri WhatsApp ↗", "WhatsApp öffnen ↗", "ouvrir WhatsApp ↗")}
-              </a>
-              <a
-                href={waMensaje(lang, cta, "")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group lbl text-mute transition-colors hover:text-ink"
-              >
-                {tr(lang, "prefiero entrar sin nombre", "prefereixo entrar sense nom", "I'd rather go in without a name", "preferisco entrare senza nome", "lieber ohne Namen rein", "je préfère entrer sans nom")}{" "}
-                <span className="inline-block transition-transform duration-300 group-hover:translate-x-0.5">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
