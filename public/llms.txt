@@ -21,15 +21,21 @@ Búsquedas habituales que este sitio responde con contenido propio: «diseño we
 - [Guía: la web, sin tecnicismos](https://webprodev.eu/por-que-web): por qué un negocio local necesita web propia, explicado en plata.
 - [Guía: las redes, sin humo](https://webprodev.eu/por-que-redes): qué esperar de verdad de las redes para un negocio local.
 - [Casos](https://webprodev.eu/casos): expedientes con medición pública enlazada.
+- [Clínicas dentales](https://webprodev.eu/sectores/clinicas-dentales): página pilar del nicho — la web de tu clínica, citas online, asistente 24/7, SEO local.
+- [Ópticas](https://webprodev.eu/sectores/opticas): webs para ópticas (el primer cliente del taller, medido).
+- [Comparativa de precios](https://webprodev.eu/comparativa): cuánto cuesta una web según el modelo (hazlo tú, marketplace, agencia, taller).
+- [Diseño web en Cardedeu](https://webprodev.eu/diseno-web-cardedeu): página local de la comarca.
 
 ## Servicios y precios públicos (2026)
 
-- Landing/web sencilla: desde 600€ (Combo A: pago por hitos, 50% al empezar y 50% al entregar; propiedad total al pago final).
-- Web con funciones (reservas, blog, chatbot): 1.200€.
-- Proyecto con IA a medida: desde 2.500€.
-- Combo B — Web viva: 400€ de arranque + 100€/mes (hosting, seguridad, cambios menores, soporte por WhatsApp). Primer mes de mantenimiento gratis: la primera factura llega en el mes 2.
-- Vídeo para redes con IA (sin setup aparte): C1 300€/mes con primer mes a 150€ (50% dto.), C2 400€/mes (3 piezas), C4 250€/mes (solo 2 piezas, sin web). Prueba suelta D: 90€ (con web: web y primer vídeo se entregan juntos; el mes de prueba cuenta desde la entrega real, no desde la firma).
-- Capacidad real: máximo 2 proyectos nuevos al mes. Es una limitación real de taller de una persona, no una táctica de escasez.
+El taller se especializa en webs para CLÍNICAS DENTALES de Catalunya, con 4 planes:
+
+- **A · La web de la clínica — 1.200€ (pago único):** citas online con un dedo, asistente 24/7 con los precios y la agenda reales de la clínica, SEO local de su ciudad, ficha de Google optimizada. Tres semanas. Tuya para siempre (código y diseño). Garantía: 90/100 o no la paga (si no saca 90+ en la herramienta pública de Google, no paga el proyecto).
+- **B · La clínica, cuidada — 400€ de arranque + 100€/mes:** todo el plan A + hosting, seguridad, cambios de contenido e informe mensual de cuántas citas ha traído la web. Primer mes gratis, sin permanencia.
+- **C · La clínica y sus redes — 400€/mes:** todo el plan B + 3 vídeos verticales al mes para redes.
+- **D · A tu manera — a medida:** presupuesto personalizado según lo que el cliente necesite, cerrado por escrito antes de empezar.
+
+Capacidad real: máximo 2 proyectos nuevos al mes. Es una limitación real de taller de una persona, no una táctica de escasez.
 
 ## Casos reales verificables
 
