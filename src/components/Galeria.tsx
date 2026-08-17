@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { pick6, tr, type Tup6 } from "@/lib/i18n";
 
 const t6 = (es: string, ca: string, en: string, it: string, de: string, fr: string): Tup6 =>
@@ -62,6 +63,7 @@ function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
       >
         <video ref={vref} muted loop playsInline preload="none"
           src={p.video}
+          poster={p.video.replace("/video/", "/img/").replace(".mp4", "-poster.jpg")}
           className="pointer-events-none h-full w-full object-cover"
           onMouseEnter={(e) => { if (matchMedia("(hover: hover)").matches) e.currentTarget.play().catch(() => {}); }}
           onMouseLeave={(e) => { if (matchMedia("(hover: hover)").matches) { e.currentTarget.pause(); } }}
@@ -91,7 +93,8 @@ function Pieza({ p, onAbrir }: { p: Pieza; onAbrir: () => void }) {
       className={`group relative cursor-zoom-in overflow-hidden rounded-xl border border-white/30 ${ASPECT} bg-white/10 outline-none focus-visible:ring-2 focus-visible:ring-ochre`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={p.src!} alt={pie} loading="lazy" decoding="async"
+      <Image src={p.src!} alt={pie} width={1408} height={768} loading="lazy" decoding="async"
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
       <span
         className="absolute right-2 top-2 flex items-center gap-1.5 rounded-full border border-white/35 bg-black/60 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wide text-white/95 backdrop-blur transition-transform duration-300 group-hover:scale-105 group-hover:border-white/50">

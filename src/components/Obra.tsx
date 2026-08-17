@@ -67,7 +67,7 @@ export default function Obra() {
               </span>
             </span>
             <span className="col-span-12 mt-6 md:hidden">
-              <Image src={c.cover} alt={c.name} width={1408} height={768} sizes="100vw" className="w-full object-cover" />
+              <Image src={c.cover} alt={c.name} width={1408} height={768} sizes="100vw" priority className="w-full object-cover" />
             </span>
             </a>
           </li>

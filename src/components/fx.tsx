@@ -59,7 +59,7 @@ export function WordReveal({
       <span aria-hidden className="contents">
         {words.map((w, i) => (
           <Fragment key={i}>
-            <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+            <span className="wrp">
               <span className="wr-w inline-block" style={{ ["--d" as string]: `${delay + i * stagger}s` }}>
                 {w}
               </span>
@@ -184,8 +184,10 @@ export function Preloader() {
       if (sessionStorage.getItem("wpd_intro")) { setPhase("gone"); return; }
     } catch { /* sin storage */ }
     /* v3.42: ≈ 3 s en total (2,1 hold + 0,9 disolución) — la firma se
-       queda; la espera de 5,6 s la pagaba el LCP móvil en el PageSpeed. */
-    const t = setTimeout(() => setPhase("reveal"), 2100);
+       queda; la espera de 5,6 s la pagaba el LCP móvil en el PageSpeed.
+       v3.94.38 (auditoría 6.4): 1,5 + 0,7 s — los medidores ya no lo ven
+       (html.no-intro), y para personas la firma se siente sin pagar 3 s. */
+    const t = setTimeout(() => setPhase("reveal"), 1500);
     return () => clearTimeout(t);
   }, []);
 
@@ -194,7 +196,7 @@ export function Preloader() {
     const id = setTimeout(() => {
       setPhase("gone");
       try { sessionStorage.setItem("wpd_intro", "1"); } catch { /* ok */ }
-    }, 900);
+    }, 700);
     return () => clearTimeout(id);
   }, [phase]);
 

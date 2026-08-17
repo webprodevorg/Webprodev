@@ -29,6 +29,7 @@ export default function Intermezzo() {
           ref={videoRef}
           className="h-full w-full object-cover"
           src="/video/interludio-aurora.mp4"
+          poster="/img/interludio-aurora-poster.jpg"
           muted
           loop
           disableRemotePlayback

@@ -108,6 +108,17 @@ html.js .wr.wr-in .wr-w {
   will-change: auto;
 }
 
+/* .wrp — envoltorio de palabra de WordReveal (v3.94.38, auditoría 6.4):
+   una clase CSS corta en vez de 4 utilidades Tailwind repetidas por
+   palabra (cada titular ahorra ~350 bytes de HTML servido). */
+.wrp {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
 /* ── Preloader: NUNCA bloquea sin JS ── */
 .prel {
   display: none;

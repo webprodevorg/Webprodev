@@ -66,6 +66,7 @@ function PiezaCard({ p, lang }: { p: Pieza; lang: Lang }) {
           ref={ref}
           className="absolute inset-0 h-full w-full object-cover"
           src={p.src}
+          poster={p.poster}
           muted
           loop
           disableRemotePlayback

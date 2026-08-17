@@ -42,6 +42,7 @@ export default function InstaPost() {
             ref={videoRef}
             className="absolute inset-0 h-full w-full object-cover"
             src="/video/demo-ugc.mp4"
+            poster="/img/demo-ugc-poster.jpg"
             muted
             loop
             disableRemotePlayback
