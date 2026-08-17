@@ -159,6 +159,14 @@ export default function Dental() {
         </p>
       </Reveal>
 
+      {/* v3.94.32: el dato propio ya no está enterrado — enlace al estudio */}
+      <Reveal className="mt-8">
+        <Link href={L("/estudio/webs-clinicas-dentales-catalunya-2026")} className="group lbl text-ochre transition-colors hover:text-ink">
+          {tr(lang, "el estudio completo, con metodología y datos por ciudad →", "l'estudi complet, amb metodologia i dades per ciutat →", "the full study, with methodology and city data →", "lo studio completo, con metodologia e dati per città →", "die vollständige Studie, mit Methodik und Städtedaten →", "l'étude complète, avec méthodologie et données par ville →")}{" "}
+          <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
+        </Link>
+      </Reveal>
+
       <Reveal className="mt-14">
         <Link href={L("/sectores/clinicas-dentales")} className="group lbl text-ochre transition-colors hover:text-ink">
           {tr(lang, "todo sobre la web de tu clínica", "tot sobre el web de la teva clínica", "all about your clinic's website", "tutto sul sito della tua clinica", "alles über die Website deiner Praxis", "tout sur le site de ta clinique")}{" "}

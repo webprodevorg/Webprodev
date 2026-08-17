@@ -72,6 +72,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Página pilar local (v3.56): la batalla «diseño web Cardedeu»
     ...fila("/diseno-web-cardedeu", POR_IDIOMA("(es)/diseno-web-cardedeu/page.tsx", "diseno-web-cardedeu/page.tsx"), "monthly", 0.9),
     ...fila("/video-para-clinicas", POR_IDIOMA("(es)/video-para-clinicas/page.tsx", "video-para-clinicas/page.tsx"), "monthly", 0.7),
+    ...fila("/estudio/webs-clinicas-dentales-catalunya-2026", POR_IDIOMA("(es)/estudio/webs-clinicas-dentales-catalunya-2026/page.tsx", "estudio/webs-clinicas-dentales-catalunya-2026/page.tsx"), "yearly", 0.8),
     // Landings sectoriales: ópticas (v3.20) y clínicas dentales (v3.87, el nicho)
     ...fila("/sectores/opticas", POR_IDIOMA("(es)/sectores/opticas/page.tsx", "sectores/opticas/page.tsx"), "monthly", 0.8),
     ...fila("/sectores/clinicas-dentales", POR_IDIOMA("(es)/sectores/clinicas-dentales/page.tsx", "sectores/clinicas-dentales/page.tsx"), "monthly", 0.9),
