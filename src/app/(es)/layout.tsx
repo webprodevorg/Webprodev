@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import CookieBanner from "@/components/CookieBanner";
 import EntidadJsonLd from "@/components/EntidadJsonLd";
-import { FONT_VARS, JS_INIT } from "@/lib/root-shared";
+import { FONT_VARS, JS_INIT, ANALYTICS_INIT } from "@/lib/root-shared";
 import { hreflangMap } from "@/lib/i18n";
 import "../globals.css";
 
@@ -94,6 +94,7 @@ export default function RootLayoutES({ children }: { children: React.ReactNode }
     <html lang="es" className={FONT_VARS} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: JS_INIT }} />
+        {ANALYTICS_INIT && <script dangerouslySetInnerHTML={{ __html: ANALYTICS_INIT }} />}
       </head>
       <body>
         <a href="#contenido" className="skip">

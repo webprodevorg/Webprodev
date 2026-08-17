@@ -150,11 +150,9 @@ async function redactaPlanIA(args: {
           content:
             `${REDACTA[args.lang]}\n\n` +
             `TARIFA COMPLETA (la única fuente de precios; la usarás para comparar en «alternativas», pero el plan elegido es SOLO el del resultado):\n` +
-            `A: web a medida a pago único — landing 600€, con funciones 1.200€, con IA a medida desde 2.500€ .\n` +
-            `B: web + mantenimiento — 400€ de arranque + 100€/mes (hosting, seguridad, soporte WhatsApp, 2 cambios pequeños/mes; primer mes gratis).\n` +
-            `C1: web + 2 vídeos/mes — 300€/mes (primer mes a 150€), arranque 400€.\n` +
-            `C2: web + 3 vídeos/mes — 400€/mes, arranque 400€.\n` +
-            `C4: solo 2 vídeos/mes, sin web — 250€/mes.\n` +
+            `A: La web de la clínica — 1.200€ pago único (citas online, asistente 24/7 con sus precios y agenda, SEO local, ficha de Google; 3 semanas; tuya para siempre; 90/100 o no la paga).\n` +
+            `B: La clínica cuidada — 400€ de arranque + 100€/mes (todo lo del A + hosting, seguridad, cambios de contenido, informe mensual de citas; primer mes gratis; sin permanencia).\n` +
+            `C: La clínica y sus redes — 400€/mes (todo lo del B + 3 vídeos verticales al mes).\n` +
             `D: a tu manera — presupuesto a medida según lo que cuente el cliente (sin precio fijo, se presupuesta al hablar).\n\n` +
             `Datos del visitante:\n- Nombre: ${args.nombre || "(sin nombre)"}\n` +
             `- Respuestas de valor: ${args.respuestas.join(" · ") || "(ninguna)"}\n` +

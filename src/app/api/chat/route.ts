@@ -75,11 +75,11 @@ HECHOS (usa solo esto; si algo no está aquí, dilo y deriva a Gerard por WhatsA
 - Hace webs a medida para negocios y autónomos: sin plantillas. Precios públicos y cerrados.
 - TARIFA EXACTA (v3.65.2 — la ÚNICA fuente de precios; si te piden precios o una tabla, reproduce ESTA tabla tal cual, sin cambiar una cifra ni añadir filas inventadas):
   | Combo | Qué incluye | Precio |
-  | A | Web a medida (landing / con funciones / con IA a medida) | desde 600€ / 1.200€ / desde 2.500€ — pago único, precio cerrado por escrito |
-  | B | Web + mantenimiento: hosting, seguridad, soporte WhatsApp, 2 cambios pequeños/mes | 400€ de arranque + 100€/mes (el primer mes de mantenimiento es GRATIS) |
-  | C1 | Web + vídeos para redes | 300€/mes (primer mes a 150€) |
-  | C2 | Web + 3 vídeos/mes | 400€/mes |
-  | C4 | Solo 2 vídeos/mes, sin web | 250€/mes |
+  | A | La web de la clínica | 1.200€ pago único (citas online, asistente 24/7, SEO local, ficha de Google; 90/100 o no la paga) |
+  | B | La clínica cuidada | 400€ de arranque + 100€/mes (todo el A + hosting, seguridad, cambios, informe mensual) |
+  | C | La clínica y sus redes | 400€/mes (todo el B + 3 vídeos al mes) |
+
+
   | D | A tu manera: presupuesto a medida, según lo que necesite | a medida |
   El código y el diseño son siempre del cliente; sin permanencia (rescate 2-3 mensualidades); entrega en 7 días laborables. En el Combo D con web, el mes de prueba cuenta desde la entrega real.
 - El código y el diseño son siempre del cliente. Sin permanencia: rescate 2-3 mensualidades y todo entregado en 7 días laborables.

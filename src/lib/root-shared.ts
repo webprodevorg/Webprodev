@@ -44,3 +44,12 @@ export const FONT_VARS = `${sg.variable} ${is_.variable} ${jm.variable}`;
 //    4) .wpd-consent: el aviso de cookies es SSR puro (ver CookieBanner);
 //       esta clase solo se pone si NO consta respuesta → sin flash.
 export const JS_INIT = `!function(){try{var dE=document.documentElement,mm=window.matchMedia;var ua=navigator.userAgent||"";if(/Chrome-Lighthouse|Lighthouse|PageSpeed|Googlebot|AdsBot-Google|Mediapartners-Google|bingbot|DuckDuckBot|Baiduspider|YandexBot|Applebot|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|Discordbot|TelegramBot|WhatsApp|GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-User|PerplexityBot|Bytespider|Amazonbot|PetalBot/i.test(ua))dE.classList.add("no-intro");if(!mm("(prefers-reduced-motion: reduce)").matches)dE.classList.add("js");try{if(!localStorage.getItem("wpd_cookies_v1"))dE.classList.add("wpd-consent");}catch(x){}var t=localStorage.getItem("wpd_theme")||(mm("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")dE.classList.add("dark");}catch(e){}}();`;
+
+// v3.94.28 (auditoría 6.2): analítica sin cookies, OPCIONAL — solo se
+// activa si UMIAMI_SRC y UMIAMI_WEBSITE_ID están configurados en el
+// entorno. Sin configuración: cero píxeles, la promesa del banner se
+// mantiene literal. Umami no usa cookies y cumple RGPD sin consentimiento.
+export const ANALYTICS_INIT =
+  process.env.UMIAMI_SRC && process.env.UMIAMI_WEBSITE_ID
+    ? `(function(){var s=document.createElement("script");s.async=true;s.src=${JSON.stringify(process.env.UMIAMI_SRC)};s.dataset.websiteId=${JSON.stringify(process.env.UMIAMI_WEBSITE_ID)};document.head.appendChild(s);})();`
+    : "";

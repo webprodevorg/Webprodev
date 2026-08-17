@@ -4,6 +4,7 @@ import { AuroraGL, OriginButton, WordReveal } from "./fx";
 import { AGENDA } from "@/lib/agenda";
 import { useLang } from "@/lib/useLang";
 import { tr, DATE_LOCALE } from "@/lib/i18n";
+import FormContacto from "./FormContacto";
 
 function TallerClock({ loc = "es-ES" }: { loc?: string }) {
   const [t, setT] = useState("--:--:--");
@@ -37,7 +38,7 @@ export default function Contacto() {
         <div className="flex items-baseline justify-between gap-6">
           <span className="lbl text-atlantic">{tr(lang, "n.10 — El final del scroll", "n.10 — El final del desplaçament", "n.10 — The end of the scroll", "n.10 — La fine dello scroll", "n.10 — Das Ende des Scrollens", "n.10 — La fin du scroll")}</span>
           <span className="lbl text-ash">
-            Barcelona · <TallerClock loc={DATE_LOCALE[lang]} />
+            Cardedeu · <TallerClock loc={DATE_LOCALE[lang]} />
           </span>
         </div>
 
@@ -45,12 +46,12 @@ export default function Contacto() {
           <WordReveal as="h2" text={tr(lang, "Hablemos.", "Parlem.", "Let's talk.", "Parliamone.", "Reden wir.", "Parlons.")} className="font-sans font-medium text-[clamp(3.6rem,13vw,12rem)] leading-[0.95]" />
           <p className="mt-6 max-w-md font-mono text-[13.5px] leading-relaxed text-ash">
             {tr(lang,
-              "Escribes tú, contesto yo. Sin tickets, sin bots: Gerard, en Barcelona — para toda Catalunya. El mismo que te va a hacer la web.",
-              "Hi escrius tu, hi contesto jo. Sense tickets, sense bots: en Gerard, a Barcelona — per a tota Catalunya. El mateix que et farà la web.",
-              "You write, I answer. No tickets, no bots: Gerard, in Barcelona — serving all of Catalonia. The same person who's going to build your website.",
-              "Scrivi tu, rispondo io. Niente ticket, niente bot: Gerard, a Barcellona — per tutta la Catalogna. La stessa persona che ti farà il sito.",
-              "Du schreibst, ich antworte. Keine Tickets, keine Bots: Gerard, in Barcelona — für ganz Katalonien. Derselbe, der dir die Website baut.",
-              "Tu écris, je réponds. Pas de tickets, pas de bots : Gerard, à Barcelone — pour toute la Catalogne. La même personne qui va te faire le site.")}
+              "Escribes tú, contesto yo. Sin tickets, sin bots: Gerard, en Cardedeu — para toda Catalunya. El mismo que te va a hacer la web.",
+              "Hi escrius tu, hi contesto jo. Sense tickets, sense bots: en Gerard, a Cardedeu — per a tota Catalunya. El mateix que et farà la web.",
+              "You write, I answer. No tickets, no bots: Gerard, in Cardedeu — serving all of Catalonia. The same person who's going to build your website.",
+              "Scrivi tu, rispondo io. Niente ticket, niente bot: Gerard, a Cardedeu — per tutta la Catalogna. La stessa persona che ti farà il sito.",
+              "Du schreibst, ich antworte. Keine Tickets, keine Bots: Gerard, in Cardedeu — für ganz Katalonien. Derselbe, der dir die Website baut.",
+              "Tu écris, je réponds. Pas de tickets, pas de bots : Gerard, à Cardedeu — pour toute la Catalogne. La même personne qui va te faire le site.")}
           </p>
           <ul className="mt-6 space-y-2.5 font-mono text-[13px] leading-relaxed text-ash">
             <li>{tr(lang, "— No prometo milagros: prometo horas devueltas.", "— No prometo miracles: prometo hores retornades.", "— I don't promise miracles: I promise hours returned.", "— Non prometto miracoli: prometto ore restituite.", "— Ich verspreche keine Wunder: ich verspreche zurückgegebene Stunden.", "— Je ne promets pas de miracles : je promets des heures rendues.")}</li>
@@ -80,13 +81,17 @@ export default function Contacto() {
               <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
             </a>
             <a
-              href="mailto:webprodev.eu@gmail.com"
+              href="mailto:gerard@webprodev.eu"
               className="group lbl self-center text-ash transition-colors hover:text-nink"
             >
-              webprodev.eu@gmail.com{" "}
+              gerard@webprodev.eu{" "}
               <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
             </a>
           </div>
+
+          {/* v3.94.28 (auditoría 6.1): formulario de contacto real — que
+              WhatsApp sea la vía rápida, no la única. */}
+          <FormContacto lang={lang} />
         </div>
 
       </div>
