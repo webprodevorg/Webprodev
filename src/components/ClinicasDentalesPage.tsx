@@ -2,6 +2,7 @@ import Link from "next/link";
 import Nav from "@/components/Nav";
 import LegalStrip from "@/components/LegalStrip";
 import { tr, withLang, type Lang } from "@/lib/i18n";
+import { CIUDADES_DENTAL } from "@/lib/ciudadesDental";
 
 /* /sectores/clinicas-dentales — landing pilar del nicho (v3.87, Gerard;
    v3.94.30 ampliada a 9 bloques según la auditoría 2.3; v3.94.36: CTA
@@ -243,6 +244,25 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
             {tr(lang, "o hacerle la radiografía a la web actual", "o fer-li la radiografia al web actual", "or get an X-ray of your current website", "o fare la radiografia al sito attuale", "oder ein Röntgenbild der aktuellen Website machen lassen", "ou radiographier le site actuel")}{" "}
             <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">↗</span>
           </Link>
+          <div className="mt-14 border-t border-ink/15 pt-6 dark:border-nink/15">
+            <p className="lbl text-mute">
+              {tr(lang,
+                "También hago la web de tu clínica en:",
+                "També faig el web de la teva clínica a:",
+                "I also build your clinic's website in:",
+                "Faccio anche il sito della tua clinica a:",
+                "Ich baue die Website deiner Praxis auch in:",
+                "Je fais aussi le site de ta clinique à :")}
+            </p>
+            <p className="lbl mt-3 flex flex-wrap gap-x-4 gap-y-2 text-ochre">
+              {CIUDADES_DENTAL.map((x) => (
+                <Link key={x.slug} href={L(`/sectores/clinicas-dentales/${x.slug}`)} className="transition-colors hover:text-ink">
+                  {x.nombre}
+                </Link>
+              ))}
+              <Link href={L("/diseno-web-cardedeu")} className="transition-colors hover:text-ink">Cardedeu</Link>
+            </p>
+          </div>
         </div>
 
         <LegalStrip className="mt-20" />

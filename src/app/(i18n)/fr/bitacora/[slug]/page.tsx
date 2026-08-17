@@ -43,7 +43,7 @@ export default async function Articulo(props: { params: Promise<{ slug: string }
 
   const articuloLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: a.titulo,
     description: a.intro,
     inLanguage: LANG,

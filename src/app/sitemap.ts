@@ -3,6 +3,7 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import { CASOS } from "@/lib/casos";
 import { articulosPublicados } from "@/lib/bitacora";
+import { CIUDADES_DENTAL } from "@/lib/ciudadesDental";
 import { hreflangMap, withLang, LANGS, type Lang } from "@/lib/i18n";
 
 /* Sitemap generado de los datos reales: caso, artículo o herramienta nueva,
@@ -76,6 +77,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Landings sectoriales: ópticas (v3.20) y clínicas dentales (v3.87, el nicho)
     ...fila("/sectores/opticas", POR_IDIOMA("(es)/sectores/opticas/page.tsx", "sectores/opticas/page.tsx"), "monthly", 0.8),
     ...fila("/sectores/clinicas-dentales", POR_IDIOMA("(es)/sectores/clinicas-dentales/page.tsx", "sectores/clinicas-dentales/page.tsx"), "monthly", 0.9),
+    // Landings ciudad × dental (v3.94.37, auditoría 5.2): una URL por ciudad
+    ...CIUDADES_DENTAL.flatMap((c) =>
+      fila(`/sectores/clinicas-dentales/${c.slug}`, POR_IDIOMA("(es)/sectores/clinicas-dentales/[ciudad]/page.tsx", "sectores/clinicas-dentales/[ciudad]/page.tsx"), "monthly", 0.8),
+    ),
     // Documentos legales: transparencia también indexable
     ...fila("/legal/aviso-legal", POR_IDIOMA("(es)/legal/aviso-legal/page.tsx", "legal/aviso-legal/page.tsx"), "yearly", 0.2),
     ...fila("/legal/privacidad", POR_IDIOMA("(es)/legal/privacidad/page.tsx", "legal/privacidad/page.tsx"), "yearly", 0.2),

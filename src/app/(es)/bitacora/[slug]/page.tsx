@@ -47,7 +47,7 @@ export default async function Articulo({
 
   const articuloLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: a.titulo,
     description: a.intro,
     inLanguage: "es",
