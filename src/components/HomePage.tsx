@@ -171,10 +171,12 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
         <Faq />
         <Bitacora />
         <Contacto />
-        {/* v3.93 (Gerard): la pared del taller cierra la página y el pie legal la remata */}
+        {/* v3.93 (Gerard): la pared del taller cierra la página */}
         <Galeria />
-        <FooterLegal />
       </main>
+      {/* v3.94.27 (auditoría): el pie legal FUERA de <main> — los landmarks
+          no pueden anidarse (contentinfo dentro de main) */}
+      <FooterLegal />
       <DockLazy />
     </>
   );

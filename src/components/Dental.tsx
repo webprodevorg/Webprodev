@@ -45,14 +45,14 @@ const PASOS = [
 const FUENTES: { t: Tup6; url: string }[] = [
   {
     t: [
-      "Censo de 11.145 clínicas dentales en España y auditoría técnica (GGC, 2026)",
+      "3.675 clínicas dentales autorizadas en Cataluña (Registre de centres sanitaris, Generalitat — 2026)",
       "Cens de 11.145 clíniques dentals a Espanya i auditoria tècnica (GGC, 2026)",
       "Census of 11,145 dental clinics in Spain and technical audit (GGC, 2026)",
       "Censimento di 11.145 cliniche dentistiche in Spagna e audit tecnico (GGC, 2026)",
       "Zensus von 11.145 Zahnarztpraxen in Spanien und technisches Audit (GGC, 2026)",
       "Recensement de 11 145 cliniques dentaires en Espagne et audit technique (GGC, 2026)",
     ],
-    url: "https://www.globalgrowth.consulting/datos/clinicas-dentales",
+    url: "https://administraciodigital.gencat.cat/dades-obertes/dades-obertes-registre-centres-sanitaris/",
   },
   {
     t: [
@@ -108,7 +108,7 @@ export default function Dental() {
       <h2 className="font-sans font-medium text-h2">
         <WordReveal as="span" text={tr(lang, "Tu clínica compite", "La teva clínica competeix", "Your clinic competes", "La tua clinica compete", "Deine Praxis konkurriert", "Ta clinique concurrence")} className="block" />
         <em className="font-serif italic">
-          <WordReveal as="span" text={tr(lang, "con 11.000 más.", "amb 11.000 més.", "with 11,000 others.", "con altre 11.000.", "mit 11.000 anderen.", "avec 11 000 autres.")} delay={0.18} />
+          <WordReveal as="span" text={tr(lang, "con 3.600 más.", "amb 3.600 més.", "with 3,600 others.", "con altre 3.600.", "mit 3.600 anderen.", "avec 3 600 autres.")} delay={0.18} />
         </em>
       </h2>
 
@@ -116,12 +116,12 @@ export default function Dental() {
         <Reveal>
           <p className="max-w-md font-mono text-[13.5px] leading-relaxed text-mute">
             {tr(lang,
-              "En España hay 11.145 clínicas dentales y el 97,8% tiene web. Pero casi todas fallan en lo mismo: el paciente con dolor llama a las 23h, busca en Google antes de venir, y desde el móvil no puede pedir cita con un dedo. El estándar del sector es bajo — cumplirlo es un diferenciador vacante.",
-              "A Espanya hi ha 11.145 clíniques dentals i el 97,8% té web. Però gairebé totes fallen en el mateix: el pacient amb dolor truca a les 23h, busca a Google abans de venir, i des del mòbil no pot demanar cita amb un dit. L'estàndard del sector és baix — complir-lo és un diferenciador vacant.",
-              "Spain has 11,145 dental clinics and 97.8% have a website. But almost all fail at the same things: the patient in pain calls at 11pm, searches Google before coming, and can't book an appointment with one finger on mobile. The sector's standard is low — meeting it is an open differentiator.",
-              "In Spagna ci sono 11.145 cliniche dentistiche e il 97,8% ha un sito. Ma quasi tutte falliscono sulle stesse cose: il paziente con dolore chiama alle 23, cerca su Google prima di venire, e dal telefono non può prenotare con un dito. Lo standard del settore è basso — rispettarlo è un differenziatore libero.",
-              "In Spanien gibt es 11.145 Zahnarztpraxen und 97,8 % haben eine Website. Aber fast alle scheitern am Gleichen: Der Patient mit Schmerzen ruft um 23 Uhr an, sucht vorher bei Google und kann am Handy keinen Termin mit einem Finger buchen. Der Standard der Branche ist niedrig — ihn zu erfüllen ist ein freies Unterscheidungsmerkmal.",
-              "En Espagne, il y a 11 145 cliniques dentaires et 97,8 % ont un site. Mais presque toutes échouent sur les mêmes points : le patient qui souffre appelle à 23 h, cherche sur Google avant de venir, et ne peut pas prendre rendez-vous d'un doigt sur mobile. Le standard du secteur est bas — le respecter est un différenciateur vacant.")}
+              "En Cataluña hay 3.675 clínicas dentales autorizadas (dato oficial de la Generalitat) y casi todas fallan en lo mismo: el paciente con dolor llama a las 23h, busca en Google antes de venir, y desde el móvil no puede pedir cita con un dedo. El estándar del sector es bajo — cumplirlo es un diferenciador vacante.",
+              "A Catalunya hi ha 3.675 clíniques dentals autoritzades (dada oficial de la Generalitat) i gairebé totes fallen en el mateix: el pacient amb dolor truca a les 23h, busca a Google abans de venir, i des del mòbil no pot demanar cita amb un dit. L'estàndard del sector és baix — complir-lo és un diferenciador vacant.",
+              "Catalonia has 3,675 authorised dental clinics (official data from the Generalitat) and almost all fail at the same things: the patient in pain calls at 11pm, searches Google before coming, and can't book an appointment with one finger on mobile. The sector's standard is low — meeting it is an open differentiator.",
+              "In Catalogna ci sono 3.675 cliniche dentistiche autorizzate (dato ufficiale della Generalitat) e quasi tutte falliscono sulle stesse cose: il paziente con dolore chiama alle 23, cerca su Google prima di venire, e dal telefono non può prenotare con un dito. Lo standard del settore è basso — rispettarlo è un differenziatore libero.",
+              "In Katalonien gibt es 3.675 zugelassene Zahnarztpraxen (offizielle Daten der Generalitat) und fast alle scheitern am Gleichen: Der Patient mit Schmerzen ruft um 23 Uhr an, sucht vorher bei Google und kann am Handy keinen Termin mit einem Finger buchen. Der Standard der Branche ist niedrig — ihn zu erfüllen ist ein freies Unterscheidungsmerkmal.",
+              "En Catalogne, il y a 3 675 cliniques dentaires autorisées (données officielles de la Generalitat) et presque toutes échouent sur les mêmes points : le patient qui souffre appelle à 23 h, cherche sur Google avant de venir, et ne peut pas prendre rendez-vous d'un doigt sur mobile. Le standard du secteur est bas — le respecter est un différenciateur vacant.")}
           </p>
         </Reveal>
 
@@ -184,7 +184,7 @@ export default function Dental() {
         </ul>
         <p className="mt-6 font-mono text-[12px] leading-relaxed text-mute">
           {tr(lang,
-            "Datos verificados el 14 de agosto de 2026. Cada cifra con su fuente; si algo cambia, se corrige con la fecha al lado. Sin humo también en el nicho.",
+            "Datos verificados el 16 de agosto de 2026. Cada cifra con su fuente; si algo cambia, se corrige con la fecha al lado. Sin humo también en el nicho.",
             "Dades verificades el 14 d'agost de 2026. Cada xifra amb la seva font; si alguna cosa canvia, es corregeix amb la data al costat. Sense fum també al nínxol.",
             "Data verified on 14 August 2026. Every figure with its source; if something changes, it gets fixed with the date next to it. No smoke in the niche either.",
             "Dati verificati il 14 agosto 2026. Ogni cifra con la sua fonte; se qualcosa cambia, si corregge con la data accanto. Niente fumo nemmeno nella nicchia.",

@@ -539,7 +539,7 @@ export default function Trato() {
           },
           {
             k: tr(lang, "Web + vídeos", "Web + vídeos", "Website + videos", "Sito + video", "Website + Videos", "Site + vidéos"),
-            v: tr(lang, "desde 300€/mes", "des de 300€/mes", "from €300/month", "da 300 €/mese", "ab 300 €/Monat", "dès 300 €/mois"),
+            v: tr(lang, "desde 250€/mes", "des de 250€/mes", "from €250/month", "da 250 €/mese", "ab 250 €/Monat", "dès 250 €/mois"),
           },
           {
             k: tr(lang, "A tu manera", "A la teva manera", "Your way", "A modo tuo", "Ganz nach dir", "À ta façon"),

@@ -44,7 +44,7 @@ export default function CookieBanner() {
         <p className="lbl text-brassl">{tr(lang, "cookies · la verdad", "cookies · la veritat", "cookies · the truth", "cookie · la verità", "Cookies · die Wahrheit", "cookies · la vérité")}</p>
         <p className="mt-3 text-sm leading-relaxed text-nink/95">
           {tr(lang,
-            "Esta web no usa cookies de seguimiento: ni analítica, ni publicidad, ni píxeles de terceros. Solo guardamos en tu navegador detalles técnicos (como recordar esta respuesta). Lo que escribes en el diagnóstico se procesa al momento y no se archiva.",
+            "Esta web no usa cookies de seguimiento: ni analítica, ni publicidad, ni píxeles de terceros. Solo guardamos en tu navegador detalles técnicos (como recordar esta respuesta). Si haces el diagnóstico o la calculadora, guardamos nombre, correo y teléfono solo para enviarte el informe y avisos útiles — baja en un clic.",
             "Aquest web no fa servir cookies de seguiment: ni analítica, ni publicitat, ni píxels de tercers. Només desem al teu navegador detalls tècnics (com recordar aquesta resposta). Allò que escrius al diagnòstic es processa a l'instant i no s'arxiva.",
             "This site uses no tracking cookies: no analytics, no advertising, no third-party pixels. We only store technical details in your browser (like remembering this answer). What you type in the diagnosis is processed on the spot, never archived.",
             "Questo sito non usa cookie di tracciamento: né analitica, né pubblicità, né pixel di terze parti. Salviamo nel tuo browser solo dettagli tecnici (come ricordare questa risposta). Ciò che scrivi nella diagnosi viene elaborato al momento e non archiviato.",

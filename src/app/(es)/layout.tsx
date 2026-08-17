@@ -9,7 +9,7 @@ import "../globals.css";
 // los corta en los resultados). Ahora 64 y 170, mismo mensaje, sin humo.
 const TITLE = "Diseño web para clínicas dentales · Barcelona y Catalunya — WebProDev";
 const DESC =
-  "Webs a medida para clínicas dentales: citas online, SEO local y asistente con IA 24/7. Barcelona, Cardedeu, Granollers, Girona y toda Catalunya. Precio cerrado por escrito. Sin plantillas.";
+  "Webs a medida para clínicas dentales: citas online, asistente 24/7 y SEO local. Precio cerrado por escrito. Barcelona y toda Catalunya.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://webprodev.eu"),

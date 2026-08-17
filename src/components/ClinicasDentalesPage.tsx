@@ -25,7 +25,7 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
     {
       q: tr(lang, "¿Cuándo veo algo funcionando?", "Quan veig alguna cosa funcionant?", "When do I see something working?", "Quando vedo qualcosa funzionare?", "Wann sehe ich etwas Funktionierendes?", "Quand est-ce que je vois quelque chose fonctionner ?"),
       a: tr(lang,
-        "Precio cerrado por escrito antes de empezar. El plazo se cierra en el presupuesto, sin sorpresas.",
+        "La web está en marcha en 7 días laborables desde que arrancamos — y el plazo se cierra por escrito en el presupuesto, sin sorpresas.",
         "Preu tancat per escrit abans de començar. El termini es tanca al pressupost, sense sorpreses.",
         "Fixed price in writing before we start. The deadline is set in the quote, no surprises.",
         "Prezzo chiuso per iscritto prima di iniziare. I tempi si chiudono nel preventivo, senza sorprese.",
