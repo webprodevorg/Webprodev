@@ -23,7 +23,8 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    name: "WebProDev",
+    "@id": "https://webprodev.eu/#taller",
+    name: "WebProDev — Taller de webs e IA",
     url: "https://webprodev.eu/",
     description: tr(
       lang,
@@ -46,7 +47,8 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
     ],
     address: { "@type": "PostalAddress", addressLocality: "Cardedeu", postalCode: "08440", addressRegion: "Catalunya", addressCountry: "ES" },
     geo: { "@type": "GeoCoordinates", latitude: 41.6397, longitude: 2.3560 },
-    priceRange: "1.200€ – 2.500€",
+    telephone: "+34674979752",
+    priceRange: "600 € – 2.500 €",
     // Catálogo de ofertas con los precios PÚBLICOS del taller (los mismos de
     // la tabla «El trato»). Si algún precio cambia, se cambia en los dos sitios.
     hasOfferCatalog: {
