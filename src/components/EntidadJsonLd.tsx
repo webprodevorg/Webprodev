@@ -23,7 +23,7 @@ const GRAPH = {
       name: "WebProDev",
       url: "https://webprodev.eu/",
       logo: "https://webprodev.eu/icon.png",
-      email: "webprodev.eu@gmail.com",
+      email: "gerard@webprodev.eu",
       founder: { "@id": "https://webprodev.eu/#gerard" },
       sameAs: ["https://es.linkedin.com/in/gerard-morales"],
       address: {
@@ -62,7 +62,7 @@ const GRAPH = {
         "Diseño y desarrollo web a medida para clínicas dentales y negocios de Catalunya: webs rápidas, SEO local, chatbot con IA y mantenimiento. Precios públicos y cerrados por escrito.",
       priceRange: "600 € – 2.500 €",
       telephone: "+34674979752",
-      email: "webprodev.eu@gmail.com",
+      email: "gerard@webprodev.eu",
       parentOrganization: { "@id": "https://webprodev.eu/#org" },
       address: {
         "@type": "PostalAddress",

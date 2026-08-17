@@ -33,7 +33,7 @@ export default function AvisLegal() {
                   <li><strong>DNI/NIF:</strong> 26062474R</li>
                   <li><strong>Domicili:</strong> Cardedeu (08440), Barcelona, Catalunya, Espanya.
                   Taller sense botiga física oberta al públic: l'adreça exacta no es publica per privacitat.</li>
-                  <li><strong>Contacte:</strong> webprodev.eu@gmail.com · WhatsApp +34 674 97 97 52</li>
+                  <li><strong>Contacte:</strong> gerard@webprodev.eu · WhatsApp +34 674 97 97 52</li>
                   <li><strong>Activitat:</strong> disseny i desenvolupament web, manteniment i solucions
                   d'intel·ligència artificial per a autònoms i pimes.</li>
                 </ul>

@@ -33,7 +33,7 @@ export default function LegalNotice() {
                   <li><strong>Tax ID (DNI/NIF):</strong> 26062474R (Spanish national ID number)</li>
                   <li><strong>Address:</strong> Cardedeu (08440), Barcelona, Catalonia, Spain.
                   Workshop with no physical storefront: the exact address is not published for privacy.</li>
-                  <li><strong>Contact:</strong> webprodev.eu@gmail.com · WhatsApp +34 674 97 97 52</li>
+                  <li><strong>Contact:</strong> gerard@webprodev.eu · WhatsApp +34 674 97 97 52</li>
                   <li><strong>Activity:</strong> web design and development, maintenance and
                   artificial intelligence solutions for freelancers and small businesses.</li>
                 </ul>

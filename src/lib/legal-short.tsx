@@ -27,7 +27,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
           "Titolare: Gerard [Cognome] — persona fisica. WebProDev è il nome del laboratorio, non una società.",
           "DNI/NIF: [in attesa]",
           "Domicilio: Barcellona, Catalogna, Spagna [in attesa]",
-          "Contatto: webprodev.eu@gmail.com · WhatsApp +34 674 97 97 52",
+          "Contatto: gerard@webprodev.eu · WhatsApp +34 674 97 97 52",
           "Attività: design e sviluppo web, manutenzione e soluzioni di intelligenza artificiale per autonomi e PMI.",
         ]},
         { id: "uso", titulo: "Condizioni, in breve", items: [
@@ -52,7 +52,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
         { id: "responsable", titulo: "Titolare del trattamento", items: [
           "Titolare: Gerard [Cognome] (persona fisica · WebProDev) · DNI/NIF [in attesa]",
           "Domicilio: Barcellona, Catalogna, Spagna",
-          "Contatto privacy: webprodev.eu@gmail.com",
+          "Contatto privacy: gerard@webprodev.eu",
         ]},
         { id: "datos", titulo: "Cosa trattiamo, in tre righe", items: [
           "Il test: salviamo nome, email (e telefono se lo lasci) e i risultati del test nella base dati del laboratorio, per inviarti il report e, se accetti, aggiornamenti utili sulla tua attività. Ogni email ha un link di disiscrizione immediata.",
@@ -61,7 +61,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
           "Condivisione: hosting Vercel (USA); se attivi il report IA, il testo pubblico del sito analizzato va una tantum all'API di NVIDIA (NIM); WhatsApp solo se ci scrivi lì. Mai dati a venditori, broker o analytics di terzi.",
         ]},
         { id: "derechos", titulo: "I tuoi diritti",
-          parrafo: "Puoi esercitare accesso, rettifica, cancellazione, opposizione, limitazione e portabilità scrivendo a webprodev.eu@gmail.com. Risposta entro un mese. E puoi reclamare all'AEPD (www.aepd.es)." },
+          parrafo: "Puoi esercitare accesso, rettifica, cancellazione, opposizione, limitazione e portabilità scrivendo a gerard@webprodev.eu. Risposta entro un mese. E puoi reclamare all'AEPD (www.aepd.es)." },
       ],
     },
     cookies: {
@@ -100,7 +100,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
           "Betreiber: Gerard [Nachname] — eine natürliche Person. WebProDev ist der Name der Werkstatt, keine Gesellschaft.",
           "Steuer-ID (DNI/NIF): [ausstehend]",
           "Anschrift: Barcelona, Katalonien, Spanien [ausstehend]",
-          "Kontakt: webprodev.eu@gmail.com · WhatsApp +34 674 97 97 52",
+          "Kontakt: gerard@webprodev.eu · WhatsApp +34 674 97 97 52",
           "Tätigkeit: Webdesign und -entwicklung, Wartung und KI-Lösungen für Selbstständige und KMU.",
         ]},
         { id: "uso", titulo: "Bedingungen, kurz", items: [
@@ -125,7 +125,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
         { id: "responsable", titulo: "Verantwortlicher", items: [
           "Verantwortlicher: Gerard [Nachname] (natürliche Person · WebProDev) · Steuer-ID [ausstehend]",
           "Anschrift: Barcelona, Katalonien, Spanien",
-          "Datenschutz-Kontakt: webprodev.eu@gmail.com",
+          "Datenschutz-Kontakt: gerard@webprodev.eu",
         ]},
         { id: "datos", titulo: "Was wir verarbeiten, in drei Zeilen", items: [
           "Der Test: Wir speichern Name, E-Mail (und Telefon, falls angegeben) sowie die Testergebnisse in der Datenbank des Studios, um dir den Bericht zu schicken und — wenn du zustimmst — nützliche Hinweise zu deinem Geschäft. Jede E-Mail enthält einen direkten Abmeldelink.",
@@ -134,7 +134,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
           "Weitergabe: Hosting Vercel (USA); aktivierst du den KI-Bericht, geht der öffentliche Text der analysierten Website einmalig an die NVIDIA(NIM)-API; WhatsApp nur, wenn du uns dort schreibst. Niemals Daten an Werber, Broker oder Dritt-Analytics.",
         ]},
         { id: "derechos", titulo: "Deine Rechte",
-          parrafo: "Zugriff, Berichtigung, Löschung, Widerspruch, Einschränkung und Datenübertragbarkeit kannst du jederzeit per E-Mail an webprodev.eu@gmail.com ausüben. Antwort innerhalb eines Monats. Und du kannst dich bei der AEPD beschweren (www.aepd.es)." },
+          parrafo: "Zugriff, Berichtigung, Löschung, Widerspruch, Einschränkung und Datenübertragbarkeit kannst du jederzeit per E-Mail an gerard@webprodev.eu ausüben. Antwort innerhalb eines Monats. Und du kannst dich bei der AEPD beschweren (www.aepd.es)." },
       ],
     },
     cookies: {
@@ -173,7 +173,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
           "Éditeur : Gerard [Nom] — une personne physique. WebProDev est le nom de l'atelier, pas une société.",
           "Identifiant fiscal (DNI/NIF) : [en attente]",
           "Domicile : Barcelone, Catalogne, Espagne [en attente]",
-          "Contact : webprodev.eu@gmail.com · WhatsApp +34 674 97 97 52",
+          "Contact : gerard@webprodev.eu · WhatsApp +34 674 97 97 52",
           "Activité : design et développement web, maintenance et solutions d'intelligence artificielle pour indépendants et PME.",
         ]},
         { id: "uso", titulo: "Conditions, en bref", items: [
@@ -198,7 +198,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
         { id: "responsable", titulo: "Responsable du traitement", items: [
           "Responsable : Gerard [Nom] (personne physique · WebProDev) · identifiant fiscal [en attente]",
           "Domicile : Barcelone, Catalogne, Espagne",
-          "Contact confidentialité : webprodev.eu@gmail.com",
+          "Contact confidentialité : gerard@webprodev.eu",
         ]},
         { id: "datos", titulo: "Ce qu'on traite, en trois lignes", items: [
           "Le test : nous conservons ton nom, ton e-mail (et ton téléphone si tu le laisses) ainsi que les résultats du test dans la base de données de l'atelier, pour t'envoyer le rapport et, si tu acceptes, des conseils utiles sur ton activité. Chaque e-mail contient un lien de désinscription immédiate.",
@@ -207,7 +207,7 @@ export const LEGAL_SHORT: Record<string, Record<string, ShortDoc>> = {
           "Partage : hébergement Vercel (États-Unis) ; si tu actives le rapport IA, le texte public du site analysé part une fois à l'API de NVIDIA (NIM) ; WhatsApp seulement si tu nous y écris. Jamais de données à des vendeurs, courtiers ou analytics tiers.",
         ]},
         { id: "derechos", titulo: "Tes droits",
-          parrafo: "Accès, rectification, effacement, opposition, limitation et portabilité : écris à webprodev.eu@gmail.com. Réponse sous un mois. Et tu peux saisir l'AEPD (www.aepd.es)." },
+          parrafo: "Accès, rectification, effacement, opposition, limitation et portabilité : écris à gerard@webprodev.eu. Réponse sous un mois. Et tu peux saisir l'AEPD (www.aepd.es)." },
       ],
     },
     cookies: {

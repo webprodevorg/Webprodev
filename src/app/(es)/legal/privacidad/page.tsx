@@ -27,7 +27,7 @@ export default function Privacidad() {
               <ul className="list-disc space-y-1 pl-5">
                 <li><strong>Responsable:</strong> Gerard [Apellidos] (persona física · WebProDev) · DNI/NIF [pendiente]</li>
                 <li><strong>Domicilio:</strong> Barcelona, Catalunya, España [dirección completa pendiente]</li>
-                <li><strong>Contacto para privacidad:</strong> webprodev.eu@gmail.com</li>
+                <li><strong>Contacto para privacidad:</strong> gerard@webprodev.eu</li>
               </ul>
             ),
           },
@@ -127,7 +127,7 @@ export default function Privacidad() {
               <p>
                 Puedes ejercer en cualquier momento tus derechos de <strong>acceso, rectificación,
                 supresión, oposición, limitación y portabilidad</strong> escribiendo a
-                webprodev.eu@gmail.com. Te contestará Gerard, persona física, en un plazo máximo de
+                gerard@webprodev.eu. Te contestará Gerard, persona física, en un plazo máximo de
                 un mes. Y si algo no te parece bien, tienes derecho a reclamar ante la Agencia
                 Española de Protección de Datos (www.aepd.es · C/ Jorge Juan 6, 28001 Madrid).
               </p>

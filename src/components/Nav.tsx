@@ -482,8 +482,8 @@ export default function Nav({ base = "" }: { base?: string }) {
                 >
                   WhatsApp ↗
                 </a>
-                <a href="mailto:webprodev.eu@gmail.com" className="lbl text-nink/92 underline-offset-4 transition-colors hover:text-nink hover:underline">
-                  webprodev.eu@gmail.com
+                <a href="mailto:gerard@webprodev.eu" className="lbl text-nink/92 underline-offset-4 transition-colors hover:text-nink hover:underline">
+                  gerard@webprodev.eu
                 </a>
                 <span className="md:hidden"><SoundToggle /></span>
                 <button

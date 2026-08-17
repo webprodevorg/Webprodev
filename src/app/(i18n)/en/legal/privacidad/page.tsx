@@ -25,7 +25,7 @@ export default function Privacidad() {
               <ul className="list-disc space-y-1 pl-5">
                 <li><strong>Controller:</strong> Gerard [Surname] (private individual · WebProDev) · Tax ID [pending]</li>
                 <li><strong>Address:</strong> Barcelona, Catalonia, Spain [full address pending]</li>
-                <li><strong>Privacy contact:</strong> webprodev.eu@gmail.com</li>
+                <li><strong>Privacy contact:</strong> gerard@webprodev.eu</li>
               </ul>
             ),
           },
@@ -117,7 +117,7 @@ export default function Privacidad() {
               <p>
                 You may exercise your rights of <strong>access, rectification, erasure, objection,
                 restriction and portability</strong> at any time by writing to
-                webprodev.eu@gmail.com. Gerard, a private individual, will reply within one month at
+                gerard@webprodev.eu. Gerard, a private individual, will reply within one month at
                 most. And if something doesn't seem right, you have the right to complain to the
                 Spanish Data Protection Agency (www.aepd.es · C/ Jorge Juan 6, 28001 Madrid, Spain).
               </p>
