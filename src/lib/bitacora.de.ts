@@ -580,8 +580,8 @@ export const BITACORA_DE: Articulo[] = [
     titulo: "Was die Website einer Zahnarztpraxis in Katalonien kostet — echte Preise 2026",
     categoria: "Business",
     minutos: 6,
-    fecha: "Aug. 2026",
-    fechaISO: "2026-08-18",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-08",
     intro: "Die Frage, die mir Praxisinhaber am häufigsten stellen, beantwortet mit der echten Tabelle der öffentlichen Preise, verifiziert im August 2026.",
     bloques: [
       { tipo: "p", texto: "Die Frage, die mir Praxisinhaber am häufigsten stellen, ist nicht «baust du mir eine Website?». Sondern «was wird mich das wirklich kosten?». Kurze Antwort: In Katalonien kostet eine ordentlich gemachte Website für eine Zahnarztpraxis zwischen 600 und 2.000 € Einstieg plus 80-200 €/Monat, wenn sich jemand um sie kümmert. Die Spanne ist zu breit, um zu entscheiden; deshalb ist dieser Beitrag die komplette Tabelle mit öffentlichen Preisen, verifiziert in diesem August." },
@@ -628,8 +628,8 @@ export const BITACORA_DE: Articulo[] = [
     titulo: "Praxismanagement-Software 2026: Gesden, Clinic Cloud, Dentalink und Nubimed, ohne Nebel",
     categoria: "Business",
     minutos: 6,
-    fecha: "Aug. 2026",
-    fechaISO: "2026-08-25",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-15",
     intro: "Der Vergleich, den fast niemand richtig macht: vier Systeme, die Praxen in Katalonien nutzen — was jedes leistet und was man dir nicht sagt.",
     bloques: [
       { tipo: "p", texto: "Wenn du eine Praxis führst, läuft dein Tag über die Praxismanagement-Software: Termine, Behandlungsdokumentation, Kostenvoranschläge, Abrechnung. Es ist das Werkzeug, das du am meisten benutzt und am wenigsten vergleichst — und die SERPs zu „Zahnarzt-Software“ sind voll mit Agentur-Blogs, die ihre eigene Lösung verkaufen. Dieser Beitrag ist der Vergleich, den ich nirgends richtig gemacht gefunden habe: vier Systeme mit echter Präsenz in Katalonien, ohne Affiliierungen und mit den Preisen, die veröffentlicht werden (und denen, die nicht)." },
@@ -662,8 +662,8 @@ export const BITACORA_DE: Articulo[] = [
     titulo: "Gesundheitswerbung und DSGVO auf der Website deiner Zahnarztpraxis (Katalonien)",
     categoria: "Business",
     minutos: 6,
-    fecha: "Sep. 2026",
-    fechaISO: "2026-09-01",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-22",
     intro: "Deine Website ist Gesundheitswerbung, ob du es so fühlst oder nicht. Es gibt eine Norm von 1996, die fast keine Praxis erfüllt — und sie nicht zu erfüllen kostet bis zu 601.012 €.",
     bloques: [
       { tipo: "p", texto: "Deine Website ist Gesundheitswerbung, ob du es so fühlst oder nicht: Du bewirbst Gesundheitsleistungen gegenüber der Öffentlichkeit, und das hat einen eigenen rechtlichen Rahmen, den fast niemand in der Branche einhält — nicht aus böser Absicht, sondern weil es niemand erklärt hat. Dieser Beitrag ist diese Erklärung, mit Zahlen, gedacht für die Website einer Zahnarztpraxis in Katalonien." },

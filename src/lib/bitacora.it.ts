@@ -580,8 +580,8 @@ export const BITACORA_IT: Articulo[] = [
     titulo: "Quanto costa il sito di una clinica dentale in Catalogna — prezzi reali 2026",
     categoria: "Business",
     minutos: 6,
-    fecha: "ago 2026",
-    fechaISO: "2026-08-18",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-08",
     intro: "La domanda che i titolari di clinica mi fanno più spesso, risposta con la tabella dei prezzi pubblici veri, verificata ad agosto 2026.",
     bloques: [
       { tipo: "p", texto: "La domanda che i titolari di clinica mi fanno più spesso non è «mi fai un sito?». È «quanto mi costerà davvero?». Risposta breve: in Catalogna, un sito di clinica dentale fatto bene costa tra 600 e 2.000 € di ingresso, più 80-200 €/mese se qualcuno se ne prende cura. La forbice è troppo larga per decidere; per questo questo articolo è la tabella completa con i prezzi pubblici, verificati questo agosto." },
@@ -628,8 +628,8 @@ export const BITACORA_IT: Articulo[] = [
     titulo: "Software di gestione dentale 2026: Gesden, Clinic Cloud, Dentalink e Nubimed, senza fumo",
     categoria: "Business",
     minutos: 6,
-    fecha: "ago 2026",
-    fechaISO: "2026-08-25",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-15",
     intro: "Il confronto che quasi nessuno fa bene: quattro sistemi usati dalle cliniche in Catalogna, cosa dà ciascuno e cosa non ti dicono.",
     bloques: [
       { tipo: "p", texto: "Se hai una clinica, la tua giornata passa dal software di gestione: agenda, cartella clinica, preventivi, fatturazione. È lo strumento che usi di più e che confronti di meno — e le SERP di «software dentale» sono piene di blog di agenzie che vendono il loro. Questo articolo è il confronto che non sono riuscito a trovare fatto bene: quattro sistemi con presenza reale in Catalogna, senza affiliazioni e con i prezzi che si pubblicano (e quelli che no)." },
@@ -662,8 +662,8 @@ export const BITACORA_IT: Articulo[] = [
     titulo: "Pubblicità sanitaria e GDPR sul sito della tua clinica dentale (Catalogna)",
     categoria: "Business",
     minutos: 6,
-    fecha: "set 2026",
-    fechaISO: "2026-09-01",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-22",
     intro: "Il tuo sito è pubblicità sanitaria anche se non lo senti così. C'è una norma del 1996 che quasi nessuna clinica rispetta — e non rispettarla costa fino a 601.012 €.",
     bloques: [
       { tipo: "p", texto: "Il tuo sito è pubblicità sanitaria anche se non lo senti così: annunci servizi di salute al pubblico, e questo ha un quadro legale proprio che quasi nessuno del settore rispetta — non per cattiva fede, ma perché nessuno lo ha spiegato. Questo articolo è quella spiegazione, con i numeri, pensata per il sito di una clinica dentale in Catalogna." },

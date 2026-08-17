@@ -580,8 +580,8 @@ export const BITACORA_FR: Articulo[] = [
     titulo: "Combien coûte le site d'une clinique dentaire en Catalogne — prix réels 2026",
     categoria: "Business",
     minutos: 6,
-    fecha: "août 2026",
-    fechaISO: "2026-08-18",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-08",
     intro: "La question que les propriétaires de clinique me posent le plus, répondue avec le vrai tableau des prix publics, vérifié en août 2026.",
     bloques: [
       { tipo: "p", texto: "La question que les propriétaires de clinique me posent le plus n'est pas « tu me fais un site ? ». C'est « ça va me coûter combien, vraiment ? ». Réponse courte : en Catalogne, un site de clinique dentaire bien fait coûte entre 600 et 2 000 € à l'entrée, plus 80-200 €/mois si quelqu'un s'en occupe. La fourchette est trop large pour décider ; c'est pourquoi cet article est le tableau complet des prix publics, vérifié ce mois d'août." },
@@ -628,8 +628,8 @@ export const BITACORA_FR: Articulo[] = [
     titulo: "Logiciel de gestion dentaire 2026 : Gesden, Clinic Cloud, Dentalink et Nubimed, sans fumée",
     categoria: "Business",
     minutos: 6,
-    fecha: "août 2026",
-    fechaISO: "2026-08-25",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-15",
     intro: "Le comparatif que presque personne ne fait bien : quatre systèmes utilisés par les cliniques de Catalogne, ce que chacun donne et ce qu'on ne te dit pas.",
     bloques: [
       { tipo: "p", texto: "Si tu as une clinique, ta journée passe par le logiciel de gestion : agenda, dossier clinique, devis, facturation. C'est l'outil que tu utilises le plus et que tu compares le moins — et les SERP de « logiciel dentaire » sont pleines de blogs d'agences qui vendent le leur. Cet article est le comparatif que je n'ai trouvé bien fait nulle part : quatre systèmes avec une présence réelle en Catalogne, sans affiliation et avec les prix qui se publient (et ceux qui ne se publient pas)." },
@@ -662,8 +662,8 @@ export const BITACORA_FR: Articulo[] = [
     titulo: "Publicité sanitaire et RGPD sur le site de ta clinique dentaire (Catalogne)",
     categoria: "Business",
     minutos: 6,
-    fecha: "sept. 2026",
-    fechaISO: "2026-09-01",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-22",
     intro: "Ton site est de la publicité sanitaire, que tu le sentes ou non. Il y a une norme de 1996 que presque aucune clinique ne respecte — et ne pas la respecter coûte jusqu'à 601 012 €.",
     bloques: [
       { tipo: "p", texto: "Ton site est de la publicité sanitaire, que tu le sentes ou non : tu annonces des services de santé au public, et cela a un cadre juridique propre que presque personne dans le secteur ne respecte — pas par mauvaise foi, mais parce que personne ne l'a expliqué. Cet article est cette explication, avec des chiffres, pensée pour le site d'une clinique dentaire en Catalogne." },

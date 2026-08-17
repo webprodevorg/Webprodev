@@ -580,8 +580,8 @@ export const BITACORA_EN: Articulo[] = [
     titulo: "How much a dental clinic website costs in Catalonia — real prices 2026",
     categoria: "Business",
     minutos: 6,
-    fecha: "Aug 2026",
-    fechaISO: "2026-08-18",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-08",
     intro: "The question clinic owners ask me most, answered with the actual public price table, verified in August 2026.",
     bloques: [
       { tipo: "p", texto: "The question clinic owners ask me most isn't «will you build me a website?». It's «what will it really cost me?». Short answer: in Catalonia, a dental clinic website done properly costs between €600 and €2,000 up front, plus €80-200/month if someone takes care of it. The range is too wide to decide on; that's why this post is the full table with public prices, verified this August." },
@@ -628,8 +628,8 @@ export const BITACORA_EN: Articulo[] = [
     titulo: "Dental practice software 2026: Gesden, Clinic Cloud, Dentalink and Nubimed, no smoke",
     categoria: "Business",
     minutos: 6,
-    fecha: "Aug 2026",
-    fechaISO: "2026-08-25",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-15",
     intro: "The comparison almost nobody gets right: four systems used by clinics in Catalonia, what each one delivers and what they don't tell you.",
     bloques: [
       { tipo: "p", texto: "If you run a clinic, your day runs through the practice software: schedule, clinical records, treatment plans, billing. It's the tool you use most and compare least — and the SERPs for «dental software» are full of agency blogs selling their own thing. This post is the comparison I couldn't find done properly: four systems with real presence in Catalonia, no affiliations, and the prices that are published (and the ones that aren't)." },
@@ -662,8 +662,8 @@ export const BITACORA_EN: Articulo[] = [
     titulo: "Health advertising and GDPR on your dental clinic's website (Catalonia)",
     categoria: "Business",
     minutos: 6,
-    fecha: "Sep 2026",
-    fechaISO: "2026-09-01",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-22",
     intro: "Your website is health advertising whether you feel it or not. There's a 1996 rule almost no clinic follows — and not following it costs up to €601,012.",
     bloques: [
       { tipo: "p", texto: "Your website is health advertising whether you feel it or not: you're advertising health services to the public, and that has its own legal framework that almost nobody in the sector follows — not out of bad faith, but because nobody has explained it. This post is that explanation, with numbers, written for a dental clinic's website in Catalonia." },

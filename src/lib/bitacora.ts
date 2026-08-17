@@ -676,8 +676,8 @@ export const BITACORA: Articulo[] = [
     titulo: "Cuánto cuesta la web de una clínica dental en Cataluña — precios reales 2026",
     categoria: "Negocio",
     minutos: 6,
-    fecha: "ago 2026",
-    fechaISO: "2026-08-18",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-08",
     intro: "La pregunta que más me hacen los dueños de clínica, respondida con la tabla de precios públicos de verdad, verificada en agosto de 2026.",
     bloques: [
       { tipo: "p", texto: "La pregunta que más me hacen los dueños de clínica no es «¿me haces una web?». Es «¿cuánto me va a costar, de verdad?». Respuesta corta: en Cataluña, una web de clínica dental hecha como toca cuesta entre 600 y 2.000 € de entrada, más 80-200 €/mes si alguien la cuida. El rango es tan ancho que no sirve para decidir; por eso este post es la tabla completa con precios públicos, verificados este agosto." },
@@ -724,8 +724,8 @@ export const BITACORA: Articulo[] = [
     titulo: "Software de gestión dental 2026: Gesden, Clinic Cloud, Dentalink y Nubimed, sin humo",
     categoria: "Negocio",
     minutos: 6,
-    fecha: "ago 2026",
-    fechaISO: "2026-08-25",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-15",
     intro: "La comparativa que casi nadie hace bien: cuatro sistemas que usan las clínicas de Cataluña, con lo que cada uno da de sí y lo que no te cuentan.",
     bloques: [
       { tipo: "p", texto: "Si tienes clínica, tu día pasa por el software de gestión: agenda, historia clínica, presupuestos, facturación. Es la herramienta que más usas y la que menos comparas — y las SERPs de «software dental» están llenas de blogs de agencias que venden lo suyo. Este post es la comparativa que no encontré bien hecha: cuatro sistemas con presencia real en Cataluña, sin afiliaciones y con los precios que se publican (y los que no)." },
@@ -759,7 +759,7 @@ export const BITACORA: Articulo[] = [
     categoria: "Negocio",
     minutos: 6,
     fecha: "sep 2026",
-    fechaISO: "2026-09-01",
+    fechaISO: "2026-09-22",
     intro: "Tu web es publicidad sanitaria aunque no la sientas así. Hay una norma de 1996 que casi ninguna clínica cumple — y cuesta hasta 601.012 € no hacerlo.",
     bloques: [
       { tipo: "p", texto: "Tu web es publicidad sanitaria aunque no la sientas así: anuncias servicios de salud al público, y eso tiene un marco legal propio que casi nadie en el sector cumple — no por mala fe, sino porque nadie se lo ha explicado. Este post es esa explicación, con números, pensada para la web de una clínica dental en Cataluña." },

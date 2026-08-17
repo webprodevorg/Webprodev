@@ -582,8 +582,8 @@ export const BITACORA_CA: Articulo[] = [
     titulo: "Quant costa la web d'una clínica dental a Catalunya — preus reals 2026",
     categoria: "Negoci",
     minutos: 6,
-    fecha: "ago 2026",
-    fechaISO: "2026-08-18",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-08",
     intro: "La pregunta que més em fan els propietaris de clínica, responada amb la taula de preus públics de debò, verificada l'agost de 2026.",
     bloques: [
       { tipo: "p", texto: "La pregunta que més em fan els propietaris de clínica no és «em fas una web?». És «quant em costarà, de debò?». Resposta curta: a Catalunya, una web de clínica dental ben feta costa entre 600 i 2.000 € d'entrada, més 80-200 €/mes si algú la cuida. El ventall és tan ample que no serveix per decidir; per això aquest article és la taula completa amb preus públics, verificats aquest agost." },
@@ -630,8 +630,8 @@ export const BITACORA_CA: Articulo[] = [
     titulo: "Programari de gestió dental 2026: Gesden, Clinic Cloud, Dentalink i Nubimed, sense fum",
     categoria: "Negoci",
     minutos: 6,
-    fecha: "ago 2026",
-    fechaISO: "2026-08-25",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-15",
     intro: "La comparativa que gairebé ningú fa bé: quatre sistemes que fan servir les clíniques de Catalunya, amb el que cadascun dona de si i el que no et conten.",
     bloques: [
       { tipo: "p", texto: "Si tens clínica, el teu dia passa pel programari de gestió: agenda, història clínica, pressupostos, facturació. És l'eina que més fas servir i la que menys compares — i les SERP de «programari dental» són plenes de blocs d'agències que venen el seu. Aquest article és la comparativa que no vaig trobar ben feta: quatre sistemes amb presència real a Catalunya, sense afiliacions i amb els preus que es publiquen (i els que no)." },
@@ -664,8 +664,8 @@ export const BITACORA_CA: Articulo[] = [
     titulo: "Publicitat sanitària i RGPD al web de la teva clínica dental (Catalunya)",
     categoria: "Negoci",
     minutos: 6,
-    fecha: "set 2026",
-    fechaISO: "2026-09-01",
+    fecha: "sep 2026",
+    fechaISO: "2026-09-22",
     intro: "El teu web és publicitat sanitària encara que no ho sentis així. Hi ha una norma del 1996 que gairebé cap clínica no compleix — i costa fins a 601.012 € no fer-ho.",
     bloques: [
       { tipo: "p", texto: "El teu web és publicitat sanitària encara que no ho sentis així: anuncies serveis de salut al públic, i això té un marc legal propi que gairebé ningú del sector no compleix — no per mala fe, sinó perquè ningú no t'ho ha explicat. Aquest article és aquesta explicació, amb números, pensada per al web d'una clínica dental a Catalunya." },
