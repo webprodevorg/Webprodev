@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   // v3.20 (1.1): canonical explícita por página. v3.22: hreflang de los 6
   // idiomas + x-default en TODAS las rutas.
   alternates: {
-    canonical: "/",
+    canonical: "https://webprodev.eu/", // v3.94.31 (auditoría 1.7): barra final — coherente con el JSON-LD
     languages: hreflangMap("/"),
   },
 };

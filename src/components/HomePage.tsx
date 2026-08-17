@@ -24,7 +24,7 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     name: "WebProDev",
-    url: "https://webprodev.eu",
+    url: "https://webprodev.eu/",
     description: tr(
       lang,
       "Estudio web independiente con sede en Cardedeu (Vallès Oriental): desarrollo web a medida para clínicas dentales e integración de IA aplicada para negocios de toda Catalunya.",
