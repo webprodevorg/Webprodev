@@ -3,9 +3,9 @@
    con métricas reales verificadas y enlazadas a sus fuentes (nada de humo).
    Sistema de la casa: inseguridad → solución → autoridad → artesanal.
    Datos (verificados 14-ago-2026):
-   · 11.145 clínicas dentales en España; 97,8% tiene web; el 100% de las
-     auditadas falla en botones táctiles de móvil; score medio 71,6/100.
-     (Global Growth Consulting, censo 2026)
+   · 3.675 clínicas dentales autorizadas en Cataluña (Generalitat, 2026);
+     el 100% de las auditadas falla en botones táctiles de móvil; score
+     medio 71,6/100. (GGC, censo 2026)
    · Solo el 52% de la población va al dentista de forma periódica; el 43%
      de los adultos no ha ido en el último año. (Proclinic/INE + Consejo
      General de Dentistas)
@@ -46,11 +46,11 @@ const FUENTES: { t: Tup6; url: string }[] = [
   {
     t: [
       "3.675 clínicas dentales autorizadas en Cataluña (Registre de centres sanitaris, Generalitat — 2026)",
-      "Cens de 11.145 clíniques dentals a Espanya i auditoria tècnica (GGC, 2026)",
-      "Census of 11,145 dental clinics in Spain and technical audit (GGC, 2026)",
-      "Censimento di 11.145 cliniche dentistiche in Spagna e audit tecnico (GGC, 2026)",
-      "Zensus von 11.145 Zahnarztpraxen in Spanien und technisches Audit (GGC, 2026)",
-      "Recensement de 11 145 cliniques dentaires en Espagne et audit technique (GGC, 2026)",
+      "3.675 clíniques dentals autoritzades a Catalunya (Registre de centres sanitaris, Generalitat — 2026)",
+      "3,675 authorised dental clinics in Catalonia (Registre de centres sanitaris, Generalitat — 2026)",
+      "3.675 cliniche dentistiche autorizzate in Catalogna (Registre de centres sanitaris, Generalitat — 2026)",
+      "3.675 zugelassene Zahnarztpraxen in Katalonien (Registre de centres sanitaris, Generalitat — 2026)",
+      "3 675 cliniques dentaires autorisées en Catalogne (Registre de centres sanitaris, Generalitat — 2026)",
     ],
     url: "https://administraciodigital.gencat.cat/dades-obertes/dades-obertes-registre-centres-sanitaris/",
   },
@@ -161,7 +161,7 @@ export default function Dental() {
 
       <Reveal className="mt-14">
         <Link href={L("/sectores/clinicas-dentales")} className="group lbl text-ochre transition-colors hover:text-ink">
-          {tr(lang, "todo sobre la web de tu clínica →", "tot sobre el web de la teva clínica →", "all about your clinic's website →", "tutto sul sito della tua clinica →", "alles über die Website deiner Praxis →", "tout sur le site de ta clinique →")}{" "}
+          {tr(lang, "todo sobre la web de tu clínica", "tot sobre el web de la teva clínica", "all about your clinic's website", "tutto sul sito della tua clinica", "alles über die Website deiner Praxis", "tout sur le site de ta clinique")}{" "}
           <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">→</span>
         </Link>
       </Reveal>
