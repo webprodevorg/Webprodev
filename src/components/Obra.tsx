@@ -31,7 +31,7 @@ export default function Obra() {
     <section id="obra" className="relative px-6 py-24 md:px-12 md:py-40" onMouseMove={onMove}>
       {/* cabecera de capítulo */}
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
-        <span className="lbl text-ochre">{tr(lang, "n.04 — Trabajos con la medición enlazada", "n.04 — Treballs amb el mesurament enllaçat", "n.04 — Work with linked measurements", "n.04 — Lavori con misurazioni collegate", "n.04 — Arbeiten mit verlinkten Messungen", "n.04 — Travaux avec mesure liée")}</span>
+        <span className="lbl text-ochre">{tr(lang, "n.03 — Trabajos con la medición enlazada", "n.03 — Treballs amb el mesurament enllaçat", "n.03 — Work with linked measurements", "n.03 — Lavori con misurazioni collegate", "n.03 — Arbeiten mit verlinkten Messungen", "n.03 — Travaux avec mesure liée")}</span>
         <span className="lbl hidden text-mute md:block">{tr(lang, "los primeros clientes del taller · sin decorar", "els primers clients del taller · sense adornar", "the studio's first clients · undecorated", "i primi clienti del laboratorio · senza abbellimenti", "die ersten Kunden des Studios · ungeschönt", "les premiers clients de l'atelier · sans maquillage")}</span>
       </div>
 

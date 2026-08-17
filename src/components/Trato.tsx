@@ -458,7 +458,7 @@ export default function Trato() {
   return (
     <section id="trato" className="px-6 py-24 md:px-12 md:py-40">
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
-        <span className="lbl text-ochre">{tr(lang, "n.05 — Precios, sin letra pequeña", "n.05 — Preus, sense lletra petita", "n.05 — Pricing, no fine print", "n.05 — Prezzi, senza lettere piccole", "n.05 — Preise, kein Kleingedrucktes", "n.05 — Prix, sans petites lignes")}</span>
+        <span className="lbl text-ochre">{tr(lang, "n.04 — Precios, sin letra pequeña", "n.04 — Preus, sense lletra petita", "n.04 — Pricing, no fine print", "n.04 — Prezzi, senza lettere piccole", "n.04 — Preise, kein Kleingedrucktes", "n.04 — Prix, sans petites lignes")}</span>
         <span className="lbl hidden text-mute md:block">{tr(lang,
           "precios cruzados con el mercado · julio 2026",
           "preus creuats amb el mercat · juliol 2026",

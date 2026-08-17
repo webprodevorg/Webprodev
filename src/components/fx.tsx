@@ -365,8 +365,13 @@ export function Reveal({
   children: ReactNode; className?: string; delay?: number; y?: number; as?: "div" | "figure" | "dl";
 }) {
   const M = (motion as any)[as];
+  // v3.94.31 (auditoría 1.7): sin JS el contenido debe verse. En SSR
+  // (mounted=false) initial={false} → el HTML servido sale visible, no con
+  // opacity:0; en cliente la animación fade-up funciona igual.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
-    <M initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }}
+    <M initial={mounted ? { opacity: 0, y } : false} whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-5% 0px" }} transition={{ duration: 0.9, ease: EASE, delay }}
       className={className}>
       {children}

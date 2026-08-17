@@ -19,6 +19,16 @@ const TINTA: Record<string, string> = {
   "IA aplicada": "bg-[#0C0A10] text-[#57E6C4]", "Applied AI": "bg-[#0C0A10] text-[#57E6C4]", "IA applicata": "bg-[#0C0A10] text-[#57E6C4]", "Angewandte KI": "bg-[#0C0A10] text-[#57E6C4]", "IA appliquée": "bg-[#0C0A10] text-[#57E6C4]",
   Ingeniería: "bg-[#5C4630] text-[#FAF9F6]", Enginyeria: "bg-[#5C4630] text-[#FAF9F6]", Engineering: "bg-[#5C4630] text-[#FAF9F6]", Ingegneria: "bg-[#5C4630] text-[#FAF9F6]", Ingénierie: "bg-[#5C4630] text-[#FAF9F6]",
 };
+/* v3.94.31 (auditoría 1.7): si dos tarjetas sin imagen comparten categoría
+   en la misma fila, la palabra decorativa se repetía. Variantes por
+   categoría para que cada tarjeta sea distinta. */
+const PALABRA2: Record<string, string> = {
+  Negocio: "citas.", Negoci: "cites.", Business: "bookings.",
+  Dinero: "precios.", Diners: "preus.", Money: "prices.", Soldi: "prezzi.", Geld: "Preise.", Argent: "prix.",
+  Posicionamiento: "visitas.", Posicionament: "visites.", Positioning: "visits.", Posizionamento: "visite.", Positionierung: "Besuche.", Positionnement: "visites.",
+  "IA aplicada": "respuestas.", "Applied AI": "answers.", "IA applicata": "risposte.", "Angewandte KI": "Antworten.", "IA appliquée": "réponses.",
+  Ingeniería: "código.", Enginyeria: "codi.", Engineering: "code.", Ingegneria: "codice.", Ingénierie: "code.",
+};
 const PALABRA: Record<string, string> = {
   Negocio: "clientes.", Negoci: "clients.", Business: "customers.",
   Dinero: "euros.", Diners: "euros.", Money: "euros.", Soldi: "euro.", Geld: "Euro.", Argent: "euros.",
@@ -156,7 +166,9 @@ export default function Bitacora() {
       <WordReveal as="h2" text={tr(lang, "Lo que un negocio debería saber antes de invertir.", "Allò que un negoci hauria de saber abans d'invertir.", "What a business should know before investing.", "Ciò che un'attività dovrebbe sapere prima di investire.", "Was ein Betrieb wissen sollte, bevor er investiert.", "Ce qu'un commerce devrait savoir avant d'investir.")} className="mb-16 max-w-4xl font-sans font-medium text-h2 md:mb-24" />
 
       <div className="grid gap-12 md:grid-cols-3 md:gap-8">
-        {publicados.map((a, i) => (
+        {publicados.map((a, i) => {
+          const vista = new Set(publicados.slice(0, i).map((x) => x.categoria));
+          return (
           <Reveal key={a.slug} delay={i * 0.08}>
             <Link href={L(`/bitacora/${a.slug}`)} className="group block">
               {a.portada ? (
@@ -176,7 +188,7 @@ export default function Bitacora() {
                   className={`flex aspect-[4/3] flex-col justify-between p-6 transition-transform duration-700 ease-firma group-hover:scale-[1.02] ${TINTA[a.categoria] ?? "bg-ink text-paper"}`}
                 >
                   <span className="lbl opacity-70">{a.categoria}</span>
-                  <span className="font-serif italic text-4xl md:text-5xl">{PALABRA[a.categoria] ?? fallback}</span>
+                  <span className="font-serif italic text-4xl md:text-5xl">{vista.has(a.categoria) ? (PALABRA2[a.categoria] ?? PALABRA[a.categoria] ?? fallback) : (PALABRA[a.categoria] ?? fallback)}</span>
                 </div>
               )}
               <div className="mt-5 flex items-baseline justify-between gap-4">
@@ -192,7 +204,8 @@ export default function Bitacora() {
               </span>
             </Link>
           </Reveal>
-        ))}
+          );
+        })}
       </div>
 
       {proximos.length > 0 && <Proximas proximos={proximos} />}

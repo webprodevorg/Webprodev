@@ -16,7 +16,7 @@ export default function Faq() {
   return (
     <section id="faq" className="px-6 py-24 md:px-12 md:py-40">
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
-        <span className="lbl text-ochre">{tr(lang, "n.08 — Preguntas que ya me han hecho", "n.08 — Preguntes que ja m'han fet", "n.08 — Questions I've already been asked", "n.08 — Domande che mi hanno già fatto", "n.08 — Fragen, die mir schon gestellt wurden", "n.08 — Questions qu'on m'a déjà posées")}</span>
+        <span className="lbl text-ochre">{tr(lang, "n.07 — Preguntas que ya me han hecho", "n.07 — Preguntes que ja m'han fet", "n.07 — Questions I've already been asked", "n.07 — Domande che mi hanno già fatto", "n.07 — Fragen, die mir schon gestellt wurden", "n.07 — Questions qu'on m'a déjà posées")}</span>
         <span className="lbl hidden text-mute md:block">{tr(lang, "contestadas como si me tuvieras delante", "contestades com si em tinguessis davant", "answered as if you were in front of me", "risposte come se mi avessi davanti", "beantwortet, als stündest du vor mir", "répondues comme si tu étais devant moi")}</span>
       </div>
 

@@ -95,7 +95,7 @@ export default function Dental() {
   return (
     <section id="dental" className="px-6 py-24 md:px-12 md:py-40">
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
-        <span className="lbl text-ochre">{tr(lang, "n.01b — Para clínicas dentales", "n.01b — Per a clíniques dentals", "n.01b — For dental clinics", "n.01b — Per cliniche dentistiche", "n.01b — Für Zahnarztpraxen", "n.01b — Pour les cliniques dentaires")}</span>
+        <span className="lbl text-ochre">{tr(lang, "n.01 — Para clínicas dentales", "n.01 — Per a clíniques dentals", "n.01 — For dental clinics", "n.01 — Per cliniche dentistiche", "n.01 — Für Zahnarztpraxen", "n.01 — Pour les cliniques dentaires")}</span>
         <span className="lbl hidden text-mute md:block">{tr(lang,
           "el nicho, con datos — no opiniones",
           "el nínxol, amb dades — no opinions",

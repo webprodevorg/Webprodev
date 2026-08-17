@@ -36,7 +36,7 @@ export default function Contacto() {
 
       <div className="relative z-10 flex min-h-[100svh] flex-col justify-between gap-14 px-6 pb-8 pt-28 md:px-12">
         <div className="flex items-baseline justify-between gap-6">
-          <span className="lbl text-atlantic">{tr(lang, "n.10 — El final del scroll", "n.10 — El final del desplaçament", "n.10 — The end of the scroll", "n.10 — La fine dello scroll", "n.10 — Das Ende des Scrollens", "n.10 — La fin du scroll")}</span>
+          <span className="lbl text-atlantic">{tr(lang, "n.08 — El final del scroll", "n.08 — El final del desplaçament", "n.08 — The end of the scroll", "n.08 — La fine dello scroll", "n.08 — Das Ende des Scrollens", "n.08 — La fin du scroll")}</span>
           <span className="lbl text-ash">
             Cardedeu · <TallerClock loc={DATE_LOCALE[lang]} />
           </span>

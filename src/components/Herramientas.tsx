@@ -60,7 +60,7 @@ export default function Herramientas() {
   return (
     <section id="herramientas" className="px-6 py-24 md:px-12 md:py-40">
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
-        <span className="lbl text-ochre">{tr(lang, "n.07 — Herramientas del taller", "n.07 — Eines del taller", "n.07 — Studio tools", "n.07 — Strumenti dello studio", "n.07 — Studio-Werkzeuge", "n.07 — Outils de l'atelier")}</span>
+        <span className="lbl text-ochre">{tr(lang, "n.06 — Herramientas del taller", "n.06 — Eines del taller", "n.06 — Studio tools", "n.06 — Strumenti dello studio", "n.06 — Studio-Werkzeuge", "n.06 — Outils de l'atelier")}</span>
         <span className="lbl hidden text-mute md:block">{tr(lang, "útiles las contrates o no", "útils les contractis o no", "useful whether you hire or not", "utili che assuma o no", "nützlich, ob du buchst oder nicht", "utiles que tu embauches ou non")}</span>
       </div>
 

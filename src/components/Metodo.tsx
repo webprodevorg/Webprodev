@@ -85,6 +85,14 @@ export default function Metodo() {
   const lang = useLang();
   const pick = (d: Duo) => pick6(lang, d);
   const [act, setAct] = useState(0);
+  const [esMovil, setEsMovil] = useState<boolean | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const f = () => setEsMovil(mq.matches);
+    f();
+    mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, []);
   const [estatico, setEstatico] = useState(false);
 
   useEffect(() => {
@@ -99,7 +107,7 @@ export default function Metodo() {
   const cabecera = (
     <>
       <div className="mb-14 flex items-baseline justify-between gap-6 border-b border-ink/18 pb-6 md:mb-20">
-        <span className="lbl text-ochre">{tr(lang, "n.06 — el método", "n.06 — el mètode", "n.06 — the method", "n.06 — il metodo", "n.06 — die Methode", "n.06 — la méthode")}</span>
+        <span className="lbl text-ochre">{tr(lang, "n.05 — el método", "n.05 — el mètode", "n.05 — the method", "n.05 — il metodo", "n.05 — die Methode", "n.05 — la méthode")}</span>
         <span className="lbl hidden text-mute md:block">{tr(lang, "cinco pasos · cero magia", "cinc passes · zero màgia", "five steps · zero magic", "cinque passi · zero magia", "fünf Schritte · keine Magie", "cinq étapes · zéro magie")}</span>
       </div>
       <h2 className="font-sans font-medium text-h2">
@@ -148,7 +156,33 @@ export default function Metodo() {
     <section id="metodo" aria-label={tr(lang, "El método de trabajo del taller", "El mètode de treball del taller", "The studio's working method", "Il metodo di lavoro dello studio", "Die Arbeitsmethode des Studios", "La méthode de travail de l'atelier")} className="night-fallback border-t border-nink/18 bg-night px-6 py-24 text-nink md:px-12 md:py-40">
       {cabecera}
 
-      {/* escritorio: la fila que respira (Expand-OnHover adaptado a la casa) */}
+      {/* v3.94.31 (auditoría 1.7): SSR = una sola implementación (la estática
+          con el <ol>). El carrusel desktop y el acordeón móvil se montan SOLO
+          en cliente según viewport — el crawler ya no ve el contenido dos
+          veces. */}
+      {esMovil === null ? (
+        <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+          {PASOS.map((b) => (
+            <li key={b.n}>
+              <figure className="overflow-hidden">
+                <Image
+                  src={b.img}
+                  alt={pick(b.alt)}
+                  width={900}
+                  height={1200}
+                  className="aspect-[3/4] w-full object-cover"
+                  sizes="(min-width:1024px) 20vw, (min-width:640px) 45vw, 90vw"
+                />
+              </figure>
+              <p className="lbl mt-4 text-ochre">{b.n} — {pick(b.clave)}</p>
+              <p className="mt-2 font-sans text-lg font-medium leading-snug">{pick(b.titulo)}</p>
+              <p className="mt-1 font-serif italic text-ochre">{pick(b.em)}</p>
+              <p className="mt-2 font-mono text-[13px] leading-relaxed text-mute">{pick(b.sub)}</p>
+            </li>
+          ))}
+        </ol>
+      ) : !esMovil ? (
+      /* escritorio: la fila que respira (Expand-OnHover adaptado a la casa) */
       <div className="mt-16 hidden h-[68svh] max-h-[720px] min-h-[480px] lg:flex">
         {PASOS.map((b, i) => {
           const abierto = act === i;
@@ -218,7 +252,8 @@ export default function Metodo() {
         })}
       </div>
 
-      {/* móvil: acordeón vertical, un paso abierto cada vez */}
+      ) : (
+      /* móvil: acordeón vertical, un paso abierto cada vez */
       <div className="mt-12 lg:hidden">
         {PASOS.map((b, i) => {
           const abierto = act === i;
@@ -268,6 +303,7 @@ export default function Metodo() {
           );
         })}
       </div>
+      )}
     </section>
   );
 }
