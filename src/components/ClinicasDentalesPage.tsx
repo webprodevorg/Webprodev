@@ -4,9 +4,10 @@ import LegalStrip from "@/components/LegalStrip";
 import { tr, withLang, type Lang } from "@/lib/i18n";
 
 /* /sectores/clinicas-dentales — landing pilar del nicho (v3.87, Gerard;
-   v3.94.30 ampliada a 9 bloques según la auditoría 2.3). Solo datos con
-   fuente; cero humo. La prueba de oficio (óptica, reformas) se enmarca en
-   una línea, sin disculpas. */
+   v3.94.30 ampliada a 9 bloques según la auditoría 2.3; v3.94.36: CTA
+   "Radiografía de la web de tu clínica" en el hero — auditoría 4.4).
+   Solo datos con fuente; cero humo. La prueba de oficio (óptica, reformas)
+   se enmarca en una línea, sin disculpas. */
 
 export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
   const L = (p: string) => withLang(lang, p);
@@ -95,6 +96,17 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
             "Maßgeschneiderte Websites für Zahnarztpraxen: Online-Termine mit einem Finger, Assistent, der um 23 Uhr antwortet, lokales SEO pro Stadt und strukturierte Daten, damit Google und die KIs dich finden. 1.200 €, Festpreis schriftlich, 7 Werktage, 90/100 oder du zahlst nicht.",
             "Des sites sur mesure pour les cliniques dentaires : rendez-vous en ligne d'un doigt, assistant qui répond à 23 h, SEO local par ville et données structurées pour que Google et les IA te trouvent. 1 200 €, prix ferme par écrit, 7 jours ouvrés, 90/100 ou tu ne paies pas.")}
         </p>
+
+        {/* CTA diagnóstico en el hero — la radiografía (auditoría 4.4) */}
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Link href={L("/test")} className="lbl border border-ink bg-ink px-6 py-3.5 text-paper transition-colors hover:bg-ink/85 dark:border-nink dark:bg-nink dark:text-night">
+            {tr(lang, "Radiografía de la web de tu clínica", "Radiografia del web de la teva clínica", "X-ray of your clinic's website", "Radiografia del sito della tua clinica", "Das Röntgenbild der Website deiner Praxis", "Radiographie du site de ta clinique")}{" "}
+            <span aria-hidden>→</span>
+          </Link>
+          <p className="lbl text-mute">
+            {tr(lang, "gratis · 3 minutos · sin registro · te la explico en tu idioma", "gratis · 3 minuts · sense registre · te l'explico en el teu idioma", "free · 3 minutes · no sign-up · explained in your language", "gratis · 3 minuti · senza registrazione · te la spiego nella tua lingua", "kostenlos · 3 Minuten · ohne Anmeldung · auf Deutsch erklärt", "gratuit · 3 minutes · sans inscription · expliquée dans ta langue")}
+          </p>
+        </div>
 
         {/* 2 · El problema → la solución */}
         <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-14">
@@ -228,7 +240,7 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
             {tr(lang, "Calcular el presupuesto de mi clínica →", "Calcular el pressupost de la meva clínica →", "Calculate my clinic's quote →", "Calcola il preventivo della mia clinica →", "Angebot für meine Praxis berechnen →", "Calculer le devis de ma clinique →")}
           </Link>
           <Link href={L("/test")} className="group lbl ml-6 text-ochre transition-colors hover:text-ink">
-            {tr(lang, "o pasarle el diagnóstico a la web actual", "o passar-li el diagnòstic al web actual", "or run the diagnostic on the current website", "o fare la diagnosi al sito attuale", "oder die aktuelle Website prüfen lassen", "ou faire passer le diagnostic au site actuel")}{" "}
+            {tr(lang, "o hacerle la radiografía a la web actual", "o fer-li la radiografia al web actual", "or get an X-ray of your current website", "o fare la radiografia al sito attuale", "oder ein Röntgenbild der aktuellen Website machen lassen", "ou radiographier le site actuel")}{" "}
             <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">↗</span>
           </Link>
         </div>
