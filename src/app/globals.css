@@ -11,6 +11,7 @@
   --mute: 90 81 68;       /* #5A5144 — 7.4:1 sobre paper (v3.71) */
   --ochre: 110 87 58;     /* #6E573A — 6.5:1 sobre paper (v3.71) */
   --gold: 138 100 47;     /* #8A642F — 5.05:1 sobre paper: el dorado de siempre, legible (v3.93.5) */
+  --carmin: 166 58 43;     /* #A63A2B — acento del buzón /mail (v3.94.40) */
 
   /* ── Skin del chat (Aurora) — papel en claro, noche en oscuro ── */
   --chat-bg: 250 249 246;
@@ -32,6 +33,7 @@ html.dark {
   --mute: 185 175 161;    /* #B9AFA1 — 9.1:1 sobre night (v3.71) */
   --ochre: 198 176 145;   /* #C6B091 — 9.4:1 sobre night (v3.71) */
   --gold: 181 159 130;    /* = brassl */
+  --carmin: 201 106 86;    /* #C96A56 — acento del buzón /mail (v3.94.40) */
 
   --chat-bg: 12 10 16;
   --chat-fg: 239 236 230;

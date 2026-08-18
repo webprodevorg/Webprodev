@@ -18,6 +18,7 @@ const config: Config = {
         mute: "rgb(var(--mute) / <alpha-value>)",
         ochre: "rgb(var(--ochre) / <alpha-value>)",
         gold: "rgb(var(--gold) / <alpha-value>)",
+        carmin: "rgb(var(--carmin) / <alpha-value>)",
         /* Tokens fijos (capítulos noche: igual en claro y en oscuro)      */
         night: "#0C0A10",
         nink: "#EFECE6",
