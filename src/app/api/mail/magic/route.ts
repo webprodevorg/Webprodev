@@ -25,9 +25,9 @@ export async function POST(req: NextRequest) {
   const ok = await enviarEmail({
     from: FROM,
     to: [DESTINO],
-    subject: "Entrar al buzón — enlace de 10 minutos",
-    text: `Abre este enlace para entrar al buzón del taller (caduca en 10 minutos):\n\n${url}\n\nSi no lo has pedido tú, ignora este correo.`,
-    html: `<p>Para entrar al buzón del taller, abre este enlace (<b>caduca en 10 minutos</b>):</p>
+    subject: "Entrar al buzón — enlace de 2 minutos",
+    text: `Abre este enlace para entrar al buzón del taller (caduca en 2 minutos):\n\n${url}\n\nSi no lo has pedido tú, ignora este correo.`,
+    html: `<p>Para entrar al buzón del taller, abre este enlace (<b>caduca en 2 minutos</b>):</p>
 <p><a href="${url}">${url}</a></p>
 <p style="color:#666">Si no lo has pedido tú, ignora este correo.</p>`,
   });

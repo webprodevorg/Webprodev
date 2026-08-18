@@ -52,11 +52,11 @@ export function nuevoSecretHex(): string {
   return randomBytes(32).toString("hex");
 }
 
-/* ══ Magic link (v3.94.46): enlace de un solo uso, 10 min ══
+/* ══ Magic link (v3.94.47): enlace de un solo uso, 2 min ══
    Token firmado con HMAC: {tipo:"magic", exp, nonce}. Sin estado en BD:
    la expiración corta + firma lo hacen seguro para un buzón de un solo
    usuario. No viaja por el chat; solo al correo de Gerard. */
-const MAGIC_MS = 10 * 60_000;
+const MAGIC_MS = 2 * 60_000;
 
 export function crearMagicToken(): string {
   const payload = b64u(JSON.stringify({ tipo: "magic", exp: Date.now() + MAGIC_MS, nonce: randomBytes(16).toString("hex") }));

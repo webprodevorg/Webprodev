@@ -140,7 +140,7 @@ export default function MailApp() {
     const r = await fetch("/api/mail/magic", { method: "POST" });
     if (r.status === 429) { setErrorLogin("Espera un poco antes de pedir otro enlace."); return; }
     if (!r.ok) { setErrorLogin("No se pudo enviar el enlace."); return; }
-    setAviso("Revisa tu correo: enlace de 10 minutos enviado.");
+    setAviso("Revisa tu correo: enlace de 2 minutos enviado.");
   };
 
   const salir = async () => {
@@ -247,7 +247,7 @@ export default function MailApp() {
           </button>
           <button type="button" onClick={pedirMagicLink}
             className="lbl mt-5 block text-mute underline-offset-4 transition-colors hover:text-carmin hover:underline">
-            o enviarme un enlace al correo (10 min) ↗
+            o enviarme un enlace al correo (2 min) ↗
           </button>
         </form>
       </main>
