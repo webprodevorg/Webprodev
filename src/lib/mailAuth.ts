@@ -51,3 +51,32 @@ export function passwordOk(pass: string): boolean {
 export function nuevoSecretHex(): string {
   return randomBytes(32).toString("hex");
 }
+
+/* ══ Magic link (v3.94.46): enlace de un solo uso, 10 min ══
+   Token firmado con HMAC: {tipo:"magic", exp, nonce}. Sin estado en BD:
+   la expiración corta + firma lo hacen seguro para un buzón de un solo
+   usuario. No viaja por el chat; solo al correo de Gerard. */
+const MAGIC_MS = 10 * 60_000;
+
+export function crearMagicToken(): string {
+  const payload = b64u(JSON.stringify({ tipo: "magic", exp: Date.now() + MAGIC_MS, nonce: randomBytes(16).toString("hex") }));
+  const sig = createHmac("sha256", SECRET).update(payload).digest("hex");
+  return `${payload}.${sig}`;
+}
+
+export function magicTokenValido(token: string | undefined): boolean {
+  if (!token || !SECRET) return false;
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) return false;
+  const esperado = createHmac("sha256", SECRET).update(payload).digest("hex");
+  const a = Buffer.from(sig, "utf8");
+  const b = Buffer.from(esperado, "utf8");
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
+  try {
+    const { tipo, exp } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return tipo === "magic" && typeof exp === "number" && exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
