@@ -14,8 +14,9 @@ const GERARD = process.env.GERARD_EMAIL ?? "webprodev.eu@gmail.com";
 
 function firmaOk(raw: string, id: string, ts: string, sig: string): boolean {
   if (!SECRET || !sig.startsWith("v1,")) return false;
-  const key = Buffer.from(SECRET, "base64");
-  const esperado = createHmac("sha256", key).update(`${id}.${ts}.${raw}`).digest("base64");
+  // svix: la clave HMAC es el secret TAL CUAL (string "whsec_…"), sin
+  // base64-decode. (v3.94.41: corregido — antes hacía Buffer.from(secret,"base64").)
+  const esperado = createHmac("sha256", SECRET).update(`${id}.${ts}.${raw}`).digest("base64");
   const a = Buffer.from(sig.slice(3), "utf8");
   const b = Buffer.from(esperado, "utf8");
   return a.length === b.length && timingSafeEqual(a, b);
