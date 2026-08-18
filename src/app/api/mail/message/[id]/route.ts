@@ -13,8 +13,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const m = await getMensaje(id);
   if (!m) return NextResponse.json({ error: "no mensaje" }, { status: 404 });
 
-  // si aún no tenemos el cuerpo y es un recibido → descargar de Resend bajo demanda
-  if (!m.cuerpo_html && !m.cuerpo_text && m.resend_email_id) {
+  // si aún no tenemos el cuerpo y es un recibido → descargar de Resend bajo demanda.
+  // OJO (v3.94.42): los mensajes de Forward Email ya traen el cuerpo en el webhook;
+  // su "resend_email_id" es un hash hex de 32 chars (no un UUID de Resend) → no llamar.
+  const esResend = !!m.resend_email_id && /^[0-9a-f]{8}-[0-9a-f]{4}-/.test(m.resend_email_id);
+  if (!m.cuerpo_html && !m.cuerpo_text && esResend && m.resend_email_id) {
     const em = await getEmailResend(m.resend_email_id);
     if (em) {
       await guardarCuerpo(m.id, em.html, em.text);
