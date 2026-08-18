@@ -54,6 +54,10 @@ export async function insertarRecibido(m: {
   const r = await q<{ id: string }[]>("mail_messages?select=id", {
     method: "POST",
     body: JSON.stringify({ ...m, carpeta: m.carpeta ?? "recibidos", leido: false }),
+    // FIX v3.94.43: sin Prefer: return=representation, PostgREST responde 201
+    // con body vacío y la fila se crea pero nunca se sabe su id → el cuerpo
+    // de los correos entrantes no se guardaba.
+    headers: { Prefer: "return=representation" },
   });
   return r?.[0] ?? null;
 }

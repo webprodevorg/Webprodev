@@ -1,0 +1,87 @@
+// ══ Webhook de Forward Email → buzón Supabase (v3.94.42/43) ══
+// Plan B: la recepción del dominio sale de Amazon SES (donde se perdía)
+// y pasa a Forward Email (gratis, con webhook). Este endpoint recibe el
+// JSON de mailparser: {html, text, from, subject, messageId, attachments[]}.
+// Verificación de origen: PTR inverso de la IP → debe ser mx1/mx2.forwardemail.net.
+import { NextRequest, NextResponse } from "next/server";
+import { reverse } from "node:dns/promises";
+import { insertarRecibido, guardarCuerpo, guardarAdjunto } from "@/lib/mailDb";
+
+export const maxDuration = 60;
+
+async function origenValido(req: NextRequest): Promise<boolean> {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (!ip) return false;
+  try {
+    const hosts = await reverse(ip);
+    return hosts.some((h) => h.toLowerCase().endsWith("forwardemail.net"));
+  } catch {
+    return false;
+  }
+}
+
+type AdjFE = {
+  filename?: string;
+  contentType?: string;
+  size?: number;
+  content?: { type?: string; data?: number[] };
+};
+
+export async function POST(req: NextRequest) {
+  if (!(await origenValido(req))) {
+    return NextResponse.json({ error: "origen inválido" }, { status: 401 });
+  }
+  const p = await req.json().catch(() => null);
+  if (!p) return NextResponse.json({ error: "json inválido" }, { status: 400 });
+
+  const messageId = String(p.messageId ?? `fe-${Date.now()}`);
+  const fromObj = p.from?.value?.[0] ?? {};
+  const fromEmail: string =
+    fromObj.address ??
+    String(p.from?.text ?? "")
+      .split("<")[1]?.replace(">", "")
+      .trim() ??
+    "";
+  const fromName: string =
+    fromObj.name ??
+    String(p.from?.text ?? fromEmail).split("<")[0].trim().replace(/^"|"$/g, "") ??
+    fromEmail;
+  const toEmail: string = Array.isArray(p.recipients)
+    ? String(p.recipients[0])
+    : String(p.to ?? "hola@webprodev.eu");
+  const subject = String(p.subject ?? "(sin asunto)");
+  const html = typeof p.html === "string" ? p.html : null;
+  const text = typeof p.text === "string" ? p.text : null;
+  const recibidoAt = p.date ? new Date(p.date).toISOString() : new Date().toISOString();
+
+  // idempotencia: messageId va a la columna unique resend_email_id
+  const fila = await insertarRecibido({
+    resend_email_id: messageId,
+    from_email: fromEmail,
+    from_name: fromName,
+    to_email: toEmail,
+    subject,
+    message_id: messageId,
+    recibido_at: recibidoAt,
+  });
+  if (!fila) return NextResponse.json({ ok: true }); // duplicado
+
+  await guardarCuerpo(fila.id, html, text);
+
+  for (const a of (p.attachments ?? []) as AdjFE[]) {
+    if (!a?.content?.data?.length) continue;
+    if (a.size && a.size > 8 * 1024 * 1024) continue; // límite 8 MB en el buzón
+    const buf = Buffer.from(a.content.data);
+    await guardarAdjunto({
+      message_id: fila.id,
+      resend_attachment_id: `fe-${a.filename ?? "adj"}-${a.size ?? buf.length}`,
+      filename: a.filename ?? "adjunto",
+      content_type: a.contentType ?? "application/octet-stream",
+      size: a.size ?? buf.length,
+      data: buf.toString("base64"),
+    });
+  }
+
+  // 200 siempre: si no, Forward Email reintenta el webhook (y retiene el correo)
+  return NextResponse.json({ ok: true });
+}
