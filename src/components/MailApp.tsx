@@ -1,7 +1,10 @@
 "use client";
-/* ══ Buzón WebProDev — /mail (v3.94.40) ══
-   Diseño 06: la imprenta × editorial × silencio. App privada, solo ES,
-   no indexada. Backend: /api/mail/* con cookie HttpOnly firmada. */
+/* ══ Buzón WebProDev — /mail (v3.94.45) ══
+   Diseño 06: la imprenta × editorial × silencio, ahora responsive:
+   · móvil  (<768px): una columna — lista ↔ lectura con volver.
+   · tablet (768-1100px): dos columnas — lista + lectura, carpetas en pestañas.
+   · pc     (>1100px): tres columnas — carpetas · lista · lectura.
+   Fase 3: Aurora (NVIDIA omni) lee el correo y propone resumen + borrador. */
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Adj = { id: string; filename: string; content_type: string | null; size: number | null };
@@ -11,6 +14,10 @@ type Msg = {
   cuerpo_text: string | null; message_id: string | null; leido: boolean;
   recibido_at: string | null; created_at: string; adjuntos?: Adj[];
 };
+type Aurora = {
+  resumen: string; clasificacion: string; urgencia: string;
+  siguiente_paso: string; borrador: string;
+};
 
 const CARPETAS = [
   { k: "recibidos", t: "Recibidos" },
@@ -18,6 +25,15 @@ const CARPETAS = [
   { k: "borradores", t: "Borradores" },
   { k: "papelera", t: "Papelera" },
 ] as const;
+
+const CLASIF_LABEL: Record<string, string> = {
+  lead_caliente: "lead caliente",
+  lead_frio: "lead frío",
+  consulta: "consulta",
+  proveedor: "proveedor",
+  otro: "otro",
+};
+const URG_LABEL: Record<string, string> = { alta: "urgente", media: "normal", baja: "sin prisa" };
 
 function sanitiza(html: string): string {
   return html
@@ -53,6 +69,8 @@ export default function MailApp() {
   const [adjSubir, setAdjSubir] = useState<{ content: string; filename: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [vista, setVista] = useState<"lista" | "lectura">("lista");
+  const [aurora, setAurora] = useState<{ estado: "idle" | "cargando" | "ok" | "error"; data?: Aurora }>({ estado: "idle" });
 
   const avisar = (t: string) => { setAviso(t); setTimeout(() => setAviso(""), 3500); };
 
@@ -64,7 +82,7 @@ export default function MailApp() {
         setSesion(true);
         return r.json();
       })
-      .then((d) => { if (d?.mensajes) { setMsgs(d.mensajes); setSel(null); setModo("leer"); } })
+      .then((d) => { if (d?.mensajes) { setMsgs(d.mensajes); setSel(null); setModo("leer"); setVista("lista"); } })
       .catch(() => setSesion(false));
   }, []);
 
@@ -77,6 +95,8 @@ export default function MailApp() {
     setCarpeta(c);
     setModo("leer");
     setSel(null);
+    setAurora({ estado: "idle" });
+    setVista("lista");
     if (abrirId) {
       const m = (d.mensajes ?? []).find((x: Msg) => x.id === abrirId);
       if (m) abrir(m);
@@ -87,11 +107,12 @@ export default function MailApp() {
   const abrir = async (m: Msg) => {
     setModo("leer");
     setSel(m);
+    setAurora({ estado: "idle" });
+    setVista("lectura");
     if (m.carpeta === "recibidos" && !m.leido) {
       fetch(`/api/mail/estado/${m.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "read" }) });
       setMsgs((xs) => xs.map((x) => (x.id === m.id ? { ...x, leido: true } : x)));
     }
-    // cuerpo completo (bajo demanda)
     const r = await fetch(`/api/mail/message/${m.id}`);
     if (r.ok) {
       const d = await r.json();
@@ -184,7 +205,22 @@ export default function MailApp() {
     });
   };
 
-  /* ══ pantalla de login ══ */
+  const pedirAurora = async (m: Msg) => {
+    setAurora({ estado: "cargando" });
+    try {
+      const r = await fetch("/api/mail/aurora", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: m.id }),
+      });
+      if (!r.ok) { setAurora({ estado: "error" }); return; }
+      const d = await r.json();
+      setAurora({ estado: "ok", data: d.aurora });
+    } catch {
+      setAurora({ estado: "error" });
+    }
+  };
+
+  /* ══ login ══ */
   if (sesion === false) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-paper px-6 text-ink">
@@ -204,67 +240,83 @@ export default function MailApp() {
       </main>
     );
   }
-
   if (sesion === null) {
     return <main className="flex min-h-screen items-center justify-center bg-paper text-mute"><p className="lbl">abriendo…</p></main>;
   }
 
   const mSel = sel;
+  const hoy = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 
   return (
-    <main className="flex h-screen flex-col bg-paper text-ink">
-      {/* cabecera */}
-      <header className="flex items-baseline justify-between border-b border-ink/20 px-8 pb-3 pt-6 md:px-12">
-        <div>
-          <p className="font-serif text-xl">WebProDev <em className="italic text-carmin">correo</em></p>
-          <p className="lbl mt-1 text-mute/70">hecho a mano · cardedeu</p>
+    <main className="flex h-dvh flex-col bg-paper text-ink">
+      {/* ══ cabecera ══ */}
+      <header className="flex items-center justify-between gap-4 border-b border-ink/20 px-5 pb-3 pt-5 md:px-10">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            onClick={() => setVista("lista")}
+            className={`lbl -ml-1 rounded-full px-3 py-1.5 text-carmin transition-opacity md:hidden ${vista === "lectura" ? "" : "pointer-events-none opacity-0"}`}
+            aria-label="volver a la lista"
+          >
+            ← lista
+          </button>
+          <div className="min-w-0">
+            <p className="truncate font-serif text-lg leading-tight md:text-xl">WebProDev <em className="italic text-carmin">correo</em></p>
+            <p className="lbl mt-0.5 hidden text-[9px] text-mute/70 sm:block">hecho a mano · cardedeu</p>
+          </div>
         </div>
-        <div className="flex items-center gap-6">
-          <span className="lbl hidden text-mute/60 md:block">18 de agosto · buzón privado</span>
+        <div className="flex shrink-0 items-center gap-4 md:gap-6">
+          <span className="lbl hidden text-mute/60 md:block">{hoy} · buzón privado</span>
           <a href="/" className="lbl text-mute transition-colors hover:text-carmin">← la web</a>
           <button onClick={salir} className="lbl text-mute transition-colors hover:text-carmin">salir</button>
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[190px_360px_1fr]">
-        {/* carpetas — la imprenta */}
-        <aside className="hidden flex-col gap-1 overflow-y-auto border-r border-ink/15 px-4 py-8 md:flex">
-          {CARPETAS.map((c) => {
-            const n = c.k === carpeta ? msgs.length : 0;
-            return (
-              <button key={c.k} onClick={() => cargar(c.k)}
-                className={`lbl flex items-center justify-between rounded-lg px-4 py-3 text-left transition-colors ${carpeta === c.k ? "bg-carmin/10 text-carmin" : "text-mute hover:bg-carmin/5 hover:text-ink"}`}>
-                <span>{c.t}</span>
-                <span className="font-mono text-[11px]">{c.k === carpeta ? n : ""}</span>
-              </button>
-            );
-          })}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[210px_390px_1fr]">
+        {/* ══ carpetas — pc ══ */}
+        <aside className="hidden flex-col gap-1 overflow-y-auto border-r border-ink/15 px-4 py-8 lg:flex">
+          {CARPETAS.map((c) => (
+            <button key={c.k} onClick={() => cargar(c.k)}
+              className={`lbl flex items-center justify-between rounded-lg px-4 py-3 text-left transition-colors ${carpeta === c.k ? "bg-carmin/10 text-carmin" : "text-mute hover:bg-carmin/5 hover:text-ink"}`}>
+              <span>{c.t}</span>
+              <span className="font-mono text-[11px]">{c.k === carpeta ? msgs.length : ""}</span>
+            </button>
+          ))}
           <div className="mt-auto border-t border-ink/15 pt-4">
             <p className="lbl text-mute/60">entrada</p>
-            <p className="mt-1 font-mono text-xs text-mute">hola@webprodev.eu</p>
+            <p className="mt-1 break-all font-mono text-xs text-mute">hola@webprodev.eu</p>
           </div>
         </aside>
 
-        {/* lista — sumario */}
-        <section className="flex min-h-0 flex-col border-r border-ink/15">
-          <div className="flex items-baseline justify-between px-6 pb-3 pt-6">
+        {/* ══ lista ══ */}
+        <section className={`flex min-h-0 flex-col border-r border-ink/15 ${vista === "lectura" ? "hidden md:flex" : ""}`}>
+          {/* pestañas de carpetas — móvil y tablet */}
+          <div className="flex gap-1 overflow-x-auto border-b border-ink/15 px-3 py-2 lg:hidden">
+            {CARPETAS.map((c) => (
+              <button key={c.k} onClick={() => cargar(c.k)}
+                className={`lbl shrink-0 rounded-full px-4 py-2 transition-colors ${carpeta === c.k ? "bg-carmin/10 text-carmin" : "text-mute hover:text-ink"}`}>
+                {c.t}
+                {c.k === carpeta && msgs.length > 0 ? ` · ${msgs.length}` : ""}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-baseline justify-between px-5 pb-3 pt-5 md:px-7">
             <h2 className="lbl text-ink">{CARPETAS.find((c) => c.k === carpeta)?.t}</h2>
             <span className="lbl text-mute/60">{msgs.length} mensajes</span>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto pb-10">
             {cargando && <p className="lbl px-6 py-6 text-mute/60">cargando…</p>}
             {!cargando && msgs.length === 0 && <p className="lbl px-6 py-6 italic text-mute/50">— vacío —</p>}
             {msgs.map((m, i) => (
               <button key={m.id} onClick={() => abrir(m)}
-                className={`block w-full border-t border-ink/10 px-6 py-4 text-left transition-colors hover:bg-paper/60 ${mSel?.id === m.id ? "bg-paper shadow-[inset_2px_0_0_rgb(var(--carmin))]" : ""}`}>
+                className={`block w-full border-t border-ink/10 px-5 py-4 text-left transition-colors hover:bg-paper/60 md:px-7 ${mSel?.id === m.id ? "bg-paper shadow-[inset_2px_0_0_rgb(var(--carmin))]" : ""}`}>
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="lbl flex items-center gap-2 text-mute">
-                    {m.carpeta === "recibidos" && !m.leido && <i className="h-1.5 w-1.5 rounded-full bg-carmin" />}
-                    {m.from_name || m.from_email || m.to_email}
+                  <span className="lbl flex items-center gap-2 truncate text-mute">
+                    {m.carpeta === "recibidos" && !m.leido && <i className="h-1.5 w-1.5 shrink-0 rounded-full bg-carmin" />}
+                    <span className="truncate">{m.from_name || m.from_email || m.to_email}</span>
                   </span>
-                  <span className="font-mono text-[10px] text-mute/50">{fecha(m.recibido_at || m.created_at)}</span>
+                  <span className="shrink-0 font-mono text-[10px] text-mute/50">{fecha(m.recibido_at || m.created_at)}</span>
                 </span>
-                <span className={`mt-1 block font-serif text-[17px] leading-snug ${!m.leido && m.carpeta === "recibidos" ? "font-semibold not-italic" : "italic"}`}>
+                <span className={`mt-1 block font-serif text-[17px] leading-snug md:text-[18px] ${!m.leido && m.carpeta === "recibidos" ? "font-semibold not-italic" : "italic"}`}>
                   {m.subject || "(sin asunto)"}
                 </span>
                 <span className="mt-0.5 block truncate font-mono text-xs text-mute/60">
@@ -275,10 +327,10 @@ export default function MailApp() {
           </div>
         </section>
 
-        {/* lectura / redactar */}
-        <section className="min-h-0 overflow-y-auto">
+        {/* ══ lectura / redactar ══ */}
+        <section className={`min-h-0 overflow-y-auto ${vista === "lista" ? "hidden md:block" : ""}`}>
           {modo === "redactar" ? (
-            <div className="mx-auto max-w-2xl px-8 py-12">
+            <div className="mx-auto max-w-2xl px-5 py-10 md:px-10">
               <p className="lbl text-mute/60">nuevo mensaje</p>
               <input value={red.para} onChange={(e) => setRed({ ...red, para: e.target.value })} placeholder="para — nombre@clinica.com"
                 className="mt-8 w-full border-b border-ink/20 bg-transparent pb-3 font-mono text-sm text-ink placeholder:text-mute/50 focus:border-carmin focus:outline-none" />
@@ -296,7 +348,7 @@ export default function MailApp() {
                   ))}
                 </div>
               )}
-              <div className="mt-10 flex flex-wrap items-center gap-6">
+              <div className="mt-10 flex flex-wrap items-center gap-5">
                 <button onClick={() => enviarNuevo(false)} disabled={enviando}
                   className="lbl rounded-full bg-ink px-7 py-3 text-paper transition-colors hover:bg-ink/85 disabled:opacity-50 dark:bg-nink dark:text-night">
                   {enviando ? "enviando…" : "enviar ↗"}
@@ -308,14 +360,15 @@ export default function MailApp() {
               </div>
             </div>
           ) : !mSel ? (
-            <div className="flex h-full items-center justify-center">
-              <p className="lbl italic text-mute/50">selecciona un mensaje</p>
+            <div className="flex h-full items-center justify-center px-6">
+              <p className="lbl text-center italic text-mute/50">selecciona un mensaje</p>
             </div>
           ) : (
-            <article className="mx-auto max-w-2xl px-8 py-12">
-              <div className="flex items-baseline justify-between gap-4">
+            <article className="mx-auto max-w-2xl px-5 py-10 md:px-10">
+              {/* acciones superiores */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="lbl text-mute/60">{mSel.carpeta} · {fecha(mSel.recibido_at || mSel.created_at)}</p>
-                <div className="flex gap-5">
+                <div className="flex flex-wrap gap-4">
                   {mSel.carpeta === "recibidos" && (
                     <button onClick={() => responder(mSel)} className="lbl text-carmin transition-opacity hover:opacity-70">↩ responder</button>
                   )}
@@ -332,36 +385,89 @@ export default function MailApp() {
                 </div>
               </div>
 
-              <h1 className="mt-8 font-serif text-[32px] leading-tight">{mSel.subject || "(sin asunto)"}</h1>
+              <h1 className="mt-8 font-serif text-2xl leading-tight md:text-[32px]">{mSel.subject || "(sin asunto)"}</h1>
               <p className="mt-4 font-mono text-xs leading-loose text-mute">
                 <b className="font-semibold text-ink">{mSel.from_name || mSel.from_email}</b>
                 {mSel.from_email ? ` · ${mSel.from_email}` : ""}<br />
                 para {mSel.to_email || "—"}
               </p>
 
-              <div className="mt-10 border-t border-ink/10 pt-8">
+              {/* cuerpo */}
+              <div className="mt-8 border-t border-ink/10 pt-7">
                 {mSel.cuerpo_html ? (
-                  <div className="mail-body font-serif text-[16px] leading-[1.9]" dangerouslySetInnerHTML={{ __html: sanitiza(mSel.cuerpo_html) }} />
+                  <div className="mail-body font-serif text-[15px] leading-[1.85] md:text-[16px] md:leading-[1.9]" dangerouslySetInnerHTML={{ __html: sanitiza(mSel.cuerpo_html) }} />
                 ) : (
-                  <div className="mail-body whitespace-pre-wrap font-serif text-[16px] leading-[1.9]">{mSel.cuerpo_text || "…"}</div>
+                  <div className="mail-body whitespace-pre-wrap font-serif text-[15px] leading-[1.85] md:text-[16px] md:leading-[1.9]">{mSel.cuerpo_text || "…"}</div>
                 )}
               </div>
 
+              {/* adjuntos */}
               {mSel.adjuntos && mSel.adjuntos.length > 0 && (
-                <div className="mt-10 flex flex-col gap-2">
+                <div className="mt-8 flex flex-col gap-2">
                   {mSel.adjuntos.map((a) => (
                     <button key={a.id} onClick={() => descargarAdj(a.id, a.filename)}
-                      className="flex w-fit items-center gap-3 rounded-lg border border-ink/20 px-4 py-3 transition-colors hover:border-carmin">
+                      className="flex w-fit max-w-full items-center gap-3 rounded-lg border border-ink/20 px-4 py-3 transition-colors hover:border-carmin">
                       <span>▤</span>
-                      <span className="font-mono text-xs">{a.filename}</span>
+                      <span className="truncate font-mono text-xs">{a.filename}</span>
                       <span className="font-mono text-[10px] text-mute/60">{a.size ? `${Math.round(a.size / 1024)} KB` : ""} · descargar ↓</span>
                     </button>
                   ))}
                 </div>
               )}
 
+              {/* ══ AURORA — Fase 3 ══ */}
+              {mSel.carpeta === "recibidos" && (
+                <div className="mt-10 border-t border-ink/10 pt-7">
+                  {aurora.estado === "idle" && (
+                    <button onClick={() => pedirAurora(mSel)}
+                      className="lbl flex items-center gap-2 rounded-full border border-carmin/40 px-5 py-2.5 text-carmin transition-colors hover:bg-carmin/10">
+                      ✦ Aurora — leer el correo por ti
+                    </button>
+                  )}
+                  {aurora.estado === "cargando" && (
+                    <div className="flex items-center gap-3">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-carmin" />
+                      <p className="lbl text-mute">Aurora está leyendo…</p>
+                    </div>
+                  )}
+                  {aurora.estado === "error" && (
+                    <div className="flex items-center gap-4">
+                      <p className="lbl text-carmin">Aurora no ha podido leerlo ahora.</p>
+                      <button onClick={() => pedirAurora(mSel)} className="lbl text-mute underline-offset-4 hover:underline">reintentar</button>
+                    </div>
+                  )}
+                  {aurora.estado === "ok" && aurora.data && (
+                    <div className="rounded-xl border border-carmin/25 bg-carmin/5 p-5 md:p-6">
+                      <p className="lbl flex items-center gap-2 text-carmin">✦ Aurora · lectura del taller</p>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <span className="lbl rounded-full border border-carmin/30 px-3 py-1 text-carmin">{CLASIF_LABEL[aurora.data.clasificacion] ?? aurora.data.clasificacion}</span>
+                        <span className={`lbl rounded-full border px-3 py-1 ${aurora.data.urgencia === "alta" ? "border-carmin bg-carmin/10 text-carmin" : "border-ink/20 text-mute"}`}>{URG_LABEL[aurora.data.urgencia] ?? aurora.data.urgencia}</span>
+                      </div>
+                      <p className="mt-4 font-serif text-[15px] leading-relaxed">{aurora.data.resumen}</p>
+                      {aurora.data.siguiente_paso && (
+                        <p className="mt-3 font-mono text-xs leading-relaxed text-mute"><b className="text-ink">siguiente paso:</b> {aurora.data.siguiente_paso}</p>
+                      )}
+                      {aurora.data.borrador && (
+                        <div className="mt-5 border-t border-carmin/20 pt-4">
+                          <p className="lbl text-mute/70">borrador propuesto</p>
+                          <div className="mt-3 whitespace-pre-wrap font-serif text-[14.5px] leading-relaxed">{aurora.data.borrador}</div>
+                          <div className="mt-4 flex flex-wrap gap-4">
+                            <button onClick={() => { setRespHtml(aurora.data!.borrador); setModo("responder"); setTimeout(() => textareaRef.current?.focus(), 60); }}
+                              className="lbl rounded-full bg-carmin px-5 py-2.5 text-paper transition-opacity hover:opacity-85">
+                              usar borrador
+                            </button>
+                            <button onClick={() => pedirAurora(mSel)} className="lbl text-mute transition-colors hover:text-carmin">regenerar</button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ══ responder ══ */}
               {modo === "responder" && (
-                <div className="mt-12 border-t border-ink/10 pt-8">
+                <div className="mt-10 border-t border-ink/10 pt-8">
                   <p className="lbl text-mute/60">responder a {mSel.from_email}</p>
                   <textarea ref={textareaRef} value={respHtml} onChange={(e) => setRespHtml(e.target.value)} rows={8}
                     className="mt-4 w-full resize-none bg-transparent font-mono text-[13.5px] leading-relaxed text-ink placeholder:text-mute/50 focus:outline-none"
@@ -376,7 +482,7 @@ export default function MailApp() {
                       ))}
                     </div>
                   )}
-                  <div className="mt-6 flex items-center gap-6">
+                  <div className="mt-6 flex flex-wrap items-center gap-5">
                     <button onClick={enviarRespuesta} disabled={enviando}
                       className="lbl rounded-full bg-carmin px-7 py-3 text-paper transition-opacity hover:opacity-85 disabled:opacity-50">
                       {enviando ? "enviando…" : "enviar respuesta ↗"}
