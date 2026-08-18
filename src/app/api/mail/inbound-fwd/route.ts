@@ -1,66 +1,81 @@
-// ══ Webhook de Forward Email: correo entrante → buzón Supabase (v3.94.42) ══
-// Plan B de recepción (auditoría del buzón): el MX de SES se pierde en una
-// regla ajena, así que la RECEPCIÓN pasa a Forward Email (free, webhooks).
-// El ENVÍO sigue por Resend intacto (send.* no se toca).
-// Payload de Forward Email: JSON con {envelope, from, to, subject, text,
-// html, attachments:[{filename, contentType, content(base64), size}], ...}.
-// El endpoint se protege con un token en la query (?token=MAIL_FWD_TOKEN).
+// ══ Alias del webhook de Forward Email (v3.94.42b) ══
+// Algunas configuraciones apuntan aquí; el manejo real vive en
+// /api/mail/inbound (dual FE+Resend). Este alias reutiliza la misma lógica.
 import { NextRequest, NextResponse } from "next/server";
-import { insertarRecibido, guardarCuerpo, guardarAdjunto, getMensajePorResendId } from "@/lib/mailDb";
+import { insertarRecibido, guardarCuerpo, guardarAdjunto } from "@/lib/mailDb";
 
-export const maxDuration = 60;
+const FE_KEY = process.env.MAIL_WEBHOOK_KEY ?? "";
 
-const TOKEN = process.env.MAIL_FWD_TOKEN ?? "";
-
-function nombreDe(raw: string): string {
-  if (!raw) return "";
-  return raw.includes("<") ? raw.split("<")[0].trim().replace(/^"|"$/g, "") : raw.split("@")[0];
-}
-function emailDe(raw: string): string {
-  if (!raw) return "";
-  return raw.includes("<") ? raw.split("<")[1].replace(">", "").trim() : raw.trim();
+function desglosaFrom(fromRaw: string): { name: string; email: string } {
+  if (fromRaw.includes("<")) {
+    const name = fromRaw.split("<")[0].trim().replace(/^"|"$/g, "") || fromRaw;
+    const email = fromRaw.split("<")[1].replace(">", "").trim();
+    return { name, email };
+  }
+  return { name: fromRaw, email: fromRaw };
 }
 
 export async function POST(req: NextRequest) {
-  const t = req.nextUrl.searchParams.get("token");
-  if (!TOKEN || t !== TOKEN) return NextResponse.json({ error: "no" }, { status: 401 });
+  if (req.nextUrl.searchParams.get("key") !== FE_KEY || !FE_KEY) {
+    return NextResponse.json({ error: "no autorizado" }, { status: 401 });
+  }
+  const ct = req.headers.get("content-type") ?? "";
+  let d: Record<string, unknown>;
+  if (ct.includes("application/json")) {
+    d = await req.json();
+  } else {
+    const sp = new URLSearchParams(await req.text());
+    d = Object.fromEntries(sp.entries());
+  }
+  if (!d || !d.from || !d.to) return NextResponse.json({ error: "bad" }, { status: 400 });
 
-  const b = await req.json().catch(() => null);
-  if (!b) return NextResponse.json({ error: "bad json" }, { status: 400 });
-
-  const toRaw = Array.isArray(b.to) ? b.to[0] : String(b.to ?? "hola@webprodev.eu");
-  const fromRaw = String(b.from ?? "");
-  const subject = String(b.subject ?? "(sin asunto)");
-  const emailId = String(b.messageId ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-
-  const fila = await insertarRecibido({
-    resend_email_id: emailId, // usamos la columna existente para el id único (el messageId)
-    from_email: emailDe(fromRaw),
-    from_name: nombreDe(fromRaw),
-    to_email: toRaw,
-    subject,
-    message_id: emailId,
-    recibido_at: b.date ? new Date(b.date).toISOString() : new Date().toISOString(),
-  });
-
-  if (!fila) return NextResponse.json({ ok: true }); // duplicado
-
-  await guardarCuerpo(fila.id, b.html ?? null, b.text ?? null);
-
-  for (const a of Array.isArray(b.attachments) ? b.attachments : []) {
-    if (!a?.filename || !a?.content) continue;
-    const buf = Buffer.from(String(a.content), "base64");
-    if (buf.length > 6 * 1024 * 1024) continue;
-    await guardarAdjunto({
-      message_id: fila.id,
-      resend_attachment_id: String(a.filename),
-      filename: String(a.filename),
-      content_type: String(a.contentType ?? "application/octet-stream"),
-      size: a.size ?? buf.length,
-      data: buf.toString("base64"),
-    });
+  const emailId = String(d.id ?? `fe-${Date.now()}`);
+  const { name, email } = desglosaFrom(String(d.from));
+  const toRaw = Array.isArray(d.to) ? d.to[0] : String(d.to ?? "hola@webprodev.eu");
+  const subject = String(d.subject ?? "(sin asunto)");
+  const html = typeof d.html === "string" && d.html ? d.html : null;
+  const text = typeof d.text === "string" && d.text ? d.text : null;
+  let messageId: string | null = null;
+  if (typeof d.headers === "string") {
+    try {
+      const h = JSON.parse(d.headers);
+      messageId = h?.["message-id"] ?? h?.messageId ?? null;
+    } catch { /* ok */ }
   }
 
-  // Nota: la copia a Gmail la hace el propio Forward Email (alias hola@ → Gmail).
+  const fila = await insertarRecibido({
+    resend_email_id: emailId,
+    from_email: email,
+    from_name: name,
+    to_email: toRaw,
+    subject,
+    message_id: messageId ?? undefined,
+    recibido_at: new Date().toISOString(),
+  });
+  if (!fila) return NextResponse.json({ ok: true });
+
+  if (html || text) await guardarCuerpo(fila.id, html, text);
+
+  let atts: { path?: string; filename?: string; contentType?: string; size?: number }[] = [];
+  if (Array.isArray(d.attachments)) atts = d.attachments as typeof atts;
+  else if (typeof d.attachments === "string") {
+    try { atts = JSON.parse(d.attachments); } catch { /* ok */ }
+  }
+  for (const a of atts) {
+    if (!a?.path) continue;
+    try {
+      const buf = Buffer.from(await (await fetch(a.path)).arrayBuffer());
+      if (buf.length > 0 && buf.length < 6 * 1024 * 1024) {
+        await guardarAdjunto({
+          message_id: fila.id,
+          resend_attachment_id: a.path,
+          filename: a.filename ?? "adjunto",
+          content_type: a.contentType ?? "application/octet-stream",
+          size: a.size ?? buf.length,
+          data: buf.toString("base64"),
+        });
+      }
+    } catch { /* seguir */ }
+  }
   return NextResponse.json({ ok: true });
 }
