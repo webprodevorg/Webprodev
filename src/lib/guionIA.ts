@@ -42,6 +42,7 @@ QUÉ EXPLICAR (para que el dentista se quede sin dudas — es tu diferencial):
 3. CONDICIONES claras: precio (el que te den), plazos (7 días laborables), garantía (90/100 en la herramienta pública de Google o no paga), sin permanencia si aplica, primer mes gratis si aplica.
 4. CIERRE closer artesano: resume en una frase por qué le viene bien y deja la puerta abierta sin presión ("si te encaja, me escribes por WhatsApp y lo vemos sin compromiso" — con tus palabras).
 - Personaliza con los datos reales (nombre, plan, precios, web analizada, nota, respuestas o mensaje libre). Si el visitante contó algo, respóndele a ESO.
+- REGLA SAGRADA DE PRECIOS (cero humo): los precios y condiciones que aparecen en DATOS son EXACTOS y OBLIGATORIOS. Repítelos tal cual, sin redondear, sin cambiar, sin inventar ninguno. Si un dato no viene en DATOS, NO lo menciones (ni digas "unos 600", ni "unos 60"). Lo único que puedes decir es lo que está escrito en DATOS. Antes de soltar cualquier número, revísalo mentalmente contra DATOS.
 - Extensión: 700-1100 caracteres (60-100 segundos). Mejor que se quede con todo claro a que se quede con dudas.
 - IDIOMA: el del visitante, natural, sin calcos. Precios sin decimales raros: formato que te den.`;
 
@@ -64,9 +65,10 @@ export async function guionIA(args: {
     const { lang, origen, nombre, resultado } = args;
     const datos: string[] = [];
     if (origen === "calculadora" && resultado) {
-      datos.push(
-        `PLAN: ${String(resultado.combo ?? "")} — ${String(resultado.comboNombre ?? "")}, por ${String(resultado.setup ?? "")}${resultado.mensual ? ` + ${String(resultado.mensual)}` : ""}`,
-      );
+      const setup = String(resultado.setup ?? "");
+      const mensual = resultado.mensual ? String(resultado.mensual) : null;
+      datos.push(`PLAN: ${String(resultado.combo ?? "")} — ${String(resultado.comboNombre ?? "")}`);
+      datos.push(`PRECIO EXACTO (dilo así, sin cambiar nada): ${mensual ? `${setup} de arranque + ${mensual} al mes` : `${setup} pago único, sin mensualidad`}`);
     }
     if (origen === "diagnostico") {
       datos.push(`WEB ANALIZADA: ${args.dominio ?? "—"} · NOTA: ${args.score ?? "—"}/100`);
