@@ -12,12 +12,13 @@ export const EL_SITEKEY = "8e58fe8c-1a48-4f94-88ae-8e90b586a192";
 // Un solo intento por token (el token hCaptcha es de un solo uso).
 export const EL_MODELOS = ["eleven_v3"] as const;
 
-/** Voz por defecto según el idioma del visitante (v3.94.24):
-    español/catalán → Tony (peninsular, masculina — la más "Gerard");
-    resto → Christopher (la del widget, multilingüe). */
-export const EL_VOZ_DEFECTO: Record<string, string> = {
-  es: "851ejYcv2BoNPjrkw93G", // Tony — Expressive, Fast and Spontaneous (peninsular)
-  ca: "851ejYcv2BoNPjrkw93G", // Tony (habla catalán vía language_code)
+/** Voz(es) por defecto según el idioma del visitante (v3.94.48):
+    español/catalán → CASCADA: primero Raquel (la más realista según
+    Gerard), y si el flujo anónimo la rechaza (401), Christopher (widget,
+    la que siempre funciona). Resto → Christopher. */
+export const EL_VOZ_DEFECTO: Record<string, string | string[]> = {
+  es: ["1eHrpOW5l98cxiSRjbzJ", "G17SuINrv2H9FC6nvetn"], // Raquel → Christopher
+  ca: ["1eHrpOW5l98cxiSRjbzJ", "G17SuINrv2H9FC6nvetn"], // Raquel (vía language_code)
   en: "G17SuINrv2H9FC6nvetn", // Christopher
   it: "G17SuINrv2H9FC6nvetn",
   de: "G17SuINrv2H9FC6nvetn",
@@ -86,35 +87,40 @@ export async function tokenHCaptcha(timeoutMs = 20000): Promise<string | null> {
 }
 
 /** Genera el audio de ElevenLabs (flujo anónimo) con la voz y el idioma
-    dados. Prueba cada modelo (el más avanzado primero).
-    Devuelve el Blob MP3, el modelo, la voz y el error real si falla. */
+    dados. Acepta UNA voz o una CASCADA de voces (v3.94.48): si una voz
+    falla (p. ej. 401 de biblioteca), pide token fresco y prueba la
+    siguiente. Devuelve el Blob MP3, el modelo, la voz ganadora y el
+    error real si todas fallan. */
 export async function generaAudioEleven(
   texto: string,
   lang: string,
   token: string,
-  vozId: string,
+  vozId: string | string[],
 ): Promise<{ blob: Blob | null; modelo: string | null; voz: string; error?: string }> {
-  // Cada modelo con SU token fresco (el token es de un solo uso):
-  // v4 primero (el más nuevo); si falla, NUEVO token y v3.
+  const voces = Array.isArray(vozId) ? vozId : [vozId];
+  const errores: string[] = [];
   let tokenActual = token;
-  for (const modelo of EL_MODELOS) {
-    try {
-      const blob = await generaConModelo(texto, lang, tokenActual, vozId, modelo);
-      if (blob) return { blob, modelo, voz: vozId };
-      return { blob: null, modelo: null, voz: vozId, error: `${modelo}: 200 sin audio` };
-    } catch (e) {
-      const msg = e instanceof Error ? e.message.slice(0, 120) : String(e);
-      // si es el último modelo, devolver el error; si no, pedir token nuevo
-      if (modelo === EL_MODELOS[EL_MODELOS.length - 1]) {
-        return { blob: null, modelo: null, voz: vozId, error: `${modelo}: ${msg}` };
-      }
-      tokenActual = (await tokenHCaptcha(20000)) ?? "";
-      if (!tokenActual) {
-        return { blob: null, modelo: null, voz: vozId, error: `${modelo}: ${msg} · y no pude pedir otro token para ${EL_MODELOS[EL_MODELOS.length - 1]}` };
+
+  for (const voz of voces) {
+    for (const modelo of EL_MODELOS) {
+      try {
+        const blob = await generaConModelo(texto, lang, tokenActual, voz, modelo);
+        if (blob) return { blob, modelo, voz };
+        return { blob: null, modelo: null, voz, error: `${voz} ${modelo}: 200 sin audio` };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message.slice(0, 120) : String(e);
+        errores.push(`${voz} ${modelo}: ${msg}`);
+        // token fresco para el siguiente intento (el token es de un solo uso)
+        if (voz !== voces[voces.length - 1] || modelo !== EL_MODELOS[EL_MODELOS.length - 1]) {
+          tokenActual = (await tokenHCaptcha(20000)) ?? "";
+          if (!tokenActual) break;
+        }
       }
     }
+    // si nos quedamos sin token, no tiene sentido seguir
+    if (!tokenActual) break;
   }
-  return { blob: null, modelo: null, voz: vozId, error: "sin resultado" };
+  return { blob: null, modelo: null, voz: voces[0], error: errores.join(" · ") || "sin resultado" };
 }
 
 async function generaConModelo(texto: string, lang: string, token: string, vozId: string, modelo: string): Promise<Blob | null> {
@@ -124,7 +130,7 @@ async function generaConModelo(texto: string, lang: string, token: string, vozId
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        text: texto.slice(0, 900),
+        text: texto.slice(0, 1100),
         model_id: modelo,
         voice_settings: { speed: 1 },
         language_code: lang,
