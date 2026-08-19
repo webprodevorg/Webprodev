@@ -11,7 +11,7 @@ import { CAT_LABEL, type Informe } from "@/lib/audit";
 import { LANGS, type Lang } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const RL_LIMIT = 6;
 const RL_WINDOW = 10 * 60 * 1000;

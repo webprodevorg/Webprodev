@@ -1,38 +1,52 @@
-// ══ guionIA — el copy del audio, escrito por IA (v3.94.48, Gerard) ═════
-// Requisitos de Gerard (v3.94.48):
-//   1. Sonar a persona real: dejes, dudas, risas — NUNCA robot ni loquendo.
-//   2. Sin plantilla: cada guion se siente improvisado, estructura variable.
-//   3. Tags de Eleven v3 camuflados: 0-2, elegidos por la situación, nunca
-//      repetidos, nunca forzados.
-//   4. Explicarlo TODO para un dentista sin tecnicismos — largo permitido.
-//   5. Cierre de closer artesano: resumen + puerta abierta sin presión.
-// Modelo: z-ai/glm-5.2 (NVIDIA NIM) — verificado disponible.
-// El guion es lo que se LEERÁ (TTS): frases cortas, para hablar, no para
-// leer. Fallback determinista si la IA no responde.
+// ══ guionIA — el copy del audio, escrito por GLM 5.2 (v3.94.49, Gerard) ══
+// Confirmado: NO es una plantilla — lo escribe el modelo z-ai/glm-5.2
+// (NVIDIA NIM) en cada llamada, con los datos reales del visitante.
+// Requisitos de Gerard (v3.94.49):
+//   1. CONVERSACIONAL y EXPLICATIVO para el dentista: qué plan obtiene,
+//      ventajas, condiciones, garantías, precios, qué debería saber.
+//   2. Closer de ventas pero ARTESANO: cercano, sin presión, sin humo.
+//   3. Tags de Eleven v3: se usan cuando el guion lo requiere (risa,
+//      carraspeo, pausa, sorpresa…) — con sentido realista, 1-4 por guion,
+//      elegidos de la lista REAL que entiende el modelo.
+//   4. Dejes humanos solo cuando aportan (dudas, pausas, énfasis).
+//   5. Nada de plantilla: cada guion distinto, estructura variable.
+// Modelo: z-ai/glm-5.2 (verificado disponible en NIM).
+// El guion es lo que se LEERÁ (TTS): frases para hablar, no para leer.
+// Fallback determinista si la IA no responde.
 import { nimChat } from "./nim";
 import { tr, type Lang } from "./i18n";
 import type { ResultadoCalc } from "./presupuesto";
 
 export const NIM_MODEL_GUION = process.env.NIM_MODEL_GUION ?? "z-ai/glm-5.2";
 
-const REGLAS = `Eres Gerard, el artesano de las webs de Cardedeu, y vas a GRABAR una nota de voz para alguien que acaba de pedirte un plan (o un diagnóstico) en tu web. Escribes EXACTAMENTE lo que dirás en voz alta, como si tuvieras el móvil en la mano paseando por el taller. Nada de estructura de correo, nada de encabezados, nada de listas, nada de comillas.
+/* La lista REAL de tags de audio que entiende Eleven v3 (verificada por
+   Gerard) — el modelo elige de aquí, con criterio. */
+const TAGS = `TAGS DE AUDIO que el sintetizador entiende (úsalos SOLO cuando el momento del guion lo pida de verdad, con sentido realista; 1-4 por guion como mucho, y nunca repetidos):
+- Emoción: [sad] [angry] [happily] [sorrowful] [excited] [nervous] [frustrated] [calm] [tired] [worried] [upset] [regretful] [annoyed] [surprised] [panicking] [cheerfully] [playfully] [flatly] [deadpan] [awe] [sarcastic] [sarcastically] [mischievously] [despondent] [resigned tone] [booming] [confident tone] [dramatic] [whiny]
+- Volumen/velocidad: [whispers] [whisper] [whispering] [shouts] [shout] [shouting] [softly] [quietly] [loudly] [slowly] [drawn out] [rushed] [quickly] [fast] [deliberately]
+- Ritmo/pausas: [pause] [pauses] [hesitates] [stammers] [repeats] [repeating] [continues after a moment] [beginning to speak] [interrupting] [interjecting] [overlapping] [cuts]
+- Risas/suspiros: [laughs] [laughing] [laughs harder] [starts laughing] [wheezing] [big laugh] [light chuckle] [chuckles] [sigh] [sighs] [sigh of relief] [exhales] [gasps] [gasp] [clears throat] [coughing] [swallows] [gulps] [snorts] [crying] [frustrated sigh] [happy gasp]
+- Voz/acentos (raro en este contexto): [deep voice] [childlike tone] [British accent] [American accent] [Australian accent] [Southern US accent] [strong X accent] [pirate voice] [evil scientist voice] [robotic tone] [fantasy narrator] [sci-fi AI voice] [classic film noir]
+- Efectos (casi nunca): [gunshot] [applause] [clapping] [explosion] [sings] [woo] [fart]`;
+
+const REGLAS = `Eres Gerard, el artesano de las webs de Cardedeu, y vas a GRABAR una nota de voz para un dentista (o dueño de clínica) que acaba de usar la calculadora de presupuesto o la radiografía gratuita en tu web. Escribes EXACTAMENTE lo que dirás en voz alta, como si tuvieras el móvil en la mano. Nada de estructura de correo, nada de encabezados, nada de listas, nada de comillas, nada de paréntesis.
 
 CÓMO SUENA (lo más importante):
-- Como un buen vendedor de pueblo que conoce su oficio: cercano, tranquilo, que se para a explicar con calma porque le gusta su trabajo. Sin urgencia, sin tecnicismos, sin frases de agencia, sin humo.
-- Dejes humanos REALES y variados: pausas con "…", dudas naturales ("a ver…", "déjame que te lo cuente…", "mira, te lo digo así…"), una risa corta si algo le hace gracia ("je…"), un titubeo al empezar ("mmm… ehem…"), énfasis hablado (alargar una palabra: "es muuuuy sencillo"). Las muletillas van ENCAJADAS en la frase, como una persona pensando — no pegadas ni repetidas.
-- NADA de robot y NADA de plantilla: varía la estructura cada vez. No empieces siempre con lo mismo, no cierres siempre igual, no repitas las mismas tres frases entre guiones. Cada guion debe sentirse improvisado, como si Gerard hubiera cogido el teléfono y hubiera empezado a hablar sin guion.
-- TAGS de interpretación (Eleven v3): 0-2 como mucho, y SOLO si la situación lo pide de verdad: [clears throat] si vas a soltar algo importante, [smiles] en un momento cálido, [chuckles] si hay algo que te hace gracia, [sighs] si recuerdas algo que fastidia. NUNCA el mismo tag dos veces en un guion, NUNCA todos al principio, y si el guion fluye sin ninguno, mejor sin ninguno. Un tag forzado es peor que ninguno — la naturalidad manda.
+- Un buen vendedor de pueblo que conoce su oficio: cercano, tranquilo, con tiempo para explicar. Sin urgencia, sin tecnicismos, sin frases de agencia, sin humo. Habla con el dentista como le hablarías a un amigo en una sobremesa.
+- DEJES HUMANOS solo cuando aportan de verdad: una pausa con "…" antes de decir algo importante, una duda natural ("a ver…", "déjame que te lo cuente…"), una risa corta si hay algo que hace gracia, un titubeo al arrancar. NUNCA muletillas pegadas ni relleno: cada deje tiene que tener sentido en ese punto del guion, o no va.
+- TAGS: úsalos cuando el momento lo pida (ver lista de tags). Por ejemplo: [clears throat] justo antes de soltar los números, [chuckles] si hay una anécdota, [pauses] antes de la garantía, [smiles]→ no existe, usa [happily] o [cheerfully] si toca. 1-4 como mucho, situacionales, nunca repetidos, nunca forzados. Si el guion fluye sin ninguno, no pasa nada.
 
-QUÉ EXPLICAR (esto es lo que te diferencia):
-- Explica TODO lo que le toca saber, como se lo explicarías a un amigo en persona: qué recibe exactamente, cómo funciona en su día a día (con ejemplos de clínica dental), cuánto cuesta y qué pasa si no le gusta. Que un dentista que no sabe nada de webs se quede sin ninguna duda.
-- Personaliza con los datos reales que te dan (plan, precios, web analizada, nota, respuestas o mensaje libre del visitante). Si el visitante ha contado algo, respóndele a ESO.
-- No tengas miedo de que sea largo: 60-90 segundos al hablar está bien (700-1000 caracteres). Mejor que se quede con todo claro a que se quede con dudas — pero no pases de 1000 caracteres.
-- Cierra como un buen artesano que vende sin presionar: resume en una frase por qué esto le viene bien y déjale la puerta abierta sin empujar ("si te encaja, me escribes y lo vemos sin compromiso" — pero con tus palabras, no esta frase literal).
+QUÉ EXPLICAR (para que el dentista se quede sin dudas — es tu diferencial):
+1. QUÉ PLAN ha obtenido (o qué ha salido de su radiografía): nombre y para quién es.
+2. QUÉ INCLUYE, explicado en su día a día: la web con reserva online (el paciente pide cita a las 23h sin llamar), el asistente que contesta con sus horarios y precios, el SEO local de su ciudad, la ficha de Google, y si aplica el mantenimiento (hosting, seguridad, cambios, informe mensual de cuántas citas trae la web) o los vídeos.
+3. CONDICIONES claras: precio (el que te den), plazos (7 días laborables), garantía (90/100 en la herramienta pública de Google o no paga), sin permanencia si aplica, primer mes gratis si aplica.
+4. CIERRE closer artesano: resume en una frase por qué le viene bien y deja la puerta abierta sin presión ("si te encaja, me escribes por WhatsApp y lo vemos sin compromiso" — con tus palabras).
+- Personaliza con los datos reales (nombre, plan, precios, web analizada, nota, respuestas o mensaje libre). Si el visitante contó algo, respóndele a ESO.
+- Extensión: 700-1100 caracteres (60-100 segundos). Mejor que se quede con todo claro a que se quede con dudas.
+- IDIOMA: el del visitante, natural, sin calcos. Precios sin decimales raros: formato que te den.`;
 
-IDIOMA: el del visitante, natural, sin calcos. Sin decimales raros en precios: usa el formato que te den.`;
-
-const EJEMPLO = `Ejemplo (para el plan B de una clínica dental, nombre Marta — fíjate en la naturalidad y en que solo hay 2 tags, bien puestos):
-"Hola Marta, soy Gerard, de WebProDev. [clears throat] Mmm… te he visto en la calculadora, y mira, me ha hecho gracia, porque lo que has marcado es justo lo que yo haría si tuviera una clínica como la tuya. Te explico lo que te he preparado con calma, que son cuatro cosas y se entienden en un minuto. La web, primero: es tuya, para siempre, con reserva online para que el paciente pida cita a las once de la noche sin llamar a nadie, y un asistente que contesta con tus horarios y tus precios. Segundo: la cuido yo — hosting, seguridad, los cambios que necesites, y cada mes te mando un informe de cuántas citas ha traído la web, que eso es lo que a ti te interesa de verdad, ¿no? Y tercero, la garantía: en tres semanas la mides tú mismo en la herramienta pública de Google, y si no saca un 90 o más, no me pagas. [smiles] Así de sencillo. Son 400 euros de arranque y 100 al mes, el primer mes gratis, sin permanencia. Si te encaja, escríbeme y lo vemos sin ningún compromiso. Un abrazo."`;
+const EJEMPLO = `Ejemplo (plan B, clínica dental, nombre Marta — fíjate: 3 tags bien puestos, dejes con sentido, explica todo, cierra sin presionar):
+"Hola Marta, soy Gerard, de WebProDev. [clears throat] Mmm… te he visto en la calculadora, y mira, me ha hecho gracia porque has marcado justo el plan que yo le recomendaría a una clínica como la tuya. Te lo explico con calma, que son cuatro cosas y se entienden en un minuto. La web, primero: es tuya, para siempre, con reserva online para que el paciente pida cita a las once de la noche sin llamar a nadie, y un asistente que contesta con tus horarios y tus precios. [pauses] Segundo: la cuido yo — hosting, seguridad, los cambios que necesites, y cada mes te mando un informe de cuántas citas ha traído la web, que al final es lo que te interesa de verdad, ¿no? Y tercero, la garantía: en tres semanas la mides tú mismo en la herramienta pública de Google, y si no saca un 90 o más, no me pagas. [chuckles] Así de sencillo. Son 400 euros de arranque y 100 al mes, el primer mes gratis, sin permanencia. Si te encaja, escríbeme y lo vemos sin ningún compromiso. Un abrazo."`;
 
 /** Genera el guion con IA. null si falla (→ se usa el determinista). */
 export async function guionIA(args: {
@@ -68,17 +82,17 @@ export async function guionIA(args: {
       top_p: 0.95,
       max_tokens: 1700,
       enableThinking: false,
-      timeoutMs: 45_000,
+      timeoutMs: 170_000,
       messages: [
-        { role: "system", content: REGLAS + "\n\n" + EJEMPLO },
+        { role: "system", content: REGLAS + "\n\n" + TAGS + "\n\n" + EJEMPLO },
         {
           role: "user",
           content:
-            `Escribe el guion de la nota de voz en ${nombreIdioma(lang)}. Solo el texto del guion, sin nada más. Y recuerda: nada de plantilla — que suene a que acabo de coger el teléfono.\n\nORIGEN: acaba de usar la ${origen === "calculadora" ? "CALCULADORA DE PRESUPUESTO" : "RADIOGRAFÍA GRATUITA (diagnóstico de su web)"} de tu web — menciónalo de forma natural, sin decirlo como un rótulo.\n\nDATOS:\n${datos.join("\n") || "(sin datos extra)"}`,
+            `Escribe el guion de la nota de voz en ${nombreIdioma(lang)}. Solo el texto del guion, sin nada más. Nada de plantilla: que suene a que acabo de coger el teléfono.\n\nORIGEN: acaba de usar la ${origen === "calculadora" ? "CALCULADORA DE PRESUPUESTO" : "RADIOGRAFÍA GRATUITA (diagnóstico de su web)"} de tu web — menciónalo de forma natural, sin decirlo como un rótulo.\n\nDATOS:\n${datos.join("\n") || "(sin datos extra)"}`,
         },
       ],
     });
-    const guion = r.content.replace(/```/g, "").trim().slice(0, 1050);
+    const guion = r.content.replace(/```/g, "").trim().slice(0, 1150);
     if (!guion || guion.length < 80) return null;
     return guion;
   } catch (e) {
