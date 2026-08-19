@@ -74,7 +74,7 @@ export async function guionIA(args: {
         {
           role: "user",
           content:
-            `Escribe el guion de la nota de voz en ${nombreIdioma(lang)}. Solo el texto del guion, sin nada más. Y recuerda: nada de plantilla — que suene a que acabo de coger el teléfono.\n\nDATOS:\n${datos.join("\n") || "(sin datos extra)"}`,
+            `Escribe el guion de la nota de voz en ${nombreIdioma(lang)}. Solo el texto del guion, sin nada más. Y recuerda: nada de plantilla — que suene a que acabo de coger el teléfono.\n\nORIGEN: acaba de usar la ${origen === "calculadora" ? "CALCULADORA DE PRESUPUESTO" : "RADIOGRAFÍA GRATUITA (diagnóstico de su web)"} de tu web — menciónalo de forma natural, sin decirlo como un rótulo.\n\nDATOS:\n${datos.join("\n") || "(sin datos extra)"}`,
         },
       ],
     });
