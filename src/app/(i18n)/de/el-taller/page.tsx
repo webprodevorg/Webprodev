@@ -5,8 +5,8 @@ import LegalStrip from "@/components/LegalStrip";
 import { pageMeta } from "@/lib/page-meta";
 
 export const metadata: Metadata = pageMeta("de", "/el-taller",
-  "Die Werkstatt — WebProDev",
-  "Der Ort, an dem Gerard arbeitet: Projekte, Prozesse und die Wand der Werkstatt.");
+  "Das Studio — wer WebProDev 2026 ist · handgemachte Websites für Zahnarztpraxen",
+  "Gerard, ein Ein-Personen-Studio in Cardedeu (Vallès Oriental) für ganz Katalonien: handgemachte Websites und 24/7-Assistenten für Zahnarztpraxen. 1.200 € Festpreis, Lieferung in 7 Werktagen, 90/100 oder Sie zahlen nicht.");
 
 export default function Page() {
   return (

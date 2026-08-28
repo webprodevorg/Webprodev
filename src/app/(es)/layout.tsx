@@ -23,14 +23,14 @@ export const metadata: Metadata = {
     siteName: "WebProDev",
     title: TITLE,
     description:
-      "Estudio web independiente en Barcelona, para toda Catalunya. Webs a medida, chatbot con IA 24/7, mantenimiento mensual y vídeo con IA. Diseño de gran estudio, trato de artesano.",
+      "Taller de webs de una persona (Cardedeu) para toda Catalunya: webs hechas a mano para clínicas dentales — citas con un dedo, asistente 24/7 con tus precios y SEO local. 1.200 € cerrados por escrito y 90/100 garantizados o no se paga.",
     url: "https://webprodev.eu",
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description:
-      "Estudio web independiente en Barcelona. Webs a medida para Catalunya, chatbot con IA 24/7, mantenimiento mensual y vídeo con IA. Sin plantillas, sin humo.",
+      "Sin plantillas ni humo: código hecho a mano, precio cerrado y medidas públicas (la herramienta de Google) delante de ti.",
   },
   // v3.11: indexable por defecto (objetivo: aparecer). WPD_NOINDEX=1 lo
   // apaga para cualquier entorno de staging si hiciera falta.
@@ -42,11 +42,25 @@ export const metadata: Metadata = {
           follow: true,
           googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
         },
+    // v3.95 (favicon/SERP): Google quiere icono cuadrado de >=48px, URL estable
+    // (sin ?hash) y accesible para Googlebot-Image. El /favicon.ico que Next
+    // generaba desde src/app/icon.png era un PNG de 32x32 con traje de .ico:
+    // en la pestana se ve, en la SERP no. Se declaran ficheros reales de public/.
+    icons: {
+      icon: [
+        { url: "/favicon.ico", type: "image/x-icon", sizes: "48x48 96x96 144x144 192x192 256x256" },
+        { url: "/icon-48x48.png", type: "image/png", sizes: "48x48" },
+        { url: "/icon-192x192.png", type: "image/png", sizes: "192x192" },
+      ],
+      apple: { url: "/apple-icon.png", type: "image/png", sizes: "180x180" },
+    },
+    manifest: "/site.webmanifest",
   // v3.20 (1.1): canonical explícita por página. v3.22: hreflang de los 6
   // idiomas + x-default en TODAS las rutas.
   alternates: {
     canonical: "https://webprodev.eu/", // v3.94.31 (auditoría 1.7): barra final — coherente con el JSON-LD
     languages: hreflangMap("/"),
+    types: { "application/rss+xml": "https://webprodev.eu/rss.xml" },
   },
 };
 
