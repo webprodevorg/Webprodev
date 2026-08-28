@@ -42,19 +42,21 @@ export const metadata: Metadata = {
           follow: true,
           googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
         },
-    // v3.95 (favicon/SERP): Google quiere icono cuadrado de >=48px, URL estable
-    // (sin ?hash) y accesible para Googlebot-Image. El /favicon.ico que Next
-    // generaba desde src/app/icon.png era un PNG de 32x32 con traje de .ico:
-    // en la pestana se ve, en la SERP no. Se declaran ficheros reales de public/.
-    icons: {
-      icon: [
-        { url: "/favicon.ico", type: "image/x-icon", sizes: "48x48 96x96 144x144 192x192 256x256" },
-        { url: "/icon-48x48.png", type: "image/png", sizes: "48x48" },
-        { url: "/icon-192x192.png", type: "image/png", sizes: "192x192" },
-      ],
-      apple: { url: "/apple-icon.png", type: "image/png", sizes: "180x180" },
-    },
-    manifest: "/site.webmanifest",
+  /* v3.95b (SERP): Google quiere un icono cuadrado de >=48px en URL estable.
+  /icon.png (PNG 512x512, ya servido por Next) es el mejor candidato y va
+  primero; /favicon.ico pasa a ser el ICO real de public/ porque se ha
+  borrado src/app/favicon.ico (era un PNG 32x32 y su ruta de convención
+  tapaba el fichero bueno de public/). */
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "48x48 96x96 144x144 192x192 256x256" },
+      { url: "/icon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/icon-192x192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: { url: "/apple-icon.png", type: "image/png", sizes: "180x180" },
+  },
+  manifest: "/site.webmanifest",
   // v3.20 (1.1): canonical explícita por página. v3.22: hreflang de los 6
   // idiomas + x-default en TODAS las rutas.
   alternates: {
