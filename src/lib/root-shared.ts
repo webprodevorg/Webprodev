@@ -49,7 +49,13 @@ export const JS_INIT = `!function(){try{var dE=document.documentElement,mm=windo
 // activa si UMIAMI_SRC y UMIAMI_WEBSITE_ID están configurados en el
 // entorno. Sin configuración: cero píxeles, la promesa del banner se
 // mantiene literal. Umami no usa cookies y cumple RGPD sin consentimiento.
+/* v3.95 (seo/identidad): la errata UMIAMI→UMAMI.
+   Se leen AMBOS nombres (UMAMI_* primero, UMIAMI_* como compatibilidad) para
+   que el analítico funcione sea cual sea la variable puesta en Vercel.
+   Sin ninguna de las dos: cero píxeles (misma promesa que antes). */
+const UMAMI_SRC = process.env.UMAMI_SRC ?? process.env.UMIAMI_SRC;
+const UMAMI_ID = process.env.UMAMI_WEBSITE_ID ?? process.env.UMIAMI_WEBSITE_ID;
 export const ANALYTICS_INIT =
-  process.env.UMIAMI_SRC && process.env.UMIAMI_WEBSITE_ID
-    ? `(function(){var s=document.createElement("script");s.async=true;s.src=${JSON.stringify(process.env.UMIAMI_SRC)};s.dataset.websiteId=${JSON.stringify(process.env.UMIAMI_WEBSITE_ID)};document.head.appendChild(s);})();`
+  UMAMI_SRC && UMAMI_ID
+    ? `(function(){var s=document.createElement("script");s.async=true;s.src=${JSON.stringify(UMAMI_SRC)};s.dataset.websiteId=${JSON.stringify(UMAMI_ID)};document.head.appendChild(s);})();`
     : "";
