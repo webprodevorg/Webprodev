@@ -23,14 +23,14 @@ export const metadata: Metadata = {
     siteName: "WebProDev",
     title: TITLE,
     description:
-      "Estudio web independiente en Barcelona, para toda Catalunya. Webs a medida, chatbot con IA 24/7, mantenimiento mensual y vídeo con IA. Diseño de gran estudio, trato de artesano.",
+      "Taller de webs de una persona (Cardedeu) para toda Catalunya: webs hechas a mano para clínicas dentales — citas con un dedo, asistente 24/7 con tus precios y SEO local. 1.200 € cerrados por escrito y 90/100 garantizados o no se paga.",
     url: "https://webprodev.eu",
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description:
-      "Estudio web independiente en Barcelona. Webs a medida para Catalunya, chatbot con IA 24/7, mantenimiento mensual y vídeo con IA. Sin plantillas, sin humo.",
+      "Sin plantillas ni humo: código hecho a mano, precio cerrado y medidas públicas (la herramienta de Google) delante de ti.",
   },
   // v3.11: indexable por defecto (objetivo: aparecer). WPD_NOINDEX=1 lo
   // apaga para cualquier entorno de staging si hiciera falta.
@@ -47,6 +47,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://webprodev.eu/", // v3.94.31 (auditoría 1.7): barra final — coherente con el JSON-LD
     languages: hreflangMap("/"),
+    types: { "application/rss+xml": "https://webprodev.eu/rss.xml" },
   },
 };
 

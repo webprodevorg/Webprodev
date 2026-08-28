@@ -5,8 +5,8 @@ import LegalStrip from "@/components/LegalStrip";
 import { pageMeta } from "@/lib/page-meta";
 
 export const metadata: Metadata = pageMeta("fr", "/el-taller",
-  "L'atelier — WebProDev",
-  "L'endroit où travaille Gerard : projets, processus et le mur de l'atelier.");
+  "L’atelier — qui est WebProDev en 2026 · sites faits main pour cliniques dentaires",
+  "Gerard, un atelier d’une personne à Cardedeu (Vallès Oriental) pour toute la Catalogne : sites faits main et assistants 24/7 pour cliniques dentaires. 1 200 € prix ferme, livraison en 7 jours ouvrés, 90/100 ou vous ne payez pas.");
 
 export default function Page() {
   return (

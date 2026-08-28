@@ -18,7 +18,11 @@ export function pageMeta(
       description,
       url: `https://webprodev.eu${canonical === "/" ? "" : canonical}`,
     },
-    alternates: { canonical, languages: hreflangMap(path) },
+    alternates: {
+      canonical,
+      languages: hreflangMap(path),
+      types: { "application/rss+xml": "https://webprodev.eu/rss.xml" },
+    },
     robots: process.env.WPD_NOINDEX === "1" ? { index: false, follow: false } : { index: true, follow: true },
   };
 }
