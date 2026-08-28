@@ -74,6 +74,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...fila("/diseno-web-cardedeu", POR_IDIOMA("(es)/diseno-web-cardedeu/page.tsx", "diseno-web-cardedeu/page.tsx"), "monthly", 0.9),
     ...fila("/video-para-clinicas", POR_IDIOMA("(es)/video-para-clinicas/page.tsx", "video-para-clinicas/page.tsx"), "monthly", 0.7),
     ...fila("/estudio/webs-clinicas-dentales-catalunya-2026", POR_IDIOMA("(es)/estudio/webs-clinicas-dentales-catalunya-2026/page.tsx", "estudio/webs-clinicas-dentales-catalunya-2026/page.tsx"), "yearly", 0.8),
+    // v3.95 (seo/descubrimiento): la página de identidad, antes noindex y
+    // ausente del mapa. Si los motores no la leen, nadie corrige cómo describen
+    // el taller (los índices viejos seguían diciendo «agencia internacional»).
+    ...fila("/el-taller", POR_IDIOMA("(es)/el-taller/page.tsx", "el-taller/page.tsx"), "monthly", 0.7),
     // Landings sectoriales: ópticas (v3.20) y clínicas dentales (v3.87, el nicho)
     ...fila("/sectores/opticas", POR_IDIOMA("(es)/sectores/opticas/page.tsx", "sectores/opticas/page.tsx"), "monthly", 0.8),
     ...fila("/sectores/clinicas-dentales", POR_IDIOMA("(es)/sectores/clinicas-dentales/page.tsx", "sectores/clinicas-dentales/page.tsx"), "monthly", 0.9),

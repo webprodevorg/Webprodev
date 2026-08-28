@@ -26,7 +26,17 @@ export default function FooterLegal() {
             {tr(lang, "volver arriba ↑", "tornar a dalt ↑", "back to top ↑", "torna su ↑", "nach oben ↑", "retour en haut ↑")}
           </Ulink>
         </div>
-        <nav aria-label={tr(lang, "Información legal", "Informació legal", "Legal information", "Informazioni legali", "Rechtliche Informationen", "Informations légales")} className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2 pb-16 md:pb-2">
+        {/* v3.95 (seo/descubrimiento): el pie ya no es solo legal. Cada página que
+            debe vivir en el índice tiene aquí su enlace, en los 6 idiomas. */}
+        <nav aria-label={tr(lang, "El taller", "El taller", "The studio", "Lo studio", "Das Studio", "L’atelier")} className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2">
+          <Link href={L("/sectores/clinicas-dentales")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "webs para clínicas dentales", "webs per a clíniques dentals", "websites for dental clinics", "siti per cliniche odontoiatriche", "Websites für Zahnarztpraxen", "sites pour cliniques dentaires")}</Link>
+          <Link href={L("/estudio/webs-clinicas-dentales-catalunya-2026")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "estudio 2026", "estudi 2026", "2026 study", "studio 2026", "Studie 2026", "étude 2026")}</Link>
+          <Link href={L("/test")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "diagnóstico gratis", "diagnòstic gratis", "free diagnosis", "diagnosi gratuita", "kostenloser Check", "diagnostic gratuit")}</Link>
+          <Link href={L("/el-taller")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "el taller", "el taller", "the studio", "lo studio", "das Studio", "l’atelier")}</Link>
+          <Link href={L("/casos/optica-cardedeu")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "caso real medido", "cas real mesurat", "measured case study", "caso reale misurato", "gemessener Anwendungsfall", "cas réel mesuré")}</Link>
+          <Link href={L("/comparativa")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "cuánto cuesta una web", "quant costa una web", "what a website costs", "quanto costa un sito", "was eine Website kostet", "combien coûte un site")}</Link>
+        </nav>
+        <nav aria-label={tr(lang, "Información legal", "Informació legal", "Legal information", "Informazioni legali", "Rechtliche Informationen", "Informations légales")} className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-2 pb-16 md:pb-2">
           <Link href={L("/legal/aviso-legal")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "aviso legal", "avís legal", "legal notice", "note legali", "Impressum", "mentions légales")}</Link>
           <Link href={L("/diseno-web-cardedeu")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "diseño web en Cardedeu", "disseny web a Cardedeu", "web design in Cardedeu", "web design a Cardedeu", "Webdesign in Cardedeu", "création web à Cardedeu")}</Link>
           <Link href={L("/legal/privacidad")} className="lbl py-4 -my-4 text-ash transition-colors hover:text-nink">{tr(lang, "privacidad", "privacitat", "privacy", "privacy", "Datenschutz", "confidentialité")}</Link>
