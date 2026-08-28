@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { CASOS } from "@/lib/casos";
 import { articulosPublicados } from "@/lib/bitacora";
 import { CIUDADES_DENTAL } from "@/lib/ciudadesDental";
-import { hreflangMap, withLang, LANGS, type Lang } from "@/lib/i18n";
+import { hreflangMap, langsDe, withLang, LANGS, type Lang } from "@/lib/i18n";
 
 /* Sitemap generado de los datos reales: caso, artículo o herramienta nueva,
    entra solo. Los artículos programados entran cuando se autopublican.
@@ -29,7 +29,9 @@ function fila(path: string, relSrc: Record<Lang, string>, changeFrequency: "mont
   const languages = Object.fromEntries(
     Object.entries(hreflangMap(path)).map(([k, v]) => [k, v.startsWith("http") ? v : `https://webprodev.eu${v}`]),
   );
-  return LANGS.map((l) => ({
+  // v3.96: solo los idiomas donde la página existe (langsDe) — el resto eran
+  // 404 anunciados en el sitemap.
+  return langsDe(path).map((l) => ({
     url: `https://webprodev.eu${withLang(l, path)}`,
     lastModified: lm(relSrc[l]),
     changeFrequency,

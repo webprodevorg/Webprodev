@@ -50,9 +50,24 @@ export function caPath(path: string): string {
 }
 
 /** Mapa completo de hreflang para una ruta (todas las variantes + x-default). */
+/* v3.96: no todas las rutas tienen página en los 6 idiomas. Anunciarlas en
+   hreflang o en el sitemap produce 404 reales (comprobado 28-ago: las 4 URLs
+   /en|it|de|fr/estudio/webs-clinicas-dentales-catalunya-2026 devolvían 404
+   mientras el sitemap las listaba). Un único sitio donde se declara la
+   excepción: hreflangMap y el sitemap la consultan, así no pueden divergir. */
+export const SOLO_IDIOMAS: Record<string, Lang[]> = {
+  "/estudio/webs-clinicas-dentales-catalunya-2026": ["es", "ca"],
+};
+
+/** Idiomas en los que existe una ruta (por defecto, los 6). */
+export function langsDe(path: string): Lang[] {
+  for (const [pref, langs] of Object.entries(SOLO_IDIOMAS)) if (path.startsWith(pref)) return langs;
+  return LANGS;
+}
+
 export function hreflangMap(path: string): Record<string, string> {
   const m: Record<string, string> = {};
-  for (const l of LANGS) m[l] = withLang(l, path);
+  for (const l of langsDe(path)) m[l] = withLang(l, path);
   m["x-default"] = withLang("es", path);
   return m;
 }
