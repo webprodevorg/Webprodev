@@ -1,4 +1,4 @@
-// v3.22 — DIESELBEN 13 Fragen auf Deutsch (1:1-Übersetzung von faq.ts).
+// v3.22 — DIESELBEN 15 Fragen auf Deutsch (1:1-Übersetzung von faq.ts).
 // Einzige Quelle pro Sprache: Faq.tsx und das FAQPage-JSON-LD speisen sich
 // von hier, so können sie nie auseinanderlaufen.
 export const PREGUNTAS_DE = [
@@ -53,5 +53,13 @@ export const PREGUNTAS_DE = [
   {
     q: "Arbeitest du allein?",
     a: "Ja. Keine Praktikanten, keine undurchsichtigen Subunternehmer. Deshalb nehme ich höchstens zwei neue Projekte pro Monat an: Ich sage lieber «kein Platz mehr», als es schlecht zu machen.",
+  },
+  {
+    q: "Kann Aurora Preise oder Termine erfinden?",
+    a: "Gemessen, nicht versprochen. Die Preisliste liegt im System als geschlossene Tabelle — sie ist die einzige Zahlenquelle des Modells, und wer die Liste verlangt, bekommt sie Ziffer für Ziffer. Das Modell läuft mit temperature 0.7, weil es bei 1.0 einen Startpreis von 1.000 € erfunden hat; deshalb haben wir nachgezogen. Das System signiert der Server, niemand im Browser kann seine Regeln umschreiben. Verfügbarkeit erfindet es auch nicht: Es bietet nur die Slots an, die du ihm gibst.",
+  },
+  {
+    q: "Bucht mir Aurora allein in den Kalender?",
+    a: "Nein – und ich rede es dir auch nicht so ein. Aurora antwortet, schlägt einen Slot vor und schiebt den Faden per WhatsApp oder Formular zu dir; die Termine bestätigst du oder dein Empfang, denn dort weiß man, ob der Slot noch frei ist. Tatsächlich in ein Terminverwaltungssystem zu schreiben, ist ein eigenes Projekt mit eigenem Preis und eigenem Risiko: Solange es nicht gebaut ist, steht es nicht im Angebot. Lieber zu wenig versprechen und halten.",
   },
 ] as const;

@@ -1,4 +1,4 @@
-// v3.21 — Les MATEIXES 13 preguntes en català (traducció 1:1 de faq.ts).
+// v3.21 — Les MATEIXES 15 preguntes en català (traducció 1:1 de faq.ts).
 // Font única per idioma: Faq.tsx i el JSON-LD FAQPage mengen d'aquí,
 // així mai es desincronitzen. Si es toca una resposta, es toca en els dos idiomes.
 export const PREGUNTAS_CA = [
@@ -53,5 +53,13 @@ export const PREGUNTAS_CA = [
   {
     q: "Treballes sol?",
     a: "Sí. Sense becaris ni subcontractes opaques. Per això agafo com a màxim dos projectes nous al mes: prefereixo dir «no queda lloc» que fer-ho malament.",
+  },
+  {
+    q: "L'Aurora pot inventar-se un preu o una cita?",
+    a: "Està mesurat, no promès. La tarifa viatja dins del sistema com a taula tancada — és l'única font de preus que té el model, i si li demanes la llista te la reprodueix xifra per xifra. El model va a temperature 0.7 perquè amb 1.0 es va inventar una arrencada de 1.000 € i ho vam corregir. I el sistema el signa el servidor: ningú des del navegador en pot reescriure les regles. La disponibilitat tampoc no la inventa: només ofereix els forats que li dones.",
+  },
+  {
+    q: "L'Aurora em reserva l'agenda sola?",
+    a: "No, i no te'l vendré com si ho fes. L'Aurora contesta, proposa un forat i et passa el fil per WhatsApp o al formulari; les cites les confirmes tu o la teva recepció, que és qui sap si aquell forat segueix lliure. Escriure de veritat en un gestor de torns és un projecte a part, amb el seu preu i el seu risc: mentre no estigui fet, no apareix a l'oferta. Prefiro quedar-me curt i complir.",
   },
 ] as const;

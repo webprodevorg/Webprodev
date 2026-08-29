@@ -25,8 +25,20 @@ export default function Privacidad() {
             titulo: "Responsable del tratamiento",
             body: (
               <ul className="list-disc space-y-1 pl-5">
-                <li><strong>Responsable:</strong> Gerard [Apellidos] (persona física · WebProDev) · DNI/NIF [pendiente]</li>
-                <li><strong>Domicilio:</strong> Barcelona, Catalunya, España [dirección completa pendiente]</li>
+                <li>
+                  <strong>Responsable:</strong> Gerard Morales, persona física. «WebProDev» es el nombre
+                  comercial del taller, no una sociedad: quien responde es una persona, con su NIF, y así
+                  figura también en el aviso legal.
+                </li>
+                <li>
+                  <strong>NIF:</strong> 26062474R (el mismo que publicamos en el aviso legal, para que las
+                  dos páginas digan exactamente lo mismo).
+                </li>
+                <li>
+                  <strong>Domicilio:</strong> Cardedeu (08440), Barcelona, Catalunya, España. El portal
+                  concreto no se publica aquí por minimización: te lo damos en el contrato, en la factura y
+                  cuando lo pidas — y en el aviso legal consta la localidad y el código postal.
+                </li>
                 <li><strong>Contacto para privacidad:</strong> gerard@webprodev.eu</li>
               </ul>
             ),
