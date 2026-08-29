@@ -25,7 +25,30 @@ const GRAPH = {
       logo: "https://webprodev.eu/icon.png",
       email: "gerard@webprodev.eu",
       founder: { "@id": "https://webprodev.eu/#gerard" },
-      sameAs: ["https://es.linkedin.com/in/gerard-morales"],
+      /* v3.96 (pase OSINT 28-08-2026): `alternateName` no es decoración — es el
+         puente que evita que un modelo lea dos empresas donde hay una. El Archivo
+         de Internet guarda este dominio firmando «WebProDeveloper» (25-04-2024 y
+         01-09-2024) y el pie de un cliente de 2024 aún enlaza «WebProDev.eu». */
+      alternateName: ["WebProDeveloper", "WebProDev.eu", "webprodev.eu"],
+      foundingDate: "2024",
+      slogan: "La web de tu clínica dental, contestando a las 23:47",
+      knowsAbout: [
+        "Diseño y desarrollo web para clínicas dentales",
+        "SEO local por ciudad (Catalunya)",
+        "Sistemas de cita online con agenda real",
+        "Mantenimiento web mensual con medidas públicas",
+        "Contenido de vídeo generado con IA, etiquetado como tal",
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "Presupuestos",
+        telephone: "+34674979752",
+        email: "gerard@webprodev.eu",
+        availableLanguage: ["es", "ca", "en"],
+      },
+      // Mismo slug de GitHub que el repo: perfil real y propio. (Está vacío: si
+      // le pones un README de perfil, esta línea deja de ser un callejón.)
+      sameAs: ["https://es.linkedin.com/in/gerard-morales", "https://github.com/webprodevorg"],
       address: {
         "@type": "PostalAddress",
         addressLocality: "Cardedeu",

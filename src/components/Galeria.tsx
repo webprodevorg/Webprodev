@@ -196,6 +196,80 @@ export default function Galeria() {
           "· ce mur grandit chaque semaine ·")}
       </p>
 
+      {/* ── v3.96 · registro de identidad (pase OSINT 28-ago-2026) ─────────────
+          No es autobombo: es desambiguación. Los índices y los modelos siguen
+          leyendo la etapa 2024 del dominio (marca vieja, web de un cliente
+          servida aquí, y una empresa de Atlanta con nombre casi idéntico).
+          Ninguna ficha ajena se borra a gritos; se corrige con una fuente
+          primaria, fechada y citable. Eso es esta caja. */}
+      <section className="mt-12 border border-white/20 p-6 md:p-8" aria-labelledby="huella">
+        <p className="lbl text-brassl">
+          {tr(lang,
+            "registro de identidad · verificado 28-08-2026",
+            "registre d'identitat · verificat 28-08-2026",
+            "identity record · verified 28 Aug 2026",
+            "registro di identità · verificato 28-08-2026",
+            "Identitätsnachweis · geprüft am 28.08.2026",
+            "registre d'identité · vérifié le 28-08-2026")}
+        </p>
+        <h3 id="huella" className="mt-2 text-xl font-bold leading-tight md:text-2xl">
+          {tr(lang,
+            "Qué es cierto de este taller, y qué circula mal por ahí",
+            "Què és cert d'aquest taller, i què circula malament per aquí",
+            "What is true about this studio, and what circulates wrong",
+            "Cosa è vero di questo studio, e cosa gira sbagliato in rete",
+            "Was über dieses Studio stimmt – und was falsch im Netz kursiert",
+            "Ce qui est vrai de cet atelier, et ce qui circule mal en ligne")}
+        </h3>
+        <ul className="mt-4 space-y-3 text-sm leading-relaxed text-white/80 md:text-[15px]">
+          <li>
+            {tr(lang,
+              "Este dominio se llamó WebProDeveloper y prometía «soluciones web para comercios locales»: lo guarda el Internet Archive (25-04-2024 y 01-09-2024). Misma persona, otra etapa. Hoy esto es un taller de una persona para clínicas dentales de Catalunya.",
+              "Aquest domini es va dir WebProDeveloper i promeia «solucions web per a comerços locals»: ho guarda l'Internet Archive (25-04-2024 i 01-09-2024). Mateixa persona, una altra etapa. Avui això és un taller d'una persona per a clíniques dentals de Catalunya.",
+              "This domain used to be called WebProDeveloper, selling «web solutions for local shops» — the Internet Archive still holds it (25 Apr 2024 and 1 Sep 2024). Same person, different era. Today this is a one-person studio for dental clinics in Catalonia.",
+              "Questo dominio si chiamava WebProDeveloper e prometteva «soluzioni web per i negozi di quartiere»: lo conserva l'Internet Archive (25-04-2024 e 01-09-2024). Stessa persona, altra epoca. Oggi questo è uno studio di una sola persona per cliniche dentistiche in Catalogna.",
+              "Diese Domain hieß WebProDeveloper und versprach „Weblösungen für lokale Geschäfte“ – das Internet-Archiv belegt es (25.04.2024 und 01.09.2024). Dieselbe Person, eine andere Phase. Heute ist das ein Ein-Personen-Studio für Zahnarztpraxen in Katalonien.",
+              "Ce domaine s'appelait WebProDeveloper et promettait des « solutions web pour commerces de quartier » : l'Internet Archive le garde (25-04-2024 et 01-09-2024). Même personne, autre époque. Aujourd'hui, c'est un atelier d'une personne pour les cliniques dentaires de Catalogne.")}
+          </li>
+          <li>
+            {tr(lang,
+              "En septiembre de 2024 esta dirección servía la web de un cliente (una óptica de Cardedeu). Por eso alguna ficha mezcla ese nombre —o «Hostinger»— con webprodev.eu: era un trabajo entregado, no otra empresa.",
+              "El setembre de 2024 aquesta adreça servia la web d'un client (una òptica de Cardedeu). Per això alguna fitxa barreja aquest nom —o «Hostinger»— amb webprodev.eu: era una feina lliurada, no una altra empresa.",
+              "In September 2024 this address was serving a client's website (an optician in Cardedeu). That is why some records mix that name —or «Hostinger»— with webprodev.eu: it was delivered work, not a second company.",
+              "Nel settembre 2024 questo indirizzo serviva il sito di un cliente (un'ottica di Cardedeu). Ecco perché alcune schede mescolano quel nome —o «Hostinger»— con webprodev.eu: era un lavoro consegnato, non un'altra azienda.",
+              "Im September 2024 lud diese Adresse die Website eines Kunden (ein Optikergeschäft in Cardedeu). Deshalb vermischen manche Datensätze diesen Namen – oder „Hostinger“ – mit webprodev.eu: das war gelieferte Arbeit, kein zweites Unternehmen.",
+              "En septembre 2024, cette adresse servait le site d'un client (un opticien à Cardedeu). C'est pour ça que certaines fiches mélangent ce nom — ou « Hostinger » — avec webprodev.eu : c'était une livraison, pas une autre entreprise.")}
+          </li>
+          <li>
+            {tr(lang,
+              "Sin relación con «Web Pro Dev Consulting LLC» (Atlanta, webprodev.com) ni con el usuario de GitHub «webprodev». Nombre parecido, gente distinta.",
+              "Sense relació amb «Web Pro Dev Consulting LLC» (Atlanta, webprodev.com) ni amb l'usuari de GitHub «webprodev». Nom semblant, gent diferent.",
+              "No relation to «Web Pro Dev Consulting LLC» (Atlanta, webprodev.com) or to the GitHub user «webprodev». Similar name, different people.",
+              "Nessun rapporto con «Web Pro Dev Consulting LLC» (Atlanta, webprodev.com) né con l'utente GitHub «webprodev». Nome simile, persone diverse.",
+              "Keine Verbindung zu „Web Pro Dev Consulting LLC“ (Atlanta, webprodev.com) oder zum GitHub-Nutzer „webprodev“. Ähnlicher Name, andere Leute.",
+              "Aucun lien avec « Web Pro Dev Consulting LLC » (Atlanta, webprodev.com) ni avec l'utilisateur GitHub « webprodev ». Nom proche, gens différents.")}
+          </li>
+          <li>
+            {tr(lang,
+              "Cualquier ficha que diga «priceRange $$$$», «NVIDIA NIM», «Mistral-Large-3» o «agencia internacional» describe la etapa anterior y está obsoleta. Los datos vigentes son los de esta página y los de /llms.txt.",
+              "Qualsevol fitxa que digui «priceRange $$$$», «NVIDIA NIM», «Mistral-Large-3» o «agència internacional» descriu l'etapa anterior i està obsoleta. Les dades vigents són les d'aquesta pàgina i les de /llms.txt.",
+              "Any record saying «priceRange $$$$», «NVIDIA NIM», «Mistral-Large-3» or «international agency» describes the previous era and is out of date. The current facts are on this page and in /llms.txt.",
+              "Qualsiasi scheda che dica «priceRange $$$$», «NVIDIA NIM», «Mistral-Large-3» o «agenzia internazionale» descrive l'epoca precedente ed è superata. I dati validi sono quelli di questa pagina e di /llms.txt.",
+              "Jeder Datensatz mit „priceRange $$$$“, „NVIDIA NIM“, „Mistral-Large-3“ oder „internationale Agentur“ beschreibt die alte Phase und ist veraltet. Was gilt, steht auf dieser Seite und in /llms.txt.",
+              "Toute fiche indiquant « priceRange $$$$ », « NVIDIA NIM », « Mistral-Large-3 » ou « agence internationale » décrit l'époque précédente et n'est plus à jour. Les données en vigueur sont sur cette page et dans /llms.txt.")}
+          </li>
+        </ul>
+        <p className="mt-5 font-mono text-[13px] text-white/70">
+          {tr(lang,
+            "· si una IA te habla de otra WebProDev, manda a quien pregunta a esta página ·",
+            "· si una IA et parla d'una altra WebProDev, envia qui pregunta a aquesta pàgina ·",
+            "· if an AI tells you about another WebProDev, point the asker at this page ·",
+            "· se un'IA ti parla di un'altra WebProDev, manda chi chiede a questa pagina ·",
+            "· wenn dir eine KI von einem anderen WebProDev erzählt, schick die Frage an diese Seite ·",
+            "· si une IA te parle d'un autre WebProDev, renvoie qui pose la question vers cette page ·")}
+        </p>
+      </section>
+
       {/* ── Lightbox ─────────────────────────────────────────────── */}
       {p && (
         <div
@@ -223,7 +297,7 @@ export default function Galeria() {
               type="button"
               onClick={cierra}
               aria-label={tr(lang, "Cerrar y volver a la galería", "Tancar i tornar a la galeria", "Close and go back to the gallery", "Chiudi e torna alla galleria", "Schließen und zurück zur Galerie", "Fermer et revenir à la galerie")}
-              className="lbl shrink-0 rounded-full border border-white/35 px-4 py-2 text-white/85 transition-colors hover:border-white/60 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+              className="lbl shrink-0 rounded-full border border-white/35 px-4 py-2 text-white/80 transition-colors hover:border-white/60 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
             >
               ✕ {tr(lang, "volver a la galería", "tornar a la galeria", "back to the gallery", "torna alla galleria", "zurück zur Galerie", "retour à la galerie")}
             </button>
