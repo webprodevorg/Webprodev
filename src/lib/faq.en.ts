@@ -1,4 +1,4 @@
-// v3.22 — The SAME 13 questions in English (1:1 translation of faq.ts).
+// v3.22 — The SAME 15 questions in English (1:1 translation of faq.ts).
 // Single source per language: Faq.tsx and the FAQPage JSON-LD feed from here,
 // so they can never drift apart.
 export const PREGUNTAS_EN = [
@@ -53,5 +53,13 @@ export const PREGUNTAS_EN = [
   {
     q: "Do you work alone?",
     a: "Yes. No interns, no opaque subcontractors. That's why I take on a maximum of two new projects a month: I'd rather say \"no room left\" than do it badly.",
+  },
+  {
+    q: "Can Aurora make up a price or a slot?",
+    a: "That's measured, not promised. The price list travels inside the system as a closed table — it's the only source of figures the model gets, and if you ask for the list it reproduces it line by line. The model runs at temperature 0.7 because at 1.0 it invented a €1,000 kick-off and we fixed that. The server signs the system prompt, so nobody browsing the site can rewrite its rules. It can't invent availability either: it only offers the slots you hand it.",
+  },
+  {
+    q: "Will Aurora book into my diary by itself?",
+    a: "No — and I won't sell it to you as if it did. Aurora answers, proposes a slot and hands the thread to you on WhatsApp or through the form; you or your front desk confirm the appointment, because that's who knows whether the slot is still free. Writing into a practice-management system is a separate project with its own price and its own risks: until it's built, it isn't in the offer. I'd rather under-promise and deliver.",
   },
 ] as const;

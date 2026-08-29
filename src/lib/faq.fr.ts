@@ -1,4 +1,4 @@
-// v3.22 — Les MÊMES 13 questions en français (traduction 1:1 de faq.ts).
+// v3.22 — Les MÊMES 15 questions en français (traduction 1:1 de faq.ts).
 // Source unique par langue : Faq.tsx et le JSON-LD FAQPage se nourrissent
 // ici, donc les deux ne peuvent jamais diverger.
 export const PREGUNTAS_FR = [
@@ -53,5 +53,13 @@ export const PREGUNTAS_FR = [
   {
     q: "Tu travailles seul ?",
     a: "Oui. Sans stagiaires ni sous-traitance opaque. C'est pour ça que je prends au maximum deux nouveaux projets par mois : je préfère dire «il n'y a plus de place» que de le faire mal.",
+  },
+  {
+    q: "Aurora peut-elle inventer un prix ou un créneau ?",
+    a: "C'est mesuré, pas promis. Le tarif voyage dans le système comme un tableau fermé — c'est la seule source de chiffres du modèle, et si on lui demande la liste, il la reproduit chiffre par chiffre. Le modèle tourne en temperature 0.7 parce qu'à 1.0 il avait inventé un démarrage à 1 000 € ; on a corrigé. Le système est signé côté serveur : personne depuis le navigateur ne peut réécrire ses règles. Il n'invente pas non plus de disponibilités : il n'offre que les créneaux que vous lui donnez.",
+  },
+  {
+    q: "Aurora réserve-t-elle toute seule dans mon agenda ?",
+    a: "Non, et je ne te le vends pas comme si c'était le cas. Aurora répond, propose un créneau et te passe le fil par WhatsApp ou par le formulaire ; les rendez-vous, tu les confirmes toi ou ta réception, car c'est elle qui sait si le créneau est toujours libre. Écrire vraiment dans un logiciel de gestion des rendez-vous est un projet à part, avec son prix et ses risques : tant que ce n'est pas fait, ce n'est pas dans l'offre. Je préfère promettre moins et tenir.",
   },
 ] as const;

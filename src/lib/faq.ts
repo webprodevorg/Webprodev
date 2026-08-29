@@ -7,7 +7,7 @@ import { PREGUNTAS_DE } from "./faq.de";
 import { PREGUNTAS_FR } from "./faq.fr";
 import type { Lang } from "./i18n";
 
-/** v3.22: el FAQ íntegro en los 6 idiomas (13 preguntas, 1:1). */
+/** v3.22: el FAQ íntegro en los 6 idiomas (15 preguntas, 1:1). */
 export function getPreguntas(lang: Lang = "es") {
   switch (lang) {
     case "ca": return PREGUNTAS_CA;
@@ -71,5 +71,13 @@ export const PREGUNTAS = [
   {
     q: "¿Trabajas solo?",
     a: "Sí. Sin becarios ni subcontratas opacas. Por eso cojo como máximo dos proyectos nuevos al mes: prefiero decir «no queda sitio» a hacerlo mal.",
+  },
+  {
+    q: "¿Aurora puede inventarse un precio o una cita?",
+    a: "Está medido, no prometido. La tarifa viaja dentro del sistema como tabla cerrada — es la única fuente de precios que tiene el modelo, y si le pides tabla te la reproduce cifra por cifra. El modelo va a temperature 0.7 porque con 1.0 se inventó un arranque de 1.000 € y lo corregimos. Y el sistema lo firma el servidor: nadie desde el navegador puede reescribir sus reglas. Disponibilidad tampoco la inventa: solo ofrece los huecos que tú le das.",
+  },
+  {
+    q: "¿Aurora me reserva la agenda sola?",
+    a: "No, y no te lo voy a vender como si lo hiciera. Aurora contesta, propone hueco y te pasa el hilo por WhatsApp o al formulario; la citas las confirmas tú o tu recepción, que es quien sabe si ese hueco sigue libre. Escribir de verdad en un gestor de turnos es un proyecto aparte, con su precio y su riesgo: mientras no esté hecho, no aparece en la oferta. Prefiero quedarse corto y cumplir.",
   },
 ] as const;

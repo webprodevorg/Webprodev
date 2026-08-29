@@ -1,4 +1,4 @@
-// v3.22 — Le STESSE 13 domande in italiano (traduzione 1:1 di faq.ts).
+// v3.22 — Le STESSE 15 domande in italiano (traduzione 1:1 di faq.ts).
 // Fonte unica per lingua: Faq.tsx e il JSON-LD FAQPage attingono da qui,
 // così non si desincronizano mai.
 export const PREGUNTAS_IT = [
@@ -53,5 +53,13 @@ export const PREGUNTAS_IT = [
   {
     q: "Lavori da solo?",
     a: "Sì. Senza stagisti né subappalti opachi. Per questo prendo al massimo due progetti nuovi al mese: preferisco dire «non c'è più posto» che farlo male.",
+  },
+  {
+    q: "L'Aurora può inventare un prezzo o un appuntamento?",
+    a: "È misurato, non promesso. Il listino viaggia dentro il sistema come tabella chiusa — è l'unica fonte di cifre che il modello ha, e se gli chiedi la lista la riproduce cifra per cifra. Il modello gira a temperature 0.7 perché con 1.0 si era inventato un avvio da 1.000 € e abbiamo corretto. Il sistema lo firma il server: nessuno dal browser può riscriverne le regole. La disponibilità non la inventa nemmeno lei: offre solo gli slot che le dai.",
+  },
+  {
+    q: "L'Aurora mi prenota in agenda da sola?",
+    a: "No, e non te lo vendo come se lo facesse. L'Aurora risponde, propone uno slot e ti passa il filo su WhatsApp o nel modulo; gli appuntamenti li confermi tu o la tua segreteria, che è chi sa se quello slot è ancora libero. Scrivere davvero in un gestionale di turni è un progetto a parte, col suo prezzo e i suoi rischi: finché non è fatto, non è nell'offerta. Preferisco promettere meno e mantenere.",
   },
 ] as const;
