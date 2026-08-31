@@ -166,7 +166,7 @@ export default function Bitacora() {
       <WordReveal plain as="h2" text={tr(lang, "Lo que un negocio debería saber antes de invertir.", "Allò que un negoci hauria de saber abans d'invertir.", "What a business should know before investing.", "Ciò che un'attività dovrebbe sapere prima di investire.", "Was ein Betrieb wissen sollte, bevor er investiert.", "Ce qu'un commerce devrait savoir avant d'investir.")} className="mb-16 max-w-4xl font-sans font-medium text-h2 md:mb-24" />
 
       <div className="grid gap-12 md:grid-cols-3 md:gap-8">
-        {publicados.map((a, i) => {
+        {publicados.slice(0, 3).map((a, i) => {
           const vista = new Set(publicados.slice(0, i).map((x) => x.categoria));
           return (
           <Reveal key={a.slug} delay={i * 0.08}>
@@ -207,6 +207,35 @@ export default function Bitacora() {
           );
         })}
       </div>
+
+      {/* v3.95: tope en la portada. El teaser de la home era el ÚNICO enlace
+          interno a las entradas: si solo se muestran 3, las demás quedan
+          huérfanas. De ahí el archivo compacto (título + fecha, sin resumen):
+          todos los posts siguen enlazados y la portada deja de crecer sola
+          cada martes (+~15 palabras por entrada en vez de ~130). */}
+      {publicados.length > 3 && (
+        <div className="mt-12 border-t border-ink/18 pt-6 dark:border-nink/15">
+          <p className="lbl text-mute">
+            {tr(lang,
+              "del archivo — todo lo publicado, sin decoración",
+              "de l'arxiu — tot el publicat, sense decoració",
+              "from the archive — everything published, no decoration",
+              "dall'archivio — tutto il pubblicato, senza decorazioni",
+              "aus dem Archiv — alle Beiträge, ohne Deko",
+              "de l'archive — tout ce qui est publié, sans décor")}
+          </p>
+          <ul className="mt-4 grid gap-x-10 gap-y-2 md:grid-cols-2">
+            {publicados.slice(3).map((a) => (
+              <li key={a.slug} className="flex items-baseline justify-between gap-4 border-b border-ink/10 pb-2 dark:border-nink/10">
+                <Link href={L(`/bitacora/${a.slug}`)} className="font-mono text-[13px] leading-snug text-ink transition-colors hover:text-ochre dark:text-paper">
+                  {a.titulo}
+                </Link>
+                <span className="lbl shrink-0 text-mute">{a.fecha}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {proximos.length > 0 && <Proximas proximos={proximos} />}
     </section>
