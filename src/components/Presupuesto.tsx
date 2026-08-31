@@ -436,12 +436,12 @@ export default function Presupuesto() {
             </h2>
             <p className="mt-3 max-w-xl font-mono text-[13px] leading-relaxed text-mute">
               {tr(lang,
-                "El plan, tus cifras y el porqué de cada cosa, redactados a tu medida y listos para guardar. Nada se muestra aquí: todo va a tu correo.",
-                "El pla, les teves xifres i el perquè de cada cosa, redactats a la teva mida i a punt per guardar. També el veuràs a la pantalla a l'instant.",
-                "The plan, your figures and the why of each item, written to fit you and ready to keep. You'll also see it on screen right away.",
-                "Il piano, le tue cifre e il perché di ogni cosa, scritti su misura per te e pronti da conservare. Lo vedrai anche subito a schermo.",
-                "Der Plan, deine Zahlen und das Warum dahinter — auf dich zugeschnitten und bereit zum Aufbewahren. Du siehst ihn auch sofort am Bildschirm.",
-                "Le plan, tes chiffres et le pourquoi de chaque chose, écrits sur mesure et prêts à garder. Tu le verras aussi à l'écran immédiatement.")}
+                "El plan, tus cifras y el porqué de cada cosa, redactados a tu medida y listos para guardar. Nada se muestra aquí: todo va a tu correo, desde presupuesto@webprodev.eu.",
+                "El pla, les teves xifres i el perquè de cada cosa, redactats a la teva mida i a punt per guardar. Res no es mostra aquí: tot va al teu correu, des de presupuesto@webprodev.eu.",
+                "The plan, your figures and the why of each item, written to fit you and ready to keep. Nothing is shown here: everything goes to your email, from presupuesto@webprodev.eu.",
+                "Il piano, le tue cifre e il perché di ogni cosa, scritti su misura per te e pronti da conservare. Qui non si mostra nulla: tutto va sulla tua email, da presupuesto@webprodev.eu.",
+                "Der Plan, deine Zahlen und das Warum dahinter — auf dich zugeschnitten und bereit zum Aufbewahren. Hier wird nichts angezeigt: alles geht an deine E-Mail, von presupuesto@webprodev.eu.",
+                "Le plan, tes chiffres et le pourquoi de chaque chose, écrits sur mesure et prêts à garder. Rien ne s'affiche ici : tout part sur ton e-mail, depuis presupuesto@webprodev.eu.")}
             </p>
 
             <form onSubmit={enviarPlan} className="mt-8 max-w-xl space-y-5">
@@ -508,12 +508,12 @@ export default function Presupuesto() {
             </h2>
             <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
               {tr(lang,
-                `Te lo hemos enviado a ${email}: el desglose, las condiciones de tu combo y el porqué de cada cosa, escrito a tu medida. Revisa la bandeja (y el spam, por si acaso). Si quieres hablarlo, aquí tienes el WhatsApp.`,
-                `Te l'hem enviat a ${email}: el desglossament, les condicions del teu combo i el perquè de cada cosa, escrit a la teva mida. Revisa la bústia (i l'spam, per si de cas). Si el vols parlar, aquí tens el WhatsApp.`,
-                `We sent it to ${email}: the breakdown, your combo's terms and the why of each item, written to fit you. Check your inbox (and spam, just in case). If you'd like to talk it over, here's the WhatsApp.`,
-                `Te l'abbiamo inviato a ${email}: il dettaglio, le condizioni del tuo combo e il perché di ogni cosa, scritto su misura per te. Controlla la casella (e lo spam, per sicurezza). Se vuoi parlarne, ecco il WhatsApp.`,
-                `Wir haben es an ${email} geschickt: die Aufschlüsselung, die Bedingungen deines Combos und das Warum hinter jedem Punkt — auf dich zugeschnitten. Schau in dein Postfach (und in den Spam). Wenn du darüber sprechen willst, hier ist das WhatsApp.`,
-                `Nous te l'avons envoyé à ${email} : le détail, les conditions de ton combo et le pourquoi de chaque chose, écrit sur mesure pour toi. Vérifie ta boîte (et les spams, au cas où). Si tu veux en parler, voici le WhatsApp.`)}
+                `Te lo hemos enviado a ${email} desde presupuesto@webprodev.eu: el desglose, las condiciones de tu combo y el porqué de cada cosa, escrito a tu medida. Revisa la bandeja (y el spam, por si acaso). Si quieres hablarlo, aquí tienes el WhatsApp.`,
+                `Te l'hem enviat a ${email} des de presupuesto@webprodev.eu: el desglossament, les condicions del teu combo i el perquè de cada cosa, escrit a la teva mida. Revisa la bústia (i l'spam, per si de cas). Si el vols parlar, aquí tens el WhatsApp.`,
+                `We sent it to ${email} from presupuesto@webprodev.eu: the breakdown, your combo's terms and the why of each item, written to fit you. Check your inbox (and spam, just in case). If you'd like to talk it over, here's the WhatsApp.`,
+                `Te l'abbiamo inviato a ${email} da presupuesto@webprodev.eu: il dettaglio, le condizioni del tuo combo e il perché di ogni cosa, scritto su misura per te. Controlla la casella (e lo spam, per sicurezza). Se vuoi parlarne, ecco il WhatsApp.`,
+                `Wir haben es an ${email} von presupuesto@webprodev.eu geschickt: die Aufschlüsselung, die Bedingungen deines Combos und das Warum hinter jedem Punkt — auf dich zugeschnitten. Schau in dein Postfach (und in den Spam). Wenn du darüber sprechen willst, hier ist das WhatsApp.`,
+                `Nous te l'avons envoyé à ${email} depuis presupuesto@webprodev.eu : le détail, les conditions de ton combo et le pourquoi de chaque chose, écrit sur mesure pour toi. Vérifie ta boîte (et les spams, au cas où). Si tu veux en parler, voici le WhatsApp.`)}
             </p>
             <div className="mt-8 flex flex-wrap gap-6">
               <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer"

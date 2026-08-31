@@ -610,12 +610,12 @@ export default function Test() {
                 </h2>
                 <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
                   {tr(lang,
-                    "Te lo enviamos por correo: el informe completo, con tus puntuaciones, los hallazgos medidos de tu web y el plan — tal como lo verías en pantalla, pero para guardarlo. Nada se muestra aquí.",
-                    "Te l'enviam per correu: l'informe complet, amb les teves puntuacions, les troballes mesurades de la teva web i el pla — tal com ho veuries a la pantalla, però per guardar-lo. Res no es mostra aquí.",
-                    "We send it to you by email: the full report, with your scores, the measured findings on your website and the plan — just as you would see it on screen, but to keep. Nothing is shown here.",
-                    "Te lo inviamo via email: il rapporto completo, con i tuoi punteggi, i risultati misurati del tuo sito e il piano — proprio come lo vedresti a schermo, ma da conservare. Qui non si mostra nulla.",
-                    "Wir schicken es dir per E-Mail: den kompletten Bericht mit deinen Werten, den gemessenen Befunden deiner Website und dem Plan — genau wie du ihn am Bildschirm sehen würdest, nur zum Aufbewahren. Hier wird nichts gezeigt.",
-                    "Nous te l'envoyons par e-mail : le rapport complet, avec tes scores, les constats mesurés de ton site et le plan — tel que tu le verrais à l'écran, mais à garder. Rien ne s'affiche ici.")}
+                    "Te lo enviamos por correo, desde presupuesto@webprodev.eu: el informe completo, con tus puntuaciones, los hallazgos medidos de tu web y el plan — tal como lo verías en pantalla, pero para guardarlo. Nada se muestra aquí.",
+                    "Te l'enviam per correu, des de presupuesto@webprodev.eu: l'informe complet, amb les teves puntuacions, les troballes mesurades de la teva web i el pla — tal com ho veuries a la pantalla, però per guardar-lo. Res no es mostra aquí.",
+                    "We send it to you by email, from presupuesto@webprodev.eu: the full report, with your scores, the measured findings on your website and the plan — just as you would see it on screen, but to keep. Nothing is shown here.",
+                    "Te lo inviamo via email, da presupuesto@webprodev.eu: il rapporto completo, con i tuoi punteggi, i risultati misurati del tuo sito e il piano — proprio come lo vedresti a schermo, ma da conservare. Qui non si mostra nulla.",
+                    "Wir schicken es dir per E-Mail von presupuesto@webprodev.eu: den kompletten Bericht mit deinen Werten, den gemessenen Befunden deiner Website und dem Plan — genau wie du ihn am Bildschirm sehen würdest, nur zum Aufbewahren. Hier wird nichts gezeigt.",
+                    "Nous te l'envoyons par e-mail depuis presupuesto@webprodev.eu : le rapport complet, avec tes scores, les constats mesurés de ton site et le plan — tel que tu le verrais à l'écran, mais à garder. Rien ne s'affiche ici.")}
                 </p>
 
                 <form onSubmit={enviarInforme} className="mt-8 max-w-xl space-y-5">
@@ -671,12 +671,12 @@ export default function Test() {
             </h2>
             <p className="mt-5 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">
               {tr(lang,
-                `Tu diagnóstico está en camino a ${emailDiag} (mira también el spam, por si acaso). Si quieres hablarlo, aquí tienes el WhatsApp directo.`,
-                `El teu diagnòstic és de camí a ${emailDiag} (mira també l'spam, per si de cas). Si el vols parlar, aquí tens el WhatsApp directe.`,
-                `Your diagnostic is on its way to ${emailDiag} (check spam too, just in case). If you'd like to talk it over, here's the direct WhatsApp.`,
-                `La tua diagnosi è in viaggio verso ${emailDiag} (controlla anche lo spam, per sicurezza). Se vuoi parlarne, ecco il WhatsApp diretto.`,
-                `Deine Diagnose ist unterwegs an ${emailDiag} (schau auch in den Spam, für alle Fälle). Wenn du darüber sprechen willst, hier ist das direkte WhatsApp.`,
-                `Ton diagnostic est en route vers ${emailDiag} (regarde aussi les spams, au cas où). Si tu veux en parler, voici le WhatsApp direct.`)}
+                `Tu diagnóstico está en camino a ${emailDiag}, desde presupuesto@webprodev.eu (mira también Promociones y el spam, por si acaso). Si quieres hablarlo, aquí tienes el WhatsApp directo.`,
+                `El teu diagnòstic és de camí a ${emailDiag}, des de presupuesto@webprodev.eu (mira també Promocions i l'spam, per si de cas). Si el vols parlar, aquí tens el WhatsApp directe.`,
+                `Your diagnostic is on its way to ${emailDiag}, from presupuesto@webprodev.eu (check Promotions and spam too, just in case). If you'd like to talk it over, here's the direct WhatsApp.`,
+                `La tua diagnosi è in viaggio verso ${emailDiag}, da presupuesto@webprodev.eu (controlla anche Promozioni e spam, per sicurezza). Se vuoi parlarne, ecco il WhatsApp diretto.`,
+                `Deine Diagnose ist unterwegs an ${emailDiag}, von presupuesto@webprodev.eu (schau auch in den Ordner für Werbung und in Spam, für alle Fälle). Wenn du darüber sprechen willst, hier ist das direkte WhatsApp.`,
+                `Ton diagnostic est en route vers ${emailDiag}, depuis presupuesto@webprodev.eu (regarde aussi dans Promotions et les spams, au cas où). Si tu veux en parler, voici le WhatsApp direct.`)}
             </p>
             <div className="mt-8 flex flex-wrap gap-6">
               <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer"
