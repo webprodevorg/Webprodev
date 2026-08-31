@@ -20,7 +20,7 @@ export default function Faq() {
         <span className="lbl hidden text-mute md:block">{tr(lang, "contestadas como si me tuvieras delante", "contestades com si em tinguessis davant", "answered as if you were in front of me", "risposte come se mi avessi davanti", "beantwortet, als stündest du vor mir", "répondues comme si tu étais devant moi")}</span>
       </div>
 
-      <WordReveal as="h2" text={tr(lang, "Sin rodeos.", "Sense rodeos.", "No beating around the bush.", "Senza giri di parole.", "Ohne Umschweife.", "Sans détours.")} className="mb-16 font-sans font-medium text-h2 md:mb-20" />
+      <WordReveal plain as="h2" text={tr(lang, "Sin rodeos.", "Sense rodeos.", "No beating around the bush.", "Senza giri di parole.", "Ohne Umschweife.", "Sans détours.")} className="mb-16 font-sans font-medium text-h2 md:mb-20" />
 
       {/* v3.94.29: <details> nativo — SSR con las 13 respuestas dentro.
           El primero va abierto por defecto (open) para que se vea una. */}

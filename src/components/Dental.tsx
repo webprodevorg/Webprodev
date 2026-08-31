@@ -106,9 +106,9 @@ export default function Dental() {
       </div>
 
       <h2 className="font-sans font-medium text-h2">
-        <WordReveal as="span" text={tr(lang, "Tu clínica compite", "La teva clínica competeix", "Your clinic competes", "La tua clinica compete", "Deine Praxis konkurriert", "Ta clinique concurrence")} className="block" />
+        <WordReveal plain as="span" text={tr(lang, "Tu clínica compite", "La teva clínica competeix", "Your clinic competes", "La tua clinica compete", "Deine Praxis konkurriert", "Ta clinique concurrence")} className="block" />
         <em className="font-serif italic">
-          <WordReveal as="span" text={tr(lang, "con 3.600 más.", "amb 3.600 més.", "with 3,600 others.", "con altre 3.600.", "mit 3.600 anderen.", "avec 3 600 autres.")} delay={0.18} />
+          <WordReveal plain as="span" text={tr(lang, "con 3.600 más.", "amb 3.600 més.", "with 3,600 others.", "con altre 3.600.", "mit 3.600 anderen.", "avec 3 600 autres.")} delay={0.18} />
         </em>
       </h2>
 

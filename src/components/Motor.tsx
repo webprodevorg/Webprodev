@@ -30,9 +30,9 @@ export default function Motor() {
         </div>
 
         <h2 className="font-sans font-medium text-h2">
-          <WordReveal as="span" text={tr(lang, "Aurora trabaja", "L'Aurora treballa", "Aurora works", "Aurora lavora", "Aurora arbeitet", "Aurora travaille")} className="block" />
+          <WordReveal plain as="span" text={tr(lang, "Aurora trabaja", "L'Aurora treballa", "Aurora works", "Aurora lavora", "Aurora arbeitet", "Aurora travaille")} className="block" />
           <em className="font-serif italic">
-            <WordReveal as="span" text={tr(lang, "mientras duermes.", "mentre dorms.", "while you sleep.", "mentre dormi.", "während du schläfst.", "pendant que tu dors.")} delay={0.18} />
+            <WordReveal plain as="span" text={tr(lang, "mientras duermes.", "mentre dorms.", "while you sleep.", "mentre dormi.", "während du schläfst.", "pendant que tu dors.")} delay={0.18} />
           </em>
         </h2>
 

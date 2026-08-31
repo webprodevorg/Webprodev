@@ -5,6 +5,7 @@
 import { Preloader, SmoothScroll, CursorFX } from "@/components/fx";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
+import Resumen from "@/components/Resumen";
 import Dental from "@/components/Dental";
 import Motor from "@/components/Motor";
 import Obra from "@/components/Obra";
@@ -149,6 +150,7 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
             (el precio ya está arriba), Voces (→ /video-para-clinicas) y la
             pared (→ /el-taller). */}
         <Hero />
+        <Resumen />
         <Dental />
         <Motor />
         <Obra />

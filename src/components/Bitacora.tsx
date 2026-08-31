@@ -163,7 +163,7 @@ export default function Bitacora() {
         </span>
       </div>
 
-      <WordReveal as="h2" text={tr(lang, "Lo que un negocio debería saber antes de invertir.", "Allò que un negoci hauria de saber abans d'invertir.", "What a business should know before investing.", "Ciò che un'attività dovrebbe sapere prima di investire.", "Was ein Betrieb wissen sollte, bevor er investiert.", "Ce qu'un commerce devrait savoir avant d'investir.")} className="mb-16 max-w-4xl font-sans font-medium text-h2 md:mb-24" />
+      <WordReveal plain as="h2" text={tr(lang, "Lo que un negocio debería saber antes de invertir.", "Allò que un negoci hauria de saber abans d'invertir.", "What a business should know before investing.", "Ciò che un'attività dovrebbe sapere prima di investire.", "Was ein Betrieb wissen sollte, bevor er investiert.", "Ce qu'un commerce devrait savoir avant d'investir.")} className="mb-16 max-w-4xl font-sans font-medium text-h2 md:mb-24" />
 
       <div className="grid gap-12 md:grid-cols-3 md:gap-8">
         {publicados.map((a, i) => {

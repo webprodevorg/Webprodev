@@ -65,9 +65,9 @@ export default function Herramientas() {
       </div>
 
       <h2 className="font-sans font-medium text-h2">
-        <WordReveal as="span" text={tr(lang, "Antes de hablar de dinero,", "Abans de parlar de diners,", "Before talking money,", "Prima di parlare di soldi,", "Bevor wir über Geld reden,", "Avant de parler d'argent,")} className="block" />
+        <WordReveal plain as="span" text={tr(lang, "Antes de hablar de dinero,", "Abans de parlar de diners,", "Before talking money,", "Prima di parlare di soldi,", "Bevor wir über Geld reden,", "Avant de parler d'argent,")} className="block" />
         <em className="font-serif italic">
-          <WordReveal as="span" text={tr(lang, "hablemos de tu web.", "parlem de la teva web.", "let's talk about your website.", "parliamo del tuo sito.", "reden wir über deine Website.", "parlons de ton site.")} delay={0.18} />
+          <WordReveal plain as="span" text={tr(lang, "hablemos de tu web.", "parlem de la teva web.", "let's talk about your website.", "parliamo del tuo sito.", "reden wir über deine Website.", "parlons de ton site.")} delay={0.18} />
         </em>
       </h2>
 
