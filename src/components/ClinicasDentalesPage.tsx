@@ -142,11 +142,11 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
           {[
             {
               t: tr(lang, "Citas online", "Cites online", "Online bookings", "Prenotazioni online", "Online-Termine", "Rendez-vous en ligne"),
-              d: tr(lang, "El paciente reserva con un dedo, 24/7. El 19% de las búsquedas de dentista son urgencias fuera de horario.", "El pacient reserva amb un dit, 24/7. El 19% de les cerques de dentista són urgències fora d'horari.", "Patients book with one finger, 24/7. 19% of dentist searches are out-of-hours emergencies.", "Il paziente prenota con un dito, 24/7. Il 19% delle ricerche di dentista sono urgenze fuori orario.", "Patienten buchen mit einem Finger, 24/7. 19 % der Zahnarzt-Suchen sind Notfälle außerhalb der Zeiten.", "Le patient réserve d'un doigt, 24 h/24. 19 % des recherches de dentiste sont des urgences hors horaires."),
+              d: tr(lang, "El paciente reserva con un dedo, 24/7. El 19% de las búsquedas de dentista en Google Maps son urgencias fuera de horario (nuestro estudio de 100 fichas, agosto de 2026).", "El pacient reserva amb un dit, 24/7. El 19% de les cerques de dentista a Google Maps són urgències fora d'horari (el nostre estudi de 100 fitxes, agost de 2026).", "Patients book with one finger, 24/7. 19% of dentist searches on Google Maps are out-of-hours emergencies (our study of 100 listings, August 2026).", "Il paziente prenota con un dito, 24/7. Il 19% delle ricerche di dentista su Google Maps sono urgenze fuori orario (il nostro studio su 100 schede, agosto 2026).", "Patienten buchen mit einem Finger, 24/7. 19 % der Zahnarzt-Suchen auf Google Maps sind Notfälle außerhalb der Sprechzeiten (unsere Auswertung von 100 Einträgen, August 2026).", "Le patient réserve d'un doigt, 24 h/24. 19 % des recherches de dentiste sur Google Maps sont des urgences hors horaires (notre étude de 100 fiches, août 2026)."),
             },
             {
               t: tr(lang, "Asistente 24/7", "Assistent 24/7", "24/7 assistant", "Assistente 24/7", "24/7-Assistent", "Assistant 24 h/24"),
-              d: tr(lang, "Responde con TUS horarios, TUS precios y TU agenda. El 40% de los pacientes busca antes en Google.", "Respon amb ELS TEUS horaris, ELS TEUS preus i LA TEVA agenda. El 40% dels pacients busca abans a Google.", "Answers with YOUR hours, YOUR prices and YOUR diary. 40% of patients search Google first.", "Risponde con I TUOI orari, I TUOI prezzi e LA TUA agenda. Il 40% dei pazienti cerca prima su Google.", "Antwortet mit DEINEN Zeiten, DEINEN Preisen und DEINEM Kalender. 40 % der Patienten suchen vorher bei Google.", "Répond avec TES horaires, TES prix et TON agenda. 40 % des patients cherchent d'abord sur Google."),
+              d: tr(lang, "Responde con TUS horarios, TUS precios y TU agenda. El 40% de los pacientes busca en internet su tratamiento antes de ir (Estudio Sanitas).", "Respon amb ELS TEUS horaris, ELS TEUS preus i LA TEVA agenda. El 40% dels pacients busca a internet el tractament abans d'anar-hi (Estudi Sanitas).", "Answers with YOUR hours, YOUR prices and YOUR diary. 40% of patients search online for their treatment before visiting (Sanitas study).", "Risponde con I TUOI orari, I TUOI prezzi e LA TUA agenda. Il 40% dei pazienti cerca online il trattamento prima di venire in clinica (studio Sanitas).", "Antwortet mit DEINEN Zeiten, DEINEN Preisen und DEINEM Kalender. 40 % der Patienten suchen die Behandlung vorab online (Sanitas-Studie).", "Répond avec TES horaires, TES prix et TON agenda. 40 % des patients cherchent en ligne leur soin avant de venir (étude Sanitas)."),
             },
             {
               t: tr(lang, "SEO local por ciudad", "SEO local per ciutat", "Local SEO by city", "SEO locale per città", "Lokales SEO pro Stadt", "SEO local par ville"),
@@ -244,7 +244,25 @@ export default function ClinicasDentalesPage({ lang }: { lang: Lang }) {
             {tr(lang, "o hacerle la radiografía a la web actual", "o fer-li la radiografia al web actual", "or get an X-ray of your current website", "o fare la radiografia al sito attuale", "oder ein Röntgenbild der aktuellen Website machen lassen", "ou radiographier le site actuel")}{" "}
             <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">↗</span>
           </Link>
-          <div className="mt-14 border-t border-ink/15 pt-6 dark:border-nink/15">
+          {/* Regla del taller: dato que se afirma, dato que se cita — y se enlaza. */}
+        <p className="mt-14 max-w-2xl font-mono text-[12.5px] leading-relaxed text-mute">
+          {tr(lang,
+            "De dónde salen estas cifras: las 3.675 clínicas autorizadas son el Registre de centres sanitaris de la Generalitat (2026); el 40% es el estudio Sanitas; el 19% de urgencias y el 100% de fallos en móvil salen de nuestra propia auditoría de 100 fichas de clínicas catalanas (agosto de 2026). Método, muestra y desglose: ",
+            "D'on surten aquestes xifres: les 3.675 clíniques autoritzades són el Registre de centres sanitaris de la Generalitat (2026); el 40% és l'estudi Sanitas; el 19% d'urgències i el 100% de fallades al mòbil surten de la nostra pròpia auditoria de 100 fitxes de clíniques catalanes (agost de 2026). Mètode, mostra i desglossament: ",
+            "Where these figures come from: the 3,675 authorised clinics are the Registre de centres sanitaris of the Generalitat (2026); the 40% is the Sanitas study; the 19% of emergencies and the 100% mobile failures come from our own audit of 100 Catalan clinic listings (August 2026). Method, sample and breakdown: ",
+            "Da dove vengono questi numeri: le 3.675 cliniche autorizzate sono il Registre de centres sanitaris della Generalitat (2026); il 40% è lo studio Sanitas; il 19% di urgenze e il 100% di guasti da mobile vengono dalla nostra revisione di 100 schede di cliniche catalane (agosto 2026). Metodo, campione e dettaglio: ",
+            "Woher diese Zahlen stammen: die 3.675 zugelassenen Praxen kommen aus dem Registre de centres sanitaris der Generalitat (2026); die 40 % sind die Sanitas-Studie; die 19 % Notfälle und die 100 % Mobilfehler stammen aus unserer eigenen Auswertung von 100 Einträgen katalanischer Praxen (August 2026). Methode, Stichprobe und Aufschlüsselung: ",
+            "D'où viennent ces chiffres : les 3 675 cliniques autorisées viennent du Registre de centres sanitaris de la Generalitat (2026) ; les 40 % viennent de l'étude Sanitas ; les 19 % d'urgences et les 100 % d'échecs sur mobile sortent de notre propre audit de 100 fiches de cliniques catalanes (août 2026). Méthode, échantillon et détail : ")}
+          <Link
+            href={(lang === "es" || lang === "ca") ? L("/estudio/webs-clinicas-dentales-catalunya-2026") : "/estudio/webs-clinicas-dentales-catalunya-2026"}
+            className="text-ochre underline decoration-dotted underline-offset-4"
+            hrefLang={(lang === "es" || lang === "ca") ? undefined : "es"}>
+            {tr(lang, "nuestro estudio de 2026 (en castellano y catalán)", "el nostre estudi de 2026", "our 2026 study (in Spanish and Catalan)", "il nostro studio 2026 (in spagnolo e catalano)", "unsere Studie 2026 (auf Spanisch und Katalanisch)", "notre étude 2026 (en espagnol et catalan)")}
+          </Link>
+          {tr(lang, ". Si algo de esto cambia, se corrige aquí.", ". Si algun d'això canvia, es corregeix aquí.", ". If any of this changes, we fix it here.", ". Se qualcosa cambia, lo correggiamo qui.", ". Wenn sich etwas daran ändert, wird es hier korrigiert.", ". Si l'un de ces chiffres change, on corrige ici.")}
+        </p>
+
+        <div className="mt-14 border-t border-ink/15 pt-6 dark:border-nink/15">
             <p className="lbl text-mute">
               {tr(lang,
                 "También hago la web de tu clínica en:",
