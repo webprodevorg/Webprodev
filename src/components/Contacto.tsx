@@ -43,7 +43,7 @@ export default function Contacto() {
         </div>
 
         <div>
-          <WordReveal as="h2" text={tr(lang, "Hablemos.", "Parlem.", "Let's talk.", "Parliamone.", "Reden wir.", "Parlons.")} className="font-sans font-medium text-[clamp(3.6rem,13vw,12rem)] leading-[0.95]" />
+          <WordReveal plain as="h2" text={tr(lang, "Hablemos.", "Parlem.", "Let's talk.", "Parliamone.", "Reden wir.", "Parlons.")} className="font-sans font-medium text-[clamp(3.6rem,13vw,12rem)] leading-[0.95]" />
           <p className="mt-6 max-w-md font-mono text-[13.5px] leading-relaxed text-ash">
             {tr(lang,
               "Escribes tú, contesto yo. Sin tickets, sin bots: Gerard, en Cardedeu — para toda Catalunya. El mismo que te va a hacer la web.",

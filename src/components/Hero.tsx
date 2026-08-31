@@ -38,9 +38,9 @@ export default function Hero() {
       {/* titular — la propuesta del auditor (3.1) */}
       <div className="relative z-10 pb-8 md:pb-12">
         <h1 className="font-sans font-medium text-display">
-          <WordReveal as="span" text={tr(lang, "La web de tu clínica dental,", "La web de la teva clínica dental,", "Your dental clinic's website,", "Il sito della tua clinica dentale,", "Die Website deiner Zahnarztpraxis,", "Le site de ta clinique dentaire,")} className="block" />
+          <WordReveal plain as="span" text={tr(lang, "La web de tu clínica dental,", "La web de la teva clínica dental,", "Your dental clinic's website,", "Il sito della tua clinica dentale,", "Die Website deiner Zahnarztpraxis,", "Le site de ta clinique dentaire,")} className="block" />
           <em className="font-serif italic">
-            <WordReveal as="span" text={tr(lang, "contestando a las 23:47.", "contestant a les 23:47.", "answering at 11:47 pm.", "che risponde alle 23:47.", "das um 23:47 Uhr antwortet.", "qui répond à 23 h 47.")} delay={0.2} />
+            <WordReveal plain as="span" text={tr(lang, "contestando a las 23:47.", "contestant a les 23:47.", "answering at 11:47 pm.", "che risponde alle 23:47.", "das um 23:47 Uhr antwortet.", "qui répond à 23 h 47.")} delay={0.2} />
           </em>
         </h1>
 

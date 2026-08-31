@@ -111,9 +111,9 @@ export default function Metodo() {
         <span className="lbl hidden text-mute md:block">{tr(lang, "cinco pasos · cero magia", "cinc passes · zero màgia", "five steps · zero magic", "cinque passi · zero magia", "fünf Schritte · keine Magie", "cinq étapes · zéro magie")}</span>
       </div>
       <h2 className="font-sans font-medium text-h2">
-        <WordReveal as="span" text={tr(lang, "Así nace una web aquí.", "Així neix una web aquí.", "This is how a website is born here.", "È così che nasce un sito qui.", "So entsteht hier eine Website.", "C'est ainsi qu'un site naît ici.")} className="block" />
+        <WordReveal plain as="span" text={tr(lang, "Así nace una web aquí.", "Així neix una web aquí.", "This is how a website is born here.", "È così che nasce un sito qui.", "So entsteht hier eine Website.", "C'est ainsi qu'un site naît ici.")} className="block" />
         <em className="font-serif italic">
-          <WordReveal as="span" text={tr(lang, "Paso a paso, con luz natural.", "Pas a pas, amb llum natural.", "Step by step, in natural light.", "Passo dopo passo, con luce naturale.", "Schritt für Schritt, bei natürlichem Licht.", "Pas à pas, à la lumière naturelle.")} delay={0.18} />
+          <WordReveal plain as="span" text={tr(lang, "Paso a paso, con luz natural.", "Pas a pas, amb llum natural.", "Step by step, in natural light.", "Passo dopo passo, con luce naturale.", "Schritt für Schritt, bei natürlichem Licht.", "Pas à pas, à la lumière naturelle.")} delay={0.18} />
         </em>
       </h2>
       <p className="mt-6 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute">

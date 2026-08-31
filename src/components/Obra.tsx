@@ -35,7 +35,7 @@ export default function Obra() {
         <span className="lbl hidden text-mute md:block">{tr(lang, "los primeros clientes del taller · sin decorar", "els primers clients del taller · sense adornar", "the studio's first clients · undecorated", "i primi clienti del laboratorio · senza abbellimenti", "die ersten Kunden des Studios · ungeschönt", "les premiers clients de l'atelier · sans maquillage")}</span>
       </div>
 
-      <WordReveal
+      <WordReveal plain
         as="h2"
         text={tr(lang, "Hecho en el taller, medido en la calle.", "Fet al taller, mesurat al carrer.", "Made in the workshop, measured on the street.", "Fatto in officina, misurato per strada.", "In der Werkstatt gemacht, auf der Straße gemessen.", "Fait à l\'atelier, mesuré dans la rue.")}
         className="mb-16 font-sans font-medium text-h2 md:mb-24"

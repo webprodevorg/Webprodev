@@ -33,10 +33,15 @@ export function WMark({ className = "h-[15px] w-[15px]" }: { className?: string 
 
 /* ── WordReveal: visible en SSR; con JS (html.js) anima palabra a palabra ── */
 export function WordReveal({
-  text, className = "", delay = 0, stagger = 0.045, as: Tag = "span",
+  text, className = "", delay = 0, stagger = 0.045, as: Tag = "span", plain = false,
 }: {
   text: string; className?: string; delay?: number; stagger?: number;
   as?: "span" | "p" | "h1" | "h2";
+  /** v3.95 — `plain`: el texto se renderiza UNA sola vez (las palabras animadas
+   *  son el propio texto: nada de capa .sr-only duplicada ni aria-hidden). Lo
+   *  pide la portada, donde el <h1> y los <h2> se leían doblados en el HTML.
+   *  Sin el flag, el render es idéntico byte a byte: las demás páginas no cambian. */
+  plain?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -51,23 +56,23 @@ export function WordReveal({
   }, []);
   const words = text.split(" ");
   const Comp: any = Tag;
+  const mapa = words.map((w, i) => (
+    <Fragment key={i}>
+      <span className="wrp">
+        <span className="wr-w inline-block" style={{ ["--d" as string]: `${delay + i * stagger}s` }}>
+          {w}
+        </span>
+      </span>
+      {i < words.length - 1 ? " " : ""}
+    </Fragment>
+  ));
+  if (plain) return <Comp ref={ref} className={`wr wr-plain ${className}`}>{mapa}</Comp>;
   return (
     <Comp ref={ref} className={`wr ${className}`}>
       {/* v3.11 a11y: nada de aria-label en <span>/<p> (prohibido). El texto
           íntegro vive en .sr-only; la coreografía visual es aria-hidden. */}
       <span className="sr-only">{text}</span>
-      <span aria-hidden className="contents">
-        {words.map((w, i) => (
-          <Fragment key={i}>
-            <span className="wrp">
-              <span className="wr-w inline-block" style={{ ["--d" as string]: `${delay + i * stagger}s` }}>
-                {w}
-              </span>
-            </span>
-            {i < words.length - 1 ? " " : ""}
-          </Fragment>
-        ))}
-      </span>
+      <span aria-hidden className="contents">{mapa}</span>
     </Comp>
   );
 }

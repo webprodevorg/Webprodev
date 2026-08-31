@@ -469,9 +469,9 @@ export default function Trato() {
       </div>
 
       <h2 className="font-sans font-medium text-h2">
-        <WordReveal as="span" text={tr(lang, "Sin sustos:", "Sense ensurts:", "No scares:", "Niente spaventi:", "Keine Schrecken:", "Pas de frayeurs :")} className="block" />
+        <WordReveal plain as="span" text={tr(lang, "Sin sustos:", "Sense ensurts:", "No scares:", "Niente spaventi:", "Keine Schrecken:", "Pas de frayeurs :")} className="block" />
         <em className="font-serif italic">
-          <WordReveal as="span" text={tr(lang, "precio cerrado antes de empezar.", "preu tancat abans de començar.", "fixed price before we start.", "prezzo chiuso prima di iniziare.", "Festpreis steht vor Beginn fest.", "prix ferme avant de commencer.")} delay={0.18} />
+          <WordReveal plain as="span" text={tr(lang, "precio cerrado antes de empezar.", "preu tancat abans de començar.", "fixed price before we start.", "prezzo chiuso prima di iniziare.", "Festpreis steht vor Beginn fest.", "prix ferme avant de commencer.")} delay={0.18} />
         </em>
       </h2>
 
@@ -548,18 +548,18 @@ export default function Trato() {
                 <p className="mt-4 max-w-[280px] font-mono text-[13px] leading-relaxed text-ink">
                   {c.idx === "B"
                     ? tr(lang,
-                        "condiciones a la vista: 400€ de arranque y 100€/mes desde el mes 2 (el primer mes entra gratis). Mientras pagas, la web es tuya y yo la cuido; si quieres llevártela y cuidarla tú, se paga una vez el equivalente a 2–3 meses. Jamás de rehén.",
-                        "condicions a la vista: 400€ d'engegada i 100€/mes des del mes 2 (el primer mes hi entra gratis). Mentre pagues, la web és teva i jo la cuido; si te la vols endur i cuidar-la tu, es paga una vegada l'equivalent a 2–3 mesos. Mai ostatge.",
-                        "terms in plain sight: €400 setup and €100/month from month 2 (the first month is on us). While you pay, the website is yours and I take care of it; if you want to take it and look after it yourself, you pay once the equivalent of 2–3 months. Never a hostage.",
-                        "condizioni in chiaro: 400 € di avvio e 100 €/mese dal mese 2 (il primo mese è incluso). Mentre paghi, il sito è tuo e lo curo io; se vuoi portartelo via e gestirlo tu, paghi una volta l'equivalente di 2–3 mesi. Mai ostaggio.",
-                        "Bedingungen offen: 400 € Start und 100 €/Monat ab Monat 2 (der erste Monat ist inklusive). Solange du zahlst, gehört dir die Website und ich pflege sie; wenn du sie mitnehmen und selbst pflegen willst, zahlst du einmal das Äquivalent von 2–3 Monaten. Nie eine Geisel.",
-                        "conditions en clair : 400 € de démarrage puis 100 €/mois dès le mois 2 (le premier mois est offert). Tant que tu paies, le site est à toi et je m'en occupe ; si tu veux l'emporter et t'en occuper toi-même, tu paies une fois l'équivalent de 2-3 mois. Jamais en otage.")
+                        "condiciones a la vista: 400€ de arranque y 100€/mes desde el mes 2 (el primer mes entra gratis). Y jamás de rehén.",
+                        "condicions a la vista: 400€ d'engegada i 100€/mes des del mes 2 (el primer mes hi entra gratis). I mai ostatge.",
+                        "terms in plain sight: €400 setup and €100/month from month 2 (the first month is on us). And never a hostage.",
+                        "condizioni in chiaro: 400 € di avvio e 100 €/mese dal mese 2 (il primo mese è incluso). E mai ostaggio.",
+                        "Bedingungen offen: 400 € Start und 100 €/Monat ab Monat 2 (der erste Monat ist inklusive). Und nie eine Geisel.",
+                        "conditions en clair : 400 € de démarrage puis 100 €/mois dès le mois 2 (le premier mois est offert). Et jamais en otage.")
                     : tr(lang,
-                        "condiciones a la vista: mensualidad según el plan, sin permanencia. Mientras pagas, la web es tuya y yo la cuido; si quieres llevártela y cuidarla tú, se paga una vez el equivalente a 2–3 meses.",
-                        "condicions a la vista: mensualitat segons el pla, sense permanència. Mentre pagues, la web és teva i jo la cuido; si te la vols endur i cuidar-la tu, es paga una vegada l'equivalent a 2–3 mesos.",
-                        "terms in plain sight: monthly fee per plan, no lock-in. While you pay, the website is yours and I take care of it; if you want to take it and look after it yourself, you pay once the equivalent of 2–3 months.",
-                        "condizioni in chiaro: mensilità secondo il piano, senza vincoli. Mentre paghi, il sito è tuo e lo curo io; se vuoi portartelo via e gestirlo tu, paghi una volta l'equivalente di 2–3 mesi.",
-                        "Bedingungen offen: Monatsbeitrag je nach Plan, keine Bindung. Solange du zahlst, gehört dir die Website und ich pflege sie; wenn du sie mitnehmen und selbst pflegen willst, zahlst du einmal das Äquivalent von 2–3 Monaten.",
+                        "condiciones a la vista: mensualidad según el plan, sin permanencia — y si te la quieres llevar: 2–3 meses y tuya.",
+                        "condicions a la vista: mensualitat segons el pla, sense permanència — i si te la vols endur: 2–3 mesos i teva.",
+                        "terms in plain sight: monthly fee per plan, no lock-in — y si te la quieres llevar, igual: 2–3 meses y tuya.",
+                        "condizioni in chiaro: mensilità secondo il piano, senza vincoli — e se vuoi portartelo via: 2–3 mesi ed è tuo.",
+                        "Bedingungen offen: Monatsbeitrag je nach Plan, keine Bindung — und wenn du sie mitnehmen willst: 2–3 Monate, dann ist sie dein.",
                         "conditions en clair : mensualité selon le forfait, sans engagement. Tant que tu paies, le site est à toi et je m'en occupe ; si tu veux l'emporter et t'en occuper toi-même, tu paies une fois l'équivalent de 2-3 mois.")}
                 </p>
               )}
