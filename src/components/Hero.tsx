@@ -3,6 +3,7 @@ import Link from "next/link";
 import { WordReveal, OriginButton } from "./fx";
 import { useLang, useLocalized } from "@/lib/useLang";
 import { tr } from "@/lib/i18n";
+import Retrato from "@/components/Retrato";
 
 // Hero — v3.94.30 (auditoría 3.1): resultado en vez de proceso, precio y
 // plazo arriba, garantía con número, un CTA principal (el diagnóstico).
@@ -15,6 +16,11 @@ export default function Hero() {
       id="taller"
       className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12"
     >
+      {/* v3.97 · la capa de mármol: el campo sobre el que vive el titular. No es
+          una sección, no añade una palabra, no toca el LCP (textura a idle y
+          canvas absoluto) y en md+ la máscara de lectura deja la franja del
+          titular transparente → los contrastes del hero no cambian. */}
+      <Retrato blobRadius={0.5} />
       {/* meta superior */}
       <div className="relative z-10 flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
