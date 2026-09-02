@@ -371,7 +371,7 @@ export default function Retrato({
             el fundido está listo. Por eso no es next/image: la textura del canvas
             necesita la URL cruda (y next/image no sirve lo mismo a 1x y 2x). */}
         <img src={src} alt={tr(lang,
-          "Bajorrelieve de mármol: dos manos tallando un capitel, entre un plano de columna, un plumilla, un compás, una columna corintia y un paisajito grabado.",
+          "Bajorrelieve de mármol: dos manos tallando un capitel, entre un plano de columna, una plumilla, un compás, una columna corintia y un pequeño paisaje grabado.",
           "Baixrelleu de marbre: dues mans tallant un capitell, entre un planol de columna, una ploma, un compàs, una columna coríntia i un paisatge gravat.",
           "Marble bas-relief: two hands carving a capital, among a column drawing, a quill, a compass, a Corinthian column and an engraved landscape.",
           "Bassorilievo di marmo: due mani che scolpiscono un capitello, tra un disegno di colonna, una penna, un compasso, una colonna corinzia e un paesaggio inciso.",
