@@ -9,6 +9,7 @@ import Resumen from "@/components/Resumen";
 import Dental from "@/components/Dental";
 import Motor from "@/components/Motor";
 import Obra from "@/components/Obra";
+import Retrato from "@/components/Retrato";
 import Trato from "@/components/Trato";
 import Metodo from "@/components/Metodo";
 import Herramientas from "@/components/Herramientas";
@@ -154,6 +155,7 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
         <Dental />
         <Motor />
         <Obra />
+        <Retrato />
         <Trato />
         <Metodo />
         <Herramientas />
