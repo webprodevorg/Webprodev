@@ -32,13 +32,20 @@
 //       · touch-action: pan-y (él ponía "none" y se comía el scroll vertical);
 //       · pointerDown vale lo que dice (1 mientras hay puntero en la caja); en
 //         el original era 1 para siempre y el `if` era decorativo. Y el velo de
-//         entrada espera a la textura (él lo soltaba con setTimeout) con camino
+//         entrada espera al PRIMER FOTOGRAMA PINTADO (él lo soltaba con un setTimeout) con camino
 //         de vuelta si la imagen falla: la propia <img>.
 //       El `overlay` del original no hace falta: su caja era una imagen que aún
 //       no había cargado; aquí la base ya es el color plano, no hay nada que
 //       tapar. La capa de papel se queda tal cual: con una imagen opaca no se ve
 //       nunca (el plano de la imagen va encima, con alfa=1) igual que en él, y
 //       aparece el día que le pases un PNG con transparencia.
+//   4 · Y una cosa que el original no necesita y tu portada sí: SE PRESENTA SOLA.
+//       Con la base en color plano, una caja blanca no le dice nada a nadie (en la
+//       primera versión publicada eso era exactamente lo que se veía: un rectángulo
+//       vacío hasta saber que había que pasar el ratón). Así que las dos primeras
+//       pasadas de puntero las da el propio componente, deja evaporar el trazo y
+//       entra en REPOSO con un hueco abierto y el RAF parado: cero CPU mientras
+//       nadie toca, y el primer gesto real cancela la coreografía para siempre.
 import { useEffect, useRef, useState } from "react";
 import { WordReveal } from "@/components/fx";
 import { useLang } from "@/lib/useLang";
@@ -90,7 +97,8 @@ const SCENE_FS = `precision highp float;
 uniform sampler2D texBlob, texImage;
 uniform float time, aspect;
 uniform vec3 uBase, uPaperBg, uPaperSoft, uPaperLine;
-uniform vec4 uImg; // recuadro visible de la imagen en uv (cover)
+uniform vec4 uImg;   // recuadro visible de la imagen en uv (cover)
+uniform float uHasImg; // 0 hasta que la textura sube; sin esto el hueco saldría negro
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float noise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -109,12 +117,12 @@ void main(){
   float lineMix = 1.0 - smoothstep(0.49, 0.51, fract(n * 15.0));
   col = mix(col, uPaperLine, lineMix);
   vec4 img = texture2D(texImage, vUv * uImg.zw + uImg.xy);
-  gl_FragColor = vec4(mix(col, img.rgb, img.a), 1.0);
+  gl_FragColor = vec4(mix(col, img.rgb, img.a * uHasImg), 1.0);
 }`;
 
 type Opts = {
   src: string; blobRadius: number; blobFadeSpeed: number; baseClass: string;
-  onReady: () => void; onFail: () => void;
+  onReady: () => void; onFail: () => void; onInteract: () => void;
 };
 type FBO = { tex: WebGLTexture; fb: WebGLFramebuffer };
 
@@ -160,8 +168,8 @@ function initRetrato(canvas: HTMLCanvasElement, box: HTMLElement, cfg: Opts): ()
     names.map((n) => gl.getUniformLocation(p, n)) as (WebGLUniformLocation | null)[];
   const [muTime, muDTime, muAspect, muDown, muRadius, muDuration, muPointer, muPrev] =
     U(maskProg, "time", "dTime", "aspect", "pointerDown", "pointerRadius", "pointerDuration", "pointer", "prevFrame");
-  const [suTime, suAspect, suBlob, suImage, suBase, suBg, suSoft, suLine, suImg] =
-    U(sceneProg, "time", "aspect", "texBlob", "texImage", "uBase", "uPaperBg", "uPaperSoft", "uPaperLine", "uImg");
+  const [suTime, suAspect, suBlob, suImage, suBase, suBg, suSoft, suLine, suImg, suHasImg] =
+    U(sceneProg, "time", "aspect", "texBlob", "texImage", "uBase", "uPaperBg", "uPaperSoft", "uPaperLine", "uImg", "uHasImg");
 
   // La máscara vive en dos render targets que se alternan (el ping-pong de él).
   // Resolución: píxeles CSS del contenedor, con tope de ancho para no castigar
@@ -183,6 +191,7 @@ function initRetrato(canvas: HTMLCanvasElement, box: HTMLElement, cfg: Opts): ()
 
   const img = new Image();
   img.decoding = "async";
+  let hasImg = 0;
   let imgTex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, imgTex);
   for (const t of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER] as const) gl.texParameteri(gl.TEXTURE_2D, t, gl.LINEAR);
@@ -251,8 +260,9 @@ function initRetrato(canvas: HTMLCanvasElement, box: HTMLElement, cfg: Opts): ()
     ptr[0] = ((cx - r.left) / r.width) * 2 - 1;
     ptr[1] = -(((cy - r.top) / r.height) * 2 - 1);
   };
-  const onDown = (e: PointerEvent) => { if (e.pointerType !== "mouse") { touching = true; down = 1; toNdc(e.clientX, e.clientY); } };
-  const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse" || touching) { down = 1; toNdc(e.clientX, e.clientY); } };
+  const user = () => { if (!userTouched) { userTouched = true; phase = "live"; cfg.onInteract(); } wake(); };
+  const onDown = (e: PointerEvent) => { user(); if (e.pointerType !== "mouse") { touching = true; down = 1; toNdc(e.clientX, e.clientY); } };
+  const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse" || touching) { user(); down = 1; toNdc(e.clientX, e.clientY); } };
   const onUp = () => { touching = false; down = 0; ptr[0] = 10; ptr[1] = 10; };
   const onLeave = () => { down = 0; ptr[0] = 10; ptr[1] = 10; };
   box.addEventListener("pointerdown", onDown, { passive: true });
@@ -261,9 +271,37 @@ function initRetrato(canvas: HTMLCanvasElement, box: HTMLElement, cfg: Opts): ()
   box.addEventListener("pointercancel", onUp, { passive: true });
   box.addEventListener("pointerleave", onLeave, { passive: true });
 
+  // La pieza se presenta sola: dos pasadas de puntero guionizadas (es lo que la
+  // demo de Framer consigue con el ratón del visitante; aquí no lo tenemos) y
+  // después REPOSO: se deja evaporar el trazo y queda un hueco abierto, congelado,
+  // con el RAF parado (cero GPU mientras nadie toca). Así la caja nunca es un
+  // rectángulo vacío, que era el fallo de la primera versión. El primer puntero
+  // real cancela la coreografía para siempre y todo vuelve a ser de él.
+  const DEMO = { strokes: 2, dur: 1.5, gap: 0.6, fade: 1.4 };
   let t = 0, raf = 0, last = 0, visible = true, awake = true, dead = false;
+  let userTouched = false, painted = false, restFrames = 0, tPhase = 0;
+  let phase: "demo" | "rest" | "live" = "demo";
+  const stroke = (u: number, i: number) => {
+    const s = i % 2 ? 1 - u : u;
+    return [-0.8 + 1.6 * s, 0.02 + (i % 2 ? -0.26 : 0.26) * Math.sin(u * Math.PI * 2)];
+  };
   const frame = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; // su gu.time += dt
+    let dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!userTouched && phase !== "live") {
+      tPhase += dt;
+      if (phase === "demo") {
+        const cyc = DEMO.dur + DEMO.gap, i = Math.floor(tPhase / cyc), u = (tPhase % cyc) / DEMO.dur;
+        if (i >= DEMO.strokes) { phase = "rest"; tPhase = 0; down = 0; }
+        else if (u <= 1) { const q = stroke(u, i); ptr[0] = q[0]; ptr[1] = q[1]; down = 1; }
+        else down = 0;                       // el respiro entre pasadas
+      } else if (tPhase < DEMO.fade) {
+        down = 0;                             // deja que las pasadas se evaporen
+      } else {
+        dt = 0; ptr[0] = -0.28; ptr[1] = 0.06; down = 1;   // hueco permanente, sin decaimiento ni baile
+        if (++restFrames > 6) { raf = 0; return; }          // saturado: se para el bucle
+      }
+    }
+    t += dt;                                  // su gu.time += dt (acumulada, no reloj)
     if (a && b) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, b.fb);
       gl.viewport(0, 0, mw, mh);
@@ -280,8 +318,10 @@ function initRetrato(canvas: HTMLCanvasElement, box: HTMLElement, cfg: Opts): ()
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1i(suBlob, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, imgTex); gl.uniform1i(suImage, 1);
       gl.uniform1f(suTime, t);
+      gl.uniform1f(suHasImg, hasImg);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    if (!painted) { painted = true; cfg.onReady(); }   // el primer fotograma, no la imagen
     raf = requestAnimationFrame(frame);
   };
   const sync = () => {
@@ -289,6 +329,7 @@ function initRetrato(canvas: HTMLCanvasElement, box: HTMLElement, cfg: Opts): ()
     if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
     else if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
   };
+  const wake = () => { if (!raf && !dead && visible && awake) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); });
   io.observe(canvas);
   const onVis = () => { awake = document.visibilityState === "visible"; sync(); };
@@ -302,8 +343,9 @@ function initRetrato(canvas: HTMLCanvasElement, box: HTMLElement, cfg: Opts): ()
     gl.bindTexture(gl.TEXTURE_2D, imgTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    hasImg = 1;
     rect();
-    cfg.onReady();                                    // aquí, no con un setTimeout
+    wake();                                           // si estaba en reposo, que se pinte con la foto
   };
   img.onerror = () => cfg.onFail();
   img.src = cfg.src;
@@ -338,6 +380,7 @@ export default function Retrato({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [glOk, setGlOk] = useState(true);
+  const [touched, setTouched] = useState(false);   // apaga la pista en cuanto el visitante pinta
   const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   useEffect(() => {
@@ -347,6 +390,7 @@ export default function Retrato({
       src, blobRadius, blobFadeSpeed, baseClass,
       onReady: () => setReady(true),
       onFail: () => setGlOk(false),
+      onInteract: () => setTouched(true),
     });
     return dispose;
   }, [src, blobRadius, blobFadeSpeed, baseClass, reduced]);
@@ -382,6 +426,13 @@ export default function Retrato({
         <canvas ref={canvasRef} aria-hidden
           className="absolute inset-0 h-full w-full"
           style={{ opacity: glOk && ready ? 1 : 0, transition: "opacity .8s ease-out .2s", pointerEvents: "none" }} />
+        {/* La pista vive dentro de la caja y se va al primer gesto. Con el
+            movimiento reducido no se pinta (motion-reduce): ahí no hay nada que
+            invitar a hacer, se ve la foto y ya está. */}
+        <span aria-hidden className="lbl pointer-events-none absolute bottom-3 left-3 text-ink/70 motion-reduce:hidden"
+          style={{ opacity: touched ? 0 : 0.8, transition: "opacity .5s ease-out" }}>
+          {tr(lang, "mueve el puntero", "mogues el cursor", "move your pointer", "muovi il puntatore", "Mauszeiger bewegen", "déplacez le curseur")}
+        </span>
       </div>
 
       <p className="mt-5 max-w-[62ch] text-sm text-mute">
