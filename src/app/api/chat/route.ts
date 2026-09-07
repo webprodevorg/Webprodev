@@ -16,12 +16,22 @@ import { NIM_BASE_URL, NIM_MODEL_FAST } from "@/lib/nim";
 import { LANGS, type Lang } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
+
+/* v3.99 (07-09-2026, medido): en el runtime Node de Vercel el SSE NO salía — el
+   visitante recibía la respuesta entera al final (prueba: build local de
+   producción = 3 oleadas a 0,01 / 3,01 / 6,01 s con el mismo código; Vercel = 1
+   oleada a los 20,7 s). En Edge el stream sale chunk a chunk, y la llamada a
+   NIM sale de una región europea en vez de iad1, que es donde nacían los 13-30
+   s de espera del primer token. */
+export const runtime = "edge";
 // v3.64.1: 60 s no bastan — con el thinking de 16 K del Lightning el primer
 // token puede tardar más de un minuto (medido en producción: timeout a los
 // 45 s de la llamada → 502). 300 s es el techo de Vercel con Fluid Compute
 // (ya lo usa la radiografía); el flujo no cambia: el visitante solo ve la
 // burbuja de escritura hasta que llega el stream.
-export const maxDuration = 300;
+// maxDuration es solo del runtime Node; en Edge se ignora (y el corte real lo
+// ponen NVIDIA_CHAT_TIMEOUT_MS y los dos relojes de abajo).
+// export const maxDuration = 300;
 
 const MAX_PAYLOAD = 12_000;
 const MAX_MSG_CHARS = 1_500;
@@ -255,6 +265,10 @@ export async function POST(req: NextRequest) {
               let colgado = false;
               const cuerpo = new ReadableStream<Uint8Array>({
                 async start(ctrl) {
+                  // Comentario SSE de 1 KB: los parsers lo ignoran (solo leen las
+                  // líneas "data:"), pero rompe cualquier búfer intermedio que
+                  // espere a tener un bloque grande antes de reenviar.
+                  ctrl.enqueue(enc.encode(":".padEnd(1023, " ") + "\n\n"));
                   for (const t of leidos) ctrl.enqueue(t);
                   for (;;) {
                     const q = await leer(STALL_MS);
@@ -369,7 +383,7 @@ export async function POST(req: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "text/event-stream; charset=utf-8",
-        "Cache-Control": "no-cache, no-transform",
+        "Cache-Control": "no-store, no-transform",
         Connection: "keep-alive",
         "X-Accel-Buffering": "no",
         "X-Aurora": `fijo; motivo="${ultimoFallo.slice(0, 90).replace(/[\r\n"]/g, " ")}"`,
@@ -381,7 +395,7 @@ export async function POST(req: NextRequest) {
     status: 200,
     headers: {
       "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
+      "Cache-Control": "no-store, no-transform",
       Connection: "keep-alive",
       "X-Accel-Buffering": "no",
     },
