@@ -174,70 +174,122 @@ export async function POST(req: NextRequest) {
   // trabajo de la radiografía (/api/audit), que sí piensa y con calma.
   const thinking = false;
 
-  // v3.37: el catálogo gratuito de NIM se satura a rachas (verificado
-  // 7-ago-2026) y lo hace de DOS formas:
-  //   a) HTTP 503 «Worker local total request limit reached» en ~0,3 s, o
+  // v3.37 → v3.98: el catálogo gratuito de NIM se satura a rachas (verificado el
+  // 7-ago-2026) y lo hace de TRES formas:
+  //   a) HTTP 503 «Worker local total request limit reached» en ~0,3 s;
   //   b) HTTP 200 con el error DENTRO del primer frame SSE
-  //      (`data: {"error":{"message":"ResourceExhausted…","code":500}}`),
-  //      que si se reenvía tal cual deja a Aurora respondiendo en blanco.
-  // Se reintenta en ambos casos (fallos instantáneos); si la llamada muere
-  // por timeout es que estaba generando de verdad → error claro, sin bucle.
+  //      (`data: {"error":{"message":"ResourceExhausted…","code":500}}`), que si
+  //      se reenvía tal cual deja a Aurora respondiendo en blanco;
+  //   c) SILENCIO (medido 07-09-2026 con Gerard mirando): conexión aceptada, 200
+  //      bonito, y el primer token tarda 10,5 s… o 53 s habiendo emitido UN
+  //      carácter. Contra (c) el diseño viejo no podía nada: solo miraba si el
+  //      PRIMER frame era un error y reenviaba el resto, así que el visitante se
+  //      comía la burbuja de escritura 34,9 s (medido en producción). Además el
+  //      único reintento que había dormía 8 s → 12 s → 16 s, que es exactamente
+  //      lo que sumaba esos 30 segundos.
+  // Ahora hay dos relojes (NVIDIA_CHAT_TTFT_MS y NVIDIA_CHAT_STALL_MS) y, si lo
+  // que hubo fue silencio, el reintento es INMEDIATO: otro worker del mismo
+  // catálogo contesta en ~0,5 s. Y si aun así no hay forma, Aurora lo dice con
+  // palabras y deriva a Gerard — no deja a nadie esperando.
 
-  /** Lee el primer frame SSE sin perder bytes: devuelve el cuerpo rearmado
-     (frame ya leído + resto del stream) si es un delta sano, o el mensaje
-     de error si NIM disfrazó el fallo de 200. */
-  async function esperarPrimerFrameSano(
+  const TTFT_MS = Math.max(600, Number(process.env.NVIDIA_CHAT_TTFT_MS ?? 2200));
+  const STALL_MS = Math.max(1500, Number(process.env.NVIDIA_CHAT_STALL_MS ?? 6000));
+
+  type Lectura = { tipo: "dato"; value?: Uint8Array; done: boolean } | { tipo: "vencio" };
+
+  /** Lee el SSE hasta ver un delta CON texto, con reloj. Devuelve:
+     · { cuerpo } — sano: lo ya leído + el resto, y a partir de aquí con reloj de
+       ESTANCIA (si pasan STALL_MS sin un byte se cierra con [DONE] en vez de
+       dejar al visitante colgado de la burbuja);
+     · { cuerpo: null, error, silencioso: true } — NIM tardó más de TTFT_MS en
+       decir algo o cerró sin texto → el bucle reintenta sin dormir;
+     · { cuerpo: null, error, silencioso: false } — NIM disfrazó el fallo de 200
+       (error dentro del frame) → reintento con pausa. */
+  async function esperarPrimerDelta(
     resp: Response
-  ): Promise<{ cuerpo: ReadableStream<Uint8Array> | null; error: string | null }> {
+  ): Promise<{ cuerpo: ReadableStream<Uint8Array> | null; error: string | null; silencioso: boolean }> {
     const reader = resp.body!.getReader();
-    const trozos: Uint8Array[] = [];
-    let total = 0;
-    let finFrame = -1;
-    let fusion: Uint8Array = new Uint8Array(0);
-    while (finFrame === -1 && total < 8192) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      trozos.push(value);
-      total += value.length;
-      fusion = new Uint8Array(total);
-      let off = 0;
-      for (const t of trozos) { fusion.set(t, off); off += t.length; }
-      for (let i = 0; i + 1 < fusion.length; i++) {
-        if (fusion[i] === 10 && fusion[i + 1] === 10) { finFrame = i; break; }
+    const dec = new TextDecoder();
+    const enc = new TextEncoder();
+    const leidos: Uint8Array[] = [];
+    let bytes = 0;
+    let cola = "";
+
+    const leer = (ms: number): Promise<Lectura> =>
+      new Promise<Lectura>((res) => {
+        let id: ReturnType<typeof setTimeout> | undefined;
+        reader.read().then(
+          (r) => { if (id) clearTimeout(id); res({ tipo: "dato", value: r.value, done: !!r.done }); },
+          () => { if (id) clearTimeout(id); res({ tipo: "dato", done: true }); }
+        );
+        id = setTimeout(() => res({ tipo: "vencio" }), ms);
+      });
+
+    const abortar = () => reader.cancel().catch(() => {});
+
+    for (;;) {
+      const p = await leer(TTFT_MS);
+      if (p.tipo === "vencio") {
+        await abortar();
+        return { cuerpo: null, error: `sin primer token en ${TTFT_MS} ms`, silencioso: true };
       }
+      if (p.value) { leidos.push(p.value); bytes += p.value.length; cola += dec.decode(p.value, { stream: true }); }
+      for (;;) {
+        const corte = cola.indexOf("\n\n");
+        if (corte === -1) break;
+        const frame = cola.slice(0, corte).trim();
+        cola = cola.slice(corte + 2);
+        if (frame.includes('\"error\":')) {
+          let msg = frame.slice(0, 220);
+          try { msg = String(JSON.parse(frame.slice(6))?.error?.message ?? msg); } catch { /* texto plano */ }
+          await abortar();
+          return { cuerpo: null, error: msg, silencioso: false };
+        }
+        if (frame.startsWith("data: [DONE]")) { await abortar(); return { cuerpo: null, error: "[DONE] sin texto", silencioso: true }; }
+        if (frame.startsWith("data: ") && frame.includes("\"content\":")) {
+          try {
+            const texto = JSON.parse(frame.slice(6))?.choices?.[0]?.delta?.content;
+            if (typeof texto === "string" && texto.length > 0) {
+              // El visitante puede cerrar la pestaña a mitad de frase: en ese caso
+              // soltamos el reader YA, que cada frame suelto son tokens de Gerard.
+              let colgado = false;
+              const cuerpo = new ReadableStream<Uint8Array>({
+                async start(ctrl) {
+                  for (const t of leidos) ctrl.enqueue(t);
+                  for (;;) {
+                    const q = await leer(STALL_MS);
+                    if (colgado) break;
+                    if (q.tipo === "vencio") { ctrl.enqueue(enc.encode("\n\ndata: [DONE]\n\n")); break; }
+                    if (q.value) ctrl.enqueue(q.value);
+                    if (q.done) break;
+                  }
+                  ctrl.close();
+                  await abortar();
+                },
+                cancel() { colgado = true; },
+              });
+              return { cuerpo, error: null, silencioso: false };
+            }
+          } catch { /* frame aún incompleto: seguimos leyendo */ }
+        }
+      }
+      if (p.done) { await abortar(); return { cuerpo: null, error: "stream cerrado sin delta de texto", silencioso: true }; }
+      if (bytes > 65536) { await abortar(); return { cuerpo: null, error: "cabecera SSE demasiado larga", silencioso: false }; }
     }
-    const primer = new TextDecoder()
-      .decode(fusion.slice(0, finFrame === -1 ? fusion.length : finFrame))
-      .trim();
-    if (primer.startsWith('data: {"error"')) {
-      let msg = primer.slice(6, 220);
-      try { msg = String(JSON.parse(primer.slice(6))?.error?.message ?? msg); } catch { /* texto plano */ }
-      await reader.cancel().catch(() => {});
-      return { cuerpo: null, error: msg };
-    }
-    const cuerpo = new ReadableStream<Uint8Array>({
-      async start(ctrl) {
-        for (const t of trozos) ctrl.enqueue(t);
-        try {
-          for (;;) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            ctrl.enqueue(value);
-          }
-        } catch { /* cliente o NIM cortó a mitad */ }
-        ctrl.close();
-      },
-    });
-    return { cuerpo, error: null };
   }
+
 
   const REINTENTABLES = new Set([429, 500, 502, 503, 504]);
   // v3.38: la saturación gratuita llega en RACHAS de decenas de segundos
   // (medido 7-ago-2026: 33/32 workers). 2 intentos no bastaban; con 4 y
   // pausa progresiva (8 s → 12 s → 16 s) se aguanta la racha entera y el
   // visitante solo nota unos segundos extra en la primera respuesta.
+  // Reloj de reintentos: el silencio se reintenta AL INSTANTE (otro worker del
+  // catálogo responde en ~0,5 s; dormir 8 s era lo que convertía un tropiezo en
+  // 30 s de espera). El 503/429 sí lleva escalera, pero corta: 2 s → 4 s → 6 s.
   const intentosMax = Math.max(1, Number(process.env.NVIDIA_CHAT_RETRIES ?? 4));
-  const pausa = (intento: number) => 4_000 + intento * 4_000; // 8 s, 12 s, 16 s…
+  const pausa = (intento: number, silencioso: boolean) => (silencioso ? 0 : Math.min(2_000 * intento, 6_000));
+
   let cuerpoFinal: ReadableStream<Uint8Array> | null = null;
   let ultimoFallo = "sin respuesta";
   for (let intento = 1; intento <= intentosMax; intento++) {
@@ -250,7 +302,7 @@ export async function POST(req: NextRequest) {
           Authorization: `Bearer ${apiKey}`,
           Accept: "text/event-stream",
         },
-        signal: AbortSignal.timeout(Number(process.env.NVIDIA_CHAT_TIMEOUT_MS ?? 120_000)),
+        signal: AbortSignal.timeout(Number(process.env.NVIDIA_CHAT_TIMEOUT_MS ?? 30_000)),
         body: JSON.stringify({
           model: NIM_MODEL_FAST,
           // El sistema lo firma el servidor; el cliente solo aporta la conversación.
@@ -279,20 +331,50 @@ export async function POST(req: NextRequest) {
         `[aurora] NIM ${upstream.status} (intento ${intento}/${intentosMax}, modelo ${NIM_MODEL_FAST}): ${detail.slice(0, 400)}`
       );
       if (!REINTENTABLES.has(upstream.status) || intento === intentosMax) break;
-      await new Promise((r) => setTimeout(r, pausa(intento)));
+      await new Promise((r) => setTimeout(r, pausa(intento, false)));
       continue;
     }
 
-    const { cuerpo, error } = await esperarPrimerFrameSano(upstream);
+    const { cuerpo, error, silencioso } = await esperarPrimerDelta(upstream);
     if (cuerpo) { cuerpoFinal = cuerpo; break; }
     ultimoFallo = `error en stream: ${(error ?? "").slice(0, 160)}`;
-    console.warn(`[aurora] NIM ${ultimoFallo} (intento ${intento}/${intentosMax}, modelo ${NIM_MODEL_FAST})`);
+    console.warn(`[aurora] NIM ${ultimoFallo} (intento ${intento}/${intentosMax}, modelo ${NIM_MODEL_FAST}, pausa=${pausa(intento, silencioso)} ms)`);
     if (intento === intentosMax) break;
-    await new Promise((r) => setTimeout(r, pausa(intento)));
+    await new Promise((r) => setTimeout(r, pausa(intento, silencioso)));
   }
 
   if (!cuerpoFinal) {
-    return new Response(`NIM ${ultimoFallo}`, { status: 502 });
+    // Ni un token tras todos los intentos: Aurora no improvisa y no miente. Se
+    // lo decimos claro al visitante y le damos el camino que sí funciona. Se
+    // responde 200 con el mismo formato SSE que un turno normal para que el dock
+    // lo pinte como una respuesta más, con la cabecera x-aurora para diagnosticar.
+    const FIJO: Record<string, string> = {
+      es: "El asistente del taller está caído en este momento (el modelo al que llama NVIDIA está saturado y no hay forma de sacarle un token). No te hago perder el tiempo: escríbeme a presupuesto@webprodev.eu o al WhatsApp 674 97 97 52 y te contesto yo, Gerard.",
+      ca: "L'assistent del taller està caigut ara mateix (el model al qual truca NVIDIA està saturat i no li trec ni un token). No et faig perdre el temps: escriu-me a presupuesto@webprodev.eu o al WhatsApp 674 97 97 52 i et responc jo, el Gerard.",
+      en: "The studio's assistant is down right now (the NVIDIA model it calls is saturated — not a single token). I won't waste your time: email presupuesto@webprodev.eu or WhatsApp +34 674 97 97 52 and I'll answer myself — Gerard.",
+      it: "L'assistente del laboratorio è giù in questo momento (il modello NVIDIA che chiama è saturo, non esce un token). Non ti faccio perdere tempo: scrivi a presupuesto@webprodev.eu o su WhatsApp al 674 97 97 52 e ti rispondo io, Gerard.",
+      de: "Der Assistent des Ateliers ist gerade nicht erreichbar (das aufgerufene NVIDIA-Modell ist überlastet, kein einziges Token). Ich hole dich nicht vom Stamm: Mail an presupuesto@webprodev.eu oder WhatsApp +34 674 97 97 52 — antworte ich, Gerard.",
+      fr: "L'assistant de l'atelier est en panne là tout de suite (le modèle NVIDIA appelé est saturé, pas un seul token). Je ne te fais pas perdre de temps : écris à presupuesto@webprodev.eu ou sur WhatsApp au 674 97 97 52 et je te réponds moi-même, Gerard.",
+    };
+    const texto = FIJO[lang] ?? FIJO.es;
+    const payload = JSON.stringify({
+      id: "aurora-estatico", object: "chat.completion.chunk", created: Math.floor(Date.now() / 1000),
+      model: "webprodev/estatico", choices: [{ index: 0, delta: { role: "assistant", content: texto }, finish_reason: "stop" }],
+    });
+    const cuerpo = new ReadableStream<Uint8Array>({
+      start(c) { c.enqueue(new TextEncoder().encode(`data: ${payload}\n\ndata: [DONE]\n\n`)); c.close(); },
+    });
+    console.error(`[aurora] respuesta fija tras ${intentosMax} intentos: ${ultimoFallo.slice(0, 120)}`);
+    return new Response(cuerpo, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+        "X-Accel-Buffering": "no",
+        "X-Aurora": `fijo; motivo="${ultimoFallo.slice(0, 90).replace(/[\r\n"]/g, " ")}"`,
+      },
+    });
   }
 
   return new Response(cuerpoFinal, {
