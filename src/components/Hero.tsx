@@ -19,8 +19,21 @@ export default function Hero() {
       {/* v3.97 · la capa de mármol: el campo sobre el que vive el titular. No es
           una sección, no añade una palabra, no toca el LCP (textura a idle y
           canvas absoluto) y en md+ la máscara de lectura deja la franja del
-          titular transparente → los contrastes del hero no cambian. */}
-      <Retrato blobRadius={0.5} />
+          titular transparente → los contrastes del hero no cambian.
+
+          v3.102 (09-09-2026, a pedido de Gerard): el pincel, más pequeño. Iba a
+          0,5 —el doble que el defecto del componente (0,35)— y al pasar el ratón
+          se revelaba casi un tercio del lienzo, con lo que el mármol se comía la
+          composición. Medido sobre la misma matemática del sombreado (dos
+          pasadas de ratón + 2,2 s de olvido, umbral r>0,02):
+              radio 0,50 → 10,4 % del hero en reposo · 34,1 % de pico
+              radio 0,30 →  4,6 % del hero en reposo · 22,0 % de pico
+          O sea un 56 % menos de superficie revelada y el trazo queda donde está
+          el cursor. El radio orgánico del shader lo multiplica 0,7·1,5 (ruído),
+          así que 0,30 sigue dando hoja de acanto legible, no un punto.
+          Si se quiere aún más contenido, la otra perilla es blobFadeSpeed
+          (olvido más rápido = mancha más ceñida al ratón). */}
+      <Retrato blobRadius={0.3} />
       {/* meta superior */}
       <div className="relative z-10 flex items-start justify-between gap-8">
         <p className="lbl text-mute">{tr(lang,
