@@ -142,3 +142,91 @@ export async function registrarIntento(ip: string): Promise<void> {
 export async function limpiarIntentos(ip: string): Promise<void> {
   await q(`login_attempts?ip=eq.${encodeURIComponent(ip)}`, { method: "DELETE" });
 }
+
+// ══ v3.100: escribir sin tragarse el fallo ══
+// El `q()` de arriba devuelve null TANTO si el mensaje ya estaba (duplicado,
+// inocuo) como si Supabase no responde (clave, tabla, proyecto pausado). Los
+// webhooks de entrada trataban los dos como «ok» y contestaban 200 → Forward
+// Email daba el correo por entregado y LO BORRABA. Con esto el webhook puede
+// distinguir: guardado / duplicado / fallo real (y en el fallo se devuelve
+// 502 para que reintente y RETENGA el mensaje, en vez de perderlo).
+export type ResultadoInsercion =
+  | { ok: true; id: string; duplicado: boolean }
+  | { ok: false; estado: number; motivo: string };
+
+export async function insertarRecibidoSeguro(m: {
+  resend_email_id: string; from_email: string; from_name: string; to_email: string;
+  subject: string; message_id?: string; recibido_at: string; carpeta?: string;
+}): Promise<ResultadoInsercion> {
+  if (!URL || !KEY) return { ok: false, estado: 0, motivo: "SUPABASE_URL o SUPABASE_SERVICE_KEY sin configurar" };
+  const cuerpo = JSON.stringify({ ...m, carpeta: m.carpeta ?? "recibidos", leido: false });
+  const cabeceras = { "Content-Type": "application/json", apikey: KEY, Authorization: `Bearer ${KEY}`, Prefer: "return=representation" };
+  // Primero upsert idempotente (si reentregan el mismo messageId no se duplica).
+  let r: Response;
+  try {
+    r = await fetch(`${URL}/rest/v1/mail_messages?on_conflict=resend_email_id&Prefer=return=representation,resolution=merge-duplicates`, {
+      method: "POST", headers: cabeceras, body: cuerpo,
+    });
+  } catch (e) {
+    return { ok: false, estado: 0, motivo: `Supabase inalcanzable (${(e as Error).name})` };
+  }
+  if (r.status === 400 || r.status === 409) {
+    // Si el índice unique de resend_email_id no existiera, el upsert falla: se
+    // reintenta como inserción normal para no dejar el buzón ciego por esto.
+    try {
+      const r2 = await fetch(`${URL}/rest/v1/mail_messages`, { method: "POST", headers: cabeceras, body: cuerpo });
+      if (r2.ok) {
+        const j2 = (await r2.json().catch(() => null)) as { id: string }[] | null;
+        if (j2?.[0]?.id) return { ok: true, id: j2[0].id, duplicado: false };
+        return { ok: false, estado: r2.status, motivo: "insert sin id en la respuesta" };
+      }
+      if (r2.status === 409) return { ok: true, id: "", duplicado: true };
+      r = r2;
+    } catch (e) {
+      return { ok: false, estado: 0, motivo: `Supabase inalcanzable en el reintento (${(e as Error).name})` };
+    }
+  }
+  if (!r.ok) {
+    const txt = (await r.text().catch(() => "")).slice(0, 300);
+    const motivo = /could not connect|paused|timeout|ECONN|fetch failed/i.test(txt)
+      ? `base de datos no responde: ${txt.slice(0, 140)}`
+      : `PostgREST ${r.status}: ${txt.slice(0, 140)}`;
+    return { ok: false, estado: r.status, motivo };
+  }
+  const j = (await r.json().catch(() => null)) as ({ id: string } & Record<string, unknown>)[] | { id?: string }[] | null;
+  const id = (Array.isArray(j) ? j[0]?.id : undefined) ?? "";
+  if (!id) return { ok: false, estado: r.status, motivo: "respuesta sin id (¿RLS o columnas cambiadas?)" };
+  return { ok: true, id, duplicado: false };
+}
+
+/** Termómetro para el webhook: qué ve el servidor cuando intenta tocar la base. */
+export async function estadoBuzon(): Promise<{
+  variables: "ok" | "faltan"; acceso: "si" | "no"; estado: number; detalle: string;
+  total: number | null; ultima: string | null;
+}> {
+  if (!URL || !KEY) return { variables: "faltan", acceso: "no", estado: 0, detalle: "SUPABASE_URL o SUPABASE_SERVICE_KEY ausentes en este entorno", total: null, ultima: null };
+  let r: Response;
+  try {
+    r = await fetch(`${URL}/rest/v1/mail_messages?select=id,recibido_at&order=created_at.desc&limit=1`, {
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
+    });
+  } catch (e) {
+    return { variables: "ok", acceso: "no", estado: 0, detalle: `inalcanzable: ${(e as Error).name}`, total: null, ultima: null };
+  }
+  const txt = (await r.text().catch(() => "")).slice(0, 240);
+  if (!r.ok) {
+    const detalle = /paused|could not connect/i.test(txt) ? `proyecto caído o pausado: ${txt.slice(0, 120)}` : `HTTP ${r.status}: ${txt.slice(0, 120)}`;
+    return { variables: "ok", acceso: "no", estado: r.status, detalle, total: null, ultima: null };
+  }
+  let fila: { id: string; recibido_at: string | null }[] | null = null;
+  try { fila = JSON.parse(txt); } catch { /* nada */ }
+  let total: number | null = null;
+  try {
+    const rc = await fetch(`${URL}/rest/v1/mail_messages?select=id&limit=0`, {
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Prefer: "count=exact" },
+    });
+    const cr = rc.headers.get("content-range") || "";
+    total = cr.includes("/") ? Number(cr.split("/")[1]) : null;
+  } catch { /* opcional */ }
+  return { variables: "ok", acceso: "si", estado: r.status, detalle: "PostgREST responde", total, ultima: fila?.[0]?.recibido_at ?? null };
+}
