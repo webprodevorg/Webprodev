@@ -45,7 +45,21 @@ const AJUSTES = `
 .mail-legible .text-mute\\/60 { color: rgb(var(--mute) / .88); }
 .mail-legible .text-mute\\/70 { color: rgb(var(--mute) / .92); }
 /* el cuerpo de los correos: un punto más de aire, 16 px, sin cursiva */
-.mail-legible .mail-body { font-size: 16px; line-height: 1.72; }
+.mail-legible .mail-body { font-size: 16px; line-height: 1.72; font-style: normal; }
+/* El HTML de un correo real (Outlook, Gmail) trae font-family, font-size y
+   cursiva EN LÍNEA (Times a 13 px, 10 pt, color:#000…). Una regla de hoja de
+   estilos pierde contra un style="" del remitente, así que aquí hace falta
+   !important: sin él, el mensaje seguiría saliendo con la tipografía que trajo.
+   La cursiva se respeta cuando el remitente la usó de verdad (énfasis) y el
+   color se ereda del tema para que un correo escrito en negro no sea invisible
+   en modo noche. Los enlaces conservan su color porque van fuera de la lista. */
+.mail-legible .mail-body, .mail-legible .mail-body * { font-family: inherit !important; }
+.mail-legible .mail-body :is(p, span, div, td, li, font) { font-size: inherit !important; line-height: inherit !important; color: inherit !important; }
+.mail-legible .mail-body :is(h1, h2, h3, h4, h5, h6) { font-size: 1.15em !important; line-height: 1.3 !important; color: inherit !important; }
+.mail-legible .mail-body em, .mail-legible .mail-body i, .mail-legible .mail-body .italic { font-style: italic !important; }
+/* tablas de firma con cellpadding y fuentes diminutas: el suelo sigue siendo 14 px */
+.mail-legible .mail-body :is(small, .small) { font-size: 14px !important; }
+.mail-legible .mail-body em, .mail-legible .mail-body i, .mail-legible .mail-body .italic { font-style: italic; }
 @media (max-width: 640px) { .mail-legible .mail-body { font-size: 15.5px; line-height: 1.66; } }
 /* los botones y campos del panel se ven mejor con las ligaduras de la mono
    desactivadas (los guiones de los IDs de mensaje se comían) */
