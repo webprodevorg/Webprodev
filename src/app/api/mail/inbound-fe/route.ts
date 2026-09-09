@@ -5,27 +5,16 @@
 // Verificación de origen: PTR inverso de la IP → debe ser mx1/mx2.forwardemail.net.
 import { NextRequest, NextResponse } from "next/server";
 import { reverse } from "node:dns/promises";
-import { insertarRecibidoSeguro, guardarAdjunto } from "@/lib/mailDb";
+import { insertarRecibidoSeguro, guardarCuerpo, guardarAdjunto } from "@/lib/mailDb";
 
 export const maxDuration = 60;
 
-// Forward Email publica sus IPs (forwardemail.net/ips, copiado 09-09-2026). Si su
-// PTR falla algún día, la lista las sigue dejando pasar: el PTR era la ÚNICA puerta
-// y un DNS raro en iad/EU habría tirado todo el correo entrante.
-const IPES_FE = new Set([
-  "104.248.224.170", "138.197.213.185", "149.28.215.223",
-  "121.127.44.56", "121.127.44.59", "121.127.44.61", "121.127.44.66", "121.127.44.68",
-  "121.127.44.69", "121.127.44.70", "121.127.44.71", "121.127.44.72", "121.127.44.73",
-  "121.127.44.75", "121.127.44.86", "121.127.44.92", "121.127.44.99", "121.127.44.103",
-]);
-
 async function origenValido(req: NextRequest): Promise<boolean> {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip")?.trim();
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (!ip) {
     console.warn("[mail] webhook rechazado: sin x-forwarded-for");
     return false;
   }
-  if (IPES_FE.has(ip)) return true; // en la lista publicada: ni hace falta el DNS
   try {
     const hosts = await reverse(ip);
     const vale = hosts.some((h) => h.toLowerCase().endsWith("forwardemail.net"));
@@ -81,8 +70,6 @@ export async function POST(req: NextRequest) {
     subject,
     message_id: messageId,
     recibido_at: recibidoAt,
-    cuerpo_html: html,
-    cuerpo_text: text,
   });
   if (!fila0.ok) {
     // 502 a propósito: Forward Email reintenta y MIENTRAS TANTO RETIENE el
@@ -92,8 +79,8 @@ export async function POST(req: NextRequest) {
   }
   if (fila0.duplicado) return NextResponse.json({ ok: true, duplicado: true });
   const fila = { id: fila0.id };
-  // El cuerpo ya viene en la inserción de arriba (v3.100): antes era una segunda
-  // llamada y, si fallaba, el correo quedaba en el buzón sin texto.
+
+  await guardarCuerpo(fila.id, html, text);
 
   for (const a of (p.attachments ?? []) as AdjFE[]) {
     if (!a?.content?.data?.length) continue;
