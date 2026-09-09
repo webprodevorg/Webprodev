@@ -2,7 +2,7 @@
 // Algunas configuraciones apuntan aquí; el manejo real vive en
 // /api/mail/inbound (dual FE+Resend). Este alias reutiliza la misma lógica.
 import { NextRequest, NextResponse } from "next/server";
-import { insertarRecibidoSeguro, guardarCuerpo, guardarAdjunto } from "@/lib/mailDb";
+import { insertarRecibido, guardarCuerpo, guardarAdjunto } from "@/lib/mailDb";
 
 const FE_KEY = process.env.MAIL_WEBHOOK_KEY ?? "";
 
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
     } catch { /* ok */ }
   }
 
-  const fila0 = await insertarRecibidoSeguro({
+  const fila = await insertarRecibido({
     resend_email_id: emailId,
     from_email: email,
     from_name: name,
@@ -52,12 +52,7 @@ export async function POST(req: NextRequest) {
     message_id: messageId ?? undefined,
     recibido_at: new Date().toISOString(),
   });
-  if (!fila0.ok) {
-    console.error(`[mail] NO GUARDADO (fwd · ${subject.slice(0, 60)}): ${fila0.motivo}`);
-    return NextResponse.json({ error: "buzón no disponible", motivo: fila0.motivo.slice(0, 200) }, { status: 502 });
-  }
-  if (fila0.duplicado) return NextResponse.json({ ok: true, duplicado: true });
-  const fila = { id: fila0.id };
+  if (!fila) return NextResponse.json({ ok: true });
 
   if (html || text) await guardarCuerpo(fila.id, html, text);
 

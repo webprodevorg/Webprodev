@@ -5,24 +5,17 @@
 // Verificación de origen: PTR inverso de la IP → debe ser mx1/mx2.forwardemail.net.
 import { NextRequest, NextResponse } from "next/server";
 import { reverse } from "node:dns/promises";
-import { insertarRecibidoSeguro, guardarCuerpo, guardarAdjunto } from "@/lib/mailDb";
+import { insertarRecibido, guardarCuerpo, guardarAdjunto } from "@/lib/mailDb";
 
 export const maxDuration = 60;
 
 async function origenValido(req: NextRequest): Promise<boolean> {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (!ip) {
-    console.warn("[mail] webhook rechazado: sin x-forwarded-for");
-    return false;
-  }
+  if (!ip) return false;
   try {
     const hosts = await reverse(ip);
-    const vale = hosts.some((h) => h.toLowerCase().endsWith("forwardemail.net"));
-    if (!vale) console.warn(`[mail] webhook rechazado: PTR de ${ip} = ${hosts.join(",") || "sin PTR"}`);
-    return vale;
-  } catch (e) {
-    // v3.100: antes esto mataba el correo en silencio. Ahora se queda registrado.
-    console.error(`[mail] no se pudo resolver el PTR de ${ip}: ${(e as Error).message}`);
+    return hosts.some((h) => h.toLowerCase().endsWith("forwardemail.net"));
+  } catch {
     return false;
   }
 }
@@ -62,7 +55,7 @@ export async function POST(req: NextRequest) {
   const recibidoAt = p.date ? new Date(p.date).toISOString() : new Date().toISOString();
 
   // idempotencia: messageId va a la columna unique resend_email_id
-  const fila0 = await insertarRecibidoSeguro({
+  const fila = await insertarRecibido({
     resend_email_id: messageId,
     from_email: fromEmail,
     from_name: fromName,
@@ -71,14 +64,7 @@ export async function POST(req: NextRequest) {
     message_id: messageId,
     recibido_at: recibidoAt,
   });
-  if (!fila0.ok) {
-    // 502 a propósito: Forward Email reintenta y MIENTRAS TANTO RETIENE el
-    // mensaje. Contestar 200 (lo que hacía antes) era borrar el correo.
-    console.error(`[mail] NO GUARDADO (${fromEmail} → ${toEmail} · ${subject.slice(0, 60)}): ${fila0.motivo}`);
-    return NextResponse.json({ error: "buzón no disponible", motivo: fila0.motivo.slice(0, 200) }, { status: 502 });
-  }
-  if (fila0.duplicado) return NextResponse.json({ ok: true, duplicado: true });
-  const fila = { id: fila0.id };
+  if (!fila) return NextResponse.json({ ok: true }); // duplicado
 
   await guardarCuerpo(fila.id, html, text);
 
