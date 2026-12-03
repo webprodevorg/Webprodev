@@ -1,110 +1,57 @@
 "use client";
+import { useState, type CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { WordReveal, OriginButton } from "./fx";
 import { useLang, useLocalized } from "@/lib/useLang";
-import { tr } from "@/lib/i18n";
-import Retrato from "@/components/Retrato";
+import { pick6, type Tup6 } from "@/lib/i18n";
+import s from "./HeroPortfolio.module.css";
 
-// Hero — v3.94.30 (auditoría 3.1): resultado en vez de proceso, precio y
-// plazo arriba, garantía con número, un CTA principal (el diagnóstico).
+const notes = [
+  ["Así pasó Arnamar de mostrar reformas a dejar que el cliente imagine la suya.","Així va passar Arnamar de mostrar reformes a deixar que el client s’imagini la seva.","How Arnamar went from showing renovations to helping customers picture their own.","Come Arnamar è passata dal mostrare ristrutturazioni al far immaginare la propria.","Wie Arnamar aus gezeigten Umbauten eine Vorschau für das eigene Projekt macht.","Comment Arnamar est passé de montrer des rénovations à aider chacun à imaginer la sienne."],
+  ["En Quatre40, la prioridad era otra: encontrar los servicios y saber cómo pedir hora desde el móvil.","A Quatre40, la prioritat era una altra: trobar els serveis i saber com demanar hora des del mòbil.","For Quatre40 the priority was different: find services and see how to book from your phone.","Per Quatre40 la priorità era diversa: trovare i servizi e capire come prenotare dal cellulare.","Bei Quatre40 lag der Fokus woanders: Leistungen finden und per Handy einen Termin anfragen.","Chez Quatre40, la priorité était autre : trouver les services et savoir prendre rendez-vous sur mobile."],
+] satisfies Tup6[];
+
 export default function Hero() {
   const lang = useLang();
-  const L = useLocalized();
-
+  const local = useLocalized();
+  const t = (x:Tup6) => pick6(lang,x);
+  const [active, setActive] = useState(0);
+  const [split, setSplit] = useState(50);
+  const [played, setPlayed] = useState(false);
+  const release = () => setPlayed(true);
   return (
-    <section
-      id="taller"
-      className="relative flex min-h-[100svh] flex-col justify-between px-6 pt-24 md:px-12"
-    >
-      {/* v3.97 · la capa de mármol: el campo sobre el que vive el titular. No es
-          una sección, no añade una palabra, no toca el LCP (textura a idle y
-          canvas absoluto) y en md+ la máscara de lectura deja la franja del
-          titular transparente → los contrastes del hero no cambian.
-
-          v3.102 (09-09-2026, a pedido de Gerard): el pincel, más pequeño. Iba a
-          0,5 —el doble que el defecto del componente (0,35)— y al pasar el ratón
-          se revelaba casi un tercio del lienzo, con lo que el mármol se comía la
-          composición. Medido sobre la misma matemática del sombreado (dos
-          pasadas de ratón + 2,2 s de olvido, umbral r>0,02):
-              radio 0,50 → 10,4 % del hero en reposo · 34,1 % de pico
-              radio 0,30 →  4,6 % del hero en reposo · 22,0 % de pico
-          O sea un 56 % menos de superficie revelada y el trazo queda donde está
-          el cursor. El radio orgánico del shader lo multiplica 0,7·1,5 (ruído),
-          así que 0,30 sigue dando hoja de acanto legible, no un punto.
-          Si se quiere aún más contenido, la otra perilla es blobFadeSpeed
-          (olvido más rápido = mancha más ceñida al ratón). */}
-      <Retrato blobRadius={0.3} />
-      {/* meta superior */}
-      <div className="relative z-10 flex items-start justify-between gap-8">
-        <p className="lbl text-mute">{tr(lang,
-          "Clínicas dentales · Cardedeu, Vallès Oriental — para toda Catalunya",
-          "Clíniques dentals · Cardedeu, Vallès Oriental — per a tota Catalunya",
-          "Dental clinics · Cardedeu, Vallès Oriental — serving all of Catalonia",
-          "Cliniche dentistiche · Cardedeu, Vallès Oriental — per tutta la Catalogna",
-          "Zahnarztpraxen · Cardedeu, Vallès Oriental — für ganz Katalonien",
-          "Cliniques dentaires · Cardedeu, Vallès Oriental — pour toute la Catalogne")}</p>
-        <p className="hidden max-w-[320px] text-right font-mono text-[13px] leading-relaxed text-mute md:block">
-          {tr(lang,
-            "Hago webs para clínicas dentales que quieren citas, no adornos. Hechas a mano, con trato de artesano y el precio por escrito antes de empezar.",
-            "Faig webs per a clíniques dentals que volen cites, no adornos. Fetes a mà, amb tracte d'artesà i el preu per escrit abans de començar.",
-            "I build websites for dental clinics that want bookings, not decorations. Handmade, with an artisan's care and the price in writing before we start.",
-            "Faccio siti per cliniche dentistiche che vogliono prenotazioni, non addobbi. Fatti a mano, con la cura di un artigiano e il prezzo per iscritto prima di iniziare.",
-            "Ich baue Websites für Zahnarztpraxen, die Termine wollen, keine Deko. Handgemacht, mit der Sorgfalt eines Handwerkers und dem Preis schriftlich vor Beginn.",
-            "Je fais des sites pour des cliniques dentaires qui veulent des rendez-vous, pas des décorations. Faits main, avec le soin d'un artisan et le prix par écrit avant de commencer.")}
-        </p>
-      </div>
-
-      {/* titular — la propuesta del auditor (3.1) */}
-      <div className="relative z-10 pb-8 md:pb-12">
-        <h1 className="font-sans font-medium text-display">
-          <WordReveal plain as="span" text={tr(lang, "La web de tu clínica dental,", "La web de la teva clínica dental,", "Your dental clinic's website,", "Il sito della tua clinica dentale,", "Die Website deiner Zahnarztpraxis,", "Le site de ta clinique dentaire,")} className="block" />
-          <em className="font-serif italic">
-            <WordReveal plain as="span" text={tr(lang, "contestando a las 23:47.", "contestant a les 23:47.", "answering at 11:47 pm.", "che risponde alle 23:47.", "das um 23:47 Uhr antwortet.", "qui répond à 23 h 47.")} delay={0.2} />
-          </em>
-        </h1>
-
-        <p className="mt-8 max-w-xl font-mono text-[13.5px] leading-relaxed text-mute md:text-[14px]">
-          {tr(lang,
-            "Citas online que se reservan con un dedo, un asistente que responde con TUS horarios y TUS precios mientras duermes, y SEO local de tu ciudad. 1.200 €, precio cerrado por escrito. Tres semanas. Si no saca 90/100 en la herramienta pública de Google, no la pagas.",
-            "Cites online que es reserven amb un dit, un assistent que respon amb ELS TEUS horaris i ELS TEUS preus mentre dorms, i SEO local de la teva ciutat. 1.200 €, preu tancat per escrit. Tres setmanes. Si no treu 90/100 a l'eina pública de Google, no la pagues.",
-            "One-tap online booking, an assistant that answers with YOUR hours and YOUR prices while you sleep, and local SEO for your city. €1,200, fixed price in writing. Three weeks. If it doesn't score 90/100 on Google's public tool, you don't pay.",
-            "Prenotazioni online con un dito, un assistente che risponde con I TUOI orari e I TUOI prezzi mentre dormi, e SEO locale della tua città. 1.200 €, prezzo chiuso per iscritto. Tre settimane. Se non prende 90/100 sullo strumento pubblico di Google, non lo paghi.",
-            "Online-Termine mit einem Finger, ein Assistent, der mit DEINEN Zeiten und DEINEN Preisen antwortet, während du schläfst, und lokales SEO für deine Stadt. 1.200 €, Festpreis schriftlich. Drei Wochen. Erreicht es nicht 90/100 in Googles öffentlichem Tool, zahlst du nicht.",
-            "Rendez-vous en ligne d'un doigt, un assistant qui répond avec TES horaires et TES prix pendant que tu dors, et SEO local de ta ville. 1 200 €, prix ferme par écrit. Trois semaines. S'il n'obtient pas 90/100 à l'outil public de Google, tu ne paies pas.")}
-        </p>
-
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/18 pt-8">
-          <OriginButton href={L("/test")} variant="solid">
-            {tr(lang, "Ver qué le falta a la web de tu clínica", "Veure què li falta a la web de la teva clínica", "See what your clinic's website is missing", "Vedi cosa manca al sito della tua clinica", "Sehen, was deiner Praxis-Website fehlt", "Voir ce qui manque au site de ta clinique")}
-          </OriginButton>
-          <p className="lbl text-mute">
-            {tr(lang, "gratis · 3 minutos · sin registro", "gratis · 3 minuts · sense registre", "free · 3 minutes · no sign-up", "gratis · 3 minuti · senza registrazione", "kostenlos · 3 Minuten · ohne Anmeldung", "gratuit · 3 minutes · sans inscription")}
-          </p>
-          <a href="#trato" className="group lbl text-ink">
-            {tr(lang, "ver precios", "veure preus", "see prices", "vedi prezzi", "Preise ansehen", "voir les prix")}{" "}
-            <span className="inline-block transition-transform duration-500 group-hover:translate-y-1">↓</span>
-          </a>
-          <a href="https://wa.me/34674979752" target="_blank" rel="noopener noreferrer" className="group lbl text-ochre">
-            {tr(lang, "WhatsApp directo", "WhatsApp directe", "Direct WhatsApp", "WhatsApp diretto", "Direktes WhatsApp", "WhatsApp direct")}{" "}
-            <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">↗</span>
-          </a>
-          <Link href={L("/diseno-web-cardedeu")} className="lbl text-ink underline decoration-ochre/60 underline-offset-4 hover:decoration-ochre">
-            {tr(lang, "¿Tienes otro negocio?", "Tens un altre negoci?", "Run another kind of business?", "Hai un'altra attività?", "Du führst einen anderen Betrieb?", "Tu as une autre activité ?")}
-          </Link>
-          <p className="lbl ml-auto hidden pr-40 text-mute md:block">{tr(lang,
-            "Sin plantillas · precio cerrado · sin letra pequeña",
-            "Sense plantilles · preu tancat · sense lletra petita",
-            "No templates · fixed price · no fine print",
-            "Niente template · prezzo chiuso · niente lettere piccole",
-            "Keine Templates · Festpreis · kein Kleingedrucktes",
-            "Pas de templates · prix ferme · pas de petites lignes")}</p>
+    <section id="taller" className={s.hero} aria-labelledby="home-intro">
+      <div className={s.meta}><span>{t(["WebProDev / Taller independiente","WebProDev / Taller independent","WebProDev / Independent studio","WebProDev / Studio indipendente","WebProDev / Unabhängiges Studio","WebProDev / Atelier indépendant"])}</span><span>Cardedeu · Vallès Oriental</span></div>
+      <div className={s.spread}>
+        <div className={s.copy}>
+          <h1 id="home-intro"><span>{t(["Webs para negocios.","Webs per a negocis.","Websites for businesses.","Siti per attività.","Websites für Betriebe.","Des sites pour les entreprises."])}</span><em>{t(["No para rellenar internet.","No per omplir internet.","Not to fill up the internet.","Non per riempire internet.","Nicht fürs bloße Dasein.","Pas pour remplir Internet."])}</em></h1>
+          <p>{t(["Soy Gerard. Hago webs en Cardedeu. Antes de diseñar, te pregunto qué quieres que pueda hacer tu cliente sin llamarte: pedir hora, ver una reforma o encontrar tu tienda.","Soc en Gerard. Faig webs a Cardedeu. Abans de dissenyar, et pregunto què vols que pugui fer el teu client sense trucar-te: demanar hora, veure una reforma o trobar la teva botiga.","I’m Gerard. I build websites in Cardedeu. Before I design anything, I ask what your customers should be able to do without calling: book a visit, picture a renovation or find your shop.","Sono Gerard. Realizzo siti a Cardedeu. Prima di progettare ti chiedo cosa vuoi far fare ai clienti senza una telefonata: prenotare, vedere una ristrutturazione o trovare il negozio.","Ich bin Gerard und baue Websites in Cardedeu. Vor dem Entwurf frage ich, was deine Kunden ohne Anruf tun sollen: Termine anfragen, einen Umbau ansehen oder dein Geschäft finden.","Je suis Gerard, je crée des sites à Cardedeu. Avant de concevoir, je te demande ce que tes clients devraient pouvoir faire sans appeler : prendre rendez-vous, visualiser une rénovation ou trouver ta boutique."])}</p>
+          <a className={s.primary} href="#prueba-web">{t(["Ver lo que hice","Veure què he fet","See what I made","Vedi i miei lavori","Meine Arbeit ansehen","Voir mon travail"])} <span aria-hidden>↓</span></a>
+        </div>
+        <div id="prueba-web" className={s.proof}>
+          <div className={s.proofTop}><span>{t(["Trabajos reales","Feines reals","Real work","Progetti reali","Echte Arbeiten","Projets réels"])}</span><div role="group" aria-label={t(["Elegir proyecto","Triar projecte","Choose project","Scegli il progetto","Projekt wählen","Choisir un projet"])}>{["Arnamar", "Quatre40"].map((item,i)=><button type="button" key={item} aria-pressed={i===active} aria-controls="prueba-contenido" onClick={()=>{release();setActive(i)}}>{item}</button>)}</div></div>
+          <div id="prueba-contenido">
+            {active===0
+              ? <div className={s.frame} data-intro={!played} style={{"--split":`${split}%`} as CSSProperties}>
+                  <Image src="/img/arnamar-despues.avif" alt={t(["Web nueva de Arnamar","Web nou d’Arnamar","Arnamar’s new website","Nuovo sito di Arnamar","Neue Arnamar-Website","Nouveau site d’Arnamar"])} fill sizes="(max-width: 930px) 94vw, 52vw" priority />
+                  <div className={s.before}><Image src="/img/arnamar-antes.avif" alt="" fill sizes="(max-width: 930px) 94vw, 52vw" priority /></div>
+                  <span className={s.beforeTag} aria-hidden>{t(["Antes","Abans","Before","Prima","Vorher","Avant"])}</span>
+                  <span className={s.afterTag} aria-hidden>{t(["Después","Després","After","Dopo","Nachher","Après"])}</span>
+                  <div className={s.rule} aria-hidden><span>↔</span></div>
+                  <input aria-label={t(["Comparar el antes y después de Arnamar","Comparar l’abans i el després d’Arnamar","Compare Arnamar before and after","Confronta Arnamar prima e dopo","Arnamar vorher und nachher vergleichen","Comparer Arnamar avant et après"])} className={s.range} type="range" min="0" max="100" value={split} onFocus={release} onPointerDown={release} onChange={e=>{release();setSplit(Number(e.target.value))}} />
+                </div>
+              : <div className={s.frame}><Image className={s.optica} src="/img/optica-cardedeu-cover.jpg" alt={t(["Proyecto de Quatre40 Optics","Projecte de Quatre40 Optics","Quatre40 Optics project","Progetto Quatre40 Optics","Projekt Quatre40 Optics","Projet Quatre40 Optics"])} fill sizes="(max-width: 930px) 94vw, 52vw" /></div>}
+            <div className={s.caption}><p>{t(notes[active])}</p><Link href={local(active===0?"/casos/arnamar":"/casos/optica-cardedeu")}>{t(["Ver el caso","Veure el cas","See the project","Vedi il progetto","Projekt ansehen","Voir le projet"])} <span aria-hidden>↗</span></Link></div>
+          </div>
         </div>
       </div>
-
-      {/* cue de scroll */}
-      <div aria-hidden className="absolute bottom-10 left-6 hidden md:left-12 md:block">
-        <span className="cue block h-14 w-px bg-ink/25" />
-      </div>
+      <nav className={s.index} aria-label={t(["Sectores y siguientes pasos","Sectors i passos següents","Sectors and next steps","Settori e prossimi passi","Branchen und nächste Schritte","Secteurs et prochaines étapes"])}>
+        <Link href={local("/sectores/clinicas-dentales")}>{t(["Clínicas dentales","Clíniques dentals","Dental clinics","Cliniche dentistiche","Zahnarztpraxen","Cliniques dentaires"])} ↗</Link>
+        <Link href={local("/sectores/opticas")}>{t(["Ópticas","Òptiques","Opticians","Ottica","Optiken","Opticiens"])} ↗</Link>
+        <Link href={local("/casos/arnamar")}>{t(["Reformas","Reformes","Renovations","Ristrutturazioni","Renovierungen","Rénovation"])} ↗</Link>
+        <Link href={local("/diseno-web-cardedeu")}>{t(["Otros negocios","Altres negocis","Other businesses","Altre attività","Andere Betriebe","Autres entreprises"])} ↗</Link>
+        <Link href={local("/presupuesto")} className={s.quote}>{t(["Pedir presupuesto","Demanar pressupost","Get a quote","Chiedi un preventivo","Angebot anfragen","Demander un devis"])} ↗</Link>
+      </nav>
     </section>
   );
 }

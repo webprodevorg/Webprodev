@@ -2,14 +2,12 @@
 // /ca /en /it /de /fr montan exactamente lo mismo; cada sección cliente
 // se traduce sola leyendo el idioma de la URL (useLang). Aquí solo varían
 // los JSON-LD (textos por idioma con tr(), igual que en los componentes).
-import { Preloader, SmoothScroll, CursorFX } from "@/components/fx";
+import { SmoothScroll, CursorFX } from "@/components/fx";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import Resumen from "@/components/Resumen";
-import Dental from "@/components/Dental";
 import Motor from "@/components/Motor";
 import Obra from "@/components/Obra";
-import Trato from "@/components/Trato";
+import Link from "next/link";
 import Metodo from "@/components/Metodo";
 import Herramientas from "@/components/Herramientas";
 import Faq from "@/components/Faq";
@@ -18,7 +16,7 @@ import Contacto from "@/components/Contacto";
 import FooterLegal from "@/components/FooterLegal";
 import DockLazy from "@/components/DockLazy";
 import { getPreguntas } from "@/lib/faq";
-import { tr, type Lang } from "@/lib/i18n";
+import { tr, withLang, type Lang } from "@/lib/i18n";
 
 export default function HomePage({ lang = "es" }: { lang?: Lang }) {
   const jsonLd = {
@@ -29,12 +27,12 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
     url: "https://webprodev.eu/",
     description: tr(
       lang,
-      "Estudio web independiente con sede en Cardedeu (Vallès Oriental): desarrollo web a medida para clínicas dentales e integración de IA aplicada para negocios de toda Catalunya.",
-      "Estudi web independent amb seu a Cardedeu (Vallès Oriental): desenvolupament web a mida per a clíniques dentals i integració d'IA aplicada per a negocis de tot Catalunya.",
-      "Independent web studio based in Cardedeu (Vallès Oriental): custom web development for dental clinics and applied AI integration for businesses across Catalonia.",
-      "Studio web indipendente con sede a Cardedeu (Vallès Oriental): sviluppo web su misura per cliniche dentistiche e integrazione di IA applicata per attività in tutta la Catalogna.",
-      "Unabhängiges Webstudio mit Sitz in Cardedeu (Vallès Oriental): maßgeschneiderte Webentwicklung für Zahnarztpraxen und angewandte KI-Integration für Betriebe in ganz Katalonien.",
-      "Studio web indépendant basé à Cardedeu (Vallès Oriental) : développement web sur mesure pour cliniques dentaires et intégration d'IA appliquée pour des commerces dans toute la Catalogne.",
+      "Estudio web independiente con sede en Cardedeu (Vallès Oriental): desarrollo web a medida e integración de IA aplicada para negocios de toda Catalunya.",
+      "Estudi web independent amb seu a Cardedeu (Vallès Oriental): desenvolupament web a mida i integració d'IA aplicada per a negocis de tot Catalunya.",
+      "Independent web studio based in Cardedeu (Vallès Oriental): custom web development and applied AI integration for businesses across Catalonia.",
+      "Studio web indipendente con sede a Cardedeu (Vallès Oriental): sviluppo web su misura e integrazione di IA applicata per attività in tutta la Catalogna.",
+      "Unabhängiges Webstudio mit Sitz in Cardedeu (Vallès Oriental): maßgeschneiderte Webentwicklung und angewandte KI-Integration für Betriebe in ganz Katalonien.",
+      "Studio web indépendant basé à Cardedeu (Vallès Oriental) : développement web sur mesure et intégration d'IA appliquée pour des commerces dans toute la Catalogne.",
     ),
     founder: { "@type": "Person", "@id": "https://webprodev.eu/#gerard", name: "Gerard Morales" },
     areaServed: [
@@ -138,23 +136,21 @@ export default function HomePage({ lang = "es" }: { lang?: Lang }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
-      <Preloader />
       <CursorFX />
       <SmoothScroll />
       <Nav />
       <main id="contenido">
-        {/* v3.94.30 (auditoría 2.2): orden pensado para vender — el dolor
-            primero, lo que recibe, la prueba, los precios (arriba, no en la
-            9), cómo trabajo, herramientas, FAQ, contacto, y la bitácora al
-            final. Fuera de la home: Velocidad, el interludio de vídeo, Coste
-            (el precio ya está arriba), Voces (→ /video-para-clinicas) y la
-            pared (→ /el-taller). */}
         <Hero />
-        <Resumen />
-        <Dental />
-        <Motor />
         <Obra />
-        <Trato />
+        <Motor />
+        <section id="trato" className="border-y border-ink/20 px-6 py-16 md:px-12 md:py-24" aria-labelledby="precios-inicio">
+          <h2 id="precios-inicio" className="font-sans font-medium text-h2">{tr(lang, "El precio, antes de empezar.", "El preu, abans de començar.", "Know the price before we start.", "Il prezzo, prima di iniziare.", "Der Preis steht vor Beginn fest.", "Le prix, avant de commencer.")}</h2>
+          <p className="mt-4 max-w-xl leading-relaxed text-mute">{tr(lang, "Para tu negocio: primero una estimación, luego el alcance y el precio cerrado por escrito. Los planes dentales tienen su propia tarifa.", "Per al teu negoci: primer una estimació, després l’abast i el preu tancat per escrit. Els plans dentals tenen la seva tarifa.", "For your business: an estimate first, then a fixed price and scope in writing. Dental plans have their own pricing.", "Per la tua attività: prima una stima, poi ambito e prezzo fisso per iscritto. I piani dentali hanno tariffe proprie.", "Für deinen Betrieb: erst eine Schätzung, dann Umfang und Festpreis schriftlich. Zahnarztpakete haben eigene Preise.", "Pour ton activité : d’abord une estimation, puis un périmètre et un prix ferme par écrit. Les offres dentaires ont leur propre tarif.")}</p>
+          <div className="mt-5 flex flex-wrap gap-x-7 gap-y-2">
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={withLang(lang, "/presupuesto")}>{tr(lang, "Calcular una estimación", "Calcular una estimació", "Calculate an estimate", "Calcola una stima", "Schätzung berechnen", "Calculer une estimation")} ↗</Link>
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={withLang(lang, "/sectores/clinicas-dentales")}>{tr(lang, "Ver planes dentales", "Veure els plans dentals", "See dental plans", "Vedi i piani dentali", "Zahnarztpakete ansehen", "Voir les offres dentaires")} ↗</Link>
+          </div>
+        </section>
         <Metodo />
         <Herramientas />
         <Faq />
