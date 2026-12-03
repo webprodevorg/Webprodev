@@ -10,11 +10,11 @@
    del pueblo con web enlazada (comprobable). Ningún porcentaje, ningún
    superlativo, ningún precio (el número sale de la calculadora pública). */
 
-import Link from "next/link";
-import TallerInteractivo from "./TallerInteractivo";
+import { useState } from "react";
+import TallerInteractivo, { SiguientePasoLocal } from "./TallerInteractivo";
 import { Reveal } from "./fx";
-import { GuiaHero, GuiaCTA } from "./guia-ui";
-import { useLang, useLocalized } from "@/lib/useLang";
+import { GuiaHero } from "./guia-ui";
+import { useLang } from "@/lib/useLang";
 import { pick6, type Tup6 } from "@/lib/i18n";
 
 const KICKER: Tup6 = [
@@ -69,13 +69,13 @@ const P = "font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]"
 
 export default function Cardedeu() {
   const lang = useLang();
-  const L = useLocalized();
+  const [sector, setSector] = useState(0);
   const t6 = (x: Tup6) => pick6(lang, x);
 
   return (
     <article>
       <GuiaHero kicker={KICKER} title={TITLE} stand={STAND} meta={META} />
-      <TallerInteractivo />
+      <TallerInteractivo index={sector} onSelect={setSector} />
 
       {/* 01 — Casos reales del pueblo, enlazados y comprobables */}
       <Sec n="01" t={t6([
@@ -87,12 +87,12 @@ export default function Cardedeu() {
         "De ce village, pour les commerces de ce village.",
       ])}>
         <p className={P}>{t6([
-          "No hablo de oídas: los dos proyectos que enseño aquí son de Cardedeu y del Vallès. Su pie de página dice quién las hizo — míralo tú mismo, que para eso están los enlaces.",
-          "No parlo d'oïdes: els dos projectes que ensenyo aquí són de Cardedeu i del Vallès. El peu de pàgina diu qui les va fer — mira-t'ho tu mateix, que per això hi ha els enllaços.",
-          "I'm not talking hearsay: the two projects shown here are from Cardedeu and the Vallès. Their footer says who built them — check it yourself, that's what the links are for.",
-          "Non parlo per sentito dire: i due progetti che mostro qui sono di Cardedeu e del Vallès. Il loro footer dice chi li ha fatti — guardalo tu stesso, i link servono a questo.",
-          "Ich rede nicht vom Hörensagen: die beiden Projekte hier kommen aus Cardedeu und dem Vallès. Ihre Fußzeile sagt, wer sie gebaut hat — schau selbst nach, dafür sind die Links da.",
-          "Je ne parle pas par ouï-dire : les deux projets montrés ici sont de Cardedeu et du Vallès. Leur pied de page dit qui les a faits — vérifie toi-même, les liens sont là pour ça.",
+          "Dos proyectos de aquí. Puedes abrir las webs y ver cómo resolvimos necesidades distintas: pedir hora y entender una reforma.",
+          "Dos projectes d'aquí. Pots obrir els webs i veure com vam resoldre necessitats diferents: demanar hora i entendre una reforma.",
+          "Two local projects. Open the sites and see how they handle different jobs: booking a visit and explaining a renovation.",
+          "Due progetti locali. Apri i siti per vedere come aiutano a prenotare una visita e a capire una ristrutturazione.",
+          "Zwei Projekte aus der Region. Auf den Websites siehst du, wie sie Terminbuchung und die Planung eines Umbaus erleichtern.",
+          "Deux projets d’ici. Explore les sites pour voir comment ils facilitent une prise de rendez-vous ou la compréhension de travaux.",
         ])}</p>
         <ul className="mt-8 space-y-6 border-t border-ink/18 pt-8">
           <li className={P}>
@@ -115,12 +115,12 @@ export default function Cardedeu() {
             </a>
             <br />
             {t6([
-              "Construyendo casas desde 2011; su casa digital, con nosotros. Su primer día con web nueva registró 1.463 visitas — medido, no adivinado.",
-              "Construint cases des del 2011; la seva casa digital, amb nosaltres. El seu primer dia amb web nova va registrar 1.463 visites — mesurat, no endevinat.",
-              "Building houses since 2011; their digital home, with us. Their first day with the new site logged 1,463 visits — measured, not guessed.",
-              "Costruisce case dal 2011; la sua casa digitale, con noi. Il suo primo giorno con il sito nuovo ha registrato 1.463 visite — misurato, non indovinato.",
-              "Baut Häuser seit 2011; ihr digitales Zuhause mit uns. Ihr erster Tag mit der neuen Website verzeichnete 1.463 Besuche — gemessen, nicht geraten.",
-              "Construit des maisons depuis 2011 ; sa maison numérique, avec nous. Son premier jour avec le nouveau site a enregistré 1 463 visites — mesuré, pas deviné.",
+              "La web muestra cómo podría quedar una reforma antes de decidir. La visualización es orientativa.",
+              "El web mostra com podria quedar una reforma abans de decidir. La visualització és orientativa.",
+              "The site shows how a renovation could look before making a decision. It's a visual guide.",
+              "Il sito mostra come potrebbe apparire una ristrutturazione prima di decidere. La visualizzazione è indicativa.",
+              "Die Website zeigt vor der Entscheidung, wie ein Umbau aussehen könnte. Die Visualisierung dient zur Orientierung.",
+              "Le site montre à quoi pourraient ressembler les travaux avant de décider. La visualisation est indicative.",
             ])}
           </li>
         </ul>
@@ -146,11 +146,11 @@ export default function Cardedeu() {
               "Radiographie gratuite d'abord : je mesure ton site actuel (vitesse, comment Google te voit, fuites de clients) avant de parler argent. Rapport en main, tu décides.",
             ],
             [
-              "Precio cerrado antes de empezar: lo calculas en dos minutos en la calculadora pública. Sin sustos después — y si no encaja, se dice a tiempo.",
-              "Preu tancat abans de començar: el calcules en dos minuts a la calculadora pública. Sense sustos després — i si no encaixa, es diu a temps.",
-              "Fixed price agreed upfront: calculated in two minutes on the public calculator. No surprises later — and if it doesn't fit, you hear it early.",
-              "Prezzo chiuso in anticipo: lo calcoli in due minuti sulla calcolatrice pubblica. Niente sorprese dopo — e se non quadra, si dice in tempo.",
-              "Festpreis vor Beginn: in zwei Minuten auf dem öffentlichen Rechner kalkuliert. Keine Überraschungen danach — und wenn es nicht passt, sagt man es rechtzeitig.",
+              "La calculadora te orienta. Antes de empezar, confirmamos por escrito qué se hace y el precio final.",
+              "La calculadora t’orienta. Abans de començar, confirmem per escrit què es fa i el preu final.",
+              "The calculator gives you an estimate. Before work starts, we confirm what’s included and the final price in writing.",
+              "Il calcolatore dà una stima. Prima di iniziare confermiamo per iscritto cosa è incluso e il prezzo finale.",
+              "Der Rechner liefert eine Schätzung. Vor Beginn bestätigen wir Umfang und Endpreis schriftlich.",
               "Prix ferme avant de commencer : calculé en deux minutes sur la calculatrice publique. Pas de surprises ensuite — et si ça ne colle pas, on le dit à temps.",
             ],
             [
@@ -223,11 +223,11 @@ export default function Cardedeu() {
                 "Combien coûte un site à Cardedeu ?",
               ] as Tup6,
               [
-                "Lo mismo que en cualquier sitio: depende de lo que tenga que hacer, no del código postal. Aquí no hay precios inflados «por zona»: la calculadora pública te da el número en dos minutos, cerrado antes de empezar.",
-                "El mateix que a qualsevol lloc: depèn del que hagi de fer, no del codi postal. Aquí no hi ha preus inflats «per zona»: la calculadora pública et dóna el número en dos minuts, tancat abans de començar.",
-                "The same as anywhere: it depends on what it has to do, not the postcode. No postcode-inflated prices here: the public calculator gives you the number in two minutes, fixed before we start.",
+                "Lo mismo que en cualquier sitio: depende de lo que tenga que hacer, no del código postal. Aquí no hay precios inflados «por zona»: la calculadora da una orientación; el precio final se confirma por escrito antes de empezar.",
+                "El mateix que a qualsevol lloc: depèn del que hagi de fer, no del codi postal. Aquí no hi ha preus inflats «per zona»: la calculadora dona una orientació; el preu final es confirma per escrit abans de començar.",
+                "The same as anywhere: it depends on what it has to do, not the postcode. No postcode-inflated prices here: the calculator gives an estimate; the final price is confirmed in writing before we start.",
                 "Come ovunque: dipende da cosa deve fare, non dal CAP. Qui niente prezzi gonfiati «per zona»: la calcolatrice pubblica ti dà il numero in due minuti, chiuso in anticipo.",
-                "Wie überall: Es hängt davon ab, was sie leisten soll, nicht von der Postleitzahl. Hier gibt es keine «Zonen»-Aufschläge: der öffentliche Rechner liefert die Zahl in zwei Minuten, fest vor Beginn.",
+                "Wie überall: Es hängt davon ab, was sie leisten soll, nicht von der Postleitzahl. Hier gibt es keine «Zonen»-Aufschläge: der Rechner liefert eine Schätzung; der endgültige Preis wird vor Beginn schriftlich bestätigt.",
                 "Comme partout : ça dépend de ce qu'il doit faire, pas du code postal. Ici pas de prix gonflés « par zone » : la calculatrice publique donne le chiffre en deux minutes, ferme avant de commencer.",
               ] as Tup6,
             ],
@@ -294,50 +294,7 @@ export default function Cardedeu() {
         </dl>
       </Sec>
 
-      <GuiaCTA
-        titulo={[
-          "¿Hablamos diez minutos de tu web?",
-          "Parlem deu minuts del teu web?",
-          "Shall we talk ten minutes about your website?",
-          "Parliamo dieci minuti del tuo sito?",
-          "Reden wir zehn Minuten über deine Website?",
-          "On parle dix minutes de ton site ?",
-        ]}
-        wa={[
-          "Hola Gerard, soy de Cardedeu (o de cerca) y quiero hablar de mi web.",
-          "Hola Gerard, sóc de Cardedeu (o de prop) i vull parlar del meu web.",
-          "Hi Gerard, I'm from Cardedeu (or nearby) and I'd like to talk about my website.",
-          "Ciao Gerard, sono di Cardedeu (o dei dintorni) e voglio parlare del mio sito.",
-          "Hallo Gerard, ich bin aus Cardedeu (oder der Nähe) und möchte über meine Website sprechen.",
-          "Salut Gerard, je suis de Cardedeu (ou des environs) et je veux parler de mon site.",
-        ]}
-        otros={[
-          { href: L("/analiza"), label: [
-            "radiografía gratis primero",
-            "radiografia gratuïta primer",
-            "free X-ray first",
-            "radiografia gratuita prima",
-            "erst die kostenlose Analyse",
-            "d'abord la radiographie gratuite",
-          ] },
-          { href: L("/comparativa"), label: [
-            "comparativa de precios reales",
-            "comparativa de preus reals",
-            "comparison with real prices",
-            "confronto con prezzi reali",
-            "Vergleich mit echten Preisen",
-            "comparatif aux prix réels",
-          ] },
-          { href: L("/presupuesto"), label: [
-            "calcula tu precio cerrado",
-            "calcula el teu preu tancat",
-            "calculate your fixed price",
-            "calcola il tuo prezzo chiuso",
-            "berechne deinen Festpreis",
-            "calcule ton prix ferme",
-          ] },
-        ]}
-      />
+      <SiguientePasoLocal index={sector} />
     </article>
   );
 }
