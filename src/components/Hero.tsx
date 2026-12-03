@@ -88,6 +88,9 @@ export default function Hero() {
             {tr(lang, "WhatsApp directo", "WhatsApp directe", "Direct WhatsApp", "WhatsApp diretto", "Direktes WhatsApp", "WhatsApp direct")}{" "}
             <span className="inline-block transition-transform duration-500 group-hover:translate-x-1">↗</span>
           </a>
+          <Link href={L("/diseno-web-cardedeu")} className="lbl text-ink underline decoration-ochre/60 underline-offset-4 hover:decoration-ochre">
+            {tr(lang, "¿Tienes otro negocio?", "Tens un altre negoci?", "Run another kind of business?", "Hai un'altra attività?", "Du führst einen anderen Betrieb?", "Tu as une autre activité ?")}
+          </Link>
           <p className="lbl ml-auto hidden pr-40 text-mute md:block">{tr(lang,
             "Sin plantillas · precio cerrado · sin letra pequeña",
             "Sense plantilles · preu tancat · sense lletra petita",

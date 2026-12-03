@@ -11,6 +11,7 @@
    superlativo, ningún precio (el número sale de la calculadora pública). */
 
 import Link from "next/link";
+import TallerInteractivo from "./TallerInteractivo";
 import { Reveal } from "./fx";
 import { GuiaHero, GuiaCTA } from "./guia-ui";
 import { useLang, useLocalized } from "@/lib/useLang";
@@ -74,6 +75,7 @@ export default function Cardedeu() {
   return (
     <article>
       <GuiaHero kicker={KICKER} title={TITLE} stand={STAND} meta={META} />
+      <TallerInteractivo />
 
       {/* 01 — Casos reales del pueblo, enlazados y comprobables */}
       <Sec n="01" t={t6([
