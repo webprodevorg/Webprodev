@@ -10,11 +10,13 @@
    del pueblo con web enlazada (comprobable). Ningún porcentaje, ningún
    superlativo, ningún precio (el número sale de la calculadora pública). */
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import editorial from "./Cardedeu.module.css";
 import TallerInteractivo, { SiguientePasoLocal } from "./TallerInteractivo";
 import { Reveal } from "./fx";
-import { GuiaHero } from "./guia-ui";
-import { useLang } from "@/lib/useLang";
+import { useLang, useLocalized } from "@/lib/useLang";
 import { pick6, type Tup6 } from "@/lib/i18n";
 
 const KICKER: Tup6 = [
@@ -26,14 +28,8 @@ const KICKER: Tup6 = [
   "création web à Cardedeu — studio indépendant, sur place",
 ];
 
-const TITLE: Tup6 = [
-  "Diseño web en Cardedeu, hecho a mano y sin plantillas.",
-  "Disseny web a Cardedeu, fet a mà i sense plantilles.",
-  "Web design in Cardedeu, handmade and template-free.",
-  "Web design a Cardedeu, fatto a mano e senza modelli.",
-  "Webdesign in Cardedeu, handgemacht und ohne Baukasten.",
-  "Création web à Cardedeu, faite main et sans gabarits.",
-];
+const TITLE: Tup6 = ["Diseño web en Cardedeu.", "Disseny web a Cardedeu.", "Web design in Cardedeu.", "Web design a Cardedeu.", "Webdesign in Cardedeu.", "Création web à Cardedeu."];
+const EMPHASIS: Tup6 = ["Hecho a mano.", "Fet a mà.", "Made by hand.", "Fatto a mano.", "Von Hand gemacht.", "Fait main."];
 
 const STAND: Tup6 = [
   "Me llamo Gerard y vivo y trabajo en Cardedeu. Hago webs a medida para negocios del Vallès Oriental: rápidas de verdad, claras y pensadas para que suene el teléfono — no para que «estén ahí». Si tienes el negocio cerca, voy a verte: así se trabaja entre vecinos.",
@@ -53,9 +49,42 @@ const META: Tup6 = [
   "service sur place à Cardedeu et environs · catalan et espagnol · prix ferme convenu d'avance",
 ];
 
+function PortadaLocal() {
+  const [split, setSplit] = useState(50);
+  const lang = useLang();
+  const local = useLocalized();
+  const t = (x:Tup6) => pick6(lang,x);
+  return (
+    <section className={editorial.hero} aria-labelledby="portada-local">
+      <div className={editorial.heroCopy}>
+        <p className={editorial.eyebrow}>{t(KICKER)}</p>
+        <h1 id="portada-local"><span>{t(TITLE)}</span><em>{t(EMPHASIS)}</em></h1>
+        <p className={editorial.stand}>{t(STAND)}</p>
+        <div className={editorial.heroLinks}>
+          <a className={editorial.primary} href="#taller-interactivo">{t(["Entra como tu cliente","Entra com el teu client","Step in as your customer","Entra come un tuo cliente","Wechsle die Perspektive","Mets-toi à la place du client"])} <span aria-hidden>↓</span></a>
+          <a className={editorial.inline} href="#obra-local">{t(["Ver proyectos","Veure projectes","See projects","Vedi i progetti","Projekte ansehen","Voir les projets"])}</a>
+        </div>
+        <p className={editorial.meta}>{t(META)}</p>
+      </div>
+      <figure className={editorial.exhibit}>
+        <div className={editorial.exhibitTop}><span><i aria-hidden />01 / Arnamar</span><span>Vallès Oriental</span></div>
+        <div className={editorial.comparison} style={{"--split":`${split}%`} as CSSProperties}>
+          <Image className={editorial.image} src="/img/arnamar-despues.avif" alt={t(["Web nueva de Arnamar con su visualizador de reformas","Web nou d'Arnamar amb el visualitzador de reformes","Arnamar’s new website with its renovation visualiser","Nuovo sito Arnamar con il visualizzatore","Neue Arnamar-Website mit Umbauvisualisierung","Nouveau site Arnamar avec visualisation des travaux"])} fill sizes="(max-width: 860px) 90vw, 48vw" priority />
+          <div className={editorial.before}><Image className={editorial.image} src="/img/arnamar-antes.avif" alt="" fill sizes="(max-width: 860px) 90vw, 48vw" priority /></div>
+          <span className={editorial.tagBefore}>{t(["Web anterior","Web anterior","Old website","Sito precedente","Alte Website","Ancien site"])}</span>
+          <span className={editorial.tagAfter}>{t(["Web nueva","Web nou","New website","Nuovo sito","Neue Website","Nouveau site"])}</span>
+          <div className={editorial.rule} aria-hidden><span><svg width="25" height="15" viewBox="0 0 25 15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3 3.5 7.5 8 12M17 3l4.5 4.5L17 12M4 7.5H21"/></svg></span></div>
+          <input className={editorial.range} type="range" min="0" max="100" step="1" value={split} onChange={(e)=>setSplit(Number(e.target.value))} aria-label={t(["Comparar la web anterior y la nueva de Arnamar","Comparar el web anterior i el nou d'Arnamar","Compare the old and new Arnamar websites","Confronta il sito precedente e il nuovo sito Arnamar","Alte und neue Arnamar-Website vergleichen","Comparer l’ancien et le nouveau site Arnamar"])} />
+        </div>
+        <figcaption className={editorial.exhibitBottom}><span>{t(["Arrastra para comparar","Arrossega per comparar","Drag to compare","Trascina per confrontare","Zum Vergleichen ziehen","Glisse pour comparer"])}</span><Link href={local("/casos/arnamar")}>{t(["Ver caso completo","Veure el cas complet","See the full case","Vedi il caso completo","Projekt ansehen","Voir le projet complet"])} <span aria-hidden>↗</span></Link></figcaption>
+      </figure>
+    </section>
+  );
+}
+
 function Sec({ n, t, children }: { n: string; t: string; children: React.ReactNode }) {
   return (
-    <Reveal as="div" className="grid grid-cols-12 gap-y-6 border-b border-ink/18 py-14 md:gap-x-6 md:py-20">
+    <Reveal as="div" className={`grid grid-cols-12 gap-y-6 border-b border-ink/18 py-12 md:gap-x-6 md:py-16 ${editorial.chapter}`}>
       <span className="lbl col-span-12 text-ochre md:col-span-1">{n}</span>
       <h2 className="col-span-12 font-sans text-2xl font-medium tracking-tight md:col-span-4 md:text-[32px] md:leading-[1.15]">
         {t}
@@ -70,61 +99,43 @@ const P = "font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]"
 export default function Cardedeu() {
   const lang = useLang();
   const [sector, setSector] = useState(0);
+  const local = useLocalized();
   const t6 = (x: Tup6) => pick6(lang, x);
 
   return (
-    <article>
-      <GuiaHero kicker={KICKER} title={TITLE} stand={STAND} meta={META} />
+    <article className={editorial.page}>
+      <PortadaLocal />
+      <div className={editorial.ledger}>
+        <span><b>01</b>{t6(["Estudio independiente","Estudi independent","Independent studio","Studio indipendente","Unabhängiges Studio","Studio indépendant"])}</span>
+        <span><b>02</b>{t6(["Sin plantillas","Sense plantilles","No templates","Senza modelli","Ohne Baukasten","Sans gabarits"])}</span>
+        <span><b>03</b>{t6(["Precio por escrito","Preu per escrit","Price in writing","Prezzo per iscritto","Preis schriftlich","Prix par écrit"])}</span>
+      </div>
       <TallerInteractivo index={sector} onSelect={setSector} />
 
-      {/* 01 — Casos reales del pueblo, enlazados y comprobables */}
-      <Sec n="01" t={t6([
-        "De este pueblo, para los negocios de este pueblo.",
-        "D'aquest poble, per als negocis d'aquest poble.",
-        "From this town, for this town's businesses.",
-        "Di questo paese, per le attività di questo paese.",
-        "Aus diesem Ort, für die Betriebe dieses Ortes.",
-        "De ce village, pour les commerces de ce village.",
-      ])}>
-        <p className={P}>{t6([
-          "Dos proyectos de aquí. Puedes abrir las webs y ver cómo resolvimos necesidades distintas: pedir hora y entender una reforma.",
-          "Dos projectes d'aquí. Pots obrir els webs i veure com vam resoldre necessitats diferents: demanar hora i entendre una reforma.",
-          "Two local projects. Open the sites and see how they handle different jobs: booking a visit and explaining a renovation.",
-          "Due progetti locali. Apri i siti per vedere come aiutano a prenotare una visita e a capire una ristrutturazione.",
-          "Zwei Projekte aus der Region. Auf den Websites siehst du, wie sie Terminbuchung und die Planung eines Umbaus erleichtern.",
-          "Deux projets d’ici. Explore les sites pour voir comment ils facilitent une prise de rendez-vous ou la compréhension de travaux.",
-        ])}</p>
-        <ul className="mt-8 space-y-6 border-t border-ink/18 pt-8">
-          <li className={P}>
-            <a href="https://quatre40optics.com" target="_blank" rel="noopener" className="font-medium text-ink underline decoration-ochre/60 underline-offset-4 transition-colors hover:decoration-ochre">
-              Quatre40 Optics — {t6(["óptica en Cardedeu", "òptica a Cardedeu", "optician in Cardedeu", "ottico a Cardedeu", "Optiker in Cardedeu", "opticien à Cardedeu"])}
-            </a>
-            <br />
-            {t6([
-              "Web a medida con reserva de cita, en la calle Mare de Déu del Pilar. En su pie se lee «Built by: Gerard · WebProDev.eu».",
-              "Web a mida amb reserva de cita, al carrer Mare de Déu del Pilar. Al peu hi diu «Built by: Gerard · WebProDev.eu».",
-              "Custom site with appointment booking, on Carrer Mare de Déu del Pilar. Its footer reads «Built by: Gerard · WebProDev.eu».",
-              "Sito su misura con prenotazione, in Carrer Mare de Déu del Pilar. Nel footer si legge «Built by: Gerard · WebProDev.eu».",
-              "Maß-Website mit Terminbuchung, in der Carrer Mare de Déu del Pilar. In der Fußzeile steht «Built by: Gerard · WebProDev.eu».",
-              "Site sur mesure avec prise de rendez-vous, au Carrer Mare de Déu del Pilar. Le pied de page indique «Built by: Gerard · WebProDev.eu».",
-            ])}
-          </li>
-          <li className={P}>
-            <a href="https://arnamar.com" target="_blank" rel="noopener" className="font-medium text-ink underline decoration-ochre/60 underline-offset-4 transition-colors hover:decoration-ochre">
-              Arnamar — {t6(["construcción y reformas, Vallès Oriental", "construcció i reformes, Vallès Oriental", "construction & renovation, Vallès Oriental", "costruzioni e ristrutturazioni, Vallès Oriental", "Bau & Renovierung, Vallès Oriental", "construction & rénovation, Vallès Oriental"])}
-            </a>
-            <br />
-            {t6([
-              "La web muestra cómo podría quedar una reforma antes de decidir. La visualización es orientativa.",
-              "El web mostra com podria quedar una reforma abans de decidir. La visualització és orientativa.",
-              "The site shows how a renovation could look before making a decision. It's a visual guide.",
-              "Il sito mostra come potrebbe apparire una ristrutturazione prima di decidere. La visualizzazione è indicativa.",
-              "Die Website zeigt vor der Entscheidung, wie ein Umbau aussehen könnte. Die Visualisierung dient zur Orientierung.",
-              "Le site montre à quoi pourraient ressembler les travaux avant de décider. La visualisation est indicative.",
-            ])}
-          </li>
-        </ul>
-      </Sec>
+      <section id="obra-local" className={editorial.work} aria-labelledby="obra-local-titulo">
+        <p className={editorial.eyebrow}>01 / {t6(["Dos proyectos de aquí","Dos projectes d'aquí","Two local projects","Due progetti locali","Zwei Projekte aus der Region","Deux projets d’ici"])}</p>
+        <h2 id="obra-local-titulo">{t6(["El trabajo, a la vista.","La feina, a la vista.","See the work for yourself.","Il lavoro, in vista.","Die Arbeit im Blick.","Le travail au grand jour."])}</h2>
+        <div className={editorial.workGrid}>
+          <Link className={editorial.workCard} href={local("/casos/optica-cardedeu")}>
+            <div className={editorial.workImage}><Image fill sizes="(max-width: 700px) 90vw, 45vw" src="/img/optica-cardedeu-cover.jpg" alt="" /></div>
+            <div className={editorial.workText}>
+              <span className={editorial.eyebrow}>01 / {t6(["Óptica","Òptica","Optician","Ottica","Optik","Optique"])}</span>
+              <h3>Quatre40 Optics</h3>
+              <p>{t6(["Servicios, contacto y cómo pedir hora desde el móvil.","Serveis, contacte i com demanar hora des del mòbil.","Services, contact and how to ask for a time on mobile.","Servizi, contatti e come chiedere un appuntamento dal cellulare.","Leistungen, Kontakt und Terminanfrage per Smartphone.","Services, contact et prise de rendez-vous sur mobile."])}</p>
+              <span className={editorial.cardArrow} aria-hidden>↗</span>
+            </div>
+          </Link>
+          <Link className={editorial.workCard} href={local("/casos/arnamar")}>
+            <div className={editorial.workImage}><Image fill sizes="(max-width: 700px) 90vw, 45vw" src="/img/arnamar-cover.jpg" alt="" /></div>
+            <div className={editorial.workText}>
+              <span className={editorial.eyebrow}>02 / {t6(["Reformas","Reformes","Renovations","Ristrutturazioni","Renovierungen","Rénovation"])}</span>
+              <h3>Arnamar</h3>
+              <p>{t6(["Ver cómo podría quedar una reforma antes de decidir.","Veure com podria quedar una reforma abans de decidir.","See how a renovation could look before deciding.","Vedere come potrebbe venire prima di decidere.","Vorab sehen, wie der Umbau aussehen könnte.","Voir à quoi pourraient ressembler les travaux avant de décider."])}</p>
+              <span className={editorial.cardArrow} aria-hidden>↗</span>
+            </div>
+          </Link>
+        </div>
+      </section>
 
       {/* 02 — Qué tiene de diferente un taller de uno */}
       <Sec n="02" t={t6([

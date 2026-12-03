@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import BeforeAfter from "./BeforeAfter";
+import editorial from "./Cardedeu.module.css";
 import { pick6, type Tup6 } from "@/lib/i18n";
 import { useLang, useLocalized } from "@/lib/useLang";
 
@@ -101,7 +101,7 @@ export default function TallerInteractivo({index,onSelect}:{index:number;onSelec
           <p className="mt-6 max-w-[48ch] border-t border-ink/18 pt-4 font-sans text-sm leading-relaxed text-mute">{t(sample.evidence)}</p>
           {item.casePath && <Link className="inline-flex min-h-11 items-center gap-2 font-sans text-sm text-ink underline decoration-ochre/60 underline-offset-4" href={local(item.casePath)}>{t(["Ver caso real","Veure cas real","See real project","Vedi il progetto","Echtes Projekt ansehen","Voir le projet"])} <span aria-hidden="true">↗</span></Link>}
         </div>
-        <div className="min-w-0 rounded-2xl border border-ink/18 bg-night p-4 text-nink sm:p-7">
+        <div className={`${editorial.demo} min-w-0 rounded-2xl border p-4 sm:p-7`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-nink/20 pb-3">
             <p className="lbl text-brassl">{t(item.sector)} / {t(["demo","demo","demo","demo","Demo","démo"])}</p>
             <span className="font-mono text-xs tracking-widest text-nink/80" aria-hidden>01 — 02</span>
@@ -120,17 +120,6 @@ export default function TallerInteractivo({index,onSelect}:{index:number;onSelec
           </button>
         </div>
       </div>
-      {index === 0 && (
-        <details className="mt-7 rounded-xl border border-ink/18 px-4 md:px-6">
-          <summary className="min-h-12 cursor-pointer py-3.5 font-sans text-sm font-medium text-ink focus-visible:outline focus-visible:outline-ochre">
-            {t(["Ver cómo Arnamar enseña una reforma","Veure com Arnamar mostra una reforma","See how Arnamar shows a renovation","Vedi come Arnamar mostra una ristrutturazione","So zeigt Arnamar einen Umbau","Voir comment Arnamar présente des travaux"])}
-          </summary>
-          <figure className="pb-4">
-            <BeforeAfter antes="/img/arnamar-antes.avif" despues="/img/arnamar-despues.avif" altAntes={t(["Antes de la reforma","Abans de la reforma","Before the renovation","Prima dei lavori","Vor dem Umbau","Avant les travaux"])} altDespues={t(["Visualización de la reforma de Arnamar","Visualització de la reforma d'Arnamar","Arnamar renovation visualisation","Visualizzazione della ristrutturazione Arnamar","Visualisierung des Arnamar-Umbaus","Visualisation de la rénovation Arnamar"])} />
-            <figcaption className="mt-3 font-sans text-xs text-mute">{t(["Visualización orientativa · arrastra o usa las flechas","Visualització orientativa · arrossega o fes servir les fletxes","Illustrative visualisation · drag or use the arrow keys","Visualizzazione indicativa · trascina o usa le frecce","Beispielvisualisierung · ziehen oder Pfeiltasten nutzen","Visualisation indicative · glisse ou utilise les flèches"])}</figcaption>
-          </figure>
-        </details>
-      )}
     </section>
   );
 }
@@ -146,7 +135,7 @@ export function SiguientePasoLocal({index}:{index:number}) {
   ];
   const sample = samples[index];
   return (
-    <section className="mt-14 border border-ink/18 p-5 md:mt-20 md:p-10" aria-labelledby="siguiente-paso-local">
+    <section className={`${editorial.closing} mt-14 p-5 md:mt-20 md:p-10`} aria-labelledby="siguiente-paso-local">
       <p className="lbl mb-4 text-ochre">{t(["si te has visto ahí","si t'hi has vist","if that felt familiar","se ti ci ritrovi","wenn dir das bekannt vorkommt","si tu t’y reconnais"])} / {t(flows[index].sector)}</p>
       <h2 id="siguiente-paso-local" className="max-w-[35ch] font-sans text-3xl font-medium tracking-tight md:text-5xl">
         {index===3 ? t(["Un diseño aprobado y una fecha ya son un buen punto de partida.","Un disseny aprovat i una data ja són un bon punt de partida.","An approved design and a date are enough to get started.","Un design approvato e una data sono un buon punto di partenza.","Ein freigegebenes Design und ein Termin reichen für den Einstieg.","Une maquette validée et une date suffisent pour commencer."]) : t(["¿Ya tienes web? Puede que solo haya que tocar una cosa.","Ja tens web? Potser només cal tocar una cosa.","Already have a website? It may only need one change.","Hai già un sito? Potrebbe bastare un solo intervento.","Schon eine Website? Vielleicht reicht eine Änderung.","Tu as déjà un site ? Un seul changement peut suffire."])}
