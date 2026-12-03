@@ -16,6 +16,7 @@ import Link from "next/link";
 import editorial from "./Cardedeu.module.css";
 import TallerInteractivo, { SiguientePasoLocal } from "./TallerInteractivo";
 import { Reveal } from "./fx";
+import { GaleriaLocal, Mesa3D } from "./ExperienciaLocal";
 import { useLang, useLocalized } from "@/lib/useLang";
 import { pick6, type Tup6 } from "@/lib/i18n";
 
@@ -62,6 +63,7 @@ function PortadaLocal() {
         <p className={editorial.stand}>{t(STAND)}</p>
         <div className={editorial.heroLinks}>
           <a className={editorial.primary} href="#taller-interactivo">{t(["Entra como tu cliente","Entra com el teu client","Step in as your customer","Entra come un tuo cliente","Wechsle die Perspektive","Mets-toi à la place du client"])} <span aria-hidden>↓</span></a>
+          <a className={editorial.inline} href="#mesa-3d">{t(["Explora en 3D","Explora en 3D","Explore in 3D","Esplora in 3D","In 3D erkunden","Explore en 3D"])}</a>
           <a className={editorial.inline} href="#obra-local">{t(["Ver proyectos","Veure projectes","See projects","Vedi i progetti","Projekte ansehen","Voir les projets"])}</a>
         </div>
         <p className={editorial.meta}>{t(META)}</p>
@@ -99,7 +101,6 @@ const P = "font-mono text-[13.5px] leading-relaxed text-ink/92 md:text-[14.5px]"
 export default function Cardedeu() {
   const lang = useLang();
   const [sector, setSector] = useState(0);
-  const local = useLocalized();
   const t6 = (x: Tup6) => pick6(lang, x);
 
   return (
@@ -110,32 +111,10 @@ export default function Cardedeu() {
         <span><b>02</b>{t6(["Sin plantillas","Sense plantilles","No templates","Senza modelli","Ohne Baukasten","Sans gabarits"])}</span>
         <span><b>03</b>{t6(["Precio por escrito","Preu per escrit","Price in writing","Prezzo per iscritto","Preis schriftlich","Prix par écrit"])}</span>
       </div>
+      <Mesa3D />
       <TallerInteractivo index={sector} onSelect={setSector} />
 
-      <section id="obra-local" className={editorial.work} aria-labelledby="obra-local-titulo">
-        <p className={editorial.eyebrow}>01 / {t6(["Dos proyectos de aquí","Dos projectes d'aquí","Two local projects","Due progetti locali","Zwei Projekte aus der Region","Deux projets d’ici"])}</p>
-        <h2 id="obra-local-titulo">{t6(["El trabajo, a la vista.","La feina, a la vista.","See the work for yourself.","Il lavoro, in vista.","Die Arbeit im Blick.","Le travail au grand jour."])}</h2>
-        <div className={editorial.workGrid}>
-          <Link className={editorial.workCard} href={local("/casos/optica-cardedeu")}>
-            <div className={editorial.workImage}><Image fill sizes="(max-width: 700px) 90vw, 45vw" src="/img/optica-cardedeu-cover.jpg" alt="" /></div>
-            <div className={editorial.workText}>
-              <span className={editorial.eyebrow}>01 / {t6(["Óptica","Òptica","Optician","Ottica","Optik","Optique"])}</span>
-              <h3>Quatre40 Optics</h3>
-              <p>{t6(["Servicios, contacto y cómo pedir hora desde el móvil.","Serveis, contacte i com demanar hora des del mòbil.","Services, contact and how to ask for a time on mobile.","Servizi, contatti e come chiedere un appuntamento dal cellulare.","Leistungen, Kontakt und Terminanfrage per Smartphone.","Services, contact et prise de rendez-vous sur mobile."])}</p>
-              <span className={editorial.cardArrow} aria-hidden>↗</span>
-            </div>
-          </Link>
-          <Link className={editorial.workCard} href={local("/casos/arnamar")}>
-            <div className={editorial.workImage}><Image fill sizes="(max-width: 700px) 90vw, 45vw" src="/img/arnamar-cover.jpg" alt="" /></div>
-            <div className={editorial.workText}>
-              <span className={editorial.eyebrow}>02 / {t6(["Reformas","Reformes","Renovations","Ristrutturazioni","Renovierungen","Rénovation"])}</span>
-              <h3>Arnamar</h3>
-              <p>{t6(["Ver cómo podría quedar una reforma antes de decidir.","Veure com podria quedar una reforma abans de decidir.","See how a renovation could look before deciding.","Vedere come potrebbe venire prima di decidere.","Vorab sehen, wie der Umbau aussehen könnte.","Voir à quoi pourraient ressembler les travaux avant de décider."])}</p>
-              <span className={editorial.cardArrow} aria-hidden>↗</span>
-            </div>
-          </Link>
-        </div>
-      </section>
+      <GaleriaLocal />
 
       {/* 02 — Qué tiene de diferente un taller de uno */}
       <Sec n="02" t={t6([
